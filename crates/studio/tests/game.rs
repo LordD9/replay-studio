@@ -10,6 +10,35 @@ fn every_game_round_trips_through_its_id() {
 }
 
 #[test]
+fn dow4_compresses_to_browser_ready_h264_at_most_1080p() {
+    assert_eq!(
+        Game::Dow4.encode_profile().ffmpeg_args(),
+        [
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a?",
+            "-c:v",
+            "libx264",
+            "-crf",
+            "28",
+            "-preset",
+            "veryfast",
+            "-vf",
+            "scale=w=-2:h='min(ih,1080)'",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "96k",
+            "-movflags",
+            "+faststart"
+        ]
+    );
+}
+
+#[test]
 fn dow4_log_becomes_a_summary_with_fight_markers() {
     let s = r#""GameSessionId":"S1","PlayerId":"me""#;
     let log = format!(

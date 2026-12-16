@@ -1,5 +1,6 @@
 mod api;
 mod mcp;
+mod media;
 mod ui;
 
 use std::io;
@@ -10,6 +11,7 @@ use store::Store;
 use tokio::net::TcpListener;
 
 pub use api::{AppState, router};
+pub use media::{Ffmpeg, spawn_media_worker};
 
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -17,6 +19,8 @@ pub struct Config {
     pub listen: SocketAddr,
     /// Bearer token required on `/api` and `/mcp`. `None` is only accepted on a loopback address.
     pub token: Option<String>,
+    /// Runs the media steps. Without it, recordings stay raw and playable.
+    pub ffmpeg: Ffmpeg,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -39,7 +43,10 @@ pub async fn serve(cfg: Config) -> Result<(), Error> {
     let data_dir = cfg.data_dir;
     let store = tokio::task::spawn_blocking(move || Store::open(&data_dir)).await??;
     let listener = TcpListener::bind(cfg.listen).await?;
-    axum::serve(listener, router(AppState::new(store, cfg.token))).with_graceful_shutdown(stop_signal()).await?;
+    let state = AppState::new(store, cfg.token);
+    let worker = spawn_media_worker(state.clone(), cfg.ffmpeg);
+    axum::serve(listener, router(state)).with_graceful_shutdown(stop_signal()).await?;
+    worker.abort();
     Ok(())
 }
 

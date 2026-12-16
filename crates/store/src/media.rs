@@ -1,13 +1,14 @@
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use studio::Game;
+use ts_rs::TS;
 
 use crate::{Error, Result, Store, hex};
 
@@ -58,18 +59,145 @@ impl Sha256Hex {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum MediaKind {
     Recording,
 }
 
 impl MediaKind {
+    const ALL: [MediaKind; 1] = [MediaKind::Recording];
+
     fn as_str(self) -> &'static str {
         match self {
             MediaKind::Recording => "recording",
         }
     }
+
+    fn from_sql(s: &str) -> Result<Self> {
+        Self::ALL.into_iter().find(|k| k.as_str() == s).ok_or(Error::Corrupt("unknown media kind"))
+    }
+}
+
+/// Which file a media serves. Each stage replaces the file of the previous one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum MediaStage {
+    /// As uploaded.
+    Raw,
+    /// Stream-copied to MP4, no re-encode.
+    Cut,
+    /// Re-encoded with the game's profile.
+    Compressed,
+}
+
+impl MediaStage {
+    const ALL: [MediaStage; 3] = [MediaStage::Raw, MediaStage::Cut, MediaStage::Compressed];
+
+    fn as_str(self) -> &'static str {
+        match self {
+            MediaStage::Raw => "raw",
+            MediaStage::Cut => "cut",
+            MediaStage::Compressed => "compressed",
+        }
+    }
+
+    fn from_sql(s: &str) -> Result<Self> {
+        Self::ALL.into_iter().find(|k| k.as_str() == s).ok_or(Error::Corrupt("unknown media stage"))
+    }
+
+    fn next_step(self) -> Option<MediaStep> {
+        match self {
+            MediaStage::Raw => Some(MediaStep::Cut),
+            MediaStage::Cut => Some(MediaStep::Compress),
+            MediaStage::Compressed => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(tag = "stage", rename_all = "snake_case")]
+#[ts(export)]
+pub enum MediaState {
+    Raw,
+    Cut,
+    Compressed,
+    /// The step after `kept` failed. The `kept` file is still served, and the step runs again at the next start.
+    Failed {
+        kept: MediaStage,
+        reason: String,
+    },
+}
+
+impl MediaState {
+    fn new(stage: MediaStage, failure: Option<String>) -> Self {
+        match (stage, failure) {
+            (kept, Some(reason)) => MediaState::Failed { kept, reason },
+            (MediaStage::Raw, None) => MediaState::Raw,
+            (MediaStage::Cut, None) => MediaState::Cut,
+            (MediaStage::Compressed, None) => MediaState::Compressed,
+        }
+    }
+}
+
+/// A fully uploaded media, as the match page sees it.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct MediaInfo {
+    /// SHA-256 of the uploaded file. It names the media for its whole life, while the file it serves changes.
+    #[ts(type = "string")]
+    pub sha256: Sha256Hex,
+    pub kind: MediaKind,
+    pub state: MediaState,
+    /// Bytes of the file served now.
+    pub size: u64,
+    /// Of the file served now. `None` until a processing step has probed it.
+    pub duration_s: Option<f64>,
+    /// Video second at which match second 0 happens.
+    pub match_start_offset_s: f64,
+}
+
+/// One processing step, from the file a media serves to the next stage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaStep {
+    Cut,
+    Compress,
+}
+
+impl MediaStep {
+    pub fn target(self) -> MediaStage {
+        match self {
+            MediaStep::Cut => MediaStage::Cut,
+            MediaStep::Compress => MediaStage::Compressed,
+        }
+    }
+
+    fn source(self) -> MediaStage {
+        match self {
+            MediaStep::Cut => MediaStage::Raw,
+            MediaStep::Compress => MediaStage::Cut,
+        }
+    }
+}
+
+/// The next step to run. The worker writes `output`, checks it, then hands it back with [`StepOutput`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MediaJob {
+    pub sha256: Sha256Hex,
+    pub game: Game,
+    pub step: MediaStep,
+    pub input: PathBuf,
+    /// Outside the content-addressed files until the step is committed.
+    pub output: PathBuf,
+}
+
+/// A checked step output.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StepOutput {
+    pub sha256: Sha256Hex,
+    pub duration_s: f64,
 }
 
 /// Announces a file before its bytes, so the upload can resume after any interruption.
@@ -101,7 +229,8 @@ impl Store {
             return self.media_status(&req.sha256)?.ok_or(Error::UnknownMedia);
         }
         self.db.execute(
-            "INSERT INTO media (sha256, game, match_id, kind, size) VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO media (sha256, game, match_id, kind, size, file_sha256, file_size)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5)",
             params![req.sha256.as_str(), req.game.as_str(), req.match_id, req.kind.as_str(), to_sql(req.size)?],
         )?;
         fs::create_dir_all(self.dir.join("media/partial"))?;
@@ -144,7 +273,7 @@ impl Store {
             return Ok(MediaStatus { offset: end, ..status });
         }
 
-        if hash_file(&partial)? != sha256.as_str() {
+        if hash_file(&partial)? != *sha256 {
             File::create(&partial)?.sync_all()?;
             return Err(Error::ChecksumMismatch);
         }
@@ -157,9 +286,122 @@ impl Store {
         Ok(MediaStatus { offset: end, complete: true, ..status })
     }
 
+    /// Where the file with these bytes lives, uploaded or produced by a step.
     pub fn media_path(&self, sha256: &Sha256Hex) -> PathBuf {
         let s = sha256.as_str();
         self.dir.join("media").join(&s[..2]).join(s)
+    }
+
+    /// Fully uploaded media of a match, oldest first.
+    pub fn match_media(&self, game: Game, id: &str) -> Result<Vec<MediaInfo>> {
+        let mut stmt = self.db.prepare(
+            "SELECT sha256, kind, stage, failure, file_size, duration_s, match_start_offset_s FROM media
+             WHERE game = ?1 AND match_id = ?2 AND complete = 1 ORDER BY created_at, rowid",
+        )?;
+        let rows = stmt.query_map([game.as_str(), id], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, i64>(4)?,
+                r.get::<_, Option<f64>>(5)?,
+                r.get::<_, f64>(6)?,
+            ))
+        })?;
+        rows.map(|row| {
+            let (sha256, kind, stage, failure, size, duration_s, match_start_offset_s) = row?;
+            Ok(MediaInfo {
+                sha256: sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?,
+                kind: MediaKind::from_sql(&kind)?,
+                state: MediaState::new(MediaStage::from_sql(&stage)?, failure),
+                size: from_sql(size)?,
+                duration_s,
+                match_start_offset_s,
+            })
+        })
+        .collect()
+    }
+
+    /// The file a fully uploaded media serves now.
+    pub fn media_file(&self, sha256: &Sha256Hex) -> Result<Option<PathBuf>> {
+        let file: Option<String> = self
+            .db
+            .query_row("SELECT file_sha256 FROM media WHERE sha256 = ?1 AND complete = 1", [sha256.as_str()], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        file.map(|f| Ok(self.media_path(&f.parse().map_err(|_| Error::Corrupt("invalid media hash"))?))).transpose()
+    }
+
+    /// The oldest fully uploaded media with a step left and no failure, if any.
+    pub fn next_media_job(&self) -> Result<Option<MediaJob>> {
+        let row: Option<(String, String, String, String)> = self
+            .db
+            .query_row(
+                "SELECT sha256, game, stage, file_sha256 FROM media
+                 WHERE complete = 1 AND stage != 'compressed' AND failure IS NULL
+                 ORDER BY created_at, rowid LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?;
+        let Some((sha256, game, stage, file)) = row else { return Ok(None) };
+        let Some(step) = MediaStage::from_sql(&stage)?.next_step() else { return Ok(None) };
+        let sha256: Sha256Hex = sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+        let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+        let work = self.dir.join("media/work");
+        fs::create_dir_all(&work)?;
+        Ok(Some(MediaJob {
+            output: work.join(format!("{sha256}.{}.mp4", step.target().as_str())),
+            sha256,
+            game: game.parse()?,
+            step,
+            input: self.media_path(&file),
+        }))
+    }
+
+    /// Moves the checked output to its content address, points the media at it, then deletes the input.
+    pub fn finish_media_step(&mut self, job: &MediaJob, output: &StepOutput) -> Result<()> {
+        let done = self.media_path(&output.sha256);
+        if done.exists() {
+            fs::remove_file(&job.output)?;
+        } else {
+            if let Some(dir) = done.parent() {
+                fs::create_dir_all(dir)?;
+            }
+            fs::rename(&job.output, &done)?;
+        }
+        let file = OpenOptions::new().write(true).open(&done)?;
+        file.sync_all()?;
+        let size = to_sql(file.metadata()?.len())?;
+        let updated = self.db.execute(
+            "UPDATE media SET stage = ?2, file_sha256 = ?3, file_size = ?4, duration_s = ?5, failure = NULL
+             WHERE sha256 = ?1 AND stage = ?6",
+            params![
+                job.sha256.as_str(),
+                job.step.target().as_str(),
+                output.sha256.as_str(),
+                size,
+                output.duration_s,
+                job.step.source().as_str()
+            ],
+        )?;
+        if updated == 1 && done != job.input {
+            remove_if_present(&job.input)?;
+        }
+        Ok(())
+    }
+
+    /// Records why a step failed and drops its output. The input stays, so the media still plays.
+    pub fn fail_media_step(&mut self, job: &MediaJob, reason: &str) -> Result<()> {
+        self.db.execute("UPDATE media SET failure = ?2 WHERE sha256 = ?1", params![job.sha256.as_str(), reason])?;
+        remove_if_present(&job.output)
+    }
+
+    /// Clears every failure so their steps run again. Returns how many.
+    pub fn retry_failed_media(&mut self) -> Result<usize> {
+        Ok(self.db.execute("UPDATE media SET failure = NULL WHERE failure IS NOT NULL", [])?)
     }
 
     fn partial_path(&self, sha256: &Sha256Hex) -> PathBuf {
@@ -183,14 +425,22 @@ fn partial_len(path: &std::path::Path) -> Result<u64> {
     }
 }
 
-fn hash_file(path: &std::path::Path) -> io::Result<String> {
+fn remove_if_present(path: &Path) -> Result<()> {
+    match fs::remove_file(path) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e.into()),
+        _ => Ok(()),
+    }
+}
+
+/// Reads the whole file. Several seconds for a recording, so call it without holding the store.
+pub fn hash_file(path: &Path) -> io::Result<Sha256Hex> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buf = vec![0; 1 << 20];
     loop {
         let n = file.read(&mut buf)?;
         if n == 0 {
-            return Ok(hex(&hasher.finalize()));
+            return Ok(Sha256Hex(hex(&hasher.finalize())));
         }
         hasher.update(&buf[..n]);
     }

@@ -28,8 +28,13 @@ pub fn log_a_b() -> Vec<u8> {
     dow4_log(&[("A", "12/01/2026 10:00:00", "Win"), ("B", "12/02/2026 10:00:00", "Loss")])
 }
 
-pub fn app(token: Option<&str>) -> Result<(Router, TempDir), Box<dyn std::error::Error>> {
+pub fn state(token: Option<&str>) -> Result<(AppState, TempDir), Box<dyn std::error::Error>> {
     let dir = tempfile::tempdir()?;
     let store = Store::open(dir.path())?;
-    Ok((router(AppState::new(store, token.map(str::to_owned))), dir))
+    Ok((AppState::new(store, token.map(str::to_owned)), dir))
+}
+
+pub fn app(token: Option<&str>) -> Result<(Router, TempDir), Box<dyn std::error::Error>> {
+    let (state, dir) = state(token)?;
+    Ok((router(state), dir))
 }

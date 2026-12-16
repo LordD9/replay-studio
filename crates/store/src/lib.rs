@@ -10,7 +10,10 @@ use sha2::{Digest, Sha256};
 use studio::{Coaching, Game, MatchSummary};
 use ts_rs::TS;
 
-pub use media::{InvalidSha256, MediaKind, MediaRequest, MediaStatus, Sha256Hex};
+pub use media::{
+    InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
+    Sha256Hex, StepOutput, hash_file,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -87,6 +90,15 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX coaching_match ON coaching (game, match_id, id);
 ",
+    "
+    ALTER TABLE media ADD COLUMN stage TEXT NOT NULL DEFAULT 'raw' CHECK (stage IN ('raw', 'cut', 'compressed'));
+    ALTER TABLE media ADD COLUMN failure TEXT;
+    ALTER TABLE media ADD COLUMN file_sha256 TEXT;
+    ALTER TABLE media ADD COLUMN file_size INTEGER CHECK (file_size >= 0);
+    ALTER TABLE media ADD COLUMN duration_s REAL;
+    ALTER TABLE media ADD COLUMN match_start_offset_s REAL NOT NULL DEFAULT 0;
+    UPDATE media SET file_sha256 = sha256, file_size = size;
+",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,6 +115,8 @@ pub struct StoredMatch {
     pub detail: serde_json::Value,
     /// Oldest first.
     pub coaching: Vec<StoredCoaching>,
+    /// Fully uploaded recordings, oldest first.
+    pub media: Vec<MediaInfo>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -202,6 +216,7 @@ impl Store {
             summary: serde_json::from_str(&summary)?,
             detail: serde_json::from_str(&detail)?,
             coaching: self.coaching(game, id)?,
+            media: self.match_media(game, id)?,
         }))
     }
 
@@ -309,7 +324,8 @@ mod tests {
             [
                 "8093aeb08f471e8b84a207aa04c20651b34a6293cc307bf30a09bfba93e2e313",
                 "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695",
-                "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5"
+                "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5",
+                "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301"
             ],
             "append a new migration instead of editing a shipped one"
         );

@@ -71,4 +71,5 @@ export const REVIEWED: StoredMatch = {
       diagrams: [{ title: "Opening positions", svg: SVG_WITH_SCRIPT }],
     },
   ],
+  media: [],
 };

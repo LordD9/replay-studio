@@ -1,0 +1,346 @@
+//! Videos are generated with FFmpeg by the tests that need one. Without `ffmpeg` and `ffprobe` on
+//! `PATH` those tests print a note and pass.
+mod common;
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use common::{TOKEN, app, log_a_b, state};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use server::{Ffmpeg, router, spawn_media_worker};
+use sha2::{Digest, Sha256};
+use tempfile::TempDir;
+use tower::ServiceExt;
+
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+const BYTES: &[u8] = b"0123456789abcdefghij";
+
+struct Reply {
+    status: StatusCode,
+    headers: HeaderMap,
+    body: Vec<u8>,
+}
+
+impl Reply {
+    fn header(&self, name: header::HeaderName) -> &str {
+        self.headers.get(name).and_then(|v| v.to_str().ok()).unwrap_or_default()
+    }
+
+    fn json(&self) -> Result<Value> {
+        Ok(serde_json::from_slice(&self.body)?)
+    }
+}
+
+async fn call(app: &Router, method: Method, uri: &str, headers: &[(&str, &str)], body: Vec<u8>) -> Result<Reply> {
+    let mut req = Request::builder().method(method).uri(uri);
+    for (name, value) in headers {
+        req = req.header(*name, *value);
+    }
+    let res = app.clone().oneshot(req.body(Body::from(body))?).await?;
+    let (parts, body) = res.into_parts();
+    Ok(Reply { status: parts.status, headers: parts.headers, body: body.collect().await?.to_bytes().to_vec() })
+}
+
+fn bearer() -> String {
+    format!("Bearer {TOKEN}")
+}
+
+async fn get(app: &Router, uri: &str, headers: &[(&str, &str)]) -> Result<Reply> {
+    call(app, Method::GET, uri, headers, Vec::new()).await
+}
+
+fn sha_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Ingests matches A and B, then uploads `bytes` as the recording of A in two chunks.
+async fn upload(app: &Router, bytes: &[u8]) -> Result<String> {
+    let auth = bearer();
+    let auth = [("authorization", auth.as_str())];
+    assert_eq!(call(app, Method::POST, "/api/v1/logs/dow4", &auth, log_a_b()).await?.status, StatusCode::OK);
+    let sha = sha_hex(bytes);
+    let begin = json!({ "game": "dow4", "match_id": "A", "kind": "recording", "sha256": sha, "size": bytes.len() });
+    let headers = [auth[0], ("content-type", "application/json")];
+    let reply = call(app, Method::POST, "/api/v1/media", &headers, begin.to_string().into_bytes()).await?;
+    assert_eq!(reply.status, StatusCode::OK);
+    let half = bytes.len() / 2;
+    for (offset, chunk) in [(0, &bytes[..half]), (half, &bytes[half..])] {
+        let offset = offset.to_string();
+        let headers = [auth[0], ("upload-offset", offset.as_str())];
+        let reply = call(app, Method::PATCH, &format!("/api/v1/media/{sha}"), &headers, chunk.to_vec()).await?;
+        assert_eq!(reply.status, StatusCode::OK);
+    }
+    Ok(sha)
+}
+
+async fn media_of_a(app: &Router) -> Result<Value> {
+    let auth = bearer();
+    let reply = get(app, "/api/v1/matches/dow4/A", &[("authorization", auth.as_str())]).await?;
+    Ok(reply.json()?["media"].clone())
+}
+
+/// Waits until the only media of A reaches `stage`.
+async fn settled(app: &Router, stage: &str) -> Result<Value> {
+    for _ in 0..1200 {
+        let media = media_of_a(app).await?;
+        if media[0]["state"]["stage"] == stage {
+            assert_eq!(media.as_array().map(Vec::len), Some(1));
+            return Ok(media[0].clone());
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    Err(format!("media of A never reached `{stage}`: {}", media_of_a(app).await?).into())
+}
+
+fn tool_runs(name: &str) -> bool {
+    Command::new(name).arg("-version").output().is_ok_and(|o| o.status.success())
+}
+
+fn ffmpeg_on_path() -> bool {
+    let found = tool_runs("ffmpeg") && tool_runs("ffprobe");
+    if !found {
+        eprintln!("note: ffmpeg or ffprobe is not on PATH, skipping this test");
+    }
+    found
+}
+
+fn run(cmd: &mut Command) -> Result<String> {
+    let out = cmd.output()?;
+    if !out.status.success() {
+        return Err(format!("{cmd:?}: {}", String::from_utf8_lossy(&out.stderr)).into());
+    }
+    Ok(String::from_utf8(out.stdout)?)
+}
+
+/// A `secs` long test pattern with a tone, H.264 and AAC in Matroska, as a recorder might write it.
+fn test_video(dir: &Path, width: u32, height: u32, secs: u32) -> Result<Vec<u8>> {
+    let path = dir.join(format!("{width}x{height}.mkv"));
+    run(Command::new("ffmpeg")
+        .args(["-v", "error", "-y", "-f", "lavfi", "-i"])
+        .arg(format!("testsrc=size={width}x{height}:rate=30:duration={secs}"))
+        .args(["-f", "lavfi", "-i"])
+        .arg(format!("sine=frequency=440:duration={secs}"))
+        .args(["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"])
+        .arg(&path))?;
+    Ok(std::fs::read(&path)?)
+}
+
+/// `(codec, height, duration_s)` of the first video stream.
+fn probe(path: &Path) -> Result<(String, u64, f64)> {
+    let out = run(Command::new("ffprobe")
+        .args(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,height:format=duration"])
+        .args(["-of", "json"])
+        .arg(path))?;
+    let v: Value = serde_json::from_str(&out)?;
+    let stream = &v["streams"][0];
+    Ok((
+        stream["codec_name"].as_str().unwrap_or_default().to_owned(),
+        stream["height"].as_u64().unwrap_or_default(),
+        v["format"]["duration"].as_str().unwrap_or_default().parse()?,
+    ))
+}
+
+/// Every stored media file, leaving out unfinished uploads and step outputs.
+fn media_files(data: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for dir in std::fs::read_dir(data.join("media"))? {
+        let dir = dir?.path();
+        if dir.file_name().is_some_and(|n| n == "partial" || n == "work") {
+            continue;
+        }
+        for file in std::fs::read_dir(dir)? {
+            files.push(file?.path());
+        }
+    }
+    Ok(files)
+}
+
+fn stored_path(data: &Path, sha: &str) -> PathBuf {
+    data.join("media").join(&sha[..2]).join(sha)
+}
+
+#[tokio::test]
+async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), 1920, 1440, 2)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+
+    let id = upload(&app, &raw).await?;
+    let media = settled(&app, "compressed").await?;
+    worker.abort();
+
+    assert_eq!((&media["sha256"], &media["kind"]), (&json!(id), &json!("recording")));
+    assert_eq!((&media["state"], &media["match_start_offset_s"]), (&json!({ "stage": "compressed" }), &json!(0.0)));
+    let duration = media["duration_s"].as_f64().ok_or("no duration")?;
+    assert!((duration - 2.0).abs() <= 1.0, "duration {duration}");
+
+    let files = media_files(data.path())?;
+    assert_eq!(files.len(), 1, "only the compressed file is left: {files:?}");
+    assert!(!stored_path(data.path(), &id).exists());
+    assert_eq!(std::fs::read_dir(data.path().join("media/work"))?.count(), 0);
+    assert_eq!(media["size"], json!(std::fs::metadata(&files[0])?.len()));
+
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!((reply.header(header::CONTENT_TYPE), reply.header(header::ACCEPT_RANGES)), ("video/mp4", "bytes"));
+    let played = videos.path().join("played.mp4");
+    std::fs::write(&played, &reply.body)?;
+    let (codec, height, secs) = probe(&played)?;
+    assert_eq!((codec.as_str(), height), ("h264", 1080));
+    assert!((secs - 2.0).abs() <= 1.0, "duration {secs}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+
+    let id = upload(&app, BYTES).await?;
+    let media = settled(&app, "failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "raw");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.starts_with("input unreadable, ffprobe cannot read a duration: "), "{reason}");
+    assert_eq!(std::fs::read(stored_path(data.path(), &id))?, BYTES);
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!((reply.status, reply.body.as_slice()), (StatusCode::OK, BYTES));
+    Ok(())
+}
+
+/// A stand-in FFmpeg that exits 0 but writes garbage, next to the real ffprobe.
+#[cfg(unix)]
+fn lying_ffmpeg(dir: &Path) -> Result<PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let real_ffprobe = run(Command::new("sh").args(["-c", "command -v ffprobe"]))?;
+    std::os::unix::fs::symlink(real_ffprobe.trim(), dir.join("ffprobe"))?;
+    let ffmpeg = dir.join("ffmpeg");
+    std::fs::write(
+        &ffmpeg,
+        "#!/bin/sh\n[ \"$1\" = -version ] && { echo 'ffmpeg version lying'; exit 0; }\n\
+         for a; do out=$a; done\nprintf 'not a video' > \"$out\"\n",
+    )?;
+    std::fs::set_permissions(&ffmpeg, std::fs::Permissions::from_mode(0o755))?;
+    Ok(ffmpeg)
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let tools = TempDir::new()?;
+    let raw = test_video(tools.path(), 320, 240, 1)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new(lying_ffmpeg(tools.path())?));
+
+    let id = upload(&app, &raw).await?;
+    let media = settled(&app, "failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "raw");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.starts_with("output unreadable, ffprobe cannot read a duration: "), "{reason}");
+    assert_eq!(std::fs::read(stored_path(data.path(), &id))?, raw);
+    assert_eq!(std::fs::read_dir(data.path().join("media/work"))?.count(), 0);
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!(reply.header(header::CONTENT_TYPE), "video/x-matroska");
+    Ok(())
+}
+
+#[tokio::test]
+async fn without_ffmpeg_the_media_stays_raw_and_playable() -> Result {
+    let tools = TempDir::new()?;
+    let missing = tools.path().join("ffmpeg");
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new(&missing));
+
+    let id = upload(&app, BYTES).await?;
+    let media = settled(&app, "failed").await?;
+    worker.abort();
+
+    let reason = format!(
+        "ffmpeg not found at `{}`: set REPLAY_STUDIO_FFMPEG or put ffmpeg on PATH, then restart",
+        missing.display()
+    );
+    assert_eq!(media["state"], json!({ "stage": "failed", "kept": "raw", "reason": reason }));
+    assert_eq!((&media["size"], &media["duration_s"]), (&json!(20), &Value::Null));
+    assert_eq!(std::fs::read(stored_path(data.path(), &id))?, BYTES);
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!((reply.status, reply.body.as_slice()), (StatusCode::OK, BYTES));
+    Ok(())
+}
+
+#[tokio::test]
+async fn content_answers_byte_ranges() -> Result {
+    let (app, _data) = app(Some(TOKEN))?;
+    let id = upload(&app, BYTES).await?;
+    let uri = format!("/api/v1/media/{id}/content");
+    let auth = bearer();
+    let auth = ("authorization", auth.as_str());
+
+    let whole = get(&app, &uri, &[auth]).await?;
+    assert_eq!((whole.status, whole.body.as_slice()), (StatusCode::OK, BYTES));
+    assert_eq!(
+        (whole.header(header::ACCEPT_RANGES), whole.header(header::CONTENT_LENGTH), whole.header(header::CONTENT_TYPE)),
+        ("bytes", "20", "application/octet-stream")
+    );
+
+    let part = get(&app, &uri, &[auth, ("range", "bytes=10-14")]).await?;
+    assert_eq!((part.status, part.body.as_slice()), (StatusCode::PARTIAL_CONTENT, b"abcde".as_slice()));
+    assert_eq!(part.header(header::CONTENT_RANGE), "bytes 10-14/20");
+
+    let tail = get(&app, &uri, &[auth, ("range", "bytes=-3")]).await?;
+    assert_eq!((tail.status, tail.body.as_slice()), (StatusCode::PARTIAL_CONTENT, b"hij".as_slice()));
+
+    let past = get(&app, &uri, &[auth, ("range", "bytes=30-40")]).await?;
+    assert_eq!(past.status, StatusCode::RANGE_NOT_SATISFIABLE);
+
+    let unknown = get(&app, &format!("/api/v1/media/{}/content", "0".repeat(64)), &[auth]).await?;
+    assert_eq!(unknown.status, StatusCode::NOT_FOUND);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_token_in_the_query_is_accepted_only_by_the_content_route() -> Result {
+    let (app, _data) = app(Some(TOKEN))?;
+    let id = upload(&app, BYTES).await?;
+
+    let content = get(&app, &format!("/api/v1/media/{id}/content?token={TOKEN}"), &[]).await?;
+    assert_eq!((content.status, content.body.as_slice()), (StatusCode::OK, BYTES));
+    let mut refused = Vec::new();
+    for uri in [
+        format!("/api/v1/media/{id}/content?token=wrong"),
+        format!("/api/v1/media/{id}/content"),
+        format!("/api/v1/media/{id}?token={TOKEN}"),
+        format!("/api/v1/matches?token={TOKEN}"),
+        format!("/api/v1/matches/dow4/A?token={TOKEN}"),
+    ] {
+        refused.push(get(&app, &uri, &[]).await?.status);
+    }
+    assert_eq!(refused, [StatusCode::UNAUTHORIZED; 5]);
+    Ok(())
+}

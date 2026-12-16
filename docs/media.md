@@ -8,7 +8,7 @@ The agent records the whole match with a fast hardware encoder (NVENC, AMF, Quic
 
 ## After the match
 
-Each media file moves through a state machine. Each step is idempotent and can resume. It writes a new file, checks it (`ffprobe` duration and a full decode), and only then deletes its input. A crash never loses the last good copy.
+Each media file moves through a state machine. Each step is idempotent and can resume. It writes a new file, checks it, and only then deletes its input. A crash never loses the last good copy.
 
 ```
 Raw ──▶ Cut ──▶ Compressed ──▶ Thinned
@@ -20,6 +20,20 @@ Raw ──▶ Cut ──▶ Compressed ──▶ Thinned
 | `Cut` | The spans worth keeping, plus padding, stream-copied (no re-encode, seconds of work) | Once the log is parsed and the spans are known |
 | `Compressed` | The same spans re-encoded with the game's profile | Idle window, e.g. at night |
 | `Thinned` | Only pinned spans. The rest becomes a few thumbnails | After the retention delay |
+
+### What the server does today
+
+Raw, Cut and Compressed are built. Thinned, retention and quotas are not yet (#5).
+
+- A worker in the server runs one step at a time, oldest recording first. It starts on the next step as soon as an upload completes, and resumes pending work when the server starts.
+- Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
+- **Cut** remuxes the whole recording to MP4 (`ffmpeg -c copy`, `+faststart`). Nothing yet ties a video second to a match second reliably, so it keeps the whole file and records `match_start_offset_s = 0`. A trim to the match window needs that sync first.
+- **Compressed** re-encodes with the game's profile (`Game::encode_profile` in `crates/studio`).
+- The check: `ffprobe` reads the output, and its duration is within 1 s of the input's. There is no full decode yet. Only then does the output replace the input.
+- A failed step keeps the previous file, which stays playable, and records the reason. It runs again when the server restarts.
+- FFmpeg comes from `REPLAY_STUDIO_FFMPEG`, else `ffmpeg` on `PATH`. `ffprobe` is taken next to it. Without them every step fails with a clear reason and recordings stay raw. The Docker image ships a static FFmpeg.
+- The server has no game running next to it, so it does not wait for an idle window. The all-in-one mode will need that gate.
+- Each step logs bytes in, bytes out and the time spent.
 
 ## What each game decides
 
@@ -37,6 +51,8 @@ Each game also has an encode profile, since content differs:
 | Codec | AV1 (SVT-AV1), CRF chosen by measurement | AV1 |
 
 The CRF and preset are chosen by measuring size and quality on real recordings, then fixed in the profile. They are not guessed.
+
+Until those measurements exist, DoW4 uses a provisional profile that every browser plays: H.264 (`libx264 -crf 28 -preset veryfast`, `yuv420p`), 1080p at most, source frame rate, AAC 96 kbit/s, `+faststart`.
 
 ## Retention
 

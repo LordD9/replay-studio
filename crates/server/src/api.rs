@@ -1,8 +1,10 @@
+use std::io::Read;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Json;
 use axum::Router;
-use axum::body::Bytes;
+use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
@@ -16,6 +18,9 @@ use serde_json::json;
 use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
 use studio::{Coaching, Game, MatchSummary, UnknownGame};
 use subtle::ConstantTimeEq;
+use tokio::sync::Notify;
+use tower::ServiceExt;
+use tower_http::services::ServeFile;
 
 use crate::mcp::StudioMcp;
 use crate::ui;
@@ -24,6 +29,9 @@ const MAX_LOG_BYTES: usize = 64 * 1024 * 1024;
 const MAX_MEDIA_CHUNK_BYTES: usize = 32 * 1024 * 1024;
 /// Where the next chunk of a media upload starts, as in the tus protocol.
 const UPLOAD_OFFSET: &str = "upload-offset";
+const MEDIA_CONTENT_ROUTE: &str = "/api/v1/media/{sha256}/content";
+const MEDIA_CONTENT_PREFIX: &str = "/api/v1/media/";
+const MEDIA_CONTENT_SUFFIX: &str = "/content";
 
 /// A page size that is always in `MIN..=MAX`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,14 +125,20 @@ impl IntoResponse for ApiError {
 pub struct AppState {
     store: Arc<Mutex<Store>>,
     token: Option<Arc<str>>,
+    media_ready: Arc<Notify>,
 }
 
 impl AppState {
     pub fn new(store: Store, token: Option<String>) -> Self {
-        Self { store: Arc::new(Mutex::new(store)), token: token.map(Arc::from) }
+        Self { store: Arc::new(Mutex::new(store)), token: token.map(Arc::from), media_ready: Arc::default() }
     }
 
-    async fn with_store<T: Send + 'static>(
+    /// Woken when an upload completes, so the media worker picks it up.
+    pub(crate) fn media_ready(&self) -> &Notify {
+        &self.media_ready
+    }
+
+    pub(crate) async fn with_store<T: Send + 'static>(
         &self,
         f: impl FnOnce(&mut Store) -> store::Result<T> + Send + 'static,
     ) -> Result<T, ApiError> {
@@ -185,6 +199,7 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/media/{sha256}",
             get(media_status).patch(append_media).layer(DefaultBodyLimit::max(MAX_MEDIA_CHUNK_BYTES)),
         )
+        .route(MEDIA_CONTENT_ROUTE, get(media_content))
         .route_service("/mcp", mcp)
         .fallback(ui::serve)
         .layer(middleware::from_fn_with_state(state.clone(), require_token))
@@ -196,12 +211,19 @@ async fn require_token(State(state): State<AppState>, request: Request, next: Ne
     let Some(expected) = state.token.as_ref().filter(|_| ui::is_guarded(request.uri().path())) else {
         return next.run(request).await;
     };
-    let presented = request
+    let from_header = request
         .headers()
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
-        .unwrap_or_default();
+        .map(str::to_owned);
+    let from_query = || {
+        is_media_content(request.uri().path())
+            .then(|| Query::<TokenQuery>::try_from_uri(request.uri()).ok())
+            .flatten()
+            .and_then(|Query(q)| q.token)
+    };
+    let presented = from_header.or_else(from_query).unwrap_or_default();
     if bool::from(presented.as_bytes().ct_eq(expected.as_bytes())) {
         next.run(request).await
     } else {
@@ -268,7 +290,59 @@ async fn append_media(
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<u64>().ok())
         .ok_or_else(|| ApiError::BadRequest(format!("missing or invalid `{UPLOAD_OFFSET}` header")))?;
-    Ok(Json(state.append_media(sha256.parse()?, offset, chunk).await?))
+    let status = state.append_media(sha256.parse()?, offset, chunk).await?;
+    if status.complete {
+        state.media_ready.notify_one();
+    }
+    Ok(Json(status))
+}
+
+#[derive(Deserialize)]
+struct TokenQuery {
+    token: Option<String>,
+}
+
+/// The one route that also takes the token as `?token=`, since a `<video src>` cannot send a header.
+fn is_media_content(path: &str) -> bool {
+    path.strip_prefix(MEDIA_CONTENT_PREFIX)
+        .and_then(|rest| rest.strip_suffix(MEDIA_CONTENT_SUFFIX))
+        .is_some_and(|sha| sha.parse::<Sha256Hex>().is_ok())
+}
+
+/// Streams the file a media serves now, with `Range` support.
+async fn media_content(
+    State(state): State<AppState>,
+    Path(sha256): Path<String>,
+    request: Request,
+) -> Result<Response, ApiError> {
+    let sha256: Sha256Hex = sha256.parse()?;
+    let file =
+        state.with_store(move |s| s.media_file(&sha256)).await?.ok_or(ApiError::Store(store::Error::UnknownMedia))?;
+    let content_type = sniff_video(file.clone()).await;
+    let mut response = match ServeFile::new(file).oneshot(request).await {
+        Ok(response) => response.map(Body::new),
+        Err(never) => match never {},
+    };
+    if response.status().is_success() {
+        let headers = response.headers_mut();
+        headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    }
+    Ok(response)
+}
+
+/// Content addresses carry no extension, so the container is read from the first bytes.
+async fn sniff_video(file: PathBuf) -> &'static str {
+    let head = tokio::task::spawn_blocking(move || {
+        let mut head = [0u8; 8];
+        std::fs::File::open(file).and_then(|mut f| f.read_exact(&mut head)).map(|()| head)
+    })
+    .await;
+    match head {
+        Ok(Ok(head)) if head[4..8] == *b"ftyp" => "video/mp4",
+        Ok(Ok(head)) if head[..4] == [0x1a, 0x45, 0xdf, 0xa3] => "video/x-matroska",
+        _ => "application/octet-stream",
+    }
 }
 
 #[cfg(test)]

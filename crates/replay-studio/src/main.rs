@@ -54,6 +54,9 @@ fn serve(data_dir: PathBuf, listen: SocketAddr) -> Result<(), String> {
         Ok(_) | Err(VarError::NotPresent) => None,
         Err(VarError::NotUnicode(_)) => return Err("REPLAY_STUDIO_TOKEN is not valid UTF-8".to_owned()),
     };
+    let ffmpeg = server::Ffmpeg::new(
+        env::var_os("REPLAY_STUDIO_FFMPEG").filter(|path| !path.is_empty()).unwrap_or_else(|| "ffmpeg".into()),
+    );
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().map_err(|e| e.to_string())?;
-    runtime.block_on(server::serve(server::Config { data_dir, listen, token })).map_err(|e| e.to_string())
+    runtime.block_on(server::serve(server::Config { data_dir, listen, token, ffmpeg })).map_err(|e| e.to_string())
 }

@@ -27,9 +27,9 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
 | `replay-studio` | CLI. `parse` and `serve` today, `agent` next. | `parse` and `serve` |
 | `conventions` | Tests that enforce repository rules | Done |
-| `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge per game | Done |
-| `store` | SQLite index, content-addressed raw logs, resumable media, coaching history | Done, media lifecycle to come (#5) |
-| `server` | axum: ingest, read, media upload and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, Docker image | Done |
+| `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge and encode profile per game | Done |
+| `store` | SQLite index, content-addressed raw logs and media, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
+| `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page, coaching. Types come from the Rust types (`ts-rs`). | Match list and match page; video player to come |
 | `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client | Queue done; log watcher, OBS and `agent` command to come |
 

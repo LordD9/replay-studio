@@ -39,7 +39,7 @@ curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" http://localhost:17420/api/
 
 An MCP client connects to `http://localhost:17420/mcp` with the same bearer token. It gets two tools: `list_matches` and `get_match`.
 
-Without `REPLAY_STUDIO_TOKEN` the API and MCP are open. Set it unless the port is only reachable by you. `/healthz` never needs a token.
+Without `REPLAY_STUDIO_TOKEN` the server only starts on a loopback address such as `127.0.0.1`. `/healthz` never needs a token.
 
 Data lives in the `/data` volume. Without Docker: `cargo run -- serve --data-dir ./data`.
 

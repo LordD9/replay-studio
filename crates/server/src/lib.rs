@@ -14,7 +14,7 @@ pub use api::{AppState, router};
 pub struct Config {
     pub data_dir: PathBuf,
     pub listen: SocketAddr,
-    /// Bearer token required on `/api` and `/mcp`. `None` leaves them open.
+    /// Bearer token required on `/api` and `/mcp`. `None` is only accepted on a loopback address.
     pub token: Option<String>,
 }
 
@@ -24,12 +24,17 @@ pub enum Error {
     Io(#[from] io::Error),
     #[error(transparent)]
     Store(#[from] store::Error),
+    #[error("refusing to serve {0} without a token: set REPLAY_STUDIO_TOKEN or listen on a loopback address")]
+    OpenOnNetwork(SocketAddr),
     #[error("store open task failed: {0}")]
     Join(#[from] tokio::task::JoinError),
 }
 
 /// Runs until SIGINT or SIGTERM.
 pub async fn serve(cfg: Config) -> Result<(), Error> {
+    if cfg.token.is_none() && !cfg.listen.ip().is_loopback() {
+        return Err(Error::OpenOnNetwork(cfg.listen));
+    }
     let data_dir = cfg.data_dir;
     let store = tokio::task::spawn_blocking(move || Store::open(&data_dir)).await??;
     let listener = TcpListener::bind(cfg.listen).await?;

@@ -8,6 +8,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use studio::{Coaching, Game, MatchSummary};
+use ts_rs::TS;
 
 pub use media::{InvalidSha256, MediaKind, MediaRequest, MediaStatus, Sha256Hex};
 
@@ -94,15 +95,18 @@ pub struct Ingested {
     pub match_ids: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
 pub struct StoredMatch {
     pub summary: MatchSummary,
+    #[ts(type = "unknown")]
     pub detail: serde_json::Value,
     /// Oldest first.
     pub coaching: Vec<StoredCoaching>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
 pub struct StoredCoaching {
     pub id: i64,
     /// UTC, `YYYY-MM-DD HH:MM:SS`.

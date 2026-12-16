@@ -2,7 +2,9 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Instant;
 
+use serde_json::Value;
 use store::{MediaJob, MediaStep, StepOutput};
+use studio::VideoStream;
 use tokio::process::Command;
 use tokio::task::JoinHandle;
 
@@ -49,26 +51,26 @@ impl Ffmpeg {
         }
     }
 
-    async fn duration_s(&self, file: &Path) -> Result<f64, String> {
+    async fn probe(&self, file: &Path) -> Result<Probe, String> {
         let out = Command::new(&self.ffprobe)
-            .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1"])
+            .args(["-v", "error", "-select_streams", "v:0", "-of", "json", "-show_entries"])
+            .arg("stream=codec_name,width,height,avg_frame_rate,bit_rate:format=duration,bit_rate")
             .arg(file)
             .stdin(Stdio::null())
             .kill_on_drop(true)
             .output()
             .await
             .map_err(|e| format!("cannot run ffprobe at `{}`: {e}", self.ffprobe.display()))?;
-        let text = String::from_utf8_lossy(&out.stdout);
-        match text.trim().parse::<f64>() {
-            Ok(d) if out.status.success() && d.is_finite() => Ok(d),
-            _ => Err(format!("ffprobe cannot read a duration: {}", last_line(&out.stderr))),
+        match out.status.success().then(|| Probe::parse(&out.stdout)).flatten() {
+            Some(probe) => Ok(probe),
+            None => Err(format!("ffprobe cannot read a video: {}", last_line(&out.stderr))),
         }
     }
 
     /// Writes `job.output` from `job.input` and checks it. Leaves the input alone.
     async fn run(&self, job: &MediaJob) -> Result<Done, String> {
         self.version().await?;
-        let input_s = self.duration_s(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?;
+        let input_s = self.probe(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?.duration_s;
         let mut cmd = Command::new(&self.ffmpeg);
         cmd.args(["-nostdin", "-y", "-v", "error", "-i"]).arg(&job.input);
         match job.step {
@@ -85,7 +87,8 @@ impl Ffmpeg {
         if !out.status.success() {
             return Err(format!("ffmpeg failed ({}): {}", out.status, last_line(&out.stderr)));
         }
-        let output_s = self.duration_s(&job.output).await.map_err(|e| format!("output unreadable, {e}"))?;
+        let Probe { duration_s: output_s, video } =
+            self.probe(&job.output).await.map_err(|e| format!("output unreadable, {e}"))?;
         if (output_s - input_s).abs() > MAX_DURATION_DRIFT_S {
             return Err(format!("output lasts {output_s:.2} s but the input {input_s:.2} s"));
         }
@@ -94,7 +97,7 @@ impl Ffmpeg {
             let bytes_in = std::fs::metadata(&input)?.len();
             let bytes_out = std::fs::metadata(&output)?.len();
             Ok::<_, std::io::Error>(Done {
-                output: StepOutput { sha256: store::hash_file(&output)?, duration_s: output_s },
+                output: StepOutput { sha256: store::hash_file(&output)?, duration_s: output_s, video },
                 bytes_in,
                 bytes_out,
             })
@@ -102,6 +105,33 @@ impl Ffmpeg {
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("cannot hash the output: {e}"))
+    }
+}
+
+struct Probe {
+    duration_s: f64,
+    video: VideoStream,
+}
+
+impl Probe {
+    /// From `ffprobe -of json`. Every number but the dimensions comes as a string.
+    fn parse(json: &[u8]) -> Option<Self> {
+        let v: Value = serde_json::from_slice(json).ok()?;
+        let bits = |v: &Value| v.as_str()?.parse::<u64>().ok();
+        let stream = &v["streams"][0];
+        let (num, den) = stream["avg_frame_rate"].as_str()?.split_once('/')?;
+        let fps = num.parse::<f64>().ok()? / den.parse::<f64>().ok()?;
+        let duration_s = v["format"]["duration"].as_str()?.parse::<f64>().ok()?;
+        Some(Self {
+            duration_s: Some(duration_s).filter(|d| d.is_finite())?,
+            video: VideoStream {
+                codec: stream["codec_name"].as_str()?.to_owned(),
+                fps: Some(fps).filter(|f| f.is_finite() && *f > 0.0)?,
+                bitrate_bps: bits(&stream["bit_rate"]).or_else(|| bits(&v["format"]["bit_rate"]))?,
+                width: u32::try_from(stream["width"].as_u64()?).ok()?,
+                height: u32::try_from(stream["height"].as_u64()?).ok()?,
+            },
+        })
     }
 }
 

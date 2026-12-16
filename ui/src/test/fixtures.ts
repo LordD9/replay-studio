@@ -94,5 +94,6 @@ export function recording(sha256: string, state: MediaState): MediaInfo {
     size: 1000,
     duration_s: 1330,
     match_start_offset_s: 0,
+    video: null,
   };
 }

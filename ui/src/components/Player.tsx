@@ -21,6 +21,7 @@ const DEFAULT_ASPECT = 9 / 16;
 function ProcessingState({ media }: { media: MediaInfo }) {
   switch (media.state.stage) {
     case "compressed":
+    case "copied":
       return null;
     case "raw":
       return (

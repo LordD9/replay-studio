@@ -28,6 +28,12 @@ describe("bestMedia", () => {
     expect(bestMedia([failedCut, compressed])?.sha256).toBe("cc");
   });
 
+  it("ranks a copied recording as final, like a compressed one", () => {
+    const copied = recording("ff", { stage: "copied" });
+    expect(bestMedia([copied, cut])?.sha256).toBe("ff");
+    expect(bestMedia([compressed, copied])?.sha256).toBe("ff");
+  });
+
   it("takes the newest of equal recordings", () => {
     expect(bestMedia([cut, recording("ee", { stage: "cut" })])?.sha256).toBe("ee");
   });

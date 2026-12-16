@@ -20,7 +20,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
 - `replay-studio parse <Player.log>` prints the matches as JSON.
 - Web UI in React, built into the binary so the all-in-one app and the Docker server serve the same one: match list, match page with fight timeline and saved reviews. Its API types are generated from the Rust types, and CI fails if they drift (#19).
-- Media pipeline on the server: once a recording is uploaded, it is remuxed to MP4 (Cut), then re-encoded to H.264 at 1080p at most (Compressed). Each step checks its output with ffprobe before it deletes its input. Without FFmpeg the recording stays raw and playable, and the match says why (#5).
+- Media pipeline on the server: once a recording is uploaded, it is remuxed to MP4 (Cut), then re-encoded to AV1 (SVT-AV1, preset 8, CRF 35) at 30 fps and 1080p at most, with Opus audio (Compressed). A recording that is already AV1 at 30 fps and 12 Mbit/s at most is only remuxed, never re-encoded. The match lists the codec, frame rate, bit rate, width and height of each recording. Each step checks its output with ffprobe before it deletes its input. Without FFmpeg the recording stays raw and playable, and the match says why (#5).
 - `GET /api/v1/media/{sha256}/content` streams a recording with HTTP Range support. It also takes the token as `?token=`, so a `<video>` tag can play it (#5).
 - The match answer lists its recordings with their state, size, duration and `match_start_offset_s` (#5).
 - The Docker image ships a static FFmpeg (#5).

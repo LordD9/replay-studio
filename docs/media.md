@@ -29,7 +29,9 @@ Raw, Cut and Compressed are built. Thinned, retention and quotas are not yet (#5
 - Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
 - **Cut** remuxes the whole recording to MP4 (`ffmpeg -c copy`, `+faststart`). Nothing yet ties a video second to a match second reliably, so it keeps the whole file and records `match_start_offset_s = 0`. A trim to the match window needs that sync first.
 - **Compressed** re-encodes with the game's profile (`Game::encode_profile` in `crates/studio`).
+- A recording that already meets the game's recording target (`Game::recording_target`) is not re-encoded. Its Cut is final, and its state is `copied`.
 - The check: `ffprobe` reads the output, and its duration is within 1 s of the input's. There is no full decode yet. Only then does the output replace the input.
+- The same probe stores the codec, frame rate, bit rate, width and height of the file served now. The match answer shows them as `video`.
 - A failed step keeps the previous file, which stays playable, and records the reason. It runs again when the server restarts.
 - FFmpeg comes from `REPLAY_STUDIO_FFMPEG`, else `ffmpeg` on `PATH`. `ffprobe` is taken next to it. Without them every step fails with a clear reason and recordings stay raw. The Docker image ships a static FFmpeg.
 - The server has no game running next to it, so it does not wait for an idle window. The all-in-one mode will need that gate.
@@ -48,11 +50,15 @@ Each game also has an encode profile, since content differs:
 |---|---|---|
 | Frame rate | 30 fps (RTS, slow camera) | 60 fps |
 | Resolution cap | 1080p | 1080p |
-| Codec | AV1 (SVT-AV1), CRF chosen by measurement | AV1 |
+| Codec | AV1 (SVT-AV1) | AV1 |
 
-The CRF and preset are chosen by measuring size and quality on real recordings, then fixed in the profile. They are not guessed.
+DoW4 profile: `libsvtav1 -preset 8 -crf 35 -g 240 -r 30`, 1080p at most, `yuv420p`, Opus 96 kbit/s, MP4 with `+faststart`. One keyframe every 8 s.
 
-Until those measurements exist, DoW4 uses a provisional profile that every browser plays: H.264 (`libx264 -crf 28 -preset veryfast`, `yuv420p`), 1080p at most, source frame rate, AAC 96 kbit/s, `+faststart`.
+DoW4 recording target: AV1, 30 fps at most (31 tolerated for variable frame rate), 12 Mbit/s at most. Record with these settings and the server keeps the recording as it is, with no re-encode.
+
+AV1 plays in Chrome, Edge and Firefox. Safari plays AV1 only on recent Apple hardware with an AV1 decoder (iPhone 15 Pro, M3 Macs and later).
+
+The Docker image's FFmpeg has `libsvtav1` and `libopus`. Without Docker, use an FFmpeg built with both.
 
 ## Retention
 

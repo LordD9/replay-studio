@@ -1,19 +1,24 @@
 import type { Chapter } from "./api/generated/Chapter";
 import type { MediaInfo } from "./api/generated/MediaInfo";
-import type { MediaStage } from "./api/generated/MediaStage";
+import type { MediaState } from "./api/generated/MediaState";
 import type { StoredCoaching } from "./api/generated/StoredCoaching";
 
-const STAGE_RANK: Record<MediaStage, number> = { raw: 0, cut: 1, compressed: 2 };
+/** Final recordings, compressed or copied, rank first. */
+const RANK: Record<Exclude<MediaState["stage"], "failed">, number> = {
+  raw: 0,
+  cut: 1,
+  compressed: 2,
+  copied: 2,
+};
 
-export function servedStage(media: MediaInfo): MediaStage {
-  return media.state.stage === "failed" ? media.state.kept : media.state.stage;
+function rank(media: MediaInfo): number {
+  return RANK[media.state.stage === "failed" ? media.state.kept : media.state.stage];
 }
 
 /** The most processed recording, the newest one on a tie. */
 export function bestMedia(media: readonly MediaInfo[]): MediaInfo | undefined {
   return media.reduce<MediaInfo | undefined>(
-    (best, m) =>
-      best === undefined || STAGE_RANK[servedStage(m)] >= STAGE_RANK[servedStage(best)] ? m : best,
+    (best, m) => (best === undefined || rank(m) >= rank(best) ? m : best),
     undefined,
   );
 }

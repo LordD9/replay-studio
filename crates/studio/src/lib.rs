@@ -1,9 +1,11 @@
 mod coaching;
 mod dow4_knowledge;
 mod dow4_summary;
+mod encode;
 mod knowledge;
 
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
+pub use encode::EncodeProfile;
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 
 use std::fmt;
@@ -39,6 +41,12 @@ impl Game {
     pub fn knowledge(self) -> &'static KnowledgeBase {
         match self {
             Game::Dow4 => &dow4_knowledge::BASE,
+        }
+    }
+
+    pub fn encode_profile(self) -> EncodeProfile {
+        match self {
+            Game::Dow4 => encode::DOW4,
         }
     }
 

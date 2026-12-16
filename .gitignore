@@ -2,3 +2,4 @@
 node_modules/
 *.log
 !crates/*/tests/fixtures/*.log
+/ui/dist/

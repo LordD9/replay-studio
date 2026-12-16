@@ -29,7 +29,9 @@ async fn server(dir: &Path) -> Result<SocketAddr> {
 }
 
 async fn replay_studio(args: Vec<String>) -> Result<Output> {
-    let run = move || Command::new(BIN).args(args).env("REPLAY_STUDIO_TOKEN", "t").output();
+    let run = move || {
+        Command::new(BIN).args(args).env("REPLAY_STUDIO_TOKEN", "t").env("REPLAY_STUDIO_AUTO_UPDATE", "0").output()
+    };
     Ok(tokio::task::spawn_blocking(run).await??)
 }
 
@@ -88,7 +90,7 @@ async fn run_serves_and_ingests_the_watched_log() {
     std::fs::write(&log, "Unity boot\n").unwrap();
     let _app = KillOnDrop(
         Command::new(BIN)
-            .args(["run", "--no-record", "--listen", &format!("127.0.0.1:{port}")])
+            .args(["run", "--no-record", "--no-auto-update", "--listen", &format!("127.0.0.1:{port}")])
             .arg("--data-dir")
             .arg(pc.path().join("data"))
             .arg("--log")
@@ -103,4 +105,20 @@ async fn run_serves_and_ingests_the_watched_log() {
     std::fs::write(&log, format!("Unity boot\n{}", pvp_match("A"))).unwrap();
     assert!(wait_for_ok(&format!("{base}/api/v1/matches/dow4/A")).await);
     assert!(pc.path().join("data/logs").read_dir().unwrap().next().is_some());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn version_comes_from_cargo() {
+    let out = replay_studio(vec!["--version".into()]).await.unwrap();
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "replay-studio 0.3.0\n");
+}
+
+#[test]
+fn update_refuses_a_malformed_release_repository() {
+    let out = Command::new(BIN).arg("update").env("REPLAY_STUDIO_UPDATE_REPO", "not-a-repo").output().unwrap();
+    assert!(!out.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr),
+        "REPLAY_STUDIO_UPDATE_REPO: \"not-a-repo\" is not an owner/repo GitHub repository\n"
+    );
 }

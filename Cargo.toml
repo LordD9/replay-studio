@@ -16,6 +16,7 @@ serde_json = "1"
 clap = { version = "4", features = ["derive"] }
 store = { path = "crates/store" }
 server = { path = "crates/server" }
+updater = { path = "crates/updater" }
 thiserror = "2"
 tracing = "0.1"
 schemars = "1"

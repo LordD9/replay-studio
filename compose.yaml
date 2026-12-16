@@ -1,12 +1,14 @@
 services:
   replay-studio:
-    build: .
+    image: ghcr.io/lordd9/replay-studio:latest
     ports:
       - "17420:17420"
     environment:
       REPLAY_STUDIO_TOKEN: ${REPLAY_STUDIO_TOKEN:?set REPLAY_STUDIO_TOKEN}
     volumes:
       - studio-data:/data
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     restart: unless-stopped
 
 volumes:

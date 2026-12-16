@@ -42,7 +42,12 @@ Recordings are optimised after the match, never during it. See [docs/media.md](d
 
 ## Recording
 
-Through OBS WebSocket, not the NVIDIA overlay. It works on every GPU and OS, and OBS sits idle until a match starts. Video is never re-encoded on upload: only the fight clips leave the gaming PC.
+The agent drives a recorder backend, one per tool:
+
+- **NVIDIA App** (default). NVIDIA App 11.0.9.5xx and later runs a local MCP server (`http://127.0.0.1:13508/mcp`, port listed in `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json`). The agent calls `nvapp_overlay_capture` with `toggle_recording` to start and stop, then picks the file from the gallery folder. Windows and NVIDIA GPUs only, nothing to install beyond what players already have.
+- **OBS WebSocket** (later). For AMD, Intel, Linux and macOS.
+
+The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Steam launch config, app 2272360).
 
 ## Knowledge base
 

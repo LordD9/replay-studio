@@ -266,30 +266,50 @@ async fn a_match_against_the_ai_is_not_recorded() -> Result<()> {
     Ok(())
 }
 
+const IDLE: Activity = Activity {
+    game_running: false,
+    match_live: false,
+    logs_unsent: 0,
+    recording: false,
+    recordings_queued: 0,
+    failing: false,
+};
+
 #[test]
 fn only_an_idle_agent_may_be_replaced() {
-    let idle = Activity { game_running: false, match_live: false, logs_unsent: 0 };
-    assert!(idle.idle());
-    assert!(!Activity { game_running: true, ..idle }.idle());
-    assert!(!Activity { match_live: true, ..idle }.idle());
-    assert!(!Activity { logs_unsent: 1, ..idle }.idle());
+    assert!(IDLE.idle());
+    assert!(!Activity { game_running: true, ..IDLE }.idle());
+    assert!(!Activity { match_live: true, ..IDLE }.idle());
+    assert!(!Activity { logs_unsent: 1, ..IDLE }.idle());
+    assert!(Activity { recordings_queued: 2, failing: true, ..IDLE }.idle());
 }
 
 #[tokio::test]
 async fn the_agent_is_busy_from_the_game_start_until_its_log_is_uploaded() -> Result<()> {
     let mut s = Setup::new(false).await?;
     s.agent.tick().await;
-    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: false, logs_unsent: 0 });
+    assert_eq!(s.agent.activity(), Activity { game_running: true, ..IDLE });
 
     s.append(&started("A", false))?;
     s.agent.tick().await;
-    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, logs_unsent: 0 });
+    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, recording: true, ..IDLE });
 
     s.append(&result("A", "Win"))?;
+    s.agent.tick().await;
+    assert_eq!(s.agent.activity(), Activity { game_running: true, recordings_queued: 1, ..IDLE });
+
     s.game.set(false);
     s.agent.tick().await;
-    assert_eq!(s.agent.activity(), Activity { game_running: false, match_live: false, logs_unsent: 0 });
-    assert!(s.agent.activity().idle());
+    assert_eq!(s.agent.activity(), IDLE);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_recorder_that_does_not_start_shows_as_failing() -> Result<()> {
+    let mut s = Setup::new(true).await?;
+    s.append(&started("A", false))?;
+    s.agent.tick().await;
+    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, failing: true, ..IDLE });
     Ok(())
 }
 
@@ -307,6 +327,6 @@ async fn a_log_the_server_has_not_received_keeps_the_agent_busy() -> Result<()> 
         FakeGame(Arc::new(AtomicBool::new(false))),
     );
     agent.tick().await;
-    assert_eq!(agent.activity(), Activity { game_running: false, match_live: false, logs_unsent: 1 });
+    assert_eq!(agent.activity(), Activity { logs_unsent: 1, failing: true, ..IDLE });
     Ok(())
 }

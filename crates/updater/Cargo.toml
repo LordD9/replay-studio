@@ -8,6 +8,8 @@ publish.workspace = true
 [dependencies]
 semver = "1"
 thiserror.workspace = true
+tokio = { workspace = true, features = ["time"] }
+tracing.workspace = true
 self_update = { version = "1.4", default-features = false, features = [
     "github",
     "reqwest",

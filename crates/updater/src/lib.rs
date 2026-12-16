@@ -9,11 +9,10 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use self_update::backends::github;
+use tokio::time::Instant;
 
 pub use self_update::VerifyingKey;
 
-/// Name of the binary inside every release archive, without `.exe`.
-const BIN: &str = "replay-studio";
 /// Per HTTP request, the archive download included.
 const TIMEOUT: Duration = Duration::from_secs(300);
 
@@ -64,6 +63,33 @@ impl fmt::Display for Repo {
     }
 }
 
+/// A program shipped in the releases. Each has its own archive per target, named
+/// `<bin>-<version>-<target>.<zip or tar.gz>`, holding one binary named `<bin>`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Program {
+    Cli,
+    Desktop,
+}
+
+impl Program {
+    /// Name of the binary inside the archive, without `.exe`.
+    pub fn bin(self) -> &'static str {
+        match self {
+            Self::Cli => "replay-studio",
+            Self::Desktop => "replay-studio-desktop",
+        }
+    }
+
+    /// Whether a release asset is this program's archive for `target`.
+    pub fn is_archive_for(self, asset: &str, target: &str) -> bool {
+        let Some(rest) = asset.strip_prefix(self.bin()).and_then(|rest| rest.strip_prefix('-')) else {
+            return false;
+        };
+        rest.starts_with(|c: char| c.is_ascii_digit())
+            && [".zip", ".tar.gz"].iter().any(|ext| rest.ends_with(&format!("-{target}{ext}")))
+    }
+}
+
 /// A release compared to the running version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
@@ -101,13 +127,14 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 pub struct Updater {
     repo: Repo,
+    program: Program,
     current: String,
     key: VerifyingKey,
 }
 
 impl Updater {
-    pub fn new(repo: Repo, current: &str, key: VerifyingKey) -> Self {
-        Self { repo, current: current.to_owned(), key }
+    pub fn new(repo: Repo, program: Program, current: &str, key: VerifyingKey) -> Self {
+        Self { repo, program, current: current.to_owned(), key }
     }
 
     pub fn repo(&self) -> &Repo {
@@ -116,10 +143,13 @@ impl Updater {
 
     /// Blocking. Installs the newest release of this platform if it is newer and correctly signed.
     pub fn check_and_install(&self) -> Result<Outcome, Error> {
+        let program = self.program;
+        let target = self_update::get_target();
         let update = github::Update::configure()
             .repo_owner(&self.repo.owner)
             .repo_name(&self.repo.name)
-            .bin_name(BIN)
+            .bin_name(program.bin())
+            .asset_matcher(move |assets| assets.iter().find(|a| program.is_archive_for(a.name(), target)).cloned())
             .current_version(&self.current)
             .verifying_keys([self.key])
             .unattended()
@@ -135,6 +165,50 @@ impl Updater {
             Some(release) => Ok(Outcome::Installed { version: release.version().to_owned() }),
             None => Ok(Outcome::Kept { latest, verdict: Verdict::Same }),
         }
+    }
+}
+
+/// Checks for a release at start-up, then every [`AutoUpdate::EVERY`].
+#[derive(Debug)]
+pub struct AutoUpdate {
+    updater: Updater,
+    next: Instant,
+    /// The last check failed and was logged. Later failures stay quiet.
+    failing: bool,
+}
+
+impl AutoUpdate {
+    pub const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+
+    pub fn new(updater: Updater) -> Self {
+        Self { updater, next: Instant::now(), failing: false }
+    }
+
+    pub fn due(&self) -> bool {
+        Instant::now() >= self.next
+    }
+
+    /// `true` once a newer binary is installed. Runs the blocking check on the tokio blocking pool.
+    pub async fn check_and_install(&mut self) -> bool {
+        self.next = Instant::now() + Self::EVERY;
+        let updater = self.updater.clone();
+        let outcome = match tokio::task::spawn_blocking(move || updater.check_and_install()).await {
+            Ok(outcome) => outcome.map_err(|e| e.to_string()),
+            Err(e) => Err(e.to_string()),
+        };
+        match &outcome {
+            Ok(Outcome::Installed { version }) => {
+                tracing::info!(version, "update installed, restarting");
+                return true;
+            }
+            Ok(Outcome::Kept { latest, .. }) => tracing::info!(latest, "no newer release"),
+            Err(e) if !self.failing => {
+                tracing::warn!(repo = %self.updater.repo(), "no update reachable, checking again quietly every 6 hours: {e}");
+            }
+            Err(_) => {}
+        }
+        self.failing = outcome.is_err();
+        false
     }
 }
 

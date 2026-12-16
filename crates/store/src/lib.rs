@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use studio::{Game, MatchSummary};
+use studio::{Coaching, Game, MatchSummary};
 
 pub use media::{InvalidSha256, MediaKind, MediaRequest, MediaStatus, Sha256Hex};
 
@@ -35,6 +35,10 @@ pub enum Error {
     MediaOverflow { size: u64 },
     #[error("uploaded bytes do not match the announced SHA-256, upload restarts at 0")]
     ChecksumMismatch,
+    #[error("no {game} match `{id}`")]
+    UnknownMatch { game: Game, id: String },
+    #[error(transparent)]
+    InvalidCoaching(#[from] studio::InvalidCoaching),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -72,6 +76,16 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX media_match ON media (game, match_id);
 ",
+    "
+    CREATE TABLE coaching (
+        id INTEGER PRIMARY KEY,
+        game TEXT NOT NULL,
+        match_id TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX coaching_match ON coaching (game, match_id, id);
+",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -84,6 +98,17 @@ pub struct Ingested {
 pub struct StoredMatch {
     pub summary: MatchSummary,
     pub detail: serde_json::Value,
+    /// Oldest first.
+    pub coaching: Vec<StoredCoaching>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct StoredCoaching {
+    pub id: i64,
+    /// UTC, `YYYY-MM-DD HH:MM:SS`.
+    pub created_at: String,
+    #[serde(flatten)]
+    pub coaching: Coaching,
 }
 
 #[derive(Debug)]
@@ -168,10 +193,44 @@ impl Store {
                 Ok((r.get(0)?, r.get(1)?))
             })
             .optional()?;
-        row.map(|(summary, detail)| {
-            Ok(StoredMatch { summary: serde_json::from_str(&summary)?, detail: serde_json::from_str(&detail)? })
+        let Some((summary, detail)) = row else { return Ok(None) };
+        Ok(Some(StoredMatch {
+            summary: serde_json::from_str(&summary)?,
+            detail: serde_json::from_str(&detail)?,
+            coaching: self.coaching(game, id)?,
+        }))
+    }
+
+    /// Keeps every review, so the history of advice on a match stays readable.
+    pub fn save_coaching(&mut self, game: Game, id: &str, coaching: &Coaching) -> Result<i64> {
+        let summary: Option<String> = self
+            .db
+            .query_row("SELECT summary FROM matches WHERE game = ?1 AND id = ?2", [game.as_str(), id], |r| r.get(0))
+            .optional()?;
+        let summary: MatchSummary = match summary {
+            Some(json) => serde_json::from_str(&json)?,
+            None => return Err(Error::UnknownMatch { game, id: id.to_owned() }),
+        };
+        coaching.validate(summary.duration_s)?;
+        self.db.execute(
+            "INSERT INTO coaching (game, match_id, body) VALUES (?1, ?2, ?3)",
+            params![game.as_str(), id, serde_json::to_string(coaching)?],
+        )?;
+        Ok(self.db.last_insert_rowid())
+    }
+
+    fn coaching(&self, game: Game, id: &str) -> Result<Vec<StoredCoaching>> {
+        let mut stmt = self
+            .db
+            .prepare("SELECT id, created_at, body FROM coaching WHERE game = ?1 AND match_id = ?2 ORDER BY id")?;
+        let rows = stmt.query_map([game.as_str(), id], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
+        })?;
+        rows.map(|row| {
+            let (id, created_at, body) = row?;
+            Ok(StoredCoaching { id, created_at, coaching: serde_json::from_str(&body)? })
         })
-        .transpose()
+        .collect()
     }
 
     fn source_path(&self, sha256: &str) -> PathBuf {
@@ -245,7 +304,8 @@ mod tests {
             hashes,
             [
                 "8093aeb08f471e8b84a207aa04c20651b34a6293cc307bf30a09bfba93e2e313",
-                "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695"
+                "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695",
+                "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5"
             ],
             "append a new migration instead of editing a shipped one"
         );

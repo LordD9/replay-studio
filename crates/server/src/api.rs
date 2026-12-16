@@ -14,7 +14,7 @@ use rmcp::transport::streamable_http_server::{
 use serde::Deserialize;
 use serde_json::json;
 use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
-use studio::{Game, MatchSummary, UnknownGame};
+use studio::{Coaching, Game, MatchSummary, UnknownGame};
 use subtle::ConstantTimeEq;
 
 use crate::mcp::StudioMcp;
@@ -61,14 +61,15 @@ impl ApiError {
         }
     }
 
-    fn status(&self) -> StatusCode {
+    pub(crate) fn status(&self) -> StatusCode {
         match self {
             ApiError::UnknownGame(_) | ApiError::BadRequest(_) => StatusCode::BAD_REQUEST,
             ApiError::NotFound { .. } => StatusCode::NOT_FOUND,
             ApiError::Unauthorized => StatusCode::UNAUTHORIZED,
             ApiError::Store(e) => match e {
                 store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
-                store::Error::UnknownMedia => StatusCode::NOT_FOUND,
+                store::Error::UnknownMedia | store::Error::UnknownMatch { .. } => StatusCode::NOT_FOUND,
+                store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::MediaSizeConflict { .. } | store::Error::OffsetMismatch { .. } => StatusCode::CONFLICT,
                 store::Error::MediaOverflow { .. } => StatusCode::PAYLOAD_TOO_LARGE,
                 store::Error::ChecksumMismatch => StatusCode::UNPROCESSABLE_ENTITY,
@@ -146,6 +147,10 @@ impl AppState {
         self.with_store(move |s| s.get_match(game, &key)).await?.ok_or(ApiError::NotFound { game, id })
     }
 
+    pub(crate) async fn save_coaching(&self, game: Game, id: String, coaching: Coaching) -> Result<i64, ApiError> {
+        self.with_store(move |s| s.save_coaching(game, &id, &coaching)).await
+    }
+
     async fn begin_media(&self, req: MediaRequest) -> Result<MediaStatus, ApiError> {
         self.with_store(move |s| s.begin_media(&req)).await
     }
@@ -173,6 +178,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/logs/{game}", post(ingest).layer(DefaultBodyLimit::max(MAX_LOG_BYTES)))
         .route("/api/v1/matches", get(list))
         .route("/api/v1/matches/{game}/{id}", get(get_match))
+        .route("/api/v1/matches/{game}/{id}/coaching", post(save_coaching))
         .route("/api/v1/media", post(begin_media))
         .route(
             "/api/v1/media/{sha256}",
@@ -225,6 +231,14 @@ async fn get_match(
     Path((game, id)): Path<(String, String)>,
 ) -> Result<Json<StoredMatch>, ApiError> {
     Ok(Json(state.get(game.parse()?, id).await?))
+}
+
+async fn save_coaching(
+    State(state): State<AppState>,
+    Path((game, id)): Path<(String, String)>,
+    Json(coaching): Json<Coaching>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    Ok(Json(json!({ "id": state.save_coaching(game.parse()?, id, coaching).await? })))
 }
 
 async fn begin_media(

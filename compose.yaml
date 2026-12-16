@@ -1,0 +1,13 @@
+services:
+  replay-studio:
+    build: .
+    ports:
+      - "17420:17420"
+    environment:
+      REPLAY_STUDIO_TOKEN: ${REPLAY_STUDIO_TOKEN:-}
+    volumes:
+      - studio-data:/data
+    restart: unless-stopped
+
+volumes:
+  studio-data:

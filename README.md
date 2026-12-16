@@ -14,6 +14,35 @@ cargo run -- parse path/to/Player.log
 
 Prints every multiplayer match of the log as JSON: players, factions, result, resource curve, events, auto-detected fights, KPIs.
 
+## Run the server
+
+The server stores logs, parses them and serves the matches over HTTP and MCP.
+
+```sh
+export REPLAY_STUDIO_TOKEN=change-me
+docker compose up -d
+```
+
+Send a log:
+
+```sh
+curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \
+  http://localhost:17420/api/v1/logs/dow4
+```
+
+Read the matches, newest first:
+
+```sh
+curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
+curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" http://localhost:17420/api/v1/matches/dow4/<id>
+```
+
+An MCP client connects to `http://localhost:17420/mcp` with the same bearer token. It gets two tools: `list_matches` and `get_match`.
+
+Without `REPLAY_STUDIO_TOKEN` the API and MCP are open. Set it unless the port is only reachable by you. `/healthz` never needs a token.
+
+Data lives in the `/data` volume. Without Docker: `cargo run -- serve --data-dir ./data`.
+
 ## Where is Player.log
 
 - Windows: `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`

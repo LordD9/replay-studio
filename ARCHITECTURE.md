@@ -25,11 +25,11 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | Crate | Role | State |
 |---|---|---|
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
-| `replay-studio` | CLI. `parse` today, `agent` and `serve` next. | `parse` only |
+| `replay-studio` | CLI. `parse` and `serve` today, `agent` next. | `parse` and `serve` |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry and the game-agnostic `MatchSummary` shared by UI, store and MCP | Done |
 | `store` | SQLite index + content-addressed raw logs. Reparses everything after a parser fix | Matches done, coaching and media to come |
-| `server` (to come) | axum: ingest, UI, MCP (`rmcp`, streamable HTTP) | — |
+| `server` | axum: ingest and read API, MCP (`rmcp`, streamable HTTP), bearer token, Docker image | Ingest, read API and MCP done, UI to come |
 | `agent` (to come) | `notify` watcher, OBS WebSocket (`obws`), ffmpeg clips, upload | — |
 
 The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.

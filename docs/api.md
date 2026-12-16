@@ -37,10 +37,11 @@ Each entry of `media` on a match (TypeScript: `ui/src/api/generated/MediaInfo.ts
 |---|---|
 | `sha256` | Name of the recording, the hash of the uploaded file |
 | `kind` | `recording` |
-| `state` | `{"stage": "raw"}`, `{"stage": "cut"}`, `{"stage": "compressed"}`, or `{"stage": "failed", "kept": <stage>, "reason": "..."}` |
+| `state` | `{"stage": "raw"}`, `{"stage": "cut"}`, `{"stage": "compressed"}`, `{"stage": "copied"}`, or `{"stage": "failed", "kept": <stage>, "reason": "..."}`. `compressed` and `copied` are final. `copied` serves the cut file, because the recording already met the game's target |
 | `size` | Bytes of the file served now |
 | `duration_s` | Of the file served now. `null` until FFmpeg has probed it |
 | `match_start_offset_s` | Video second at which match second 0 happens. Match second `t` is video second `t + match_start_offset_s` |
+| `video` | `{"codec", "fps", "bitrate_bps", "width", "height"}` of the file served now, as ffprobe reads it. `null` until a processing step has probed it |
 
 Every state is playable. `failed` serves the `kept` file and says why the next step failed, for example when FFmpeg is missing. Failed steps run again when the server restarts.
 

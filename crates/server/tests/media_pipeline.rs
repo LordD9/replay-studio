@@ -118,15 +118,19 @@ fn run(cmd: &mut Command) -> Result<String> {
     Ok(String::from_utf8(out.stdout)?)
 }
 
-/// A `secs` long test pattern with a tone, H.264 and AAC in Matroska, as a recorder might write it.
-fn test_video(dir: &Path, width: u32, height: u32, secs: u32) -> Result<Vec<u8>> {
-    let path = dir.join(format!("{width}x{height}.mkv"));
+const H264: &[&str] = &["-c:v", "libx264", "-preset", "ultrafast"];
+const AV1: &[&str] = &["-c:v", "libsvtav1", "-preset", "12", "-crf", "50"];
+
+/// A `secs` long test pattern with a tone, AAC in Matroska, as a recorder might write it.
+fn test_video(dir: &Path, video: &[&str], width: u32, height: u32, fps: u32, secs: u32) -> Result<Vec<u8>> {
+    let path = dir.join(format!("{}-{width}x{height}-{fps}.mkv", video[1]));
     run(Command::new("ffmpeg")
         .args(["-v", "error", "-y", "-f", "lavfi", "-i"])
-        .arg(format!("testsrc=size={width}x{height}:rate=30:duration={secs}"))
+        .arg(format!("testsrc=size={width}x{height}:rate={fps}:duration={secs}"))
         .args(["-f", "lavfi", "-i"])
         .arg(format!("sine=frequency=440:duration={secs}"))
-        .args(["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"])
+        .args(video)
+        .args(["-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"])
         .arg(&path))?;
     Ok(std::fs::read(&path)?)
 }
@@ -171,7 +175,7 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
         return Ok(());
     }
     let videos = TempDir::new()?;
-    let raw = test_video(videos.path(), 1920, 1440, 2)?;
+    let raw = test_video(videos.path(), H264, 1920, 1440, 60, 2)?;
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
     let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
@@ -184,6 +188,12 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
     assert_eq!((&media["state"], &media["match_start_offset_s"]), (&json!({ "stage": "compressed" }), &json!(0.0)));
     let duration = media["duration_s"].as_f64().ok_or("no duration")?;
     assert!((duration - 2.0).abs() <= 1.0, "duration {duration}");
+    let video = &media["video"];
+    assert_eq!(
+        (&video["codec"], &video["fps"], &video["width"], &video["height"]),
+        (&json!("av1"), &json!(30.0), &json!(1440), &json!(1080))
+    );
+    assert!(video["bitrate_bps"].as_u64().is_some_and(|b| b > 0), "{video}");
 
     let files = media_files(data.path())?;
     assert_eq!(files.len(), 1, "only the compressed file is left: {files:?}");
@@ -198,8 +208,36 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
     let played = videos.path().join("played.mp4");
     std::fs::write(&played, &reply.body)?;
     let (codec, height, secs) = probe(&played)?;
-    assert_eq!((codec.as_str(), height), ("h264", 1080));
+    assert_eq!((codec.as_str(), height), ("av1", 1080));
     assert!((secs - 2.0).abs() <= 1.0, "duration {secs}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_upload_that_meets_the_target_is_only_cut() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), AV1, 640, 360, 30, 2)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+
+    let id = upload(&app, &raw).await?;
+    let media = settled(&app, "copied").await?;
+    worker.abort();
+
+    let video = &media["video"];
+    assert_eq!(
+        (&video["codec"], &video["fps"], &video["width"], &video["height"]),
+        (&json!("av1"), &json!(30.0), &json!(640), &json!(360))
+    );
+    let files = media_files(data.path())?;
+    assert_eq!(files.len(), 1, "only the cut file is left: {files:?}");
+    assert!(!stored_path(data.path(), &id).exists());
+    let (codec, height, _) = probe(&files[0])?;
+    assert_eq!((codec.as_str(), height), ("av1", 360));
     Ok(())
 }
 
@@ -218,7 +256,7 @@ async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
 
     assert_eq!(media["state"]["kept"], "raw");
     let reason = media["state"]["reason"].as_str().unwrap_or_default();
-    assert!(reason.starts_with("input unreadable, ffprobe cannot read a duration: "), "{reason}");
+    assert!(reason.starts_with("input unreadable, ffprobe cannot read a video: "), "{reason}");
     assert_eq!(std::fs::read(stored_path(data.path(), &id))?, BYTES);
     let auth = bearer();
     let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
@@ -249,7 +287,7 @@ async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
         return Ok(());
     }
     let tools = TempDir::new()?;
-    let raw = test_video(tools.path(), 320, 240, 1)?;
+    let raw = test_video(tools.path(), H264, 320, 240, 30, 1)?;
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
     let worker = spawn_media_worker(state, Ffmpeg::new(lying_ffmpeg(tools.path())?));
@@ -260,7 +298,7 @@ async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
 
     assert_eq!(media["state"]["kept"], "raw");
     let reason = media["state"]["reason"].as_str().unwrap_or_default();
-    assert!(reason.starts_with("output unreadable, ffprobe cannot read a duration: "), "{reason}");
+    assert!(reason.starts_with("output unreadable, ffprobe cannot read a video: "), "{reason}");
     assert_eq!(std::fs::read(stored_path(data.path(), &id))?, raw);
     assert_eq!(std::fs::read_dir(data.path().join("media/work"))?.count(), 0);
     let auth = bearer();

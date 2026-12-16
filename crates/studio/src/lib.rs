@@ -5,7 +5,7 @@ mod encode;
 mod knowledge;
 
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
-pub use encode::EncodeProfile;
+pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 
 use std::fmt;
@@ -47,6 +47,13 @@ impl Game {
     pub fn encode_profile(self) -> EncodeProfile {
         match self {
             Game::Dow4 => encode::DOW4,
+        }
+    }
+
+    /// A recording that already meets it is only stream-copied, never re-encoded.
+    pub fn recording_target(self) -> RecordingTarget {
+        match self {
+            Game::Dow4 => encode::DOW4_TARGET,
         }
     }
 

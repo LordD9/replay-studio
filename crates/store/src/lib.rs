@@ -99,6 +99,13 @@ const MIGRATIONS: &[&str] = &[
     ALTER TABLE media ADD COLUMN match_start_offset_s REAL NOT NULL DEFAULT 0;
     UPDATE media SET file_sha256 = sha256, file_size = size;
 ",
+    "
+    ALTER TABLE media ADD COLUMN video_codec TEXT;
+    ALTER TABLE media ADD COLUMN video_fps REAL;
+    ALTER TABLE media ADD COLUMN video_bitrate_bps INTEGER CHECK (video_bitrate_bps >= 0);
+    ALTER TABLE media ADD COLUMN video_width INTEGER CHECK (video_width >= 0);
+    ALTER TABLE media ADD COLUMN video_height INTEGER CHECK (video_height >= 0);
+",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -325,7 +332,8 @@ mod tests {
                 "8093aeb08f471e8b84a207aa04c20651b34a6293cc307bf30a09bfba93e2e313",
                 "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695",
                 "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5",
-                "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301"
+                "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301",
+                "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de"
             ],
             "append a new migration instead of editing a shipped one"
         );

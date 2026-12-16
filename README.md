@@ -79,7 +79,7 @@ Without a token the server only starts on `127.0.0.1`. Data lives in the `/data`
 
 ## Run without Docker
 
-Recordings are compressed with FFmpeg after upload. The Docker image ships it. Without Docker, put `ffmpeg` and `ffprobe` on `PATH` or point `REPLAY_STUDIO_FFMPEG` at `ffmpeg` (`ffprobe` must sit next to it). Without FFmpeg, recordings stay as uploaded.
+Recordings are compressed with FFmpeg after upload. The Docker image ships it. Without Docker, put an `ffmpeg` built with `libsvtav1` and `libopus`, and `ffprobe`, on `PATH` or point `REPLAY_STUDIO_FFMPEG` at `ffmpeg` (`ffprobe` must sit next to it). Without FFmpeg, recordings stay as uploaded.
 
 ```sh
 cargo run -- serve --data-dir ./data          # server on 127.0.0.1:17420

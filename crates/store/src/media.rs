@@ -7,7 +7,7 @@ use std::str::FromStr;
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::Game;
+use studio::{Game, VideoStream};
 use ts_rs::TS;
 
 use crate::{Error, Result, Store, hex};
@@ -108,9 +108,11 @@ impl MediaStage {
         Self::ALL.into_iter().find(|k| k.as_str() == s).ok_or(Error::Corrupt("unknown media stage"))
     }
 
-    fn next_step(self) -> Option<MediaStep> {
+    /// A cut whose video already meets the game's recording target is final.
+    fn next_step(self, game: Game, video: Option<&VideoStream>) -> Option<MediaStep> {
         match self {
             MediaStage::Raw => Some(MediaStep::Cut),
+            MediaStage::Cut if video.is_some_and(|v| game.recording_target().is_met_by(v)) => None,
             MediaStage::Cut => Some(MediaStep::Compress),
             MediaStage::Compressed => None,
         }
@@ -122,8 +124,12 @@ impl MediaStage {
 #[ts(export)]
 pub enum MediaState {
     Raw,
+    /// The `Compress` step comes next.
     Cut,
+    /// Final, re-encoded with the game's profile.
     Compressed,
+    /// Final, the `Cut` file: the recording already met the game's target, so it is not re-encoded.
+    Copied,
     /// The step after `kept` failed. The `kept` file is still served, and the step runs again at the next start.
     Failed {
         kept: MediaStage,
@@ -132,12 +138,13 @@ pub enum MediaState {
 }
 
 impl MediaState {
-    fn new(stage: MediaStage, failure: Option<String>) -> Self {
-        match (stage, failure) {
-            (kept, Some(reason)) => MediaState::Failed { kept, reason },
-            (MediaStage::Raw, None) => MediaState::Raw,
-            (MediaStage::Cut, None) => MediaState::Cut,
-            (MediaStage::Compressed, None) => MediaState::Compressed,
+    fn new(stage: MediaStage, next: Option<MediaStep>, failure: Option<String>) -> Self {
+        match (stage, next, failure) {
+            (kept, _, Some(reason)) => MediaState::Failed { kept, reason },
+            (MediaStage::Raw, _, None) => MediaState::Raw,
+            (MediaStage::Cut, Some(_), None) => MediaState::Cut,
+            (MediaStage::Cut, None, None) => MediaState::Copied,
+            (MediaStage::Compressed, _, None) => MediaState::Compressed,
         }
     }
 }
@@ -157,6 +164,8 @@ pub struct MediaInfo {
     pub duration_s: Option<f64>,
     /// Video second at which match second 0 happens.
     pub match_start_offset_s: f64,
+    /// Of the file served now. `None` until a processing step has probed it.
+    pub video: Option<VideoStream>,
 }
 
 /// One processing step, from the file a media serves to the next stage.
@@ -198,6 +207,7 @@ pub struct MediaJob {
 pub struct StepOutput {
     pub sha256: Sha256Hex,
     pub duration_s: f64,
+    pub video: VideoStream,
 }
 
 /// Announces a file before its bytes, so the upload can resume after any interruption.
@@ -294,10 +304,10 @@ impl Store {
 
     /// Fully uploaded media of a match, oldest first.
     pub fn match_media(&self, game: Game, id: &str) -> Result<Vec<MediaInfo>> {
-        let mut stmt = self.db.prepare(
-            "SELECT sha256, kind, stage, failure, file_size, duration_s, match_start_offset_s FROM media
-             WHERE game = ?1 AND match_id = ?2 AND complete = 1 ORDER BY created_at, rowid",
-        )?;
+        let mut stmt = self.db.prepare(&format!(
+            "SELECT sha256, kind, stage, failure, file_size, duration_s, match_start_offset_s, {VIDEO_COLUMNS}
+             FROM media WHERE game = ?1 AND match_id = ?2 AND complete = 1 ORDER BY created_at, rowid",
+        ))?;
         let rows = stmt.query_map([game.as_str(), id], |r| {
             Ok((
                 r.get::<_, String>(0)?,
@@ -307,17 +317,21 @@ impl Store {
                 r.get::<_, i64>(4)?,
                 r.get::<_, Option<f64>>(5)?,
                 r.get::<_, f64>(6)?,
+                video_columns(r, 7)?,
             ))
         })?;
         rows.map(|row| {
-            let (sha256, kind, stage, failure, size, duration_s, match_start_offset_s) = row?;
+            let (sha256, kind, stage, failure, size, duration_s, match_start_offset_s, video) = row?;
+            let stage = MediaStage::from_sql(&stage)?;
+            let video = video_from_sql(video)?;
             Ok(MediaInfo {
                 sha256: sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?,
                 kind: MediaKind::from_sql(&kind)?,
-                state: MediaState::new(MediaStage::from_sql(&stage)?, failure),
+                state: MediaState::new(stage, stage.next_step(game, video.as_ref()), failure),
                 size: from_sql(size)?,
                 duration_s,
                 match_start_offset_s,
+                video,
             })
         })
         .collect()
@@ -336,29 +350,39 @@ impl Store {
 
     /// The oldest fully uploaded media with a step left and no failure, if any.
     pub fn next_media_job(&self) -> Result<Option<MediaJob>> {
-        let row: Option<(String, String, String, String)> = self
-            .db
-            .query_row(
-                "SELECT sha256, game, stage, file_sha256 FROM media
-                 WHERE complete = 1 AND stage != 'compressed' AND failure IS NULL
-                 ORDER BY created_at, rowid LIMIT 1",
-                [],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
-            )
-            .optional()?;
-        let Some((sha256, game, stage, file)) = row else { return Ok(None) };
-        let Some(step) = MediaStage::from_sql(&stage)?.next_step() else { return Ok(None) };
-        let sha256: Sha256Hex = sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
-        let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
-        let work = self.dir.join("media/work");
-        fs::create_dir_all(&work)?;
-        Ok(Some(MediaJob {
-            output: work.join(format!("{sha256}.{}.mp4", step.target().as_str())),
-            sha256,
-            game: game.parse()?,
-            step,
-            input: self.media_path(&file),
-        }))
+        let mut stmt = self.db.prepare(&format!(
+            "SELECT sha256, game, stage, file_sha256, {VIDEO_COLUMNS} FROM media
+             WHERE complete = 1 AND stage != 'compressed' AND failure IS NULL
+             ORDER BY created_at, rowid",
+        ))?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                video_columns(r, 4)?,
+            ))
+        })?;
+        for row in rows {
+            let (sha256, game, stage, file, video) = row?;
+            let game: Game = game.parse()?;
+            let Some(step) = MediaStage::from_sql(&stage)?.next_step(game, video_from_sql(video)?.as_ref()) else {
+                continue;
+            };
+            let sha256: Sha256Hex = sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+            let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+            let work = self.dir.join("media/work");
+            fs::create_dir_all(&work)?;
+            return Ok(Some(MediaJob {
+                output: work.join(format!("{sha256}.{}.mp4", step.target().as_str())),
+                sha256,
+                game,
+                step,
+                input: self.media_path(&file),
+            }));
+        }
+        Ok(None)
     }
 
     /// Moves the checked output to its content address, points the media at it, then deletes the input.
@@ -376,7 +400,8 @@ impl Store {
         file.sync_all()?;
         let size = to_sql(file.metadata()?.len())?;
         let updated = self.db.execute(
-            "UPDATE media SET stage = ?2, file_sha256 = ?3, file_size = ?4, duration_s = ?5, failure = NULL
+            "UPDATE media SET stage = ?2, file_sha256 = ?3, file_size = ?4, duration_s = ?5, failure = NULL,
+                video_codec = ?7, video_fps = ?8, video_bitrate_bps = ?9, video_width = ?10, video_height = ?11
              WHERE sha256 = ?1 AND stage = ?6",
             params![
                 job.sha256.as_str(),
@@ -384,7 +409,12 @@ impl Store {
                 output.sha256.as_str(),
                 size,
                 output.duration_s,
-                job.step.source().as_str()
+                job.step.source().as_str(),
+                output.video.codec,
+                output.video.fps,
+                to_sql(output.video.bitrate_bps)?,
+                output.video.width,
+                output.video.height,
             ],
         )?;
         if updated == 1 && done != job.input {
@@ -443,6 +473,25 @@ pub fn hash_file(path: &Path) -> io::Result<Sha256Hex> {
             return Ok(Sha256Hex(hex(&hasher.finalize())));
         }
         hasher.update(&buf[..n]);
+    }
+}
+
+const VIDEO_COLUMNS: &str = "video_codec, video_fps, video_bitrate_bps, video_width, video_height";
+
+type VideoColumns = (Option<String>, Option<f64>, Option<i64>, Option<u32>, Option<u32>);
+
+/// The five `VIDEO_COLUMNS`, starting at column `first`.
+fn video_columns(r: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<VideoColumns> {
+    Ok((r.get(first)?, r.get(first + 1)?, r.get(first + 2)?, r.get(first + 3)?, r.get(first + 4)?))
+}
+
+fn video_from_sql(columns: VideoColumns) -> Result<Option<VideoStream>> {
+    match columns {
+        (Some(codec), Some(fps), Some(bitrate), Some(width), Some(height)) => {
+            Ok(Some(VideoStream { codec, fps, bitrate_bps: from_sql(bitrate)?, width, height }))
+        }
+        (None, None, None, None, None) => Ok(None),
+        _ => Err(Error::Corrupt("partial video probe")),
     }
 }
 

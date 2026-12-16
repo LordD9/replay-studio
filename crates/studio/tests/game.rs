@@ -1,4 +1,4 @@
-use studio::{Game, Importance, MarkerKind, Outcome};
+use studio::{Game, Importance, MarkerKind, Outcome, VideoStream};
 
 #[test]
 fn every_game_round_trips_through_its_id() {
@@ -10,7 +10,7 @@ fn every_game_round_trips_through_its_id() {
 }
 
 #[test]
-fn dow4_compresses_to_browser_ready_h264_at_most_1080p() {
+fn dow4_compresses_to_av1_at_30_fps_and_at_most_1080p() {
     assert_eq!(
         Game::Dow4.encode_profile().ffmpeg_args(),
         [
@@ -19,23 +19,51 @@ fn dow4_compresses_to_browser_ready_h264_at_most_1080p() {
             "-map",
             "0:a?",
             "-c:v",
-            "libx264",
-            "-crf",
-            "28",
+            "libsvtav1",
             "-preset",
-            "veryfast",
+            "8",
+            "-crf",
+            "35",
+            "-g",
+            "240",
+            "-r",
+            "30",
             "-vf",
             "scale=w=-2:h='min(ih,1080)'",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
-            "aac",
+            "libopus",
             "-b:a",
             "96k",
             "-movflags",
             "+faststart"
         ]
     );
+}
+
+#[test]
+fn dow4_keeps_av1_recordings_up_to_31_fps_and_12_mbits() {
+    let video = |codec: &str, fps: f64, bitrate_bps: u64| VideoStream {
+        codec: codec.to_owned(),
+        fps,
+        bitrate_bps,
+        width: 2560,
+        height: 1440,
+    };
+    let target = Game::Dow4.recording_target();
+    let verdicts: Vec<bool> = [
+        video("av1", 30.0, 12_000_000),
+        video("av1", 31.0, 8_000_000),
+        video("av1", 60.0, 8_000_000),
+        video("av1", 30.0, 12_000_001),
+        video("h264", 30.0, 8_000_000),
+        video("hevc", 30.0, 8_000_000),
+    ]
+    .iter()
+    .map(|v| target.is_met_by(v))
+    .collect();
+    assert_eq!(verdicts, [true, true, false, false, false, false]);
 }
 
 #[test]

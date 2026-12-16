@@ -43,6 +43,11 @@ describe("Player", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("shows no notice for a recording kept without re-encoding", async () => {
+    await openWith([recording("ff", { stage: "copied" })]);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("says the recording is still being processed", async () => {
     await openWith([recording("bb", { stage: "cut" })]);
     expect(screen.getByRole("status")).toHaveTextContent(

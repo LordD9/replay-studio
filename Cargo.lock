@@ -1343,8 +1343,10 @@ name = "studio"
 version = "0.1.0"
 dependencies = [
  "dow4",
+ "schemars",
  "serde",
  "serde_json",
+ "thiserror",
 ]
 
 [[package]]

@@ -42,7 +42,7 @@ Recordings upload in resumable chunks:
 1. `POST /api/v1/media` with `{"game","match_id","kind":"recording","sha256","size"}`. The answer holds `offset`, the bytes the server already has.
 2. `PATCH /api/v1/media/{sha256}` with header `Upload-Offset: <offset>` and up to 32 MiB of bytes, until `complete` is true. A wrong offset gets `409` with `expected_offset`. The server checks the SHA-256 on the last chunk and restarts at 0 on a mismatch (`422`).
 
-An MCP client connects to `http://localhost:17420/mcp` with the same bearer token. It gets three tools: `list_matches`, `get_match` and `get_knowledge` (coaching notes for a matchup, see `knowledge/`).
+An MCP client connects to `http://localhost:17420/mcp` with the same bearer token. It gets four tools: `list_matches`, `get_match`, `get_knowledge` (coaching notes for a matchup, see `knowledge/`) and `save_coaching` (a review with timed chapters, drawings over the video and diagrams). HTTP clients post the same review to `POST /api/v1/matches/{game}/{id}/coaching`.
 
 Without `REPLAY_STUDIO_TOKEN` the server only starts on a loopback address such as `127.0.0.1`. `/healthz` never needs a token.
 

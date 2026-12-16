@@ -4,7 +4,7 @@ use rmcp::model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig
 use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
-use studio::Game;
+use studio::{Coaching, Game};
 
 use crate::api::{ApiError, AppState, Limit};
 
@@ -53,6 +53,15 @@ pub(crate) struct GetKnowledgeParams {
     roles: Option<Vec<String>>,
 }
 
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct SaveCoachingParams {
+    /// Game id of the match, for example `dow4`.
+    game: String,
+    /// Match id from list_matches.
+    match_id: String,
+    coaching: Coaching,
+}
+
 #[tool_router]
 impl StudioMcp {
     #[tool(description = "List the player's recent matches, newest first. Each entry is a summary: game, id, \
@@ -74,6 +83,19 @@ impl StudioMcp {
     async fn get_match(&self, Parameters(p): Parameters<GetMatchParams>) -> Result<CallToolResult, ErrorData> {
         let found = async { self.state.get(p.game.parse()?, p.id).await };
         reply(found.await)
+    }
+
+    #[tool(description = "Save your review of a match so the player sees it in the Studio, played over the \
+        video. Give a short verdict, then chapters on the moments that decided the match: start_s and end_s are \
+        match seconds, as in the fight markers of get_match. Annotations draw over the video in percent of the \
+        frame (0 to 100, origin top left). Diagrams are self-contained SVG documents (viewBox 0 0 800 460). \
+        Every review is kept; get_match returns them under `coaching`, oldest first. Returns the new review id.")]
+    async fn save_coaching(&self, Parameters(p): Parameters<SaveCoachingParams>) -> Result<CallToolResult, ErrorData> {
+        let saved = async {
+            let id = self.state.save_coaching(p.game.parse()?, p.match_id, p.coaching).await?;
+            Ok::<_, ApiError>(serde_json::json!({ "id": id }))
+        };
+        reply(saved.await)
     }
 
     #[tool(description = "Get the coaching notes for a game: patch notes, core mechanics, a replay review \
@@ -108,9 +130,7 @@ fn reply<T: Serialize>(result: Result<T, ApiError>) -> Result<CallToolResult, Er
             let json = serde_json::to_string(&value).map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
             Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
         }
-        Err(e @ (ApiError::UnknownGame(_) | ApiError::NotFound { .. })) => {
-            Ok(CallToolResult::error(vec![ContentBlock::text(e.message())]))
-        }
+        Err(e) if e.status().is_client_error() => Ok(CallToolResult::error(vec![ContentBlock::text(e.message())])),
         Err(e) => Err(ErrorData::internal_error(e.message(), None)),
     }
 }

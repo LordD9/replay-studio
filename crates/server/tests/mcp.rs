@@ -64,7 +64,7 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
 
     let mut names: Vec<String> = client.list_all_tools().await?.into_iter().map(|t| t.name.to_string()).collect();
     names.sort();
-    assert_eq!(names, ["get_knowledge", "get_match", "list_matches"]);
+    assert_eq!(names, ["get_knowledge", "get_match", "list_matches", "save_coaching"]);
 
     let listed = client
         .call_tool(CallToolRequestParams::new("list_matches").with_arguments(arguments(json!({ "limit": 1 }))))
@@ -107,6 +107,31 @@ async fn knowledge_follows_the_matchup() -> Result {
         )
         .await?;
     assert_eq!(unknown_match.is_error, Some(true));
+    Ok(())
+}
+
+#[tokio::test]
+async fn saved_coaching_shows_up_on_the_match() -> Result {
+    let (router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    let save = |coaching: Value| {
+        CallToolRequestParams::new("save_coaching")
+            .with_arguments(arguments(json!({ "game": "dow4", "match_id": "A", "coaching": coaching })))
+    };
+
+    let saved = client
+        .call_tool(save(json!({ "summary": "Clean win.", "chapters": [{
+            "start_s": 0, "end_s": 0, "title": "Opening", "tone": "good", "note": "Fast first capture.",
+            "annotations": [{ "shape": "circle", "center": { "x": 50, "y": 50 }, "radius": 10 }] }] })))
+        .await?;
+    assert_eq!(saved.is_error, Some(false));
+    let m = http_json(&router, "/api/v1/matches/dow4/A").await?;
+    assert_eq!(m["coaching"][0]["id"], payload(&saved)?["id"]);
+    assert_eq!(m["coaching"][0]["chapters"][0]["annotations"][0]["shape"], "circle");
+
+    let invalid = client.call_tool(save(json!({ "summary": "" }))).await?;
+    assert_eq!(invalid.is_error, Some(true));
+    assert_eq!(payload(&invalid)?, json!("invalid coaching: summary is empty"));
     Ok(())
 }
 

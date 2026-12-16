@@ -1,7 +1,9 @@
+mod coaching;
 mod dow4_knowledge;
 mod dow4_summary;
 mod knowledge;
 
+pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 
 use std::fmt;

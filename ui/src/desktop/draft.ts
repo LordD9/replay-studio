@@ -41,18 +41,25 @@ export function isServerUrl(url: string): boolean {
   return /^https?:\/\/[^\s/?#@:][^\s/?#@]*(\/[^\s?#]*)?$/.test(url.trim());
 }
 
+/** What each wizard step asks for, in step order. */
+const STEP_CHECKS: ((draft: Draft) => string | null)[] = [
+  (draft) =>
+    draft.mode === "remote" && !isServerUrl(draft.url)
+      ? "Enter the server address, like http://homeserver:17420."
+      : null,
+  (draft) =>
+    draft.gallery.trim() === "" ? "Choose the folder where NVIDIA App saves recordings." : null,
+  (draft) => (draft.playerLog.trim() === "" ? "Choose the Dawn of War IV Player.log." : null),
+];
+
+/** What to fix before leaving wizard step `step`, or `null`. */
+export function stepProblem(step: number, draft: Draft): string | null {
+  return STEP_CHECKS[step]?.(draft) ?? null;
+}
+
 /** The first thing to fix before saving, or `null`. */
 export function draftProblem(draft: Draft): string | null {
-  if (draft.mode === "remote" && !isServerUrl(draft.url)) {
-    return "Enter the server address, like http://homeserver:17420.";
-  }
-  if (draft.gallery.trim() === "") {
-    return "Choose the folder where NVIDIA App saves recordings.";
-  }
-  if (draft.playerLog.trim() === "") {
-    return "Choose the Dawn of War IV Player.log.";
-  }
-  return null;
+  return STEP_CHECKS.reduce<string | null>((found, check) => found ?? check(draft), null);
 }
 
 export function toSave(draft: Draft): SaveSettings {

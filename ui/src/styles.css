@@ -682,11 +682,8 @@ button.secondary {
   margin: 0;
 }
 
-.step legend {
-  float: left;
-  width: 100%;
-  font-size: 1.1rem;
-  font-weight: 600;
+.step h2 {
+  margin: 0;
 }
 
 .step label {

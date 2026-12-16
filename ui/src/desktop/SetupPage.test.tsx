@@ -89,6 +89,8 @@ describe("desktop first run", () => {
     await userEvent.click(screen.getByRole("button", { name: "Finish" }));
 
     expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeVisible();
+    expect(screen.getByText(/Play a multiplayer match of Dawn of War IV/)).toBeVisible();
+    expect(screen.queryByText(/curl/)).toBeNull();
     const save = calls.find((c) => c.url === "/desktop/settings");
     expect(save?.method).toBe("PUT");
     expect(JSON.parse(save?.body ?? "null")).toEqual({
@@ -152,6 +154,24 @@ describe("desktop first run", () => {
       "Enter the server address, like http://homeserver:17420.",
     );
     expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
+  });
+
+  it("asks for the gallery folder on its own step when none was found", async () => {
+    desktopApi({ state: { ...FIRST_RUN, detected: { ...FIRST_RUN.detected, gallery: null } } });
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Choose the folder where NVIDIA App saves recordings.",
+    );
+    await userEvent.type(
+      screen.getByLabelText("Folder where NVIDIA App saves recordings"),
+      "D:\\Clips",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 3 of 4: Game log")).toBeVisible();
   });
 
   it("explains how to turn on NVIDIA App's MCP server, then sees it once it is on", async () => {

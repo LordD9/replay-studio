@@ -74,7 +74,7 @@ fn try_run() -> Result<(), String> {
 
 fn setup(handle: &AppHandle, data_dir: PathBuf, hidden: bool) -> Result<(), String> {
     let settings = handle.path().app_config_dir().map_err(|e| e.to_string())?.join("settings.json");
-    let tokens = Tokens::new(std::env::var(token::ENV).ok()).map_err(|e| e.to_string())?;
+    let tokens = Tokens::new(std::env::var(token::ENV).ok());
     let restart = handle.clone();
     let on_update: OnUpdate = Arc::new(move || restart.request_restart());
     let paths = Paths { settings, data_dir, listen: LOCAL_LISTEN };

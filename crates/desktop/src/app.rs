@@ -204,7 +204,11 @@ impl App {
 
     /// Restarts the services when `settings` change what runs.
     async fn apply(&self, settings: &Settings) -> Result<(), AppError> {
-        let plan = Plan::new(settings, self.tokens.token()?, self.paths.listen);
+        let token = self.tokens.token().unwrap_or_else(|e| {
+            tracing::warn!("going on without a token: {e}");
+            None
+        });
+        let plan = Plan::new(settings, token, self.paths.listen);
         let mut running = self.running.lock().await;
         if running.services.as_ref().is_some_and(|s| *s.plan() == plan) {
             return Ok(());

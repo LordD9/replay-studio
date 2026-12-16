@@ -278,7 +278,7 @@ fn desk() -> Result<Desk> {
         listen: closed_port()?,
     };
     let detected = Detected { gallery: Some("V".into()), player_log: Some("P".into()), player_log_exists: false };
-    let app = App::new(paths, Tokens::new(None)?, Box::new(shell), None, Arc::new(|| {}), detected);
+    let app = App::new(paths, Tokens::new(None), Box::new(shell), None, Arc::new(|| {}), detected);
     Ok(Desk { _dir: dir, app, autostart })
 }
 

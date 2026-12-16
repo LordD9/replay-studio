@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { DesktopState } from "../api/generated/DesktopState";
 import { DESKTOP_STATE, saveSettings } from "./api";
-import { type Draft, draftFrom, draftProblem, toSave } from "./draft";
+import { type Draft, draftFrom, draftProblem, stepProblem, toSave } from "./draft";
 import { LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
 
 const STEPS = ["Server", "Recording", "Game log", "Start-up"] as const;
@@ -40,8 +40,9 @@ export function SetupPage({ state }: { state: DesktopState }) {
   }
 
   function next() {
-    if (step === 0 && draft.mode === "remote" && draftProblem(draft) !== null) {
-      setError(draftProblem(draft));
+    const problem = stepProblem(step, draft);
+    if (problem !== null) {
+      setError(problem);
       return;
     }
     setStep(step + 1);

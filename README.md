@@ -23,6 +23,7 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
    - **Recording.** Replay Studio checks that NVIDIA App answers. If it does not, open NVIDIA App's settings and turn on the In-Game Overlay and *MCP server access*. Pick the folder where NVIDIA App saves recordings if it is not your Videos folder.
    - **Game log.** Found on its own once the game has run once.
    - **Start with Windows.** On by default.
+   ![The first step of the setup, connected to a home server](docs/desktop/wizard-1-connected.png)
 3. Replay Studio then waits in the tray. Closing the window keeps it running. The tray icon shows a red dot while recording, blue while uploading, orange when something failed. Its menu opens the Studio, pauses recording, opens the settings or quits.
 
 The token stays in Windows Credential Manager. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token.

@@ -32,8 +32,8 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
   }
 
   return (
-    <fieldset className="panel step">
-      <legend>Where should your matches live?</legend>
+    <section className="panel step">
+      <h2>Where should your matches live?</h2>
       <label className="choice">
         <input
           type="radio"
@@ -122,7 +122,7 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
           )}
         </div>
       )}
-    </fieldset>
+    </section>
   );
 }
 
@@ -170,8 +170,8 @@ export function RecordingStep({ draft, change }: StepProps) {
   const nvidia = useQuery({ queryKey: ["desktop", "nvidia"], queryFn: checkNvidia, retry: false });
 
   return (
-    <fieldset className="panel step">
-      <legend>Recording with NVIDIA App</legend>
+    <section className="panel step">
+      <h2>Recording with NVIDIA App</h2>
       <label className="choice">
         <input
           type="checkbox"
@@ -213,14 +213,14 @@ export function RecordingStep({ draft, change }: StepProps) {
           change({ gallery });
         }}
       />
-    </fieldset>
+    </section>
   );
 }
 
 export function LogStep({ draft, change, found }: StepProps & { found: boolean }) {
   return (
-    <fieldset className="panel step">
-      <legend>Dawn of War IV log</legend>
+    <section className="panel step">
+      <h2>Dawn of War IV log</h2>
       <p className="muted">
         Replay Studio reads the matches from the log the game writes. Nothing touches the game.
       </p>
@@ -239,14 +239,14 @@ export function LogStep({ draft, change, found }: StepProps & { found: boolean }
           No log there yet. The game writes it at its first launch, so this is fine on a new PC.
         </p>
       )}
-    </fieldset>
+    </section>
   );
 }
 
 export function StartupStep({ draft, change }: StepProps) {
   return (
-    <fieldset className="panel step">
-      <legend>Start with Windows</legend>
+    <section className="panel step">
+      <h2>Start with Windows</h2>
       <label className="choice">
         <input
           type="checkbox"
@@ -260,6 +260,6 @@ export function StartupStep({ draft, change }: StepProps) {
           <span className="muted"> It waits in the tray and records when a match starts.</span>
         </span>
       </label>
-    </fieldset>
+    </section>
   );
 }

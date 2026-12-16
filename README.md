@@ -4,7 +4,7 @@ Match history, fight detection and AI coaching for competitive games, from the l
 
 First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it reads the telemetry the game writes to `Player.log`, so it stays safe in ranked.
 
-> Status: beta (0.3.0). The server, the web UI, the MCP tools and the upload queue work. The log watcher, the video player and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
+> Status: beta (0.3.0). The server, the web UI with its video player, the MCP tools and the upload queue work. The log watcher and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
@@ -54,6 +54,8 @@ cargo run -- parse path/to/Player.log         # print the matches of a log as JS
 ## Open the UI
 
 The server serves the web UI at `http://localhost:17420/`. The page loads without a token. If the server has one, the UI asks for it and keeps it in the browser.
+
+A match with a recording plays it with the coach's chapters on the timeline and the drawings over the video. Keys: space plays or pauses, the arrows step 5 s, N and P jump to the next or previous chapter.
 
 ## Develop the UI
 

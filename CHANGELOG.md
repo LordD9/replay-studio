@@ -23,11 +23,13 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `GET /api/v1/media/{sha256}/content` streams a recording with HTTP Range support. It also takes the token as `?token=`, so a `<video>` tag can play it (#5).
 - The match answer lists its recordings with their state, size, duration and `match_start_offset_s` (#5).
 - The Docker image ships a static FFmpeg (#5).
+- Video player on the match page. It plays the most processed recording and says when processing is still running or stopped. The timeline shows the playhead and the coaching chapters, and a click on a fight or a chapter seeks to it. The drawings of a chapter show over the video while it plays. Keys: space, left and right arrows, N and P.
 
 ### Changed
 
 - `Player.log` parser, fight detection and KPIs ported from `telemetry.mjs` with the same thresholds, now covered by tests (#1 tracks validation on real logs, #2 the threshold tuning).
 - Coaching format: one variant per drawing (`arrow`, `circle`, `rect`, `label`) with a frame position, checked against the match duration and the frame bounds before saving. Replaces the optional fields of `present_coaching` (#13).
+- The `radius` of a circle drawing is in percent of the frame width.
 - Diagrams are shown as images, so an SVG from an agent can never run a script (#13).
 - MCP over HTTP with a token instead of a local stdio process, so an agent on another machine can coach (#10).
 - Recording backend: NVIDIA App overlay through its MCP server, as in 2.0, behind an interface that will also take OBS (#16).

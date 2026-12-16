@@ -58,10 +58,26 @@ pub struct Point {
 #[serde(tag = "shape", rename_all = "snake_case")]
 #[ts(export)]
 pub enum Annotation {
-    Arrow { from: Point, to: Point, label: Option<String> },
-    Circle { center: Point, radius: f64, label: Option<String> },
-    Rect { top_left: Point, bottom_right: Point, label: Option<String> },
-    Label { at: Point, text: String },
+    Arrow {
+        from: Point,
+        to: Point,
+        label: Option<String>,
+    },
+    Circle {
+        center: Point,
+        /// Percent of the frame width, so the circle stays round.
+        radius: f64,
+        label: Option<String>,
+    },
+    Rect {
+        top_left: Point,
+        bottom_right: Point,
+        label: Option<String>,
+    },
+    Label {
+        at: Point,
+        text: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]

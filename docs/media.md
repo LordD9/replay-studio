@@ -40,6 +40,8 @@ The CRF and preset are chosen by measuring size and quality on real recordings, 
 
 ## Retention
 
+These are the defaults. The user changes them in the app settings: both delays, which importance is kept at each stage, and the disk budget. A change applies to existing media at the next worker pass, so lengthening a delay never brings back a file that was already thinned.
+
 | Age | Importance high | Medium | Low |
 |---|---|---|---|
 | < 7 days | Raw | Raw | Raw |

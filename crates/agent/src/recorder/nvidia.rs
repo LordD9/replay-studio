@@ -32,7 +32,8 @@ impl NvidiaEndpoint {
         }
     }
 
-    fn resolve(&self) -> String {
+    /// The URL to call now.
+    pub fn url(&self) -> String {
         #[derive(Deserialize)]
         struct Discovery {
             http: Option<String>,
@@ -62,7 +63,7 @@ impl NvidiaApp {
     }
 
     async fn toggle_recording(&self, enable: bool) -> Result<(), RecorderError> {
-        let url = self.endpoint.resolve();
+        let url = self.endpoint.url();
         let unreachable = |reason: String| RecorderError::Unreachable { url: url.clone(), reason };
         let call = async {
             let client = ().serve(StreamableHttpClientTransport::from_uri(url.as_str())).await?;

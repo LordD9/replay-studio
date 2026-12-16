@@ -120,6 +120,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: DEBUG docker hub auth
         run: |
+          set +e
           ls -la ~/.docker || true
           jq 'walk(if type=="object" then with_entries(if (.key=="auth" or .key=="identitytoken" or .key=="password") then .value="***" else . end) else . end)' ~/.docker/config.json || true
           sudo cat /etc/docker/daemon.json || true

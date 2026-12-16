@@ -4,10 +4,22 @@ import { useMatches } from "../api/queries";
 import { OutcomeBadge } from "../components/OutcomeBadge";
 import { PlayerChip } from "../components/PlayerChip";
 import { QueryView } from "../components/QueryView";
+import { isDesktop } from "../desktop/api";
 import { formatDate, formatDuration, groupByTeam, humanize } from "../format";
 import { GAME_LABELS, GAMES, isGame } from "../games";
 
 function EmptyState() {
+  if (isDesktop()) {
+    return (
+      <section className="panel empty">
+        <h2>No matches yet</h2>
+        <p>
+          Play a multiplayer match of Dawn of War IV. Replay Studio uploads it when it ends, and its
+          recording once the game is closed.
+        </p>
+      </section>
+    );
+  }
   const url = `${window.location.origin}/api/v1/logs/dow4`;
   return (
     <section className="panel empty">

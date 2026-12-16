@@ -82,6 +82,11 @@ impl Backoff {
     fn succeeded(&mut self) {
         *self = Self::new();
     }
+
+    /// The last attempt failed.
+    fn failing(&self) -> bool {
+        self.delay > FIRST_RETRY
+    }
 }
 
 /// What the agent holds between two ticks. No upload runs between ticks, so this is all that a restart
@@ -93,6 +98,12 @@ pub struct Activity {
     pub match_live: bool,
     /// Logs of ended matches not yet on the server. They live in memory only.
     pub logs_unsent: usize,
+    /// The live match is being recorded.
+    pub recording: bool,
+    /// Recordings waiting on disk. They upload once the game is closed.
+    pub recordings_queued: usize,
+    /// The last upload, queue read or recorder call failed. Retries go on.
+    pub failing: bool,
 }
 
 impl Activity {
@@ -129,6 +140,7 @@ pub struct Agent<R, W> {
     pending_logs: Vec<(u64, Vec<u8>)>,
     log_retry: Backoff,
     queue_retry: Backoff,
+    recorder_failed: bool,
 }
 
 impl<R: Recorder, W: GameWatch> Agent<R, W> {
@@ -155,14 +167,19 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             pending_logs: Vec::new(),
             log_retry: Backoff::new(),
             queue_retry: Backoff::new(),
+            recorder_failed: false,
         }
     }
 
     pub fn activity(&mut self) -> Activity {
+        let queued = self.queue.jobs().map(|jobs| jobs.len());
         Activity {
             game_running: self.watch.game_running(),
             match_live: self.live.is_some(),
             logs_unsent: self.pending_logs.len(),
+            recording: self.live.as_ref().is_some_and(|l| l.recording),
+            recordings_queued: *queued.as_ref().unwrap_or(&0),
+            failing: queued.is_err() || self.recorder_failed || self.log_retry.failing() || self.queue_retry.failing(),
         }
     }
 
@@ -234,6 +251,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
                 }
             },
         };
+        self.recorder_failed = self.recorder.is_some() && !recording;
         self.live = Some(Live { match_id, recording });
     }
 
@@ -245,9 +263,11 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             Ok(video) => video,
             Err(e) => {
                 warn!(match_id = %live.match_id, "recording lost: {e}");
+                self.recorder_failed = true;
                 return;
             }
         };
+        self.recorder_failed = false;
         match self.queue.push(self.profile.game, &live.match_id, MediaKind::Recording, &video) {
             Ok(job) => info!(match_id = %live.match_id, file = %video.display(), size = job.size, "recording queued"),
             Err(e) => warn!(match_id = %live.match_id, file = %video.display(), "cannot queue the recording: {e}"),

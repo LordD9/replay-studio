@@ -8,12 +8,10 @@ use std::time::Duration;
 use agent::{Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue};
 use clap::{Args, Parser, Subcommand};
 use studio::Game;
-use tokio::time::Instant;
 use tracing_subscriber::fmt::writer::MakeWriterExt;
-use updater::{Outcome, Repo, Updater, Verdict};
+use updater::{AutoUpdate, Outcome, Program, Repo, Updater, Verdict};
 
 const POLL: Duration = Duration::from_secs(1);
-const UPDATE_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 /// How long a restart waits for background work, such as an FFmpeg job, before cutting it.
 const SHUTDOWN: Duration = Duration::from_secs(5);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -174,7 +172,7 @@ async fn drive(mut agent: PcAgent, mut updates: Option<AutoUpdate>) -> Exit {
         interval.tick().await;
         agent.tick().await;
         if let Some(updates) = updates.as_mut()
-            && Instant::now() >= updates.next
+            && updates.due()
             && agent.activity().idle()
             && updates.check_and_install().await
         {
@@ -183,44 +181,12 @@ async fn drive(mut agent: PcAgent, mut updates: Option<AutoUpdate>) -> Exit {
     }
 }
 
-struct AutoUpdate {
-    updater: Updater,
-    next: Instant,
-    /// The last check failed and was logged. Later failures stay quiet.
-    failing: bool,
-}
-
-impl AutoUpdate {
-    /// `true` once a newer binary is installed.
-    async fn check_and_install(&mut self) -> bool {
-        self.next = Instant::now() + UPDATE_EVERY;
-        let updater = self.updater.clone();
-        let outcome = match tokio::task::spawn_blocking(move || updater.check_and_install()).await {
-            Ok(outcome) => outcome.map_err(|e| e.to_string()),
-            Err(e) => Err(e.to_string()),
-        };
-        match &outcome {
-            Ok(Outcome::Installed { version }) => {
-                tracing::info!(version, "update installed, restarting");
-                return true;
-            }
-            Ok(Outcome::Kept { latest, .. }) => tracing::info!(latest, "no newer release"),
-            Err(e) if !self.failing => {
-                tracing::warn!(repo = %self.updater.repo(), "no update reachable, checking again quietly every 6 hours: {e}");
-            }
-            Err(_) => {}
-        }
-        self.failing = outcome.is_err();
-        false
-    }
-}
-
 fn auto_update(pc: &PcArgs) -> Result<Option<AutoUpdate>, String> {
     if pc.no_auto_update || env::var_os("REPLAY_STUDIO_AUTO_UPDATE").is_some_and(|v| v == "0") {
         tracing::info!("auto-update off");
         return Ok(None);
     }
-    Ok(Some(AutoUpdate { updater: updater()?, next: Instant::now(), failing: false }))
+    Ok(Some(AutoUpdate::new(updater()?)))
 }
 
 fn updater() -> Result<Updater, String> {
@@ -229,7 +195,7 @@ fn updater() -> Result<Updater, String> {
         Ok(_) | Err(VarError::NotPresent) => Repo::default(),
         Err(VarError::NotUnicode(_)) => return Err("REPLAY_STUDIO_UPDATE_REPO is not valid UTF-8".to_owned()),
     };
-    Ok(Updater::new(repo, VERSION, RELEASE_KEY))
+    Ok(Updater::new(repo, Program::Cli, VERSION, RELEASE_KEY))
 }
 
 fn update() -> Result<(), String> {
@@ -312,17 +278,7 @@ fn data_dir(pc: &PcArgs) -> Result<PathBuf, String> {
     if let Some(dir) = &pc.data_dir {
         return Ok(dir.clone());
     }
-    let os_dir = if cfg!(windows) {
-        env::var_os("LOCALAPPDATA").map(|dir| PathBuf::from(dir).join("ReplayStudio"))
-    } else if cfg!(target_os = "macos") {
-        env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support/ReplayStudio"))
-    } else {
-        env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
-            .map(|dir| dir.join("replay-studio"))
-    };
-    os_dir.ok_or_else(|| "no data folder found, pass --data-dir".to_owned())
+    agent::default_data_dir().ok_or_else(|| "no data folder found, pass --data-dir".to_owned())
 }
 
 /// Logs to stderr and to `<data_dir>/logs`, one file per day, the last 7 kept.

@@ -12,6 +12,7 @@ use tokio::net::TcpListener;
 
 pub use api::{AppState, router};
 pub use media::{Ffmpeg, spawn_media_worker};
+pub use ui::serve as serve_ui;
 
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -37,6 +38,11 @@ pub enum Error {
 
 /// Runs until SIGINT or SIGTERM.
 pub async fn serve(cfg: Config) -> Result<(), Error> {
+    serve_until(cfg, stop_signal()).await
+}
+
+/// Runs until `stop` completes.
+pub async fn serve_until(cfg: Config, stop: impl Future<Output = ()> + Send + 'static) -> Result<(), Error> {
     if cfg.token.is_none() && !cfg.listen.ip().is_loopback() {
         return Err(Error::OpenOnNetwork(cfg.listen));
     }
@@ -45,9 +51,9 @@ pub async fn serve(cfg: Config) -> Result<(), Error> {
     let listener = TcpListener::bind(cfg.listen).await?;
     let state = AppState::new(store, cfg.token);
     let worker = spawn_media_worker(state.clone(), cfg.ffmpeg);
-    axum::serve(listener, router(state)).with_graceful_shutdown(stop_signal()).await?;
+    let served = axum::serve(listener, router(state)).with_graceful_shutdown(stop).await;
     worker.abort();
-    Ok(())
+    Ok(served?)
 }
 
 async fn stop_signal() {

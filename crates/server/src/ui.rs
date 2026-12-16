@@ -18,7 +18,8 @@ pub(crate) fn is_guarded(path: &str) -> bool {
 }
 
 /// Serves a built file, or the app shell for any other path so the client-side router can take it.
-pub(crate) async fn serve(method: Method, uri: Uri) -> Response {
+/// The API and MCP paths are not found here.
+pub async fn serve(method: Method, uri: Uri) -> Response {
     let path = uri.path().trim_start_matches('/');
     if is_guarded(uri.path()) || !matches!(method, Method::GET | Method::HEAD) {
         return StatusCode::NOT_FOUND.into_response();

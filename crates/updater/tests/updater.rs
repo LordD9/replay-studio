@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 
-use updater::{Repo, Verdict, VerifyingKey, compare, verify};
+use updater::{Program, Repo, Verdict, VerifyingKey, compare, verify};
 use zipsign_api::SigningKey;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -73,6 +73,22 @@ fn the_release_repository_is_owner_slash_name() -> Result<()> {
         assert!(bad.parse::<Repo>().is_err(), "{bad:?}");
     }
     Ok(())
+}
+
+#[test]
+fn each_program_takes_only_its_own_archive() {
+    let windows = "x86_64-pc-windows-msvc";
+    let linux = "x86_64-unknown-linux-gnu";
+    let cli = "replay-studio-0.3.1-x86_64-pc-windows-msvc.zip";
+    let desktop = "replay-studio-desktop-0.3.1-x86_64-pc-windows-msvc.zip";
+    assert!(Program::Cli.is_archive_for(cli, windows));
+    assert!(!Program::Cli.is_archive_for(desktop, windows));
+    assert!(Program::Desktop.is_archive_for(desktop, windows));
+    assert!(!Program::Desktop.is_archive_for(cli, windows));
+    assert!(Program::Cli.is_archive_for("replay-studio-0.3.1-x86_64-unknown-linux-gnu.tar.gz", linux));
+    assert!(!Program::Cli.is_archive_for(cli, linux));
+    assert!(!Program::Cli.is_archive_for("SHA256SUMS", windows));
+    assert_eq!(Program::Desktop.bin(), "replay-studio-desktop");
 }
 
 #[test]

@@ -1,0 +1,183 @@
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+use agent::{Activity, Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue};
+use studio::Game;
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
+use updater::AutoUpdate;
+
+use crate::settings::{Mode, Settings};
+use crate::upstream::{self, Upstream};
+
+const POLL: Duration = Duration::from_secs(1);
+/// How long a stop waits for background work, such as an FFmpeg job, before cutting it.
+const SHUTDOWN: Duration = Duration::from_secs(5);
+
+/// What runs for some settings. Two equal plans need no restart.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Plan {
+    /// Where the window's `/api` calls and the agent's uploads go.
+    pub server: String,
+    /// The server this app runs itself, in all-in-one mode.
+    pub serve: Option<SocketAddr>,
+    pub token: Option<String>,
+    pub log: PathBuf,
+    /// `None` when recording is off.
+    pub gallery: Option<PathBuf>,
+}
+
+impl Plan {
+    /// `listen` is where the all-in-one server listens.
+    pub fn new(settings: &Settings, token: Option<String>, listen: SocketAddr) -> Self {
+        let (server, serve) = match &settings.mode {
+            Mode::AllInOne {} => (format!("http://{listen}"), Some(listen)),
+            Mode::Remote { url } => (url.to_string(), None),
+        };
+        Self {
+            server,
+            serve,
+            token,
+            log: settings.player_log.clone(),
+            gallery: settings.recording.then(|| settings.gallery.clone()),
+        }
+    }
+}
+
+/// What the tray shows.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Report {
+    /// After the last agent tick. `None` until the agent runs.
+    pub activity: Option<Activity>,
+    /// The services stopped, or did not start, on this error.
+    pub error: Option<String>,
+}
+
+/// Called once a newer binary is installed. The process should restart into it.
+pub type OnUpdate = Arc<dyn Fn() + Send + Sync>;
+
+/// The agent, and the server in all-in-one mode, running on the current tokio runtime.
+pub struct Services {
+    plan: Plan,
+    upstream: Upstream,
+    stop: watch::Sender<bool>,
+    server: Option<JoinHandle<()>>,
+    agent: JoinHandle<Option<AutoUpdate>>,
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("{path}: {source}")]
+pub struct StartError {
+    path: PathBuf,
+    source: std::io::Error,
+}
+
+impl Services {
+    pub fn start(
+        plan: Plan,
+        data_dir: &Path,
+        updates: Option<AutoUpdate>,
+        report: watch::Sender<Report>,
+        on_update: OnUpdate,
+    ) -> Result<Self, StartError> {
+        let queue_dir = data_dir.join("queue");
+        let queue = Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?;
+        let (stop, stopped) = watch::channel(false);
+        report.send_replace(Report::default());
+        let server = plan.serve.map(|listen| {
+            let config = server::Config {
+                data_dir: data_dir.join("server"),
+                listen,
+                token: plan.token.clone(),
+                ffmpeg: ffmpeg(),
+            };
+            let report = report.clone();
+            let mut stopped = stopped.clone();
+            tokio::spawn(async move {
+                let stop = async move {
+                    stopped.wait_for(|stop| *stop).await.ok();
+                };
+                if let Err(e) = server::serve_until(config, stop).await {
+                    tracing::error!("the Replay Studio server stopped: {e}");
+                    report.send_modify(|r| r.error = Some(e.to_string()));
+                }
+            })
+        });
+        let agent = agent(&plan, queue);
+        tracing::info!(server = plan.server, recording = plan.gallery.is_some(), "agent started");
+        let agent = tokio::spawn(drive(agent, updates, stopped, report, on_update));
+        let upstream = Upstream::new(&plan.server, plan.token.clone(), upstream::TIMEOUT);
+        Ok(Self { plan, upstream, stop, server, agent })
+    }
+
+    pub fn plan(&self) -> &Plan {
+        &self.plan
+    }
+
+    pub fn upstream(&self) -> &Upstream {
+        &self.upstream
+    }
+
+    /// Lets the agent finish its tick and the server its requests. Hands back the update schedule.
+    pub async fn stop(self) -> Option<AutoUpdate> {
+        self.stop.send_replace(true);
+        if let Some(server) = self.server {
+            let abort = server.abort_handle();
+            if tokio::time::timeout(SHUTDOWN, server).await.is_err() {
+                abort.abort();
+            }
+        }
+        self.agent.await.ok().flatten()
+    }
+}
+
+fn agent(plan: &Plan, queue: Queue) -> Agent<NvidiaApp, ProcessWatch> {
+    let profile = GameProfile::of(Game::Dow4);
+    let recorder = match &plan.gallery {
+        Some(gallery) if cfg!(windows) => Some(NvidiaApp::new(NvidiaEndpoint::windows_default(), Pickup::new(gallery))),
+        Some(_) => {
+            tracing::info!("recording needs NVIDIA App on Windows, uploading logs only");
+            None
+        }
+        None => None,
+    };
+    let watch = ProcessWatch::new(profile.process_names);
+    Agent::new(profile, plan.log.clone(), Client::new(&plan.server, plan.token.clone()), queue, recorder, watch)
+}
+
+/// Ticks the agent every second until stopped. Installs an update only while the agent is idle.
+async fn drive(
+    mut agent: Agent<NvidiaApp, ProcessWatch>,
+    mut updates: Option<AutoUpdate>,
+    mut stopped: watch::Receiver<bool>,
+    report: watch::Sender<Report>,
+    on_update: OnUpdate,
+) -> Option<AutoUpdate> {
+    let mut interval = tokio::time::interval(POLL);
+    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop {
+        tokio::select! {
+            _ = interval.tick() => {}
+            _ = stopped.wait_for(|stop| *stop) => return updates,
+        }
+        agent.tick().await;
+        let activity = agent.activity();
+        report.send_modify(|r| r.activity = Some(activity));
+        if let Some(schedule) = updates.as_mut()
+            && schedule.due()
+            && activity.idle()
+            && schedule.check_and_install().await
+        {
+            on_update();
+            return updates;
+        }
+    }
+}
+
+fn ffmpeg() -> server::Ffmpeg {
+    server::Ffmpeg::new(
+        std::env::var_os("REPLAY_STUDIO_FFMPEG").filter(|path| !path.is_empty()).unwrap_or_else(|| "ffmpeg".into()),
+    )
+}

@@ -4,7 +4,7 @@ Match history, fight detection and AI coaching for competitive games, from the l
 
 First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it reads the telemetry the game writes to `Player.log`, so it stays safe in ranked.
 
-> Status: beta (0.3.0). The server, the web UI with its video player, the MCP tools and the upload queue work. The log watcher and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
+> Status: beta (0.3.0). The server, the web UI with its video player, the MCP tools, the agent with NVIDIA App recording and the Windows app work. See [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
@@ -15,9 +15,24 @@ First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it read
 
 The Studio runs no AI itself and holds no API key. The coach is whichever agent you connect.
 
-## Two ways to run it
+## Install on a Windows gaming PC
 
-**All in one.** One program on the gaming PC does everything: watches the log, records, stores, serves the UI and the MCP tools. The simplest setup.
+1. Run `Replay Studio_<version>_x64-setup.exe`. It installs for your user in `%LOCALAPPDATA%`, without admin rights, and installs WebView2 if Windows lacks it. Until releases ship it, the installer is the `replay-studio-desktop-windows` artifact of the `desktop` CI job.
+2. The first launch opens a short setup:
+   - **Where your matches live.** *On this PC* runs everything here. *On my home server* sends them to a Replay Studio server in Docker: enter its address and token, then press *Test connection*. A server that sleeps can take up to 2 minutes to answer the first time.
+   - **Recording.** Replay Studio checks that NVIDIA App answers. If it does not, open NVIDIA App's settings and turn on the In-Game Overlay and *MCP server access*. Pick the folder where NVIDIA App saves recordings if it is not your Videos folder.
+   - **Game log.** Found on its own once the game has run once.
+   - **Start with Windows.** On by default.
+   ![The first step of the setup, connected to a home server](docs/desktop/wizard-1-connected.png)
+3. Replay Studio then waits in the tray. Closing the window keeps it running. The tray icon shows a red dot while recording, blue while uploading, orange when something failed. Its menu opens the Studio, pauses recording, opens the settings or quits.
+
+The token stays in Windows Credential Manager. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token.
+
+## Command line: home server, Linux, macOS
+
+The same features without a window, in the `replay-studio` binary. It is what the Docker image runs.
+
+**All in one.** One program does everything: watches the log, records, stores, serves the UI and the MCP tools.
 
 ```sh
 replay-studio run
@@ -31,7 +46,7 @@ The UI is then on `http://localhost:17420/`.
 replay-studio agent --server http://homeserver:17420 --token <REPLAY_STUDIO_TOKEN>
 ```
 
-Both use the same `replay-studio` binary. What they do:
+What both do, and the Windows app too:
 
 - Each PvP match (two human players or more) is recorded from `multiplayer_game_started` to its result, or until the game closes.
 - When a match ends, its log goes to the server at once. The recording waits until the game is closed.
@@ -61,7 +76,7 @@ replay-studio send Player.log --server http://homeserver:17420 --token <REPLAY_S
 
 ## Updates
 
-`run` and `agent` look for a new release at start-up and every 6 hours. They install it only when the game is closed and no match log waits for upload, then restart with the same arguments. Recordings still queued resume after the restart.
+The Windows app, `run` and `agent` look for a new release at start-up and every 6 hours. They install it only when the game is closed and no match log waits for upload, then restart with the same arguments. Recordings still queued resume after the restart.
 
 - `replay-studio update` checks and installs now. A running `run` or `agent` picks it up at its next restart.
 - `replay-studio --version` prints the running version.
@@ -127,6 +142,17 @@ Vite serves the UI on `http://localhost:5173` and proxies `/api`, `/mcp` and `/h
 Checks: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`.
 
 The server embeds `ui/dist` when it is built. Run `npm run build` in `ui/`, then rebuild the server.
+
+## Build the Windows app
+
+The app is the `desktop` crate ([Tauri 2](https://tauri.app)). Build the UI first, then the installer:
+
+```sh
+cd ui && npm ci && npm run build && cd ..
+cd crates/desktop && npx @tauri-apps/cli@2 build --bundles nsis
+```
+
+The installer lands in `target/release/bundle/nsis/`. `cargo run -p desktop` starts a dev build with a console. On Linux it needs the WebKitGTK, AppIndicator, librsvg and libxdo development packages.
 
 ## Where is Player.log
 

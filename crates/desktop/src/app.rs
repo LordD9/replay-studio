@@ -1,0 +1,364 @@
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+
+use agent::Pickup;
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::extract::{Request, State};
+use axum::http::{self, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post, put};
+use serde::{Deserialize, Serialize};
+use tokio::sync::{oneshot, watch};
+use tower::ServiceExt;
+use ts_rs::TS;
+use updater::AutoUpdate;
+
+use crate::services::{OnUpdate, Plan, Report, Services};
+use crate::settings::{ServerUrl, Settings, SettingsError};
+use crate::token::{TokenSource, Tokens};
+use crate::upstream::{self, ProxyError, Upstream, json_response};
+
+/// Where the all-in-one server listens, the port of `replay-studio run`.
+pub const LOCAL_LISTEN: SocketAddr = SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 17420);
+const NVIDIA_TIMEOUT: Duration = Duration::from_secs(3);
+/// Largest request the window sends, a settings file or an API call.
+const MAX_REQUEST: usize = 1024 * 1024;
+
+/// What a "browse" button asks the OS for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum Pick {
+    Gallery,
+    PlayerLog,
+}
+
+/// The parts of the app only the window system can do. Tests use a fake.
+pub trait Shell: Send + Sync + 'static {
+    /// Opens a native dialog. `None` when the user cancels.
+    fn pick(&self, what: Pick, start: Option<&Path>) -> oneshot::Receiver<Option<PathBuf>>;
+    fn set_launch_at_login(&self, on: bool) -> Result<(), String>;
+}
+
+/// Paths that are found without asking the user. `None` when the OS gives no hint.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct Detected {
+    pub gallery: Option<PathBuf>,
+    pub player_log: Option<PathBuf>,
+    /// The game has written its log at `player_log` at least once.
+    pub player_log_exists: bool,
+}
+
+impl Detected {
+    pub fn on_this_pc() -> Self {
+        let player_log = agent::GameProfile::of(studio::Game::Dow4).default_log();
+        Self {
+            gallery: Pickup::user_videos().map(|p| p.gallery),
+            player_log_exists: player_log.as_deref().is_some_and(Path::is_file),
+            player_log,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct DesktopState {
+    /// `None` until the first-run wizard is done.
+    pub settings: Option<Settings>,
+    /// The settings file exists but cannot be read. The wizard replaces it.
+    pub settings_error: Option<String>,
+    pub token: TokenSource,
+    pub detected: Detected,
+    /// The agent or the all-in-one server stopped on this error.
+    pub error: Option<String>,
+    pub version: String,
+}
+
+/// Body of `PUT /desktop/settings`.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct SaveSettings {
+    pub settings: Settings,
+    /// Replaces the stored token. Absent keeps it, empty removes it.
+    #[ts(optional)]
+    pub token: Option<String>,
+}
+
+/// Body of `POST /desktop/connection-test`.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct ConnectionTestRequest {
+    pub url: String,
+    /// Absent tests the stored token.
+    #[ts(optional)]
+    pub token: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct NvidiaCheck {
+    /// Something answers at `url`.
+    pub reachable: bool,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct PickRequest {
+    pub what: Pick,
+}
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+pub struct Picked {
+    pub path: Option<PathBuf>,
+}
+
+/// Where things live on this PC.
+#[derive(Debug, Clone)]
+pub struct Paths {
+    pub settings: PathBuf,
+    pub data_dir: PathBuf,
+    pub listen: SocketAddr,
+}
+
+/// The desktop app without its window: settings, token, running services and the requests of the window.
+pub struct App {
+    paths: Paths,
+    tokens: Tokens,
+    shell: Box<dyn Shell>,
+    report: watch::Sender<Report>,
+    on_update: OnUpdate,
+    detected: Detected,
+    /// Held across a restart of the services, so two saves never interleave.
+    running: tokio::sync::Mutex<Running>,
+    /// Read by every proxied request, so kept apart from the slow restart lock.
+    upstream: Mutex<Option<Upstream>>,
+}
+
+struct Running {
+    services: Option<Services>,
+    /// Between two runs of the services.
+    updates: Option<AutoUpdate>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    #[error(transparent)]
+    Settings(#[from] SettingsError),
+    #[error(transparent)]
+    Token(#[from] crate::token::TokenError),
+    #[error(transparent)]
+    Start(#[from] crate::services::StartError),
+    #[error("launch at login: {0}")]
+    Autostart(String),
+    #[error("finish the first-run setup first")]
+    NotSetUp,
+}
+
+impl App {
+    pub fn new(
+        paths: Paths,
+        tokens: Tokens,
+        shell: Box<dyn Shell>,
+        updates: Option<AutoUpdate>,
+        on_update: OnUpdate,
+        detected: Detected,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            paths,
+            tokens,
+            shell,
+            report: watch::Sender::new(Report::default()),
+            on_update,
+            detected,
+            running: tokio::sync::Mutex::new(Running { services: None, updates }),
+            upstream: Mutex::new(None),
+        })
+    }
+
+    pub fn report(&self) -> watch::Receiver<Report> {
+        self.report.subscribe()
+    }
+
+    /// Shows `error` in the tray and the window until the next start.
+    pub fn fail(&self, error: String) {
+        self.report.send_modify(|r| r.error = Some(error));
+    }
+
+    pub fn settings(&self) -> Result<Option<Settings>, SettingsError> {
+        Settings::load(&self.paths.settings)
+    }
+
+    /// Starts the services for the saved settings. Nothing runs before the first-run wizard.
+    pub async fn start(&self) -> Result<(), AppError> {
+        match self.settings()? {
+            Some(settings) => self.apply(&settings).await,
+            None => Ok(()),
+        }
+    }
+
+    /// Restarts the services when `settings` change what runs.
+    async fn apply(&self, settings: &Settings) -> Result<(), AppError> {
+        let token = self.tokens.token().unwrap_or_else(|e| {
+            tracing::warn!("going on without a token: {e}");
+            None
+        });
+        let plan = Plan::new(settings, token, self.paths.listen);
+        let mut running = self.running.lock().await;
+        if running.services.as_ref().is_some_and(|s| *s.plan() == plan) {
+            return Ok(());
+        }
+        if let Some(services) = running.services.take() {
+            *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = None;
+            running.updates = services.stop().await;
+        }
+        let services = Services::start(
+            plan,
+            &self.paths.data_dir,
+            running.updates.take(),
+            self.report.clone(),
+            self.on_update.clone(),
+        )?;
+        *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = Some(services.upstream().clone());
+        running.services = Some(services);
+        Ok(())
+    }
+
+    pub async fn save(&self, save: SaveSettings) -> Result<(), AppError> {
+        if let Some(token) = &save.token {
+            self.tokens.save(token.trim())?;
+        }
+        let launch_at_login = save.settings.launch_at_login;
+        if self.settings().ok().flatten().map_or(launch_at_login, |old| old.launch_at_login != launch_at_login) {
+            self.shell.set_launch_at_login(save.settings.launch_at_login).map_err(AppError::Autostart)?;
+        }
+        save.settings.save(&self.paths.settings)?;
+        self.apply(&save.settings).await
+    }
+
+    /// The tray's pause and resume.
+    pub async fn set_recording(&self, on: bool) -> Result<(), AppError> {
+        let settings = self.settings()?.ok_or(AppError::NotSetUp)?;
+        self.save(SaveSettings { settings: Settings { recording: on, ..settings }, token: None }).await
+    }
+
+    pub async fn stop(&self) {
+        let mut running = self.running.lock().await;
+        *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        if let Some(services) = running.services.take() {
+            running.updates = services.stop().await;
+        }
+    }
+
+    pub fn state(&self) -> DesktopState {
+        let (settings, settings_error) = match self.settings() {
+            Ok(settings) => (settings, None),
+            Err(e) => (None, Some(e.to_string())),
+        };
+        DesktopState {
+            settings,
+            settings_error,
+            token: self.tokens.source().unwrap_or(TokenSource::None),
+            detected: self.detected.clone(),
+            error: self.report.borrow().error.clone(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+        }
+    }
+
+    /// Answers a request of the window: the desktop endpoints, the API through the current server, and the
+    /// bundled UI for anything else.
+    pub async fn handle(self: Arc<Self>, request: http::Request<Vec<u8>>) -> http::Response<Vec<u8>> {
+        let response = match router(self).oneshot(request.map(Body::from)).await {
+            Ok(response) => response,
+            Err(never) => match never {},
+        };
+        let (parts, body) = response.into_parts();
+        match to_bytes(body, usize::MAX).await {
+            Ok(bytes) => http::Response::from_parts(parts, bytes.to_vec()),
+            Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, &serde_json::json!({ "error": e.to_string() })),
+        }
+    }
+
+    async fn forward(&self, request: http::Request<Vec<u8>>) -> http::Response<Vec<u8>> {
+        let upstream = self.upstream.lock().unwrap_or_else(PoisonError::into_inner).clone();
+        let Some(upstream) = upstream else {
+            return ProxyError::Unreachable("Replay Studio is not set up yet".to_owned()).into_response();
+        };
+        upstream.forward(request).await.unwrap_or_else(ProxyError::into_response)
+    }
+}
+
+fn router(app: Arc<App>) -> Router {
+    Router::new()
+        .route("/desktop/state", get(state))
+        .route("/desktop/settings", put(save))
+        .route("/desktop/connection-test", post(connection_test))
+        .route("/desktop/nvidia", get(nvidia))
+        .route("/desktop/pick", post(pick))
+        .fallback(fallback)
+        .with_state(app)
+}
+
+type AppState = State<Arc<App>>;
+
+fn failure(status: StatusCode, e: impl ToString) -> Response {
+    (status, axum::Json(serde_json::json!({ "error": e.to_string() }))).into_response()
+}
+
+async fn state(State(app): AppState) -> axum::Json<DesktopState> {
+    axum::Json(app.state())
+}
+
+async fn save(State(app): AppState, axum::Json(body): axum::Json<SaveSettings>) -> Response {
+    match app.save(body).await {
+        Ok(()) => axum::Json(app.state()).into_response(),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
+}
+
+async fn connection_test(State(app): AppState, axum::Json(body): axum::Json<ConnectionTestRequest>) -> Response {
+    let url = match body.url.parse::<ServerUrl>() {
+        Ok(url) => url,
+        Err(e) => return failure(StatusCode::BAD_REQUEST, e),
+    };
+    let token = match body.token {
+        Some(token) => Some(token.trim().to_owned()).filter(|t| !t.is_empty()),
+        None => app.tokens.token().ok().flatten(),
+    };
+    axum::Json(upstream::test_connection(&url, token, upstream::TIMEOUT).await).into_response()
+}
+
+async fn nvidia() -> axum::Json<NvidiaCheck> {
+    let url = agent::NvidiaEndpoint::windows_default().url();
+    let client = reqwest::Client::builder().timeout(NVIDIA_TIMEOUT).build().unwrap_or_default();
+    let reachable = client.get(&url).send().await.is_ok();
+    axum::Json(NvidiaCheck { reachable, url })
+}
+
+async fn pick(State(app): AppState, axum::Json(body): axum::Json<PickRequest>) -> axum::Json<Picked> {
+    let start = match body.what {
+        Pick::Gallery => app.detected.gallery.clone(),
+        Pick::PlayerLog => app.detected.player_log.as_deref().and_then(Path::parent).map(Path::to_owned),
+    };
+    let path = app.shell.pick(body.what, start.as_deref()).await.ok().flatten();
+    axum::Json(Picked { path })
+}
+
+async fn fallback(State(app): AppState, request: Request) -> Response {
+    let path = request.uri().path();
+    let proxied = matches!(path.trim_start_matches('/').split('/').next(), Some("api" | "mcp" | "healthz"));
+    if !proxied {
+        return server::serve_ui(request.method().clone(), request.uri().clone()).await;
+    }
+    let (parts, body) = request.into_parts();
+    let body = match to_bytes(body, MAX_REQUEST).await {
+        Ok(body) => body.to_vec(),
+        Err(e) => return failure(StatusCode::PAYLOAD_TOO_LARGE, e),
+    };
+    app.forward(http::Request::from_parts(parts, body)).await.map(Body::from)
+}

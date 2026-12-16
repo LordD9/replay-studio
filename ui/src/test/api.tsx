@@ -7,6 +7,8 @@ import { createQueryClient } from "../api/queries";
 
 export interface Call {
   url: string;
+  method: string;
+  body: string | null;
   authorization: string | null;
 }
 
@@ -22,7 +24,12 @@ export function stubApi(handler: (call: Call) => Response): Call[] {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
-      const call = { url, authorization: new Headers(init?.headers).get("Authorization") };
+      const call = {
+        url,
+        method: init?.method ?? "GET",
+        body: typeof init?.body === "string" ? init.body : null,
+        authorization: new Headers(init?.headers).get("Authorization"),
+      };
       calls.push(call);
       return Promise.resolve(handler(call));
     }),

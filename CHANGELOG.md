@@ -2,18 +2,39 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+Versions up to 2.0.0 are the original DoW4 Replay Studio (Node), by its author. 3.0.0 is the Rust rewrite in this repository. The 2.0.0 code is kept in `legacy/`.
+
+## [Unreleased] - 3.0.0
+
+Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
 
 ### Added
 
-- Dawn of War IV `Player.log` parser: players, factions, result, resources, events, fights, KPIs (#1 tracks validation on real logs).
-- `replay-studio parse <Player.log>` prints the matches as JSON.
-- Server (`replay-studio serve`, Docker image): log ingest, match API, bearer token, refuses to listen on the network without a token (#10).
-- MCP tools `list_matches` and `get_match` (#10).
+- Split setup: an agent on the gaming PC uploads to a server in Docker, which stores the matches and serves the MCP tools. The all-in-one setup stays (#10, #14).
+- Server API and Docker image, bearer token, refuses to listen on the network without a token (#10).
+- The server keeps every raw log and re-parses them all after a parser fix, so old matches benefit from it (#3).
 - Resumable recording upload with a SHA-256 check (#11).
-- Coaching notes per matchup, MCP tool `get_knowledge` (#12).
-- Saved reviews with timed chapters, drawings and diagrams, MCP tool `save_coaching` (#13).
-- Agent upload queue on the gaming PC: waits for the game to close, survives restarts, deletes the local copy once the server has it (#14).
+- Upload queue on the gaming PC: waits for the game to close, pauses when it starts again, survives restarts, deletes the local copy once the server has it (#14).
+- Coaching history: every review of a match is kept (#13).
+- `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
+- `replay-studio parse <Player.log>` prints the matches as JSON.
+
+### Changed
+
+- `Player.log` parser, fight detection and KPIs ported from `telemetry.mjs` with the same thresholds, now covered by tests (#1 tracks validation on real logs, #2 the threshold tuning).
+- Coaching format: one variant per drawing (`arrow`, `circle`, `rect`, `label`) with a frame position, checked against the match duration and the frame bounds before saving. Replaces the optional fields of `present_coaching` (#13).
+- Diagrams are shown as images, so an SVG from an agent can never run a script (#13).
+- MCP over HTTP with a token instead of a local stdio process, so an agent on another machine can coach (#10).
+- Recording backend: NVIDIA App overlay through its MCP server, as in 2.0, behind an interface that will also take OBS (#16).
+- Knowledge base files renamed by topic and compiled into the binary; a test keeps the files and the registry in sync (#12).
+
+### Not ported yet
+
+- UI with match history, video player and annotated chapters.
+- Log watcher and automatic PvP recording on the gaming PC.
+- Frame and clip extraction with FFmpeg, victory and defeat detection by OCR.
+- One-click "Pack Gemini / ChatGPT" export and AI answer import.
+- Installers and desktop shortcuts.
 
 ### Fixed
 
@@ -22,4 +43,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Docs
 
 - Media lifecycle: cut, compress and thin after the match, retention and per-game quotas as settings (#4, #6, #7, #8).
-- Recording through the NVIDIA App overlay by default (#16).
+- README for players and self-hosters, API reference, this changelog (#17).
+
+## [2.0.0] - 2026-12-15
+
+Original Node version. Windows, Linux (Proton) and macOS.
+
+### Added
+
+- Match history in the style of League of Legends, from the official JSON telemetry of `Player.log`.
+- Automatic fight detection, HUD boards and a video player with annotated chapters.
+- Local MCP server for Claude Desktop, Cursor, Windsurf, Goose and Gemini CLI, and a side panel for Antigravity. Tools include `present_coaching`, `list_replays`, `analyze_replay_local` and `extract_frame_or_clip`.
+- "Pack Gemini / ChatGPT": one click exports HUD boards, the clips of the three biggest fights and a full prompt, then imports the AI answer as chapters, arrows and a tactical diagram.
+- Windows auto-record of PvP matches through the NVIDIA overlay, and archiving of each match's `Player.log` block before the game overwrites it.
+- Victory and defeat detection by OCR on Windows.
+- One-click installers for Windows and Linux/macOS, with a desktop shortcut.
+
+### Changed
+
+- Knowledge base rebuilt for Patch 1 (build `27288060`) in 8 modules: patches, core mechanics, replay rubric, Necron playbook, Space Marines, Orks, Adeptus Mechanicus, sources and audit. Fixes 14 errors of the first base, including the missing Patch 1 and the 2v2/3v3 economy.
+
+## [1.0.0] - 2026-12-10
+
+First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
+
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/e2d461d...HEAD

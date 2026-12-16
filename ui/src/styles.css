@@ -643,3 +643,104 @@ figcaption {
 .empty p {
   margin: 0.5rem 0;
 }
+
+.nav-link {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.good {
+  color: var(--good);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.setup {
+  display: grid;
+  gap: 1rem;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.setup p {
+  margin: 0;
+}
+
+.step {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.step legend {
+  float: left;
+  width: 100%;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.step label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+
+.step label.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.choice input {
+  margin-top: 0.3rem;
+}
+
+.fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.path-field {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.path-field input {
+  flex: 1;
+}
+
+.notice {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+}
+
+.notice ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.hint {
+  font-size: 0.9rem;
+}

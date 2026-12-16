@@ -1,0 +1,11 @@
+{
+  "name": "dow4-replay-studio",
+  "displayName": "DoW4 Replay Studio",
+  "version": "1.0.0",
+  "description": "Interactive Dawn of War IV replay studio: stream replays in the side pane, inspect exact Player.log telemetry & auto-detected fights, send frames or video clips to Capri, and view live annotated frames, chaptered commentary, and tactical diagrams.",
+  "suggestedPrompts": [
+    "Ouvre le DoW4 Replay Studio sur ma dernière partie",
+    "Analyse mon dernier match avec la télémétrie et les clips de fights",
+    "Montre-moi un schéma tactique de placement Spectres / Lokhusts dans le Studio"
+  ]
+}

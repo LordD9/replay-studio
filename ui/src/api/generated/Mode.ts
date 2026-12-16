@@ -4,4 +4,4 @@ import type { ServerUrl } from "./ServerUrl";
 /**
  * Where the matches live.
  */
-export type Mode = { "kind": "all_in_one" } | { "kind": "remote", url: ServerUrl, };
+export type Mode = { "kind": "all_in_one", } | { "kind": "remote", url: ServerUrl, };

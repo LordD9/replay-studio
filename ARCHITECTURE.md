@@ -12,26 +12,26 @@ Replay Studio turns game logs and recordings into matches, fights and coaching. 
 
 The same binary runs in two modes.
 
-**All-in-one** (`replay-studio serve --local`). Everything on the gaming PC: log watcher, recorder control, storage, UI, MCP. Made for a single player.
+**All-in-one** (`replay-studio run`). Everything on the gaming PC: log watcher, recorder control, storage, UI, MCP. Made for a single player.
 
 **Split** (`replay-studio agent` + `replay-studio serve`). The preferred mode.
-- `agent` on the gaming PC. Watches the log, drives the recorder, cuts fight clips locally, uploads the log block and the clips.
+- `agent` on the gaming PC. Watches the log, drives the recorder, uploads the log when a match ends and the recording once the game is closed.
 - `serve` in a Docker container on the homelab. Ingest API, storage, UI, MCP over HTTP.
 
-Only the agent touches the game, and only the server stores. The local mode runs both in one process, joined in-process instead of over HTTP.
+Only the agent touches the game, and only the server stores. `run` starts both in one process, the agent talking to the server over loopback HTTP.
 
 ## Crates
 
 | Crate | Role | State |
 |---|---|---|
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
-| `replay-studio` | CLI. `parse` and `serve` today, `agent` next. | `parse` and `serve` |
+| `replay-studio` | CLI: `parse`, `serve`, `agent`, `run`, `send` | Done |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge and encode profile per game | Done |
 | `store` | SQLite index, content-addressed raw logs and media, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
-| `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client, recorder control | Queue and NVIDIA recorder done; log watcher, OBS and `agent` command to come |
+| `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
 
 The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`. The split-mode agent on the PC has no UI. The static files need no token, the API calls do.
 
@@ -62,6 +62,14 @@ The NVIDIA backend takes two settings:
 The player enables the In-Game Overlay and "MCP server access" in NVIDIA App settings once. An overlay that is off gives `OverlayNotReady`, a closed port `Unreachable`, no video `NoFile`.
 
 The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Steam launch config, app 2272360).
+
+## Agent loop
+
+Every second the agent reads what the game added to its log. A file that shrank or starts with other bytes is a new log, since the game overwrites it at each launch. The agent then closes the matches of the old log and starts over.
+
+Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
+
+Everything game specific (process names, log path, which matches count and when they end) sits in one `GameProfile` per game in `crates/agent/src/games.rs`.
 
 ## Knowledge base
 

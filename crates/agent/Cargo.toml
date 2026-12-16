@@ -6,7 +6,9 @@ version.workspace = true
 publish.workspace = true
 
 [dependencies]
+dow4.workspace = true
 studio.workspace = true
+tracing.workspace = true
 store.workspace = true
 serde.workspace = true
 serde_json.workspace = true

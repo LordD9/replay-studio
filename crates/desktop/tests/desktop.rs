@@ -1,0 +1,436 @@
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use agent::Activity;
+use axum::Router;
+use axum::http::{self, HeaderMap, StatusCode};
+use axum::routing;
+use desktop::app::{App, Detected, Paths, Pick, Shell};
+use desktop::services::{Plan, Report};
+use desktop::settings::{Mode, ServerUrl, Settings};
+use desktop::token::Tokens;
+use desktop::tray::{self, TrayState};
+use desktop::upstream::{self, ConnectionTest, ProxyError, Upstream};
+use tokio::net::TcpListener;
+use tokio::sync::oneshot;
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+const TOKEN: &str = "s3cret";
+
+fn settings(mode: Mode) -> Settings {
+    Settings {
+        mode,
+        gallery: PathBuf::from("C:/Users/ana/Videos"),
+        player_log: PathBuf::from("C:/Users/ana/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log"),
+        launch_at_login: true,
+        recording: true,
+    }
+}
+
+fn remote(url: &str) -> Result<Mode> {
+    Ok(Mode::Remote { url: url.parse()? })
+}
+
+async fn serve(router: Router) -> Result<SocketAddr> {
+    let listener = TcpListener::bind("127.0.0.1:0").await?;
+    let addr = listener.local_addr()?;
+    tokio::spawn(async move { axum::serve(listener, router).await.ok() });
+    Ok(addr)
+}
+
+/// A real Replay Studio server with a token.
+async fn studio_server(dir: &Path) -> Result<SocketAddr> {
+    let store = store::Store::open(dir)?;
+    serve(server::router(server::AppState::new(store, Some(TOKEN.to_owned())))).await
+}
+
+type Seen = Arc<Mutex<Vec<(String, Option<String>, Option<String>)>>>;
+
+/// Answers 200 to anything and records the path, the Authorization and the Range of each request.
+async fn recording_server() -> Result<(SocketAddr, Seen)> {
+    let seen = Seen::default();
+    let log = Arc::clone(&seen);
+    let router = Router::new().fallback(move |uri: http::Uri, headers: HeaderMap| {
+        let log = Arc::clone(&log);
+        async move {
+            let header = |name| headers.get(name).and_then(|v: &http::HeaderValue| v.to_str().ok()).map(str::to_owned);
+            log.lock().map(|mut log| log.push((uri.to_string(), header("authorization"), header("range")))).ok();
+            "ok"
+        }
+    });
+    Ok((serve(router).await?, seen))
+}
+
+fn closed_port() -> Result<SocketAddr> {
+    Ok(std::net::TcpListener::bind("127.0.0.1:0")?.local_addr()?)
+}
+
+fn get(path: &str) -> http::Request<Vec<u8>> {
+    http::Request::get(path).body(Vec::new()).unwrap_or_default()
+}
+
+fn json(method: &str, path: &str, body: &serde_json::Value) -> http::Request<Vec<u8>> {
+    http::Request::builder()
+        .method(method)
+        .uri(path)
+        .header("content-type", "application/json")
+        .body(serde_json::to_vec(body).unwrap_or_default())
+        .unwrap_or_default()
+}
+
+fn body_json(response: &http::Response<Vec<u8>>) -> Result<serde_json::Value> {
+    Ok(serde_json::from_slice(response.body())?)
+}
+
+#[test]
+fn settings_survive_a_save_and_load() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("config/settings.json");
+    assert_eq!(Settings::load(&path)?, None);
+
+    let saved = settings(remote("https://studio.example.net:8443/")?);
+    saved.save(&path)?;
+    assert_eq!(Settings::load(&path)?, Some(saved.clone()));
+    let on_disk: serde_json::Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+    assert_eq!(on_disk["mode"], serde_json::json!({ "kind": "remote", "url": "https://studio.example.net:8443" }));
+
+    let all_in_one = settings(Mode::AllInOne {});
+    all_in_one.save(&path)?;
+    assert_eq!(Settings::load(&path)?, Some(all_in_one));
+    Ok(())
+}
+
+#[test]
+fn invalid_settings_files_are_refused() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("settings.json");
+    let rest = r#""gallery": "V", "player_log": "P", "launch_at_login": false, "recording": true"#;
+    for mode in [
+        r#"{ "kind": "remote" }"#,
+        r#"{ "kind": "remote", "url": "homeserver:17420" }"#,
+        r#"{ "kind": "remote", "url": "ftp://homeserver" }"#,
+        r#"{ "kind": "remote", "url": "http://user:pw@homeserver" }"#,
+        r#"{ "kind": "all_in_one", "url": "http://homeserver:17420" }"#,
+        r#"{ "kind": "cloud" }"#,
+    ] {
+        std::fs::write(&path, format!(r#"{{ "mode": {mode}, {rest} }}"#))?;
+        assert!(Settings::load(&path).is_err(), "{mode}");
+    }
+    std::fs::write(&path, format!(r#"{{ "mode": {{ "kind": "all_in_one" }}, {rest}, "token": "leak" }}"#))?;
+    assert!(Settings::load(&path).is_err());
+    std::fs::write(&path, "{")?;
+    assert!(Settings::load(&path).is_err());
+
+    std::fs::write(&path, format!(r#"{{ "mode": {{ "kind": "all_in_one" }}, {rest} }}"#))?;
+    assert_eq!(Settings::load(&path)?.map(|s| s.mode), Some(Mode::AllInOne {}));
+    Ok(())
+}
+
+#[test]
+fn server_urls_are_normalised() -> Result<()> {
+    assert_eq!("  http://homeserver:17420/ ".parse::<ServerUrl>()?.as_str(), "http://homeserver:17420");
+    assert_eq!("https://example.net/studio".parse::<ServerUrl>()?.as_str(), "https://example.net/studio");
+    for bad in ["", "homeserver", "http://", "http://:17420", "http://h/?x=1", "http://h#top"] {
+        assert!(bad.parse::<ServerUrl>().is_err(), "{bad:?}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_proxy_adds_the_token_and_drops_one_from_the_window() -> Result<()> {
+    let (addr, seen) = recording_server().await?;
+    let upstream = Upstream::new(&format!("http://{addr}"), Some(TOKEN.to_owned()), Duration::from_secs(5));
+    let request = http::Request::get("/api/v1/matches?limit=200")
+        .header("authorization", "Bearer from-javascript")
+        .body(Vec::new())?;
+    let response = upstream.forward(request).await?;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.body(), b"ok");
+    let seen = seen.lock().map_err(|e| e.to_string())?.clone();
+    assert_eq!(seen, [("/api/v1/matches?limit=200".to_owned(), Some("Bearer s3cret".to_owned()), None)]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_proxy_bounds_open_video_ranges() -> Result<()> {
+    let (addr, seen) = recording_server().await?;
+    let upstream = Upstream::new(&format!("http://{addr}"), None, Duration::from_secs(5));
+    for range in ["bytes=0-", "bytes=100-199"] {
+        upstream
+            .forward(http::Request::get("/api/v1/media/ab/content").header("range", range).body(Vec::new())?)
+            .await?;
+    }
+    let ranges: Vec<_> = seen.lock().map_err(|e| e.to_string())?.iter().map(|s| s.2.clone()).collect();
+    assert_eq!(ranges, [Some("bytes=0-4194303".to_owned()), Some("bytes=100-199".to_owned())]);
+    assert_eq!(upstream::bounded_range("bytes=5-"), Some("bytes=5-4194308".to_owned()));
+    assert_eq!(upstream::bounded_range("bytes=-500"), None);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_proxy_maps_a_refused_token_a_dead_server_and_a_slow_one_to_typed_errors() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    let wrong = Upstream::new(&format!("http://{studio}"), Some("wrong".to_owned()), Duration::from_secs(5));
+    assert_eq!(wrong.forward(get("/api/v1/matches")).await.err(), Some(ProxyError::Unauthorized));
+
+    let dead = Upstream::new(&format!("http://{}", closed_port()?), None, Duration::from_secs(5));
+    assert!(matches!(dead.forward(get("/api/v1/matches")).await, Err(ProxyError::Unreachable(_))));
+
+    let slow = serve(Router::new().fallback(|| async {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        "late"
+    }))
+    .await?;
+    let impatient = Upstream::new(&format!("http://{slow}"), None, Duration::from_millis(300));
+    let timeout = impatient.forward(get("/api/v1/matches")).await.err();
+    assert_eq!(timeout, Some(ProxyError::Timeout(Duration::from_millis(300))));
+
+    let response = ProxyError::Unauthorized.into_response();
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        body_json(&response)?,
+        serde_json::json!({ "error": "the server refused the token, change it in the settings" })
+    );
+    assert_eq!(ProxyError::Unreachable("refused".into()).into_response().status(), StatusCode::BAD_GATEWAY);
+    assert_eq!(ProxyError::Timeout(Duration::from_secs(150)).into_response().status(), StatusCode::GATEWAY_TIMEOUT);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_connection_test_tells_each_failure_apart() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let url = |addr: SocketAddr| format!("http://{addr}").parse::<ServerUrl>();
+    let studio = url(studio_server(dir.path()).await?)?;
+    let wait = Duration::from_secs(5);
+    assert_eq!(upstream::test_connection(&studio, Some(TOKEN.into()), wait).await, ConnectionTest::Ok);
+    assert_eq!(upstream::test_connection(&studio, Some("nope".into()), wait).await, ConnectionTest::Unauthorized);
+    assert_eq!(upstream::test_connection(&studio, None, wait).await, ConnectionTest::Unauthorized);
+
+    let other = url(serve(Router::new().route("/", routing::get(|| async { "a router admin page" }))).await?)?;
+    assert_eq!(upstream::test_connection(&other, None, wait).await, ConnectionTest::NotReplayStudio { status: 404 });
+
+    let dead = url(closed_port()?)?;
+    assert!(matches!(upstream::test_connection(&dead, None, wait).await, ConnectionTest::Unreachable { .. }));
+
+    let asleep = url(serve(Router::new().fallback(|| async {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        "ok"
+    }))
+    .await?)?;
+    let short = Duration::from_secs(1);
+    assert_eq!(upstream::test_connection(&asleep, None, short).await, ConnectionTest::Timeout { seconds: 1 });
+    Ok(())
+}
+
+#[test]
+fn a_plan_follows_the_mode() -> Result<()> {
+    let listen: SocketAddr = "127.0.0.1:17420".parse()?;
+    let local = Plan::new(&settings(Mode::AllInOne {}), None, listen);
+    assert_eq!(local.server, "http://127.0.0.1:17420");
+    assert_eq!(local.serve, Some(listen));
+    assert_eq!(local.gallery, Some(PathBuf::from("C:/Users/ana/Videos")));
+
+    let away = Plan::new(&settings(remote("http://homeserver:17420")?), Some(TOKEN.into()), listen);
+    assert_eq!(away.server, "http://homeserver:17420");
+    assert_eq!(away.serve, None);
+    assert_eq!(away.token.as_deref(), Some(TOKEN));
+
+    let paused = Plan::new(&Settings { recording: false, ..settings(Mode::AllInOne {}) }, None, listen);
+    assert_eq!(paused.gallery, None);
+    Ok(())
+}
+
+#[derive(Default)]
+struct FakeShell {
+    autostart: Arc<Mutex<Vec<bool>>>,
+}
+
+impl Shell for FakeShell {
+    fn pick(&self, what: Pick, _start: Option<&Path>) -> oneshot::Receiver<Option<PathBuf>> {
+        let (done, picked) = oneshot::channel();
+        done.send(Some(PathBuf::from(format!("D:/picked/{what:?}")))).ok();
+        picked
+    }
+
+    fn set_launch_at_login(&self, on: bool) -> std::result::Result<(), String> {
+        self.autostart.lock().map(|mut calls| calls.push(on)).map_err(|e| e.to_string())
+    }
+}
+
+struct Desk {
+    _dir: tempfile::TempDir,
+    app: Arc<App>,
+    autostart: Arc<Mutex<Vec<bool>>>,
+}
+
+fn desk() -> Result<Desk> {
+    keyring::set_default_credential_builder(keyring::mock::default_credential_builder());
+    let dir = tempfile::tempdir()?;
+    let shell = FakeShell::default();
+    let autostart = Arc::clone(&shell.autostart);
+    let paths = Paths {
+        settings: dir.path().join("config/settings.json"),
+        data_dir: dir.path().join("data"),
+        listen: closed_port()?,
+    };
+    let detected = Detected { gallery: Some("V".into()), player_log: Some("P".into()), player_log_exists: false };
+    let app = App::new(paths, Tokens::new(None)?, Box::new(shell), None, Arc::new(|| {}), detected);
+    Ok(Desk { _dir: dir, app, autostart })
+}
+
+impl Desk {
+    async fn call(&self, request: http::Request<Vec<u8>>) -> http::Response<Vec<u8>> {
+        Arc::clone(&self.app).handle(request).await
+    }
+
+    async fn save(&self, settings: &Settings, token: Option<&str>) -> Result<serde_json::Value> {
+        let mut body = serde_json::json!({ "settings": settings });
+        if let Some(token) = token {
+            body["token"] = token.into();
+        }
+        let response = self.call(json("PUT", "/desktop/settings", &body)).await;
+        assert_eq!(response.status(), StatusCode::OK, "{}", String::from_utf8_lossy(response.body()));
+        body_json(&response)
+    }
+
+    /// Polls until the all-in-one server is up.
+    async fn api(&self, path: &str) -> http::Response<Vec<u8>> {
+        for _ in 0..50 {
+            let response = self.call(get(path)).await;
+            if response.status() != StatusCode::BAD_GATEWAY {
+                return response;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        self.call(get(path)).await
+    }
+}
+
+#[tokio::test]
+async fn before_the_wizard_nothing_runs_and_the_ui_still_loads() -> Result<()> {
+    let desk = desk()?;
+    desk.app.start().await?;
+    let state = body_json(&desk.call(get("/desktop/state")).await)?;
+    assert_eq!(state["settings"], serde_json::Value::Null);
+    assert_eq!(state["token"], "none");
+    assert_eq!(state["detected"], serde_json::json!({ "gallery": "V", "player_log": "P", "player_log_exists": false }));
+
+    let api = desk.call(get("/api/v1/matches")).await;
+    assert_eq!(api.status(), StatusCode::BAD_GATEWAY);
+    assert_eq!(body_json(&api)?["error"], "the server cannot be reached: Replay Studio is not set up yet");
+
+    let page = desk.call(get("/setup")).await;
+    assert_eq!(page.status(), StatusCode::OK);
+    assert!(page.headers().get("content-type").is_some_and(|v| v.as_bytes().starts_with(b"text/html")));
+    Ok(())
+}
+
+#[tokio::test]
+async fn switching_mode_moves_the_api_from_the_local_server_to_the_remote_one() -> Result<()> {
+    let desk = desk()?;
+    desk.save(&settings(Mode::AllInOne {}), None).await?;
+    let local = desk.api("/api/v1/matches").await;
+    assert_eq!(local.status(), StatusCode::OK);
+    assert_eq!(body_json(&local)?, serde_json::json!([]));
+    assert_eq!(desk.call(get("/healthz")).await.body(), b"ok");
+
+    let (remote_addr, seen) = recording_server().await?;
+    let state = desk.save(&settings(remote(&format!("http://{remote_addr}"))?), Some(TOKEN)).await?;
+    assert_eq!(state["token"], "credential_store");
+    assert!(!String::from_utf8_lossy(&serde_json::to_vec(&state)?).contains(TOKEN));
+    assert_eq!(desk.call(get("/api/v1/matches?limit=5")).await.body(), b"ok");
+    let seen = seen.lock().map_err(|e| e.to_string())?.clone();
+    assert_eq!(seen, [("/api/v1/matches?limit=5".to_owned(), Some("Bearer s3cret".to_owned()), None)]);
+
+    assert_eq!(*desk.autostart.lock().map_err(|e| e.to_string())?, [true]);
+    desk.app.stop().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_refused_token_reaches_the_window_as_a_401() -> Result<()> {
+    let desk = desk()?;
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    desk.save(&settings(remote(&format!("http://{studio}"))?), Some("wrong")).await?;
+    let response = desk.call(get("/api/v1/matches")).await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+
+    desk.save(&settings(remote(&format!("http://{studio}"))?), Some(TOKEN)).await?;
+    assert_eq!(desk.call(get("/api/v1/matches")).await.status(), StatusCode::OK);
+    desk.app.stop().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_wizard_endpoints_answer() -> Result<()> {
+    let desk = desk()?;
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    let test = |token: &str| {
+        json(
+            "POST",
+            "/desktop/connection-test",
+            &serde_json::json!({ "url": format!("http://{studio}/"), "token": token }),
+        )
+    };
+    assert_eq!(body_json(&desk.call(test(TOKEN)).await)?, serde_json::json!({ "result": "ok" }));
+    assert_eq!(body_json(&desk.call(test("nope")).await)?, serde_json::json!({ "result": "unauthorized" }));
+    let bad = desk.call(json("POST", "/desktop/connection-test", &serde_json::json!({ "url": "homeserver" }))).await;
+    assert_eq!(bad.status(), StatusCode::BAD_REQUEST);
+
+    let picked = desk.call(json("POST", "/desktop/pick", &serde_json::json!({ "what": "player_log" }))).await;
+    assert_eq!(body_json(&picked)?, serde_json::json!({ "path": "D:/picked/PlayerLog" }));
+
+    let nvidia = body_json(&desk.call(get("/desktop/nvidia")).await)?;
+    assert_eq!(nvidia["url"], "http://127.0.0.1:13508/mcp");
+    Ok(())
+}
+
+#[tokio::test]
+async fn pausing_recording_from_the_tray_saves_it() -> Result<()> {
+    let desk = desk()?;
+    assert!(desk.app.set_recording(false).await.is_err());
+    desk.save(&settings(Mode::AllInOne {}), None).await?;
+    desk.app.set_recording(false).await?;
+    assert_eq!(desk.app.settings()?.map(|s| s.recording), Some(false));
+    desk.app.stop().await;
+    Ok(())
+}
+
+const IDLE: Activity = Activity {
+    game_running: false,
+    match_live: false,
+    logs_unsent: 0,
+    recording: false,
+    recordings_queued: 0,
+    failing: false,
+};
+
+#[test]
+fn the_tray_shows_the_agent_state() {
+    let with = |activity| TrayState::of(&Report { activity: Some(activity), error: None });
+    assert_eq!(TrayState::of(&Report::default()), TrayState::Idle);
+    assert_eq!(with(IDLE), TrayState::Idle);
+    assert_eq!(with(Activity { game_running: true, match_live: true, recording: true, ..IDLE }), TrayState::Recording);
+    assert_eq!(with(Activity { logs_unsent: 1, ..IDLE }), TrayState::Uploading);
+    assert_eq!(with(Activity { recordings_queued: 1, ..IDLE }), TrayState::Uploading);
+    assert_eq!(with(Activity { game_running: true, recordings_queued: 1, ..IDLE }), TrayState::Idle);
+    assert_eq!(with(Activity { recording: true, failing: true, ..IDLE }), TrayState::Error);
+    assert_eq!(TrayState::of(&Report { activity: Some(IDLE), error: Some("port taken".into()) }), TrayState::Error);
+}
+
+#[test]
+fn the_tray_icon_gets_a_dot_except_when_idle() {
+    let size = 32;
+    let blank = vec![0u8; (size * size * 4) as usize];
+    assert_eq!(tray::with_dot(&blank, size, TrayState::Idle), blank);
+    let recording = tray::with_dot(&blank, size, TrayState::Recording);
+    let pixel = |icon: &[u8], x: u32, y: u32| icon[((y * size + x) * 4) as usize..][..4].to_vec();
+    assert_eq!(pixel(&recording, 23, 23), [0xef, 0x44, 0x44, 0xff]);
+    assert_eq!(pixel(&recording, 2, 2), [0, 0, 0, 0]);
+}

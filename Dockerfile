@@ -14,6 +14,7 @@ RUN for c in conventions dow4 server store studio; do mkdir -p crates/$c/src && 
     && cargo build --release --locked -p replay-studio
 
 COPY crates crates
+COPY knowledge knowledge
 RUN find crates -name '*.rs' -exec touch {} + \
     && cargo build --release --locked -p replay-studio \
     && mkdir /data

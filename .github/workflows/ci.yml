@@ -36,7 +36,7 @@ jobs:
       - run: cargo test --locked
 
   changelog:
-    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no changelog')
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,9 @@ jobs:
       - name: Code changes need a CHANGELOG.md entry
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          WAIVED: ${{ contains(github.event.pull_request.labels.*.name, 'no changelog') }}
         run: |
+          if [ "$WAIVED" = true ]; then echo "Waived by the 'no changelog' label."; exit 0; fi
           changed=$(git diff --name-only "$BASE"...HEAD)
           if echo "$changed" | grep -qE '^(crates|ui|knowledge)/|^Dockerfile$' && ! echo "$changed" | grep -qx 'CHANGELOG.md'; then
             echo "::error::Add a line to CHANGELOG.md under [Unreleased], or label the PR 'no changelog'."

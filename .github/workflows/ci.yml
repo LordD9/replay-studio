@@ -118,6 +118,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: DEBUG docker hub auth
+        run: |
+          ls -la ~/.docker || true
+          jq 'walk(if type=="object" then with_entries(if (.key=="auth" or .key=="identitytoken" or .key=="password") then .value="***" else . end) else . end)' ~/.docker/config.json || true
+          sudo cat /etc/docker/daemon.json || true
+          env | grep -i docker | sed 's/=.*/=***/' || true
+          docker pull -q hello-world; echo "pull before logout: $?"
+          docker logout; docker pull -q hello-world; echo "pull after logout: $?"
       - name: Lint the workflows, release.yml included
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
       - name: Lint the workflows of the releases repository

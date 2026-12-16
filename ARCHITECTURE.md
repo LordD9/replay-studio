@@ -31,7 +31,7 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | `store` | SQLite index, content-addressed raw logs and media, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
-| `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client | Queue done; log watcher, OBS and `agent` command to come |
+| `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client, recorder control | Queue and NVIDIA recorder done; log watcher, OBS and `agent` command to come |
 
 The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`. The split-mode agent on the PC has no UI. The static files need no token, the API calls do.
 
@@ -51,6 +51,15 @@ The agent drives a recorder backend, one per tool:
 
 - **NVIDIA App** (default). NVIDIA App 11.0.9.5xx and later runs a local MCP server (`http://127.0.0.1:13508/mcp`, port listed in `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json`). The agent calls `nvapp_overlay_capture` with `toggle_recording` to start and stop, then picks the file from the gallery folder. Windows and NVIDIA GPUs only, nothing to install beyond what players already have.
 - **OBS WebSocket** (later). For AMD, Intel, Linux and macOS.
+
+Both sit behind the `Recorder` trait of the `agent` crate: `start`, then `stop`, which returns the finished video.
+
+The NVIDIA backend takes two settings:
+
+- **Endpoint.** By default the discovery file above, read before each call, since NVIDIA App moves to a fallback port (13509 to 13518, then 49152 to 49161) when 13508 is taken. Without the file, `http://127.0.0.1:13508/mcp`. A fixed URL can replace both.
+- **Gallery folder.** Where NVIDIA App saves recordings, `%USERPROFILE%\Videos` by default, changeable in NVIDIA App. The agent searches it and its direct subfolders, since NVIDIA files each game under its own folder. After `stop` it takes the newest `.mp4` written since `start`, once its size has not changed for 5 seconds (polled every second, given up after 2 minutes).
+
+The player enables the In-Game Overlay and "MCP server access" in NVIDIA App settings once. An overlay that is off gives `OverlayNotReady`, a closed port `Unreachable`, no video `NoFile`.
 
 The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Steam launch config, app 2272360).
 

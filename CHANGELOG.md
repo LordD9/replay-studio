@@ -16,6 +16,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - Resumable recording upload with a SHA-256 check (#11).
 - Upload queue on the gaming PC: waits for the game to close, pauses when it starts again, survives restarts, deletes the local copy once the server has it (#14).
 - Coaching history: every review of a match is kept (#13).
+- The agent starts and stops NVIDIA App recordings and picks the finished video from the gallery folder. It finds NVIDIA App on a fallback port through its discovery file.
 - `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
 - `replay-studio parse <Player.log>` prints the matches as JSON.
 - Web UI in React, built into the binary so the all-in-one app and the Docker server serve the same one: match list, match page with fight timeline and saved reviews. Its API types are generated from the Rust types, and CI fails if they drift (#19).

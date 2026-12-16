@@ -3,6 +3,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
+use serde::Serialize;
 use sha2::{Digest, Sha256};
 use studio::{Game, MatchSummary};
 
@@ -43,13 +44,13 @@ const MIGRATIONS: &[&str] = &["
     CREATE INDEX matches_started_at ON matches (started_at DESC);
 "];
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Ingested {
     pub sha256: String,
     pub match_ids: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct StoredMatch {
     pub summary: MatchSummary,
     pub detail: serde_json::Value,

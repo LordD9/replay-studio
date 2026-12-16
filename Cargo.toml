@@ -13,6 +13,12 @@ studio = { path = "crates/studio" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 clap = { version = "4", features = ["derive"] }
+store = { path = "crates/store" }
+server = { path = "crates/server" }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros"] }
+axum = "0.8"
+rmcp = { version = "3.15", default-features = false, features = ["macros", "server", "transport-streamable-http-server"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

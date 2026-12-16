@@ -1,0 +1,138 @@
+mod common;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
+use common::{TOKEN, app, log_a_b};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+/// Sha-256 of `log_a_b()`.
+const SHA_A_B: &str = "2cd69bbeeedfa7626d695a5e3352011631107c59d89dd0fe0dcfd9cf1feb4d3e";
+
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+async fn call(
+    app: &Router,
+    method: Method,
+    uri: &str,
+    token: Option<&str>,
+    body: Vec<u8>,
+) -> Result<(StatusCode, Value)> {
+    let mut req = Request::builder().method(method).uri(uri);
+    if let Some(token) = token {
+        req = req.header(header::AUTHORIZATION, format!("Bearer {token}"));
+    }
+    let res = app.clone().oneshot(req.body(Body::from(body))?).await?;
+    let status = res.status();
+    let bytes = res.into_body().collect().await?.to_bytes();
+    let json =
+        serde_json::from_slice(&bytes).unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into_owned()));
+    Ok((status, json))
+}
+
+async fn get(app: &Router, uri: &str) -> Result<(StatusCode, Value)> {
+    call(app, Method::GET, uri, None, Vec::new()).await
+}
+
+async fn ingest(app: &Router) -> Result<(StatusCode, Value)> {
+    call(app, Method::POST, "/api/v1/logs/dow4", None, log_a_b()).await
+}
+
+fn ids(list: &Value) -> Vec<&str> {
+    list.as_array().map(|a| a.iter().filter_map(|m| m["id"].as_str()).collect()).unwrap_or_default()
+}
+
+#[tokio::test]
+async fn healthz_answers_ok() -> Result {
+    let (app, _dir) = app(None)?;
+    assert_eq!(get(&app, "/healthz").await?, (StatusCode::OK, json!("ok")));
+    Ok(())
+}
+
+#[tokio::test]
+async fn ingest_twice_returns_the_same_sha_and_ids() -> Result {
+    let (app, _dir) = app(None)?;
+    let expected = (StatusCode::OK, json!({ "sha256": SHA_A_B, "match_ids": ["A", "B"] }));
+
+    assert_eq!(ingest(&app).await?, expected);
+    assert_eq!(ingest(&app).await?, expected);
+    assert_eq!(ids(&get(&app, "/api/v1/matches").await?.1), ["B", "A"]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn matches_list_newest_first_and_clamp_the_limit() -> Result {
+    let (app, _dir) = app(None)?;
+    ingest(&app).await?;
+
+    let (status, all) = get(&app, "/api/v1/matches?game=dow4").await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(ids(&all), ["B", "A"]);
+    assert_eq!(all[0]["started_at"], "2026-12-02T10:00:00");
+    assert_eq!(all[0]["outcome"], "loss");
+    assert_eq!(ids(&get(&app, "/api/v1/matches?limit=1").await?.1), ["B"]);
+    assert_eq!(ids(&get(&app, "/api/v1/matches?limit=0").await?.1), ["B"]);
+    assert_eq!(ids(&get(&app, "/api/v1/matches?limit=-7").await?.1), ["B"]);
+    assert_eq!(ids(&get(&app, "/api/v1/matches?limit=100000").await?.1), ["B", "A"]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_match_comes_with_its_detail() -> Result {
+    let (app, _dir) = app(None)?;
+    ingest(&app).await?;
+
+    let (status, body) = get(&app, "/api/v1/matches/dow4/A").await?;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["summary"]["id"], "A");
+    assert_eq!(body["summary"]["outcome"], "win");
+    assert_eq!(body["detail"]["session_id"], "A");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_missing_match_is_404() -> Result {
+    let (app, _dir) = app(None)?;
+    assert_eq!(
+        get(&app, "/api/v1/matches/dow4/nope").await?,
+        (StatusCode::NOT_FOUND, json!({ "error": "no dow4 match `nope`" }))
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_unknown_game_is_400_everywhere() -> Result {
+    let (app, _dir) = app(None)?;
+    let bad = (StatusCode::BAD_REQUEST, json!({ "error": "unknown game `chess`" }));
+
+    assert_eq!(call(&app, Method::POST, "/api/v1/logs/chess", None, b"x".to_vec()).await?, bad);
+    assert_eq!(get(&app, "/api/v1/matches?game=chess").await?, bad);
+    assert_eq!(get(&app, "/api/v1/matches/chess/A").await?, bad);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_log_over_64_mib_is_413() -> Result {
+    let (app, _dir) = app(None)?;
+    let (status, _) = call(&app, Method::POST, "/api/v1/logs/dow4", None, vec![b'x'; 64 * 1024 * 1024 + 1]).await?;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_token_guards_api_and_mcp_but_not_healthz() -> Result {
+    let (app, _dir) = app(Some(TOKEN))?;
+    let unauthorized = (StatusCode::UNAUTHORIZED, json!({ "error": "missing or wrong bearer token" }));
+
+    assert_eq!(get(&app, "/healthz").await?, (StatusCode::OK, json!("ok")));
+    assert_eq!(get(&app, "/api/v1/matches").await?, unauthorized);
+    assert_eq!(call(&app, Method::GET, "/api/v1/matches", Some("wrong"), Vec::new()).await?, unauthorized);
+    assert_eq!(call(&app, Method::GET, "/api/v1/matches", Some("s3cre"), Vec::new()).await?, unauthorized);
+    assert_eq!(call(&app, Method::POST, "/api/v1/logs/dow4", None, log_a_b()).await?, unauthorized);
+    assert_eq!(call(&app, Method::POST, "/mcp", None, b"{}".to_vec()).await?, unauthorized);
+    assert_eq!(call(&app, Method::GET, "/api/v1/matches", Some(TOKEN), Vec::new()).await?, (StatusCode::OK, json!([])));
+    Ok(())
+}

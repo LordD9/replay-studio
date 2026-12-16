@@ -25,6 +25,10 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - The match answer lists its recordings with their state, size, duration and `match_start_offset_s` (#5).
 - The Docker image ships a static FFmpeg (#5).
 - Video player on the match page. It plays the most processed recording and says when processing is still running or stopped. The timeline shows the playhead and the coaching chapters, and a click on a fight or a chapter seeks to it. The drawings of a chapter show over the video while it plays. Keys: space, left and right arrows, N and P.
+- `replay-studio agent --server <url>` watches `Player.log`, records each PvP match with NVIDIA App, uploads the log when the match ends and the video once the game is closed. A recorder failure never blocks the log. A log overwritten by a game restart is detected.
+- `replay-studio run` serves on `127.0.0.1:17420` and runs the agent in the same process: the one command for a single player.
+- `replay-studio send <Player.log> --server <url>` uploads one log by hand.
+- The agent logs to the terminal and to a daily file, the last 7 kept.
 
 ### Changed
 

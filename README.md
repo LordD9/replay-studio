@@ -19,9 +19,44 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
 
 **All in one.** One program on the gaming PC does everything: watches the log, records, stores, serves the UI and the MCP tools. The simplest setup.
 
+```sh
+replay-studio run
+```
+
+The UI is then on `http://localhost:17420/`.
+
 **Split.** The gaming PC runs only the agent: it watches the log, records, and uploads after the game closes. A home server (Docker) stores the matches and serves the UI and the MCP tools. Uploads wait until the game is closed and survive a reboot.
 
-Both use the same `replay-studio` binary.
+```sh
+replay-studio agent --server http://homeserver:17420 --token <REPLAY_STUDIO_TOKEN>
+```
+
+Both use the same `replay-studio` binary. What they do:
+
+- Each PvP match (two human players or more) is recorded from `multiplayer_game_started` to its result, or until the game closes.
+- When a match ends, its log goes to the server at once. The recording waits until the game is closed.
+- If recording fails, the log is still uploaded and the match has no video.
+
+Recording needs NVIDIA App on Windows, see [ARCHITECTURE.md](ARCHITECTURE.md#recording). Elsewhere, or with `--no-record`, the agent uploads logs only.
+
+Options of `run` and `agent`:
+
+| Option | Default |
+|---|---|
+| `--token` | `REPLAY_STUDIO_TOKEN` |
+| `--log` | [Where is Player.log](#where-is-playerlog) |
+| `--data-dir` (upload queue, `logs/`, and the matches with `run`) | `%LOCALAPPDATA%\ReplayStudio`, `~/.local/share/replay-studio`, `~/Library/Application Support/ReplayStudio` |
+| `--gallery` (NVIDIA App recordings) | `%USERPROFILE%\Videos` |
+| `--no-record` | off |
+| `--listen` (`run` only) | `127.0.0.1:17420` |
+
+The agent logs to the terminal and to `<data-dir>/logs`, one file a day, the last 7 kept.
+
+Send one log by hand:
+
+```sh
+replay-studio send Player.log --server http://homeserver:17420 --token <REPLAY_STUDIO_TOKEN>
+```
 
 ## Run the server with Docker
 
@@ -49,6 +84,7 @@ Recordings are compressed with FFmpeg after upload. The Docker image ships it. W
 ```sh
 cargo run -- serve --data-dir ./data          # server on 127.0.0.1:17420
 cargo run -- parse path/to/Player.log         # print the matches of a log as JSON
+cargo run -- run --log path/to/Player.log     # all in one, watching a given log
 ```
 
 ## Open the UI
@@ -78,7 +114,9 @@ The server embeds `ui/dist` when it is built. Run `npm run build` in `ui/`, then
 - Windows: `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`
 - Linux (Proton): `~/.steam/steam/steamapps/compatdata/2272360/pfx/drive_c/users/steamuser/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log`
 
-The game overwrites it at each launch, which is why the agent archives each match as it ends.
+- macOS: `~/Library/Application Support/KingArt GmbH/DawnOfWar4/Player.log`
+
+The game overwrites it at each launch, which is why the agent uploads each match as it ends.
 
 ## Docs
 

@@ -9,6 +9,7 @@ publish = false
 
 [workspace.dependencies]
 dow4 = { path = "crates/dow4" }
+agent = { path = "crates/agent" }
 studio = { path = "crates/studio" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -16,6 +17,7 @@ clap = { version = "4", features = ["derive"] }
 store = { path = "crates/store" }
 server = { path = "crates/server" }
 thiserror = "2"
+tracing = "0.1"
 schemars = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros"] }
 axum = "0.8"

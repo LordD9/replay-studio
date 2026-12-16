@@ -40,7 +40,7 @@ The CRF and preset are chosen by measuring size and quality on real recordings, 
 
 ## Retention
 
-These are the defaults. The user changes them in the app settings: both delays, which importance is kept at each stage, and the disk budget. A change applies to existing media at the next worker pass, so lengthening a delay never brings back a file that was already thinned.
+These are the defaults. The user changes them in the app settings: both delays, which importance is kept at each stage, and the disk quotas. A change applies to existing media at the next worker pass, so lengthening a delay never brings back a file that was already thinned.
 
 | Age | Importance high | Medium | Low |
 |---|---|---|---|
@@ -50,7 +50,7 @@ These are the defaults. The user changes them in the app settings: both delays, 
 
 A span is **pinned** when the user stars it or a coaching entry points into it. Pinned spans never go below `Compressed`.
 
-A disk budget comes on top of the ages. Over budget, the worker thins the lowest `importance × recency` first. It never thins a pinned span.
+Disk quotas come on top of the ages: one optional quota per game, plus an optional global one. Over a quota, the worker thins the lowest `importance × recency` of that game first (all games for the global quota). It never thins a pinned span. If pinned spans alone exceed a quota, the worker stops there and the UI shows the overrun instead of deleting anything.
 
 ## Where it runs
 

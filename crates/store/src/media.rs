@@ -372,7 +372,7 @@ impl Store {
             }
             fs::rename(&job.output, &done)?;
         }
-        let file = File::open(&done)?;
+        let file = OpenOptions::new().write(true).open(&done)?;
         file.sync_all()?;
         let size = to_sql(file.metadata()?.len())?;
         let updated = self.db.execute(

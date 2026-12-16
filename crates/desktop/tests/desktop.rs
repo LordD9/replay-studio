@@ -23,8 +23,8 @@ const TOKEN: &str = "s3cret";
 fn settings(mode: Mode) -> Settings {
     Settings {
         mode,
-        gallery: PathBuf::from("C:/Users/ana/Videos"),
-        player_log: PathBuf::from("C:/Users/ana/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log"),
+        gallery: PathBuf::from("C:/Users/player/Videos"),
+        player_log: PathBuf::from("C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log"),
         launch_at_login: true,
         recording: true,
     }
@@ -232,7 +232,7 @@ fn a_plan_follows_the_mode() -> Result<()> {
     let local = Plan::new(&settings(Mode::AllInOne {}), None, listen);
     assert_eq!(local.server, "http://127.0.0.1:17420");
     assert_eq!(local.serve, Some(listen));
-    assert_eq!(local.gallery, Some(PathBuf::from("C:/Users/ana/Videos")));
+    assert_eq!(local.gallery, Some(PathBuf::from("C:/Users/player/Videos")));
 
     let away = Plan::new(&settings(remote("http://homeserver:17420")?), Some(TOKEN.into()), listen);
     assert_eq!(away.server, "http://homeserver:17420");

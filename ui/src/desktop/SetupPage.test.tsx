@@ -10,8 +10,8 @@ const FIRST_RUN: DesktopState = {
   settings_error: null,
   token: "none",
   detected: {
-    gallery: "C:\\Users\\ana\\Videos",
-    player_log: "C:\\Users\\ana\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
+    gallery: "C:\\Users\\player\\Videos",
+    player_log: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
     player_log_exists: true,
   },
   error: null,
@@ -73,7 +73,7 @@ describe("desktop first run", () => {
     expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
     expect(await screen.findByText("NVIDIA App is ready to record.")).toBeVisible();
     expect(screen.getByLabelText("Folder where NVIDIA App saves recordings")).toHaveValue(
-      "C:\\Users\\ana\\Videos",
+      "C:\\Users\\player\\Videos",
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -96,8 +96,8 @@ describe("desktop first run", () => {
     expect(JSON.parse(save?.body ?? "null")).toEqual({
       settings: {
         mode: { kind: "all_in_one" },
-        gallery: "C:\\Users\\ana\\Videos",
-        player_log: "C:\\Users\\ana\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
+        gallery: "C:\\Users\\player\\Videos",
+        player_log: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
         launch_at_login: true,
         recording: true,
       },

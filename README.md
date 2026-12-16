@@ -177,10 +177,10 @@ Read [AGENTS.md](AGENTS.md). `cargo fmt`, `cargo clippy --all-targets -- -D warn
 
 ## Credits
 
-Built on DoW4 Replay Studio v2.0 by its original author, whose parser, fight detection and coaching notes this project ports. The original Node version is in the git history before the `legacy/` folder was removed.
+Built on DoW4 Replay Studio v2.0 by saussette, whose parser, fight detection and coaching notes this project ports. The original Node version is in the git history before the `legacy/` folder was removed.
 
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for any noncommercial purpose. Commercial use needs a written agreement with the authors: open an issue to ask.
 
-Required Notice: Copyright 2026 LordD9 and the author of DoW4 Replay Studio v2.0
+Required Notice: Copyright 2026 Taurine (LordD9) and saussette

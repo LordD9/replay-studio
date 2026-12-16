@@ -1,56 +1,74 @@
 # Replay Studio
 
-Match history, fight detection and AI coaching from game logs. First game: *Warhammer 40,000: Dawn of War IV*.
+Match history, fight detection and AI coaching for competitive games, from the logs the game already writes.
 
-No mod, no injection. It reads the JSON telemetry the game writes to `Player.log`.
+First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it reads the telemetry the game writes to `Player.log`, so it stays safe in ranked.
 
-Status: early rewrite in Rust. See [ARCHITECTURE.md](ARCHITECTURE.md). The original Node version is in `legacy/`.
+> Status: early. The server, the MCP tools and the upload queue work. The UI, the log watcher and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
 
-## Try it
+## What it does
+
+- Finds every multiplayer match in `Player.log`: players, factions, result, resource curve, build order, fights.
+- Flags the fights worth reviewing and the economy mistakes, such as banking too long or a late tech.
+- Records each match through the NVIDIA overlay and keeps only the moments that matter, after the game.
+- Lets an AI coach (Claude, Hermes, any MCP client) read a match, pull the notes for that matchup, and save a review that plays over the video.
+
+The Studio runs no AI itself and holds no API key. The coach is whichever agent you connect.
+
+## Two ways to run it
+
+**All in one.** One program on the gaming PC does everything: watches the log, records, stores, serves the UI and the MCP tools. The simplest setup.
+
+**Split.** The gaming PC runs only the agent: it watches the log, records, and uploads after the game closes. A home server (Docker) stores the matches and serves the UI and the MCP tools. Uploads wait until the game is closed and survive a reboot.
+
+Both use the same `replay-studio` binary.
+
+## Run the server with Docker
 
 ```sh
-cargo run -- parse path/to/Player.log
-```
-
-Prints every multiplayer match of the log as JSON: players, factions, result, resource curve, events, auto-detected fights, KPIs.
-
-## Run the server
-
-The server stores logs, parses them and serves the matches over HTTP and MCP.
-
-```sh
-export REPLAY_STUDIO_TOKEN=change-me
+export REPLAY_STUDIO_TOKEN=$(openssl rand -hex 32)
 docker compose up -d
 ```
 
-Send a log:
+Send a log and list the matches:
 
 ```sh
 curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \
   http://localhost:17420/api/v1/logs/dow4
+curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
 ```
 
-Read the matches, newest first:
+Connect an MCP client to `http://<host>:17420/mcp` with the same bearer token. Routes and tools: [docs/api.md](docs/api.md).
+
+Without a token the server only starts on `127.0.0.1`. Data lives in the `/data` volume.
+
+## Run without Docker
 
 ```sh
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" http://localhost:17420/api/v1/matches/dow4/<id>
+cargo run -- serve --data-dir ./data          # server on 127.0.0.1:17420
+cargo run -- parse path/to/Player.log         # print the matches of a log as JSON
 ```
-
-Recordings upload in resumable chunks:
-
-1. `POST /api/v1/media` with `{"game","match_id","kind":"recording","sha256","size"}`. The answer holds `offset`, the bytes the server already has.
-2. `PATCH /api/v1/media/{sha256}` with header `Upload-Offset: <offset>` and up to 32 MiB of bytes, until `complete` is true. A wrong offset gets `409` with `expected_offset`. The server checks the SHA-256 on the last chunk and restarts at 0 on a mismatch (`422`).
-
-An MCP client connects to `http://localhost:17420/mcp` with the same bearer token. It gets four tools: `list_matches`, `get_match`, `get_knowledge` (coaching notes for a matchup, see `knowledge/`) and `save_coaching` (a review with timed chapters, drawings over the video and diagrams). HTTP clients post the same review to `POST /api/v1/matches/{game}/{id}/coaching`.
-
-Without `REPLAY_STUDIO_TOKEN` the server only starts on a loopback address such as `127.0.0.1`. `/healthz` never needs a token.
-
-Data lives in the `/data` volume. Without Docker: `cargo run -- serve --data-dir ./data`.
 
 ## Where is Player.log
 
 - Windows: `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`
-- Linux (Proton): `~/.steam/steam/steamapps/compatdata/<appid>/pfx/drive_c/users/steamuser/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log`
+- Linux (Proton): `~/.steam/steam/steamapps/compatdata/2272360/pfx/drive_c/users/steamuser/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log`
 
-The game overwrites it at each launch.
+The game overwrites it at each launch, which is why the agent archives each match as it ends.
+
+## Docs
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): crates, deployments, recording.
+- [docs/api.md](docs/api.md): HTTP routes and MCP tools.
+- [docs/media.md](docs/media.md): how recordings are cut, compressed and kept.
+- [knowledge/](knowledge/): the coaching notes served to agents.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md). `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass. A pull request that changes code adds a line to [CHANGELOG.md](CHANGELOG.md), and CI checks it. Label it `no changelog` when nothing user-visible changes.
+
+## Credits
+
+Built on DoW4 Replay Studio v2.0 by its original author, whose parser, fight detection and coaching notes this project ports. The original Node version is kept in `legacy/`.
+
+License to be decided.

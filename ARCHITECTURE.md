@@ -27,12 +27,14 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
 | `replay-studio` | CLI. `parse` today, `agent` and `serve` next. | `parse` only |
 | `conventions` | Tests that enforce repository rules | Done |
-| `core` (to come) | Game-agnostic match summary shared by UI, storage and MCP | — |
-| `store` (to come) | SQLite (matches, coaching) + media folder | — |
+| `studio` | `Game` registry and the game-agnostic `MatchSummary` shared by UI, store and MCP | Done |
+| `store` | SQLite index + content-addressed raw logs. Reparses everything after a parser fix | Matches done, coaching and media to come |
 | `server` (to come) | axum: ingest, UI, MCP (`rmcp`, streamable HTTP) | — |
 | `agent` (to come) | `notify` watcher, OBS WebSocket (`obws`), ffmpeg clips, upload | — |
 
-A game crate owns its rich model. `core` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
+The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.
+
+A game crate owns its rich model. `studio` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
 
 ## Recording
 

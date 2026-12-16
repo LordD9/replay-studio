@@ -1,0 +1,14 @@
+[package]
+name = "studio"
+description = "Game-agnostic match model and the registry of supported games"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dow4.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -43,7 +43,7 @@ fn parses_one_match_per_session_in_log_order() {
 #[test]
 fn reads_match_header_and_players() {
     let m = &parse(&sample())[0];
-    assert_eq!(m.started_at.as_deref(), Some("12/14/2026 19:44:00"));
+    assert_eq!(m.started_at.as_deref(), Some("2026-12-14T19:44:00"));
     assert_eq!(m.game_mode, Some(GameMode::Dropzone));
     assert_eq!(m.outcome, Outcome::Loss);
     assert_eq!(m.duration_s, 610.0);

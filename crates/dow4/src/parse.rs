@@ -83,7 +83,7 @@ impl RawMatch {
         };
         match name {
             "multiplayer_game_started" => {
-                self.started_at = str_field(p, "Timestamp");
+                self.started_at = str_field(p, "Timestamp").as_deref().and_then(iso_local_time);
                 self.scenario_id = str_field(p, "ScenarioId");
                 self.match_config = str_field(p, "MatchConfig");
                 self.version = str_field(p, "Version").or(self.version.take());
@@ -240,6 +240,23 @@ fn resources(p: &Value) -> Resources {
         waaagh: n("Waaaagh"),
         cp: n("CommandPoints"),
     }
+}
+
+/// `MM/DD/YYYY HH:mm:ss` to `YYYY-MM-DDTHH:mm:ss`, which sorts as text.
+fn iso_local_time(ts: &str) -> Option<String> {
+    let (date, time) = ts.trim().split_once(' ')?;
+    let mut d = date.split('/').map(str::parse::<u32>);
+    let (month, day, year) = (d.next()?.ok()?, d.next()?.ok()?, d.next()?.ok()?);
+    let mut t = time.split(':').map(str::parse::<u32>);
+    let (h, m, s) = (t.next()?.ok()?, t.next()?.ok()?, t.next()?.ok()?);
+    let valid = d.next().is_none()
+        && t.next().is_none()
+        && (1..=12).contains(&month)
+        && (1..=31).contains(&day)
+        && h < 24
+        && m < 60
+        && s < 60;
+    valid.then(|| format!("{year:04}-{month:02}-{day:02}T{h:02}:{m:02}:{s:02}"))
 }
 
 fn scalar(v: &Value) -> Option<String> {

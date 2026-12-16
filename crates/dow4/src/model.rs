@@ -4,7 +4,7 @@ use serde::Serialize;
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Match {
     pub session_id: String,
-    /// Raw `Timestamp` of `multiplayer_game_started`, `MM/DD/YYYY HH:mm:ss` in the player's local time.
+    /// `YYYY-MM-DDTHH:mm:ss` in the player's local time. The log carries no time zone.
     pub started_at: Option<String>,
     pub scenario_id: Option<String>,
     pub match_config: Option<String>,

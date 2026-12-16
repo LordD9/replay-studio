@@ -1,0 +1,119 @@
+mod dow4_summary;
+
+use std::fmt;
+use std::str::FromStr;
+
+use serde::{Deserialize, Serialize};
+
+/// Every supported game. Adding one is a new variant, and the compiler lists every place to update.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Game {
+    Dow4,
+}
+
+impl Game {
+    pub const ALL: [Game; 1] = [Game::Dow4];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Game::Dow4 => "dow4",
+        }
+    }
+
+    pub fn parse_log(self, log: &str) -> serde_json::Result<Vec<ParsedMatch>> {
+        match self {
+            Game::Dow4 => dow4::parse(log).iter().map(dow4_summary::parsed).collect(),
+        }
+    }
+}
+
+impl fmt::Display for Game {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnknownGame(pub String);
+
+impl fmt::Display for UnknownGame {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unknown game `{}`", self.0)
+    }
+}
+
+impl std::error::Error for UnknownGame {}
+
+impl FromStr for Game {
+    type Err = UnknownGame;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Game::ALL.into_iter().find(|g| g.as_str() == s).ok_or_else(|| UnknownGame(s.to_owned()))
+    }
+}
+
+/// One match, as every screen, the store and the MCP tools see it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MatchSummary {
+    pub game: Game,
+    /// Unique within `game`.
+    pub id: String,
+    /// `YYYY-MM-DDTHH:mm:ss`, local time of the player.
+    pub started_at: Option<String>,
+    pub duration_s: f64,
+    pub outcome: Outcome,
+    pub mode: Option<String>,
+    pub map: Option<String>,
+    pub players: Vec<PlayerSummary>,
+    pub markers: Vec<Marker>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Win,
+    Loss,
+    Incomplete,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerSummary {
+    pub id: String,
+    pub team: String,
+    /// Faction, class or champion.
+    pub role: String,
+    pub is_local: bool,
+    pub is_ai: bool,
+}
+
+/// A span of the match worth looking at, in game seconds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Marker {
+    pub start_s: f64,
+    pub end_s: f64,
+    pub kind: MarkerKind,
+    pub importance: Importance,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MarkerKind {
+    Fight,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Importance {
+    Low,
+    Medium,
+    High,
+}
+
+/// The shared summary plus the game's own model, kept as JSON for the UI and the agents.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ParsedMatch {
+    pub summary: MatchSummary,
+    pub detail: serde_json::Value,
+}

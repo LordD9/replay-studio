@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
-## [Unreleased] - 0.3.0 (beta)
+## [0.3.0] - 2026-12-16
 
 Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
 

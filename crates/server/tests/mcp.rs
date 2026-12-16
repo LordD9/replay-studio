@@ -1,0 +1,111 @@
+mod common;
+
+use std::net::SocketAddr;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, header};
+use common::{TOKEN, app, log_a_b};
+use http_body_util::BodyExt;
+use rmcp::ServiceExt;
+use rmcp::model::{CallToolRequestParams, CallToolResult};
+use rmcp::transport::StreamableHttpClientTransport;
+use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
+use serde_json::{Value, json};
+use tokio::net::TcpListener;
+use tower::ServiceExt as _;
+
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+/// The router serves over TCP for the MCP client. The same router answers the HTTP routes in process.
+async fn started() -> Result<(Router, SocketAddr, tempfile::TempDir)> {
+    let (router, dir) = app(Some(TOKEN))?;
+    let listener = TcpListener::bind("127.0.0.1:0").await?;
+    let addr = listener.local_addr()?;
+    let served = router.clone();
+    tokio::spawn(async move { axum::serve(listener, served).await });
+
+    let ingest = Request::builder()
+        .method("POST")
+        .uri("/api/v1/logs/dow4")
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .body(Body::from(log_a_b()))?;
+    router.clone().oneshot(ingest).await?;
+    Ok((router, addr, dir))
+}
+
+async fn http_json(router: &Router, uri: &str) -> Result<Value> {
+    let req =
+        Request::builder().uri(uri).header(header::AUTHORIZATION, format!("Bearer {TOKEN}")).body(Body::empty())?;
+    let bytes = router.clone().oneshot(req).await?.into_body().collect().await?.to_bytes();
+    Ok(serde_json::from_slice(&bytes)?)
+}
+
+fn transport(addr: SocketAddr, token: &str) -> StreamableHttpClientTransport<reqwest::Client> {
+    StreamableHttpClientTransport::from_config(
+        StreamableHttpClientTransportConfig::with_uri(format!("http://{addr}/mcp")).auth_header(token),
+    )
+}
+
+fn arguments(value: Value) -> serde_json::Map<String, Value> {
+    value.as_object().cloned().unwrap_or_default()
+}
+
+fn payload(result: &CallToolResult) -> Result<Value> {
+    let blocks = serde_json::to_value(&result.content)?;
+    let text = blocks[0]["text"].as_str().ok_or("tool result has no text block")?;
+    Ok(serde_json::from_str(text).unwrap_or_else(|_| Value::String(text.to_owned())))
+}
+
+#[tokio::test]
+async fn tools_return_the_json_of_the_http_routes() -> Result {
+    let (router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+
+    let mut names: Vec<String> = client.list_all_tools().await?.into_iter().map(|t| t.name.to_string()).collect();
+    names.sort();
+    assert_eq!(names, ["get_match", "list_matches"]);
+
+    let listed = client
+        .call_tool(CallToolRequestParams::new("list_matches").with_arguments(arguments(json!({ "limit": 1 }))))
+        .await?;
+    assert_eq!(payload(&listed)?, http_json(&router, "/api/v1/matches?limit=1").await?);
+    assert_eq!(payload(&listed)?[0]["id"], "B");
+
+    let one = client
+        .call_tool(
+            CallToolRequestParams::new("get_match").with_arguments(arguments(json!({ "game": "dow4", "id": "A" }))),
+        )
+        .await?;
+    assert_eq!(payload(&one)?, http_json(&router, "/api/v1/matches/dow4/A").await?);
+    assert_eq!(payload(&one)?["summary"]["outcome"], "win");
+    Ok(())
+}
+
+#[tokio::test]
+async fn caller_mistakes_come_back_as_readable_tool_errors() -> Result {
+    let (_router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+
+    let unknown = client
+        .call_tool(CallToolRequestParams::new("list_matches").with_arguments(arguments(json!({ "game": "chess" }))))
+        .await?;
+    assert_eq!(unknown.is_error, Some(true));
+    assert_eq!(payload(&unknown)?, json!("unknown game `chess`"));
+
+    let missing = client
+        .call_tool(
+            CallToolRequestParams::new("get_match").with_arguments(arguments(json!({ "game": "dow4", "id": "nope" }))),
+        )
+        .await?;
+    assert_eq!(missing.is_error, Some(true));
+    assert_eq!(payload(&missing)?, json!("no dow4 match `nope`"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_endpoint_refuses_a_client_without_the_token() -> Result {
+    let (_router, addr, _dir) = started().await?;
+    assert!(().serve(transport(addr, "wrong")).await.is_err());
+    Ok(())
+}

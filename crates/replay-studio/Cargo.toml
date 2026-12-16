@@ -8,6 +8,8 @@ publish.workspace = true
 dow4.workspace = true
 serde_json.workspace = true
 clap.workspace = true
+server.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

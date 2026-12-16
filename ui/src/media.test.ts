@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import type { MediaInfo } from "./api/generated/MediaInfo";
+import {
+  bestMedia,
+  displayedBox,
+  mediaUrl,
+  nextChapter,
+  previousChapter,
+  toMatchS,
+  toVideoS,
+} from "./media";
+import { REVIEWED, recording } from "./test/fixtures";
+
+const raw = recording("aa", { stage: "raw" });
+const cut = recording("bb", { stage: "cut" });
+const compressed = recording("cc", { stage: "compressed" });
+const failedCut = recording("dd", { stage: "failed", kept: "cut", reason: "ffmpeg not found" });
+
+describe("bestMedia", () => {
+  it("prefers compressed, then cut, then raw", () => {
+    expect(bestMedia([raw, compressed, cut])?.sha256).toBe("cc");
+    expect(bestMedia([raw, cut])?.sha256).toBe("bb");
+    expect(bestMedia([raw])?.sha256).toBe("aa");
+  });
+
+  it("ranks a failed recording by the file it kept", () => {
+    expect(bestMedia([raw, failedCut])?.sha256).toBe("dd");
+    expect(bestMedia([failedCut, compressed])?.sha256).toBe("cc");
+  });
+
+  it("takes the newest of equal recordings", () => {
+    expect(bestMedia([cut, recording("ee", { stage: "cut" })])?.sha256).toBe("ee");
+  });
+
+  it("has nothing to play without media", () => {
+    expect(bestMedia([])).toBeUndefined();
+  });
+});
+
+describe("mediaUrl", () => {
+  it("passes the token as a query parameter", () => {
+    expect(mediaUrl(compressed, "a b&c")).toBe("/api/v1/media/cc/content?token=a+b%26c");
+    expect(mediaUrl(compressed, null)).toBe("/api/v1/media/cc/content");
+  });
+});
+
+describe("time mapping", () => {
+  const offset: MediaInfo = { ...compressed, match_start_offset_s: 12.5 };
+
+  it("plays match second t at video second t + match_start_offset_s", () => {
+    expect(toVideoS(0, offset)).toBe(12.5);
+    expect(toVideoS(125, offset)).toBe(137.5);
+    expect(toMatchS(137.5, offset)).toBe(125);
+    expect(toVideoS(125, compressed)).toBe(125);
+  });
+});
+
+describe("chapter navigation", () => {
+  const chapters = REVIEWED.coaching[1]?.chapters ?? [];
+
+  it("finds the next chapter start after the playhead", () => {
+    expect(nextChapter(chapters, 0)?.start_s).toBe(125);
+    expect(nextChapter(chapters, 125)?.start_s).toBe(900);
+    expect(nextChapter(chapters, 900)).toBeUndefined();
+  });
+
+  it("goes back to the start of the current chapter, or the one before near its start", () => {
+    expect(previousChapter(chapters, 950)?.start_s).toBe(900);
+    expect(previousChapter(chapters, 900.5)?.start_s).toBe(125);
+    expect(previousChapter(chapters, 125)).toBeUndefined();
+  });
+});
+
+describe("displayedBox", () => {
+  it("letterboxes a wide video in a tall element", () => {
+    expect(displayedBox(800, 800, 1920, 1080)).toEqual({
+      left: 0,
+      top: 21.875,
+      width: 100,
+      height: 56.25,
+    });
+  });
+
+  it("pillarboxes a 4:3 video in a 16:9 element", () => {
+    expect(displayedBox(1600, 900, 1440, 1080)).toEqual({
+      left: 12.5,
+      top: 0,
+      width: 75,
+      height: 100,
+    });
+  });
+
+  it("covers the element until the video size is known", () => {
+    expect(displayedBox(800, 450, 0, 0)).toEqual({ left: 0, top: 0, width: 100, height: 100 });
+  });
+});

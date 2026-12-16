@@ -1,4 +1,6 @@
 import type { MatchSummary } from "../api/generated/MatchSummary";
+import type { MediaInfo } from "../api/generated/MediaInfo";
+import type { MediaState } from "../api/generated/MediaState";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 
 export const WIN: MatchSummary = {
@@ -57,7 +59,17 @@ export const REVIEWED: StoredMatch = {
           title: "Overextended on the relic",
           tone: "warn",
           note: "Pull back after the first trade.",
-          annotations: [],
+          annotations: [
+            { shape: "arrow", from: { x: 10, y: 20 }, to: { x: 30, y: 40 }, label: "Retreat" },
+            { shape: "circle", center: { x: 50, y: 50 }, radius: 8, label: null },
+            {
+              shape: "rect",
+              top_left: { x: 60, y: 10 },
+              bottom_right: { x: 90, y: 30 },
+              label: "Relic",
+            },
+            { shape: "label", at: { x: 5, y: 90 }, text: "<b>not markup</b>" },
+          ],
         },
         {
           start_s: 900,
@@ -73,3 +85,14 @@ export const REVIEWED: StoredMatch = {
   ],
   media: [],
 };
+
+export function recording(sha256: string, state: MediaState): MediaInfo {
+  return {
+    sha256,
+    kind: "recording",
+    state,
+    size: 1000,
+    duration_s: 1330,
+    match_start_offset_s: 0,
+  };
+}

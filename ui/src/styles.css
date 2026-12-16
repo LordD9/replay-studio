@@ -356,6 +356,151 @@ th {
   background: var(--importance);
 }
 
+.tone-span-good,
+.tone-draw-good {
+  --tone: var(--good);
+}
+
+.tone-span-info,
+.tone-draw-info {
+  --tone: var(--info);
+}
+
+.tone-span-warn,
+.tone-draw-warn {
+  --tone: var(--warn);
+}
+
+.tone-span-critical,
+.tone-draw-critical {
+  --tone: var(--critical);
+}
+
+.timeline-tracks {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.seekable .timeline-tracks {
+  cursor: pointer;
+}
+
+.chapter-track {
+  height: 18px;
+}
+
+.chapter-span {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+
+.span-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.span-button:hover,
+.span-button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.playhead {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  pointer-events: none;
+}
+
+.player-stage {
+  position: relative;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.player-stage video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.player-stage:fullscreen video {
+  height: 100%;
+  max-height: none;
+}
+
+.annotation-overlay {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.annotation-overlay g[data-shape] > :not(text) {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+
+.annotation-overlay .arrow-head {
+  fill: context-stroke;
+}
+
+.annotation-label {
+  fill: var(--tone);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 0.35;
+  dominant-baseline: middle;
+}
+
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+}
+
+.player-bar .fullscreen {
+  margin-left: auto;
+}
+
+.processing,
+.keys {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.chapter-now {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border-left: 4px solid var(--tone);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+}
+
+.chapter-now h3,
+.chapter-now p {
+  margin: 0.1rem 0;
+}
+
 .timeline-axis {
   position: relative;
   height: 1.4rem;

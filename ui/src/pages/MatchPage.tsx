@@ -4,11 +4,13 @@ import type { StoredMatch } from "../api/generated/StoredMatch";
 import { useMatch } from "../api/queries";
 import { CoachingReview } from "../components/CoachingReview";
 import { OutcomeBadge } from "../components/OutcomeBadge";
+import { Player } from "../components/Player";
 import { PlayerChip } from "../components/PlayerChip";
 import { QueryView } from "../components/QueryView";
 import { Timeline } from "../components/Timeline";
 import { formatDate, formatDuration, groupByTeam, humanize } from "../format";
 import { GAME_LABELS, isGame } from "../games";
+import { bestMedia, newestChapters } from "../media";
 
 function Header({ match }: { match: StoredMatch }) {
   const { summary } = match;
@@ -73,6 +75,28 @@ function CoachingSection({ match }: { match: StoredMatch }) {
   );
 }
 
+function Recording({ match }: { match: StoredMatch }) {
+  const media = bestMedia(match.media);
+  if (media) {
+    return <Player key={media.sha256} match={match} media={media} />;
+  }
+  return (
+    <>
+      <section className="video-placeholder" aria-label="Recording">
+        <p>No recording yet.</p>
+        <p className="muted">
+          The video of this match will play here once a recording is uploaded.
+        </p>
+      </section>
+      <Timeline
+        durationS={match.summary.duration_s}
+        markers={match.summary.markers}
+        chapters={newestChapters(match.coaching)}
+      />
+    </>
+  );
+}
+
 function MatchView({ game, id }: { game: Game; id: string }) {
   const query = useMatch(game, id);
   return (
@@ -80,13 +104,7 @@ function MatchView({ game, id }: { game: Game; id: string }) {
       {(match) => (
         <>
           <Header match={match} />
-          <section className="video-placeholder" aria-label="Recording">
-            <p>No recording yet.</p>
-            <p className="muted">
-              The video of this match will play here once a recording is uploaded.
-            </p>
-          </section>
-          <Timeline durationS={match.summary.duration_s} markers={match.summary.markers} />
+          <Recording match={match} />
           <CoachingSection match={match} />
         </>
       )}

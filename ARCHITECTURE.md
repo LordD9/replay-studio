@@ -27,10 +27,10 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
 | `replay-studio` | CLI. `parse` and `serve` today, `agent` next. | `parse` and `serve` |
 | `conventions` | Tests that enforce repository rules | Done |
-| `studio` | `Game` registry and the game-agnostic `MatchSummary` shared by UI, store and MCP | Done |
-| `store` | SQLite index + content-addressed raw logs. Reparses everything after a parser fix | Matches done, coaching and media to come |
-| `server` | axum: ingest and read API, MCP (`rmcp`, streamable HTTP), bearer token, Docker image | Ingest, read API and MCP done, UI to come |
-| `agent` (to come) | `notify` watcher, OBS WebSocket (`obws`), ffmpeg clips, upload | — |
+| `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge per game | Done |
+| `store` | SQLite index, content-addressed raw logs, resumable media, coaching history | Done, media lifecycle to come (#5) |
+| `server` | axum: ingest, read, media upload and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, Docker image | Done, UI to come |
+| `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client | Queue done; log watcher, OBS and `agent` command to come |
 
 The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.
 

@@ -64,7 +64,7 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
 
     let mut names: Vec<String> = client.list_all_tools().await?.into_iter().map(|t| t.name.to_string()).collect();
     names.sort();
-    assert_eq!(names, ["get_match", "list_matches"]);
+    assert_eq!(names, ["get_knowledge", "get_match", "list_matches"]);
 
     let listed = client
         .call_tool(CallToolRequestParams::new("list_matches").with_arguments(arguments(json!({ "limit": 1 }))))
@@ -79,6 +79,34 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
         .await?;
     assert_eq!(payload(&one)?, http_json(&router, "/api/v1/matches/dow4/A").await?);
     assert_eq!(payload(&one)?["summary"]["outcome"], "win");
+    Ok(())
+}
+
+#[tokio::test]
+async fn knowledge_follows_the_matchup() -> Result {
+    let (_router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    let files = |v: &Value| -> Vec<String> {
+        v["docs"].as_array().into_iter().flatten().filter_map(|d| d["file"].as_str().map(str::to_owned)).collect()
+    };
+
+    let by_roles = client
+        .call_tool(
+            CallToolRequestParams::new("get_knowledge")
+                .with_arguments(arguments(json!({ "game": "dow4", "roles": ["necrons", "orks"] }))),
+        )
+        .await?;
+    let by_roles = payload(&by_roles)?;
+    assert_eq!(files(&by_roles), ["patches.md", "core-mechanics.md", "replay-rubric.md", "necrons.md", "orks.md"]);
+    assert_eq!(by_roles["game_version"], "1.0.7");
+
+    let unknown_match = client
+        .call_tool(
+            CallToolRequestParams::new("get_knowledge")
+                .with_arguments(arguments(json!({ "game": "dow4", "match_id": "nope" }))),
+        )
+        .await?;
+    assert_eq!(unknown_match.is_error, Some(true));
     Ok(())
 }
 

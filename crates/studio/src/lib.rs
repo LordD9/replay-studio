@@ -1,4 +1,8 @@
+mod dow4_knowledge;
 mod dow4_summary;
+mod knowledge;
+
+pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 
 use std::fmt;
 use std::str::FromStr;
@@ -18,6 +22,19 @@ impl Game {
     pub fn as_str(self) -> &'static str {
         match self {
             Game::Dow4 => "dow4",
+        }
+    }
+
+    /// Every value `PlayerSummary::role` can take for this game.
+    pub fn roles(self) -> Vec<&'static str> {
+        match self {
+            Game::Dow4 => dow4_summary::ROLES.iter().map(|(_, r)| *r).collect(),
+        }
+    }
+
+    pub fn knowledge(self) -> &'static KnowledgeBase {
+        match self {
+            Game::Dow4 => &dow4_knowledge::BASE,
         }
     }
 

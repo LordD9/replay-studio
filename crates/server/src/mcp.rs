@@ -4,10 +4,15 @@ use rmcp::model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig
 use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
+use studio::Game;
+
 use crate::api::{ApiError, AppState, Limit};
 
 const INSTRUCTIONS: &str = "Match history of a competitive game player, read only. \
-Call list_matches to see recent matches, then get_match for one match in depth.";
+Call list_matches to see recent matches, then get_match for one match in depth. \
+Before coaching a match, call get_knowledge with its game and id and ground your advice in those notes. \
+Compare the notes' game_version with the match's version: if the match is newer, or the notes are more \
+than 14 days older than the match, tell the player the notes may be out of date before any patch-sensitive advice.";
 
 #[derive(Clone)]
 pub(crate) struct StudioMcp {
@@ -37,6 +42,17 @@ pub(crate) struct GetMatchParams {
     id: String,
 }
 
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct GetKnowledgeParams {
+    /// Game id, for example `dow4`.
+    game: String,
+    /// A match id from list_matches. The notes then cover the factions of its players.
+    match_id: Option<String>,
+    /// Faction or class ids, as in the `role` field of a match's players. Used when no match_id is given.
+    /// Omit both to get every note of the game.
+    roles: Option<Vec<String>>,
+}
+
 #[tool_router]
 impl StudioMcp {
     #[tool(description = "List the player's recent matches, newest first. Each entry is a summary: game, id, \
@@ -57,6 +73,23 @@ impl StudioMcp {
         Use the game and id from list_matches. Returns a JSON object.")]
     async fn get_match(&self, Parameters(p): Parameters<GetMatchParams>) -> Result<CallToolResult, ErrorData> {
         let found = async { self.state.get(p.game.parse()?, p.id).await };
+        reply(found.await)
+    }
+
+    #[tool(description = "Get the coaching notes for a game: patch notes, core mechanics, a replay review \
+        rubric, and the playbooks of the factions involved. Pass match_id to get the notes for that match's \
+        matchup. The answer carries game_version, build and updated_at of the notes, and `docs`, a list of \
+        markdown documents. Returns a JSON object.")]
+    async fn get_knowledge(&self, Parameters(p): Parameters<GetKnowledgeParams>) -> Result<CallToolResult, ErrorData> {
+        let found = async {
+            let game: Game = p.game.parse()?;
+            let roles = match p.match_id {
+                Some(id) => self.state.get(game, id).await?.summary.players.into_iter().map(|pl| pl.role).collect(),
+                None => p.roles.unwrap_or_default(),
+            };
+            let roles: Vec<&str> = roles.iter().map(String::as_str).collect();
+            Ok::<_, ApiError>(game.knowledge().select(&roles))
+        };
         reply(found.await)
     }
 }

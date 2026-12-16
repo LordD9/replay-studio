@@ -43,13 +43,18 @@ fn mode(mode: GameMode) -> String {
     }
 }
 
+pub const ROLES: [(Faction, &str); 4] = [
+    (Faction::SpaceMarines, "space_marines"),
+    (Faction::Orks, "orks"),
+    (Faction::Necrons, "necrons"),
+    (Faction::AdeptusMechanicus, "adeptus_mechanicus"),
+];
+
 fn faction(f: &Faction) -> String {
-    match f {
-        Faction::SpaceMarines => "space_marines".into(),
-        Faction::Orks => "orks".into(),
-        Faction::Necrons => "necrons".into(),
-        Faction::AdeptusMechanicus => "adeptus_mechanicus".into(),
-        Faction::Unknown(id) => format!("faction_{id}"),
+    match (ROLES.iter().find(|(known, _)| known == f), f) {
+        (Some((_, role)), _) => (*role).to_owned(),
+        (None, Faction::Unknown(id)) => format!("faction_{id}"),
+        (None, other) => format!("{other:?}"),
     }
 }
 

@@ -54,6 +54,8 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 
 ### Fixed
 
+- The Docker image did not start (`GLIBC_2.38 not found`): the builder now matches the Debian 12 runtime, and CI starts the image and calls `/healthz`.
+
 - Tier 2 and tier 3 timings were never found: real logs name buildings with a variant suffix (`bdg_spm_production3_s1`). The parser is now tested on a real Patch 1 match (#1).
 
 - Docker image build after adding a crate (#15).

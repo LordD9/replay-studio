@@ -2,9 +2,9 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-Versions up to 2.0.0 are the original DoW4 Replay Studio (Node), by its author. 3.0.0 is the Rust rewrite in this repository. The 2.0.0 code is kept in `legacy/`.
+This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
-## [Unreleased] - 3.0.0
+## [Unreleased] - 0.3.0 (beta)
 
 Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
 
@@ -45,7 +45,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - Media lifecycle: cut, compress and thin after the match, retention and per-game quotas as settings (#4, #6, #7, #8).
 - README for players and self-hosters, API reference, this changelog (#17).
 
-## [2.0.0] - 2026-12-15
+## Node 2.0 - 2026-12-15
 
 Original Node version. Windows, Linux (Proton) and macOS.
 
@@ -63,7 +63,7 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 - Knowledge base rebuilt for Patch 1 (build `27288060`) in 8 modules: patches, core mechanics, replay rubric, Necron playbook, Space Marines, Orks, Adeptus Mechanicus, sources and audit. Fixes 14 errors of the first base, including the missing Patch 1 and the 2v2/3v3 economy.
 
-## [1.0.0] - 2026-12-10
+## Node 1.0 - 2026-12-10
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 

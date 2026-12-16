@@ -76,7 +76,7 @@ Everything game specific (process names, log path, which matches count and when 
 
 ## Updates
 
-`run` and `agent` check the latest GitHub release at start-up and every 6 hours, between two ticks of the agent loop. No upload runs between ticks. They install only when `Agent::activity()` is idle: game closed, no live match, no match log waiting in memory. Queued recordings do not block it, since the queue is on disk. The archive must carry a zipsign signature from the key in `crates/replay-studio/release-key.pub`, and its version must be newer. Then the runtime stops and the process restarts into the new binary with the same arguments. The Docker server is replaced by Watchtower from GHCR instead. See [docs/release.md](docs/release.md).
+`run` and `agent` check the latest release of the public `LordD9/replay-studio-releases` at start-up and every 6 hours, between two ticks of the agent loop. No upload runs between ticks. They install only when `Agent::activity()` is idle: game closed, no live match, no match log waiting in memory. Queued recordings do not block it, since the queue is on disk. The archive must carry a zipsign signature from the key in `crates/replay-studio/release-key.pub`, and its version must be newer. Then the runtime stops and the process restarts into the new binary with the same arguments. The Docker server is replaced by Watchtower from GHCR instead. See [docs/release.md](docs/release.md).
 
 ## Knowledge base
 

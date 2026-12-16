@@ -29,8 +29,8 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `replay-studio run` serves on `127.0.0.1:17420` and runs the agent in the same process: the one command for a single player.
 - `replay-studio send <Player.log> --server <url>` uploads one log by hand.
 - The agent logs to the terminal and to a daily file, the last 7 kept.
-- `run` and `agent` update themselves from GitHub releases at start-up and every 6 hours, only while the game is closed and no log waits for upload, then restart. `replay-studio update` does it now. They refuse an older version and any archive whose zipsign signature does not match the key built into the binary. Off with `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0`, other source with `REPLAY_STUDIO_UPDATE_REPO`.
-- Release workflow on a `v*` tag: signed archives for Windows, Linux and macOS with their SHA-256 and the CHANGELOG section, and the Docker image on `ghcr.io/lordd9/replay-studio` (see docs/release.md). CI lints the workflows with actionlint.
+- `run` and `agent` update themselves from the releases of the public `LordD9/replay-studio-releases`, with no token, at start-up and every 6 hours, only while the game is closed and no log waits for upload, then restart. `replay-studio update` does it now. They refuse an older version and any archive whose zipsign signature does not match the key built into the binary. Off with `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0`, other source with `REPLAY_STUDIO_UPDATE_REPO`.
+- Release workflow on a `v*` tag: signed archives for Windows, Linux and macOS with their SHA-256 and the CHANGELOG section, published on the public `LordD9/replay-studio-releases` with the public Docker image `ghcr.io/lordd9/replay-studio`. No personal token: a deploy key pushes to that repository, which publishes with its own workflow token (see docs/release.md). CI lints the workflows with actionlint.
 
 ### Changed
 

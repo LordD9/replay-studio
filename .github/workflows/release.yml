@@ -9,7 +9,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  IMAGE: ghcr.io/lordd9/replay-studio
+  FEED: git@github.com:LordD9/replay-studio-releases.git
 
 jobs:
   preflight:
@@ -18,14 +18,17 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: The signing key is set
+      - name: The signing key and the deploy key are set
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          RELEASES_DEPLOY_KEY: ${{ secrets.RELEASES_DEPLOY_KEY }}
         run: |
-          if [ -z "$RELEASE_SIGNING_KEY" ]; then
-            echo "::error::The RELEASE_SIGNING_KEY secret is missing. See docs/release.md."
-            exit 1
-          fi
+          for name in RELEASE_SIGNING_KEY RELEASES_DEPLOY_KEY; do
+            if [ -z "$(printenv "$name")" ]; then
+              echo "::error::The $name secret is missing. See docs/release.md."
+              exit 1
+            fi
+          done
       - name: The tag matches the Cargo version
         id: version
         run: |
@@ -94,9 +97,15 @@ jobs:
           name: ui-dist
           path: ui/dist
       - uses: dtolnay/rust-toolchain@stable
+        if: runner.os != 'Linux'
         with:
           targets: ${{ matrix.target }}
-      - run: cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
+      - if: runner.os != 'Linux'
+        run: cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
+      # The Docker image runs this binary on Debian 12, whose glibc is older than the runner's.
+      - name: Build on Debian 12
+        if: runner.os == 'Linux'
+        run: docker run --rm -v "$PWD:/src" -w /src rust:1-bookworm cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
       - name: Archive
         if: runner.os == 'Windows'
         shell: pwsh
@@ -109,11 +118,11 @@ jobs:
           name: archive-${{ matrix.target }}
           path: ${{ env.ARCHIVE }}.*
 
-  release:
+  feed:
     needs: [preflight, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -151,32 +160,37 @@ jobs:
             cat dist/SHA256SUMS
             echo '```'
           } >> notes.md
-      - name: Publish the release
+      - name: Image context
+        run: |
+          mkdir image
+          tar -xzf "dist/replay-studio-$VERSION-x86_64-unknown-linux-gnu.tar.gz" -C image replay-studio
+          cp Dockerfile image/
+      - name: Push to the releases repository
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md dist/*
-
-  image:
-    needs: [preflight, release]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ needs.preflight.outputs.version }}
-            ${{ env.IMAGE }}:latest
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.version=${{ needs.preflight.outputs.version }}
+          RELEASES_DEPLOY_KEY: ${{ secrets.RELEASES_DEPLOY_KEY }}
+        run: |
+          key="$RUNNER_TEMP/releases-deploy.key"
+          (umask 077 && printf '%s\n' "$RELEASES_DEPLOY_KEY" > "$key")
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$GITHUB_WORKSPACE/.github/github-known-hosts"
+          feed="$RUNNER_TEMP/feed"
+          git clone --depth 1 "$FEED" "$feed"
+          cp CHANGELOG.md "$feed/"
+          cp -r feed/.github "$feed/"
+          cd "$feed"
+          git config user.name "replay-studio release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md .github
+          if ! git diff --cached --quiet; then
+            git commit -qm "docs: changelog of v$VERSION"
+            git push origin HEAD:main
+          fi
+          git checkout -q --orphan incoming
+          git rm -rfq .
+          mkdir -p .github/workflows
+          cp "$GITHUB_WORKSPACE/feed/.github/workflows/publish.yml" .github/workflows/
+          cp -r "$GITHUB_WORKSPACE/dist" "$GITHUB_WORKSPACE/image" "$GITHUB_WORKSPACE/notes.md" .
+          git add .github dist image notes.md
+          git commit -qm "incoming v$VERSION"
+          git tag "incoming-v$VERSION"
+          git push origin "incoming-v$VERSION"
+          rm "$key"

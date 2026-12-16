@@ -67,7 +67,7 @@ fn versions_compare_as_semver() -> Result<()> {
 
 #[test]
 fn the_release_repository_is_owner_slash_name() -> Result<()> {
-    assert_eq!(Repo::default().to_string(), "LordD9/replay-studio");
+    assert_eq!(Repo::default().to_string(), "LordD9/replay-studio-releases");
     assert_eq!("someone/fork.of-it".parse::<Repo>()?.to_string(), "someone/fork.of-it");
     for bad in ["", "replay-studio", "/replay-studio", "LordD9/", "a/b/c", "a b/c", "https://github.com/a/b"] {
         assert!(bad.parse::<Repo>().is_err(), "{bad:?}");

@@ -49,6 +49,26 @@ cargo run -- serve --data-dir ./data          # server on 127.0.0.1:17420
 cargo run -- parse path/to/Player.log         # print the matches of a log as JSON
 ```
 
+## Open the UI
+
+The server serves the web UI at `http://localhost:17420/`. The page loads without a token. If the server has one, the UI asks for it and keeps it in the browser.
+
+## Develop the UI
+
+The UI is in `ui/`. Node 22 or later.
+
+```sh
+cd ui
+npm ci
+npm run dev
+```
+
+Vite serves the UI on `http://localhost:5173` and proxies `/api`, `/mcp` and `/healthz` to a server on `127.0.0.1:17420`. Start one with `cargo run -- serve --data-dir ./data`.
+
+Checks: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`.
+
+The server embeds `ui/dist` when it is built. Run `npm run build` in `ui/`, then rebuild the server.
+
 ## Where is Player.log
 
 - Windows: `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`

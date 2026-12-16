@@ -29,8 +29,13 @@ Only the agent touches the game, and only the server stores. The local mode runs
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge per game | Done |
 | `store` | SQLite index, content-addressed raw logs, resumable media, coaching history | Done, media lifecycle to come (#5) |
-| `server` | axum: ingest, read, media upload and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, Docker image | Done, UI to come |
+| `server` | axum: ingest, read, media upload and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, Docker image | Done |
+| `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page, coaching. Types come from the Rust types (`ts-rs`). | Match list and match page; video player to come |
 | `agent` | Gaming PC side: durable upload queue that waits for the game to close, HTTP client | Queue done; log watcher, OBS and `agent` command to come |
+
+The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`. The split-mode agent on the PC has no UI. The static files need no token, the API calls do.
+
+The TypeScript types in `ui/src/api/generated/` are written by `cargo test` from the Rust types, and CI fails if they drift.
 
 The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.
 

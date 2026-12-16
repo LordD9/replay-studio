@@ -4,7 +4,7 @@ Match history, fight detection and AI coaching for competitive games, from the l
 
 First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it reads the telemetry the game writes to `Player.log`, so it stays safe in ranked.
 
-> Status: beta (0.3.0). The server, the MCP tools and the upload queue work. The UI, the log watcher and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
+> Status: beta (0.3.0). The server, the web UI, the MCP tools and the upload queue work. The log watcher, the video player and automatic recording are in progress. See [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 

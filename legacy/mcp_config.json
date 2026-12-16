@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "dow4_replay_studio": {
-      "command": "C:\\Program Files\\nodejs\\node.exe",
-      "args": ["${PLUGIN_ROOT}\\server\\index.mjs", "--data-dir=${PLUGIN_DATA}"]
-    }
-  }
-}

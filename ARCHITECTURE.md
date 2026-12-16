@@ -91,6 +91,3 @@ Everything game specific (process names, log path, which matches count and when 
 
 `knowledge/<game>/` holds markdown files with a front-matter of `patch`, `factions` and `topics`. The MCP tool `get_knowledge(game, patch, matchup)` returns only the matching sections, so an agent never loads the whole base. Tags first, embeddings only if tags stop being enough.
 
-## Legacy
-
-`legacy/` is the original Node v2.0 by its author, kept for reference while the Rust version catches up. Deleted once the Rust version covers it.

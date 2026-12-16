@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
+## [Unreleased]
+
+### Changed
+
+- Licensed under PolyForm Noncommercial 1.0.0: free for noncommercial use, commercial use needs an agreement.
+- The original Node version (`legacy/`) is removed; it stays in the git history.
+- CI checks pull requests and `main` on Linux and Windows. macOS is only built for numbered releases.
+
 ## [0.3.0] - 2026-12-16
 
 Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
@@ -88,4 +96,5 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/e2d461d...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0

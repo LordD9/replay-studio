@@ -4,6 +4,7 @@ description = "Windows desktop app: the Studio window, tray icon and first-run w
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "replay-studio-desktop"

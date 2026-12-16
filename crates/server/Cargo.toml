@@ -4,6 +4,7 @@ description = "HTTP ingest, read API and MCP endpoint over the match store"
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]
 studio.workspace = true

@@ -4,6 +4,7 @@ description = "Game-agnostic match model and the registry of supported games"
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]
 dow4.workspace = true

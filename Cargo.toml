@@ -6,6 +6,7 @@ members = ["crates/*"]
 edition = "2024"
 version = "0.3.0"
 publish = false
+license = "PolyForm-Noncommercial-1.0.0"
 
 [workspace.dependencies]
 dow4 = { path = "crates/dow4" }

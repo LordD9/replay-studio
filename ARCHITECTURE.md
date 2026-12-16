@@ -24,8 +24,9 @@ Only the agent touches the game, and only the server stores. The local mode runs
 
 | Crate | Role | State |
 |---|---|---|
-| `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, tested on synthetic data |
+| `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
 | `replay-studio` | CLI. `parse` today, `agent` and `serve` next. | `parse` only |
+| `conventions` | Tests that enforce repository rules | Done |
 | `core` (to come) | Game-agnostic match summary shared by UI, storage and MCP | — |
 | `store` (to come) | SQLite (matches, coaching) + media folder | — |
 | `server` (to come) | axum: ingest, UI, MCP (`rmcp`, streamable HTTP) | — |

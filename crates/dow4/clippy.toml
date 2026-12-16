@@ -1,0 +1,14 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+disallowed-methods = [
+    { path = "std::fs::read", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::fs::read_to_string", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::fs::write", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::fs::File::open", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::fs::File::create", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::process::Command::new", reason = "game crates parse bytes handed to them, they do no I/O" },
+    { path = "std::env::var", reason = "game crates take their inputs as arguments" },
+    { path = "std::time::SystemTime::now", reason = "parsing must be deterministic" },
+]

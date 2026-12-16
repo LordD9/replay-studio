@@ -55,6 +55,14 @@ Disk quotas come on top of the ages: one optional quota per game, plus an option
 ## Where it runs
 
 - **Split mode**: the agent uploads the raw recording over the LAN and the homelab does the rest. Off the LAN, the agent can upload only the cut spans (`upload = "spans"`).
+
+### Upload in split mode
+
+- Recordings upload only once the game process has exited. The upload pauses as soon as the game starts again, so it never competes with a match for bandwidth.
+- The match log is a few hundred KB and uploads right after the match, so the match shows up on the server at once.
+- Until the server confirms it, a recording stays in a local queue on the gaming PC. The queue lives on disk, so closing the agent, a reboot or a crash loses nothing. The next start resumes where it stopped.
+- Uploads go in chunks and resume from the last chunk the server acknowledged. The server checks the SHA-256 of the whole file. Only then does the agent delete its local copy.
+- An optional bandwidth cap applies on top.
 - **All-in-one**: the same worker runs on the gaming PC. It starts only after the game process exits and stops as soon as it starts again.
 
 ## Proof

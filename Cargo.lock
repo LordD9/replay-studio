@@ -1231,6 +1231,7 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "sha2",
  "store",
  "studio",
  "subtle",

@@ -1,3 +1,5 @@
+mod media;
+
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -6,6 +8,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use studio::{Game, MatchSummary};
+
+pub use media::{InvalidSha256, MediaKind, MediaRequest, MediaStatus, Sha256Hex};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -19,12 +23,25 @@ pub enum Error {
     UnknownGame(#[from] studio::UnknownGame),
     #[error("database schema {found} is newer than this build ({supported})")]
     SchemaTooNew { found: u32, supported: u32 },
+    #[error("corrupt store: {0}")]
+    Corrupt(&'static str),
+    #[error("no media announced under this hash")]
+    UnknownMedia,
+    #[error("media already announced with size {known}, not {announced}")]
+    MediaSizeConflict { known: u64, announced: u64 },
+    #[error("upload must resume at offset {expected}")]
+    OffsetMismatch { expected: u64 },
+    #[error("chunk goes past the announced size {size}")]
+    MediaOverflow { size: u64 },
+    #[error("uploaded bytes do not match the announced SHA-256, upload restarts at 0")]
+    ChecksumMismatch,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Applied in order, one `user_version` each. `shipped_migrations_are_frozen` pins their content.
-const MIGRATIONS: &[&str] = &["
+const MIGRATIONS: &[&str] = &[
+    "
     CREATE TABLE sources (
         seq INTEGER PRIMARY KEY,
         sha256 TEXT NOT NULL UNIQUE,
@@ -42,7 +59,20 @@ const MIGRATIONS: &[&str] = &["
         PRIMARY KEY (game, id)
     );
     CREATE INDEX matches_started_at ON matches (started_at DESC);
-"];
+",
+    "
+    CREATE TABLE media (
+        sha256 TEXT PRIMARY KEY,
+        game TEXT NOT NULL,
+        match_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        size INTEGER NOT NULL CHECK (size >= 0),
+        complete INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX media_match ON media (game, match_id);
+",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Ingested {
@@ -59,6 +89,7 @@ pub struct StoredMatch {
 #[derive(Debug)]
 pub struct Store {
     db: Connection,
+    dir: PathBuf,
     sources_dir: PathBuf,
 }
 
@@ -69,7 +100,7 @@ impl Store {
         db.pragma_update(None, "journal_mode", "WAL")?;
         db.pragma_update(None, "foreign_keys", "ON")?;
         migrate(&mut db)?;
-        Ok(Self { db, sources_dir: dir.join("sources") })
+        Ok(Self { db, dir: dir.to_owned(), sources_dir: dir.join("sources") })
     }
 
     /// Keeps the raw log and indexes its matches. Re-ingesting the same bytes changes nothing.
@@ -212,7 +243,10 @@ mod tests {
         let hashes: Vec<String> = super::MIGRATIONS.iter().map(|m| super::hex(&Sha256::digest(m))).collect();
         assert_eq!(
             hashes,
-            ["8093aeb08f471e8b84a207aa04c20651b34a6293cc307bf30a09bfba93e2e313"],
+            [
+                "8093aeb08f471e8b84a207aa04c20651b34a6293cc307bf30a09bfba93e2e313",
+                "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695"
+            ],
             "append a new migration instead of editing a shipped one"
         );
     }

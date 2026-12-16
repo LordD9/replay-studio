@@ -4,7 +4,7 @@ use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -13,13 +13,16 @@ use rmcp::transport::streamable_http_server::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use store::{Ingested, Store, StoredMatch};
+use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
 use studio::{Game, MatchSummary, UnknownGame};
 use subtle::ConstantTimeEq;
 
 use crate::mcp::StudioMcp;
 
 const MAX_LOG_BYTES: usize = 64 * 1024 * 1024;
+const MAX_MEDIA_CHUNK_BYTES: usize = 32 * 1024 * 1024;
+/// Where the next chunk of a media upload starts, as in the tus protocol.
+const UPLOAD_OFFSET: &str = "upload-offset";
 
 /// A page size that is always in `MIN..=MAX`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +42,7 @@ impl Limit {
 #[derive(Debug)]
 pub(crate) enum ApiError {
     UnknownGame(UnknownGame),
+    BadRequest(String),
     NotFound { game: Game, id: String },
     Unauthorized,
     Store(store::Error),
@@ -49,18 +53,28 @@ impl ApiError {
     pub(crate) fn message(&self) -> String {
         match self {
             ApiError::UnknownGame(e) => e.to_string(),
+            ApiError::BadRequest(m) => m.clone(),
             ApiError::NotFound { game, id } => format!("no {game} match `{id}`"),
             ApiError::Unauthorized => "missing or wrong bearer token".to_owned(),
+            ApiError::Store(e) if self.status() != StatusCode::INTERNAL_SERVER_ERROR => e.to_string(),
             ApiError::Store(_) | ApiError::Worker => "storage error".to_owned(),
         }
     }
 
     fn status(&self) -> StatusCode {
         match self {
-            ApiError::UnknownGame(_) => StatusCode::BAD_REQUEST,
+            ApiError::UnknownGame(_) | ApiError::BadRequest(_) => StatusCode::BAD_REQUEST,
             ApiError::NotFound { .. } => StatusCode::NOT_FOUND,
             ApiError::Unauthorized => StatusCode::UNAUTHORIZED,
-            ApiError::Store(_) | ApiError::Worker => StatusCode::INTERNAL_SERVER_ERROR,
+            ApiError::Store(e) => match e {
+                store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
+                store::Error::UnknownMedia => StatusCode::NOT_FOUND,
+                store::Error::MediaSizeConflict { .. } | store::Error::OffsetMismatch { .. } => StatusCode::CONFLICT,
+                store::Error::MediaOverflow { .. } => StatusCode::PAYLOAD_TOO_LARGE,
+                store::Error::ChecksumMismatch => StatusCode::UNPROCESSABLE_ENTITY,
+                _ => StatusCode::INTERNAL_SERVER_ERROR,
+            },
+            ApiError::Worker => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }
@@ -71,12 +85,25 @@ impl From<UnknownGame> for ApiError {
     }
 }
 
+impl From<InvalidSha256> for ApiError {
+    fn from(e: InvalidSha256) -> Self {
+        ApiError::BadRequest(e.to_string())
+    }
+}
+
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        if let ApiError::Store(e) = &self {
+        let status = self.status();
+        if let ApiError::Store(e) = &self
+            && status == StatusCode::INTERNAL_SERVER_ERROR
+        {
             eprintln!("store error: {e}");
         }
-        let mut response = (self.status(), Json(json!({ "error": self.message() }))).into_response();
+        let mut body = json!({ "error": self.message() });
+        if let ApiError::Store(store::Error::OffsetMismatch { expected }) = &self {
+            body["expected_offset"] = json!(expected);
+        }
+        let mut response = (status, Json(body)).into_response();
         if matches!(self, ApiError::Unauthorized) {
             response.headers_mut().insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
         }
@@ -118,6 +145,18 @@ impl AppState {
         let key = id.clone();
         self.with_store(move |s| s.get_match(game, &key)).await?.ok_or(ApiError::NotFound { game, id })
     }
+
+    async fn begin_media(&self, req: MediaRequest) -> Result<MediaStatus, ApiError> {
+        self.with_store(move |s| s.begin_media(&req)).await
+    }
+
+    async fn media_status(&self, sha256: Sha256Hex) -> Result<MediaStatus, ApiError> {
+        self.with_store(move |s| s.media_status(&sha256)).await?.ok_or(ApiError::Store(store::Error::UnknownMedia))
+    }
+
+    async fn append_media(&self, sha256: Sha256Hex, offset: u64, chunk: Bytes) -> Result<MediaStatus, ApiError> {
+        self.with_store(move |s| s.append_media(&sha256, offset, &chunk)).await
+    }
 }
 
 pub fn router(state: AppState) -> Router {
@@ -134,6 +173,11 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/logs/{game}", post(ingest).layer(DefaultBodyLimit::max(MAX_LOG_BYTES)))
         .route("/api/v1/matches", get(list))
         .route("/api/v1/matches/{game}/{id}", get(get_match))
+        .route("/api/v1/media", post(begin_media))
+        .route(
+            "/api/v1/media/{sha256}",
+            get(media_status).patch(append_media).layer(DefaultBodyLimit::max(MAX_MEDIA_CHUNK_BYTES)),
+        )
         .route_service("/mcp", mcp)
         .layer(middleware::from_fn_with_state(state.clone(), require_token))
         .route("/healthz", get(|| async { "ok" }))
@@ -181,6 +225,34 @@ async fn get_match(
     Path((game, id)): Path<(String, String)>,
 ) -> Result<Json<StoredMatch>, ApiError> {
     Ok(Json(state.get(game.parse()?, id).await?))
+}
+
+async fn begin_media(
+    State(state): State<AppState>,
+    Json(req): Json<MediaRequest>,
+) -> Result<Json<MediaStatus>, ApiError> {
+    Ok(Json(state.begin_media(req).await?))
+}
+
+async fn media_status(
+    State(state): State<AppState>,
+    Path(sha256): Path<String>,
+) -> Result<Json<MediaStatus>, ApiError> {
+    Ok(Json(state.media_status(sha256.parse()?).await?))
+}
+
+async fn append_media(
+    State(state): State<AppState>,
+    Path(sha256): Path<String>,
+    headers: HeaderMap,
+    chunk: Bytes,
+) -> Result<Json<MediaStatus>, ApiError> {
+    let offset = headers
+        .get(UPLOAD_OFFSET)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok())
+        .ok_or_else(|| ApiError::BadRequest(format!("missing or invalid `{UPLOAD_OFFSET}` header")))?;
+    Ok(Json(state.append_media(sha256.parse()?, offset, chunk).await?))
 }
 
 #[cfg(test)]

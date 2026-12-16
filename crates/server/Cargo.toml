@@ -17,6 +17,7 @@ rmcp.workspace = true
 subtle = "2"
 
 [dev-dependencies]
+sha2 = "0.11"
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"

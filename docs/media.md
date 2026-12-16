@@ -37,6 +37,22 @@ Raw, Cut and Compressed are built. Thinned, retention and quotas are not yet (#5
 - The server has no game running next to it, so it does not wait for an idle window. The all-in-one mode will need that gate.
 - Each step logs bytes in, bytes out and the time spent.
 
+### On disk
+
+The server's data folder (`serve --data-dir`, `<data-dir>/server` with `run`) has one folder per game:
+
+```
+<data>/studio.db
+<data>/games/<game id>/logs/ab/<sha256>          raw logs
+<data>/games/<game id>/media/ab/<sha256>         recordings, one file per stage
+<data>/games/<game id>/media/partial/<sha256>    uploads in progress
+<data>/games/<game id>/media/work/               step outputs before their check
+```
+
+`<game id>` is the game's API id (`dow4`). `ab` is the first two hex digits of the hash. Every file of a game lives under its folder, so the disk use a game's quota counts is the size of `games/<game id>/`.
+
+A data folder from an earlier build, with `sources/` and `media/` at the top, is moved into this tree the first time the server opens it. Each file is renamed on its own, so an interrupted move resumes at the next start. Step outputs in progress are dropped and run again. A file no database row knows stays where it was.
+
 ## What each game decides
 
 Spans come from the match markers, so each game says what matters through its adapter:

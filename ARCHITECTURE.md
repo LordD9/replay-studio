@@ -28,7 +28,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `replay-studio` | CLI: `parse`, `serve`, `agent`, `run`, `send` | Done |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge and encode profile per game | Done |
-| `store` | SQLite index, content-addressed raw logs and media, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
+| `store` | SQLite index, content-addressed raw logs and media in one folder per game, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
@@ -44,6 +44,8 @@ A game crate owns its rich model. `studio` only holds what every screen needs (g
 ## Media
 
 Recordings are optimised after the match, never during it. See [docs/media.md](docs/media.md).
+
+The data folder holds `studio.db` and one folder per game, `games/<game id>/`, with its raw logs and media. A game's quota is the size of its folder. The tree is in [docs/media.md](docs/media.md#on-disk).
 
 ## Recording
 

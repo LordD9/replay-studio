@@ -96,7 +96,7 @@ pub enum MediaStage {
 impl MediaStage {
     const ALL: [MediaStage; 3] = [MediaStage::Raw, MediaStage::Cut, MediaStage::Compressed];
 
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             MediaStage::Raw => "raw",
             MediaStage::Cut => "cut",
@@ -243,27 +243,32 @@ impl Store {
              VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5)",
             params![req.sha256.as_str(), req.game.as_str(), req.match_id, req.kind.as_str(), to_sql(req.size)?],
         )?;
-        fs::create_dir_all(self.dir.join("media/partial"))?;
-        File::create(self.partial_path(&req.sha256))?.sync_all()?;
+        fs::create_dir_all(self.layout.partial_dir(req.game))?;
+        File::create(self.layout.partial(req.game, &req.sha256))?.sync_all()?;
         self.media_status(&req.sha256)?.ok_or(Error::UnknownMedia)
     }
 
     pub fn media_status(&self, sha256: &Sha256Hex) -> Result<Option<MediaStatus>> {
-        let row: Option<(i64, bool)> = self
+        Ok(self.media_upload(sha256)?.map(|(_, status)| status))
+    }
+
+    fn media_upload(&self, sha256: &Sha256Hex) -> Result<Option<(Game, MediaStatus)>> {
+        let row: Option<(String, i64, bool)> = self
             .db
-            .query_row("SELECT size, complete FROM media WHERE sha256 = ?1", [sha256.as_str()], |r| {
-                Ok((r.get(0)?, r.get(1)?))
+            .query_row("SELECT game, size, complete FROM media WHERE sha256 = ?1", [sha256.as_str()], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
             })
             .optional()?;
-        let Some((size, complete)) = row else { return Ok(None) };
+        let Some((game, size, complete)) = row else { return Ok(None) };
+        let game: Game = game.parse()?;
         let size = from_sql(size)?;
-        let offset = if complete { size } else { partial_len(&self.partial_path(sha256))? };
-        Ok(Some(MediaStatus { sha256: sha256.clone(), size, offset, complete }))
+        let offset = if complete { size } else { partial_len(&self.layout.partial(game, sha256))? };
+        Ok(Some((game, MediaStatus { sha256: sha256.clone(), size, offset, complete })))
     }
 
     /// Appends `chunk` at `offset`. On the last byte the whole file is hashed; a mismatch discards it.
     pub fn append_media(&mut self, sha256: &Sha256Hex, offset: u64, chunk: &[u8]) -> Result<MediaStatus> {
-        let status = self.media_status(sha256)?.ok_or(Error::UnknownMedia)?;
+        let (game, status) = self.media_upload(sha256)?.ok_or(Error::UnknownMedia)?;
         if offset != status.offset {
             return Err(Error::OffsetMismatch { expected: status.offset });
         }
@@ -275,7 +280,7 @@ impl Store {
             return Err(Error::MediaOverflow { size: status.size });
         }
 
-        let partial = self.partial_path(sha256);
+        let partial = self.layout.partial(game, sha256);
         let mut file = OpenOptions::new().append(true).open(&partial)?;
         file.write_all(chunk)?;
         file.sync_all()?;
@@ -287,7 +292,7 @@ impl Store {
             File::create(&partial)?.sync_all()?;
             return Err(Error::ChecksumMismatch);
         }
-        let done = self.media_path(sha256);
+        let done = self.layout.media(game, sha256);
         if let Some(dir) = done.parent() {
             fs::create_dir_all(dir)?;
         }
@@ -297,9 +302,8 @@ impl Store {
     }
 
     /// Where the file with these bytes lives, uploaded or produced by a step.
-    pub fn media_path(&self, sha256: &Sha256Hex) -> PathBuf {
-        let s = sha256.as_str();
-        self.dir.join("media").join(&s[..2]).join(s)
+    pub fn media_path(&self, game: Game, sha256: &Sha256Hex) -> PathBuf {
+        self.layout.media(game, sha256)
     }
 
     /// Fully uploaded media of a match, oldest first.
@@ -339,13 +343,18 @@ impl Store {
 
     /// The file a fully uploaded media serves now.
     pub fn media_file(&self, sha256: &Sha256Hex) -> Result<Option<PathBuf>> {
-        let file: Option<String> = self
+        let row: Option<(String, String)> = self
             .db
-            .query_row("SELECT file_sha256 FROM media WHERE sha256 = ?1 AND complete = 1", [sha256.as_str()], |r| {
-                r.get(0)
-            })
+            .query_row(
+                "SELECT game, file_sha256 FROM media WHERE sha256 = ?1 AND complete = 1",
+                [sha256.as_str()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
             .optional()?;
-        file.map(|f| Ok(self.media_path(&f.parse().map_err(|_| Error::Corrupt("invalid media hash"))?))).transpose()
+        row.map(|(game, file)| {
+            Ok(self.layout.media(game.parse()?, &file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?))
+        })
+        .transpose()
     }
 
     /// The oldest fully uploaded media with a step left and no failure, if any.
@@ -372,14 +381,13 @@ impl Store {
             };
             let sha256: Sha256Hex = sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
             let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
-            let work = self.dir.join("media/work");
-            fs::create_dir_all(&work)?;
+            fs::create_dir_all(self.layout.work_dir(game))?;
             return Ok(Some(MediaJob {
-                output: work.join(format!("{sha256}.{}.mp4", step.target().as_str())),
+                output: self.layout.work_output(game, &sha256, step.target()),
+                input: self.layout.media(game, &file),
                 sha256,
                 game,
                 step,
-                input: self.media_path(&file),
             }));
         }
         Ok(None)
@@ -387,7 +395,7 @@ impl Store {
 
     /// Moves the checked output to its content address, points the media at it, then deletes the input.
     pub fn finish_media_step(&mut self, job: &MediaJob, output: &StepOutput) -> Result<()> {
-        let done = self.media_path(&output.sha256);
+        let done = self.layout.media(job.game, &output.sha256);
         if done.exists() {
             fs::remove_file(&job.output)?;
         } else {
@@ -432,10 +440,6 @@ impl Store {
     /// Clears every failure so their steps run again. Returns how many.
     pub fn retry_failed_media(&mut self) -> Result<usize> {
         Ok(self.db.execute("UPDATE media SET failure = NULL WHERE failure IS NOT NULL", [])?)
-    }
-
-    fn partial_path(&self, sha256: &Sha256Hex) -> PathBuf {
-        self.dir.join("media/partial").join(sha256.as_str())
     }
 
     fn media_size(&self, sha256: &Sha256Hex) -> Result<Option<u64>> {

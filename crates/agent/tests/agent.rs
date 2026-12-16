@@ -146,7 +146,10 @@ impl Setup {
     fn videos(&self, id: &str) -> Result<Vec<Vec<u8>>> {
         let store = Store::open(self.server_dir.path())?;
         let media = store.get_match(Game::Dow4, id)?.map(|m| m.media).unwrap_or_default();
-        Ok(media.iter().map(|m| std::fs::read(store.media_path(&m.sha256))).collect::<std::io::Result<_>>()?)
+        Ok(media
+            .iter()
+            .map(|m| std::fs::read(store.media_path(Game::Dow4, &m.sha256)))
+            .collect::<std::io::Result<_>>()?)
     }
 
     fn queued(&self) -> Result<usize> {

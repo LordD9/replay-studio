@@ -73,15 +73,15 @@ fn a_complete_upload_is_raw_then_cut_then_compressed() -> Result {
     );
 
     let cut = run_step(&mut store, CUT, 3.0, h264())?;
-    assert_eq!((cut.step, &cut.input), (MediaStep::Cut, &store.media_path(&id)));
+    assert_eq!((cut.step, &cut.input), (MediaStep::Cut, &store.media_path(Game::Dow4, &id)));
     assert!(!cut.input.exists(), "the raw file is deleted once the cut is committed");
-    assert_eq!(store.media_file(&id)?, Some(store.media_path(&sha(CUT)?)));
+    assert_eq!(store.media_file(&id)?, Some(store.media_path(Game::Dow4, &sha(CUT)?)));
     let media = &store.match_media(Game::Dow4, "A")?[0];
     assert_eq!((&media.state, media.size, media.duration_s), (&MediaState::Cut, 9, Some(3.0)));
     assert_eq!(media.video, Some(h264()));
 
     let compress = run_step(&mut store, COMPRESSED, 2.5, video("av1", 30.0, 2_000_000))?;
-    assert_eq!((compress.step, &compress.input), (MediaStep::Compress, &store.media_path(&sha(CUT)?)));
+    assert_eq!((compress.step, &compress.input), (MediaStep::Compress, &store.media_path(Game::Dow4, &sha(CUT)?)));
     assert!(!compress.input.exists());
     assert_eq!(std::fs::read(store.media_file(&id)?.ok_or("no file")?)?, COMPRESSED);
     let media = &store.match_media(Game::Dow4, "A")?[0];
@@ -99,7 +99,7 @@ fn a_cut_that_meets_the_game_target_is_final() -> Result {
     assert_eq!(store.next_media_job()?, None);
     let media = &store.match_media(Game::Dow4, "A")?[0];
     assert_eq!((&media.state, media.size), (&MediaState::Copied, 9));
-    assert_eq!(store.media_file(&id)?, Some(store.media_path(&sha(CUT)?)));
+    assert_eq!(store.media_file(&id)?, Some(store.media_path(Game::Dow4, &sha(CUT)?)));
     Ok(())
 }
 

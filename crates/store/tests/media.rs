@@ -33,7 +33,7 @@ fn chunked_upload_resumes_after_reopen_and_completes() {
 
     let done = store.append_media(&req.sha256, 8, &VIDEO[8..]).unwrap();
     assert_eq!((done.offset, done.complete), (20, true));
-    assert_eq!(std::fs::read(store.media_path(&req.sha256)).unwrap(), VIDEO);
+    assert_eq!(std::fs::read(store.media_path(Game::Dow4, &req.sha256)).unwrap(), VIDEO);
     assert_eq!(store.begin_media(&req).unwrap(), done);
 }
 

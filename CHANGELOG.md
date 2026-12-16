@@ -32,6 +32,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 
 ### Changed
 
+- The server's data folder has one folder per game, `games/<game id>/`, with its raw logs and media. A folder from an earlier build is moved into it at the first start.
 - `Player.log` parser, fight detection and KPIs ported from `telemetry.mjs` with the same thresholds, now covered by tests (#1 tracks validation on real logs, #2 the threshold tuning).
 - Coaching format: one variant per drawing (`arrow`, `circle`, `rect`, `label`) with a frame position, checked against the match duration and the frame bounds before saving. Replaces the optional fields of `present_coaching` (#13).
 - The `radius` of a circle drawing is in percent of the frame width.

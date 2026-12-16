@@ -1,14 +1,17 @@
+mod layout;
 mod media;
 
 use std::fs;
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use studio::{Coaching, Game, MatchSummary};
 use ts_rs::TS;
+
+use layout::Layout;
 
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
@@ -139,18 +142,19 @@ pub struct StoredCoaching {
 #[derive(Debug)]
 pub struct Store {
     db: Connection,
-    dir: PathBuf,
-    sources_dir: PathBuf,
+    layout: Layout,
 }
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Self> {
-        fs::create_dir_all(dir.join("sources"))?;
-        let mut db = Connection::open(dir.join("studio.db"))?;
+        fs::create_dir_all(dir)?;
+        let layout = Layout::new(dir);
+        let mut db = Connection::open(layout.db())?;
         db.pragma_update(None, "journal_mode", "WAL")?;
         db.pragma_update(None, "foreign_keys", "ON")?;
         migrate(&mut db)?;
-        Ok(Self { db, dir: dir.to_owned(), sources_dir: dir.join("sources") })
+        layout.relocate_legacy(&db)?;
+        Ok(Self { db, layout })
     }
 
     /// Keeps the raw log and indexes its matches. Re-ingesting the same bytes changes nothing.
@@ -165,7 +169,7 @@ impl Store {
             return Ok(Ingested { sha256, match_ids });
         }
 
-        write_once(&self.source_path(&sha256), log)?;
+        write_once(&self.layout.log(game, &sha256), log)?;
         let tx = self.db.transaction()?;
         tx.execute(
             "INSERT INTO sources (sha256, game, size) VALUES (?1, ?2, ?3)",
@@ -191,7 +195,7 @@ impl Store {
         let mut count = 0;
         for (seq, sha256, game) in sources {
             let game: Game = game.parse()?;
-            let log = fs::read(source_path(&self.sources_dir, &sha256))?;
+            let log = fs::read(self.layout.log(game, &sha256))?;
             for p in game.parse_log(&String::from_utf8_lossy(&log))? {
                 upsert_match(&tx, &p, seq)?;
                 count += 1;
@@ -258,10 +262,6 @@ impl Store {
         })
         .collect()
     }
-
-    fn source_path(&self, sha256: &str) -> PathBuf {
-        source_path(&self.sources_dir, sha256)
-    }
 }
 
 fn migrate(db: &mut Connection) -> Result<()> {
@@ -295,10 +295,6 @@ fn upsert_match(tx: &rusqlite::Transaction<'_>, p: &studio::ParsedMatch, seq: i6
         ],
     )?;
     Ok(())
-}
-
-fn source_path(dir: &Path, sha256: &str) -> PathBuf {
-    dir.join(&sha256[..2]).join(sha256)
 }
 
 /// Content-addressed, so an existing file already holds these bytes.

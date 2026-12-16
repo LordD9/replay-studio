@@ -64,7 +64,7 @@ async fn pauses_for_the_game_then_resumes_and_cleans_up() {
 
     let store = Store::open(server_dir.path()).unwrap();
     assert!(store.media_status(&job.sha256).unwrap().unwrap().complete);
-    assert_eq!(std::fs::read(store.media_path(&job.sha256)).unwrap(), original);
+    assert_eq!(std::fs::read(store.media_path(Game::Dow4, &job.sha256)).unwrap(), original);
 }
 
 #[tokio::test]

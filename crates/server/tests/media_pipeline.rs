@@ -153,7 +153,7 @@ fn probe(path: &Path) -> Result<(String, u64, f64)> {
 /// Every stored media file, leaving out unfinished uploads and step outputs.
 fn media_files(data: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
-    for dir in std::fs::read_dir(data.join("media"))? {
+    for dir in std::fs::read_dir(data.join("games/dow4/media"))? {
         let dir = dir?.path();
         if dir.file_name().is_some_and(|n| n == "partial" || n == "work") {
             continue;
@@ -166,7 +166,7 @@ fn media_files(data: &Path) -> Result<Vec<PathBuf>> {
 }
 
 fn stored_path(data: &Path, sha: &str) -> PathBuf {
-    data.join("media").join(&sha[..2]).join(sha)
+    data.join("games/dow4/media").join(&sha[..2]).join(sha)
 }
 
 #[tokio::test]
@@ -198,7 +198,7 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
     let files = media_files(data.path())?;
     assert_eq!(files.len(), 1, "only the compressed file is left: {files:?}");
     assert!(!stored_path(data.path(), &id).exists());
-    assert_eq!(std::fs::read_dir(data.path().join("media/work"))?.count(), 0);
+    assert_eq!(std::fs::read_dir(data.path().join("games/dow4/media/work"))?.count(), 0);
     assert_eq!(media["size"], json!(std::fs::metadata(&files[0])?.len()));
 
     let auth = bearer();
@@ -300,7 +300,7 @@ async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
     let reason = media["state"]["reason"].as_str().unwrap_or_default();
     assert!(reason.starts_with("output unreadable, ffprobe cannot read a video: "), "{reason}");
     assert_eq!(std::fs::read(stored_path(data.path(), &id))?, raw);
-    assert_eq!(std::fs::read_dir(data.path().join("media/work"))?.count(), 0);
+    assert_eq!(std::fs::read_dir(data.path().join("games/dow4/media/work"))?.count(), 0);
     let auth = bearer();
     let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
     assert_eq!(reply.header(header::CONTENT_TYPE), "video/x-matroska");

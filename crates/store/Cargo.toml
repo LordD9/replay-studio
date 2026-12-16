@@ -4,6 +4,7 @@ description = "SQLite index of matches plus content-addressed raw sources"
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]
 studio.workspace = true

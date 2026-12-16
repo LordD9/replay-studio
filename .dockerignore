@@ -1,5 +1,4 @@
 target
-legacy
 .git
 ui/node_modules
 ui/dist

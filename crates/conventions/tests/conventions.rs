@@ -54,6 +54,18 @@ fn no_deferred_work_markers_in_code() -> io::Result<()> {
 }
 
 #[test]
+fn every_crate_carries_the_workspace_license() -> io::Result<()> {
+    let mut missing = Vec::new();
+    for dir in crate_dirs()? {
+        if !read(&dir.join("Cargo.toml"))?.contains("license.workspace = true") {
+            missing.push(dir);
+        }
+    }
+    assert!(missing.is_empty(), "add `license.workspace = true` to: {missing:?}");
+    Ok(())
+}
+
+#[test]
 fn every_crate_uses_workspace_lints() -> io::Result<()> {
     let mut missing = Vec::new();
     for dir in crate_dirs()? {

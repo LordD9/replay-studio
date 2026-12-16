@@ -4,6 +4,7 @@ description = "Self-update of the replay-studio binary from signed GitHub releas
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]
 semver = "1"

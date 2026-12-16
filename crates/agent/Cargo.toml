@@ -4,6 +4,7 @@ description = "Gaming PC side: durable upload queue to a Replay Studio server"
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]
 dow4.workspace = true

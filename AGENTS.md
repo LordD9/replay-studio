@@ -13,7 +13,3 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first.
 - Test through the public API with literal expected values. A synthetic fixture says so in its header and links the issue for real data.
 - Never commit a real `Player.log` with other players' ids unless their ids are replaced.
 - Never weaken a lint or a convention test to make a change pass. Changing a rule is its own commit.
-
-## Legacy
-
-`legacy/` is read-only reference. Port behaviour from it, do not edit it.

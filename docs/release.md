@@ -4,7 +4,7 @@ This repository is private. Players download from, and binaries update from, the
 
 ## Flow
 
-1. A tag `v<version>` here runs `.github/workflows/release.yml`. It builds `replay-studio` with the UI for Windows (`x86_64-pc-windows-msvc`, zip), Linux (`x86_64-unknown-linux-gnu`, tar.gz, built on Debian 12 so the Docker image can run it) and macOS (`aarch64-apple-darwin`, tar.gz). It signs each archive, checks the signatures against `crates/replay-studio/release-key.pub` and writes `SHA256SUMS`.
+1. A tag `v<version>` here runs `.github/workflows/release.yml`. It builds `replay-studio` with the UI for Windows (`x86_64-pc-windows-msvc`, zip), Linux (`x86_64-unknown-linux-gnu`, tar.gz, built on Ubuntu 22.04 so the Debian 12 Docker image can run it) and macOS (`aarch64-apple-darwin`, tar.gz). It signs each archive, checks the signatures against `crates/replay-studio/release-key.pub` and writes `SHA256SUMS`.
 2. With the deploy key, it pushes to the feed:
    - on `main`: `CHANGELOG.md` and the feed's workflows from `feed/.github/`. The feed README is never touched;
    - an orphan commit tagged `incoming-v<version>`, holding `dist/` (the signed archives and `SHA256SUMS`), `image/` (the Linux binary and this `Dockerfile`), `notes.md` (the CHANGELOG section of the version and the checksums) and `publish.yml`.

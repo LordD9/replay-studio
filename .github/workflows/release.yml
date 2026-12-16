@@ -83,8 +83,9 @@ jobs:
         include:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
+          # The Docker image runs this binary on Debian 12 (glibc 2.36). Ubuntu 22.04 links against glibc 2.35.
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
+            os: ubuntu-22.04
           - target: aarch64-apple-darwin
             os: macos-latest
     runs-on: ${{ matrix.os }}
@@ -97,15 +98,9 @@ jobs:
           name: ui-dist
           path: ui/dist
       - uses: dtolnay/rust-toolchain@stable
-        if: runner.os != 'Linux'
         with:
           targets: ${{ matrix.target }}
-      - if: runner.os != 'Linux'
-        run: cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
-      # The Docker image runs this binary on Debian 12, whose glibc is older than the runner's.
-      - name: Build on Debian 12
-        if: runner.os == 'Linux'
-        run: docker run --rm -v "$PWD:/src" -w /src rust:1-bookworm cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
+      - run: cargo build --release --locked -p replay-studio --target ${{ matrix.target }}
       - name: Archive
         if: runner.os == 'Windows'
         shell: pwsh

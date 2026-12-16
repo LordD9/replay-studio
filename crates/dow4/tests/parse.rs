@@ -1,4 +1,4 @@
-//! Synthetic log in the format the legacy parser expects. Real fixtures: issue #1.
+//! Synthetic log covering edge cases a real match rarely shows. A real match: `real_log.rs`.
 
 use dow4::*;
 

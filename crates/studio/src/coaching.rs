@@ -1,11 +1,13 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 const MAX_SVG_BYTES: usize = 200 * 1024;
 const MAX_CHAPTERS: usize = 50;
 
 /// A coach's review of one match: a verdict, timed chapters with drawings over the video, and diagrams.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
 pub struct Coaching {
     /// One or two sentences: the verdict of the match.
     pub summary: String,
@@ -17,7 +19,8 @@ pub struct Coaching {
     pub diagrams: Vec<Diagram>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
 pub struct Chapter {
     /// Match time in seconds where the point starts, as in the match timeline and fight markers.
     pub start_s: f64,
@@ -33,8 +36,9 @@ pub struct Chapter {
     pub annotations: Vec<Annotation>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum Tone {
     Good,
     Info,
@@ -43,14 +47,16 @@ pub enum Tone {
 }
 
 /// Percent of the video frame, 0 to 100.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(tag = "shape", rename_all = "snake_case")]
+#[ts(export)]
 pub enum Annotation {
     Arrow { from: Point, to: Point, label: Option<String> },
     Circle { center: Point, radius: f64, label: Option<String> },
@@ -58,7 +64,8 @@ pub enum Annotation {
     Label { at: Point, text: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
 pub struct Diagram {
     pub title: String,
     /// A self-contained `<svg viewBox="0 0 800 460">` document. Shown as an image, so scripts never run.

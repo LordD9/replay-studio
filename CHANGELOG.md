@@ -18,6 +18,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - Coaching history: every review of a match is kept (#13).
 - `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
 - `replay-studio parse <Player.log>` prints the matches as JSON.
+- Web UI in React, built into the binary so the all-in-one app and the Docker server serve the same one: match list, match page with fight timeline and saved reviews. Its API types are generated from the Rust types, and CI fails if they drift (#19).
 
 ### Changed
 
@@ -30,7 +31,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 
 ### Not ported yet
 
-- UI with match history, video player and annotated chapters.
+- Video player with drawings over the video.
 - Log watcher and automatic PvP recording on the gaming PC.
 - Frame and clip extraction with FFmpeg, victory and defeat detection by OCR.
 - One-click "Pack Gemini / ChatGPT" export and AI answer import.

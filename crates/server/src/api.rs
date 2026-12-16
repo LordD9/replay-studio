@@ -18,6 +18,7 @@ use studio::{Coaching, Game, MatchSummary, UnknownGame};
 use subtle::ConstantTimeEq;
 
 use crate::mcp::StudioMcp;
+use crate::ui;
 
 const MAX_LOG_BYTES: usize = 64 * 1024 * 1024;
 const MAX_MEDIA_CHUNK_BYTES: usize = 32 * 1024 * 1024;
@@ -185,13 +186,14 @@ pub fn router(state: AppState) -> Router {
             get(media_status).patch(append_media).layer(DefaultBodyLimit::max(MAX_MEDIA_CHUNK_BYTES)),
         )
         .route_service("/mcp", mcp)
+        .fallback(ui::serve)
         .layer(middleware::from_fn_with_state(state.clone(), require_token))
         .route("/healthz", get(|| async { "ok" }))
         .with_state(state)
 }
 
 async fn require_token(State(state): State<AppState>, request: Request, next: Next) -> Response {
-    let Some(expected) = &state.token else {
+    let Some(expected) = state.token.as_ref().filter(|_| ui::is_guarded(request.uri().path())) else {
         return next.run(request).await;
     };
     let presented = request

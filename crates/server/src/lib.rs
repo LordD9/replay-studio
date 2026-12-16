@@ -1,5 +1,6 @@
 mod api;
 mod mcp;
+mod ui;
 
 use std::io;
 use std::net::SocketAddr;

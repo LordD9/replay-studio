@@ -66,8 +66,7 @@ replay-studio send Player.log --server http://homeserver:17420 --token <REPLAY_S
 - `replay-studio update` checks and installs now. A running `run` or `agent` picks it up at its next restart.
 - `replay-studio --version` prints the running version.
 - An archive whose signature does not match the key built into the binary is refused, and so is an older version.
-- Releases come from `LordD9/replay-studio`. `REPLAY_STUDIO_UPDATE_REPO=owner/repo` points elsewhere.
-- The repository is private for now: set `GH_TOKEN` to a GitHub token that can read it. Without one, the binary logs once that no update is reachable and carries on.
+- Releases come from the public repository [`LordD9/replay-studio-releases`](https://github.com/LordD9/replay-studio-releases), so no token is needed. `REPLAY_STUDIO_UPDATE_REPO=owner/repo` points elsewhere.
 - `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0` turns it off.
 
 The Docker server does not update itself. Each release pushes `ghcr.io/lordd9/replay-studio:<version>` and `:latest`, and `compose.yaml` carries the label that lets [Watchtower](https://containrrr.dev/watchtower/) pull it. How releases are cut and signed: [docs/release.md](docs/release.md).
@@ -79,7 +78,7 @@ export REPLAY_STUDIO_TOKEN=$(openssl rand -hex 32)
 docker compose up -d
 ```
 
-This pulls `ghcr.io/lordd9/replay-studio:latest`. While the package is private, run `docker login ghcr.io` first with a token that has `read:packages`. To build the image from this checkout instead:
+This pulls `ghcr.io/lordd9/replay-studio:latest`, a public image: no `docker login`. To build the image from this checkout instead:
 
 ```sh
 docker compose -f compose.yaml -f compose.build.yaml up -d --build

@@ -29,7 +29,7 @@ pub enum Error {
     Update(#[from] self_update::errors::Error),
 }
 
-/// The GitHub repository releases come from.
+/// The GitHub repository releases come from. The default one is public, so no token is needed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Repo {
     owner: String,
@@ -38,7 +38,7 @@ pub struct Repo {
 
 impl Default for Repo {
     fn default() -> Self {
-        Self { owner: "LordD9".to_owned(), name: "replay-studio".to_owned() }
+        Self { owner: "LordD9".to_owned(), name: "replay-studio-releases".to_owned() }
     }
 }
 
@@ -115,7 +115,6 @@ impl Updater {
     }
 
     /// Blocking. Installs the newest release of this platform if it is newer and correctly signed.
-    /// A token in `GH_TOKEN` or `GITHUB_TOKEN` is used to read a private repository.
     pub fn check_and_install(&self) -> Result<Outcome, Error> {
         let update = github::Update::configure()
             .repo_owner(&self.repo.owner)

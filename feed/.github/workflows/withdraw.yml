@@ -1,0 +1,55 @@
+# Removes a published version: its release, its tag, its image and its CHANGELOG section.
+# Run by hand from the Actions tab. Source of truth: feed/ in LordD9/replay-studio, see docs/release.md there.
+name: Withdraw
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to remove, without the leading v (0.3.0)
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency: publish
+
+env:
+  PACKAGE: /users/LordD9/packages/container/replay-studio
+
+jobs:
+  withdraw:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete the release and its tag
+        run: gh release delete "v$VERSION" --yes --cleanup-tag
+      # GHCR refuses to delete the last version of a package, so the package goes with it.
+      - name: Delete the image version
+        run: |
+          versions=$(gh api --paginate "$PACKAGE/versions" -q '.[].id' | wc -l)
+          ids=$(gh api --paginate "$PACKAGE/versions" -q ".[] | select(.metadata.container.tags | index(\"$VERSION\")) | .id")
+          if [ -z "$ids" ]; then
+            echo "No image tagged $VERSION."
+          elif [ "$versions" -eq 1 ]; then
+            gh api -X DELETE "$PACKAGE"
+          else
+            for id in $ids; do gh api -X DELETE "$PACKAGE/versions/$id"; done
+          fi
+      - name: Remove its CHANGELOG section
+        run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { skip = 1; next }
+            skip && /^## / { skip = 0 }
+            !skip { print }
+          ' CHANGELOG.md > CHANGELOG.new
+          mv CHANGELOG.new CHANGELOG.md
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "docs: withdraw v$VERSION from the changelog"
+          git push origin HEAD:main

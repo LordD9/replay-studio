@@ -90,12 +90,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The runner image ships a Docker Hub login that Docker Hub refuses (401, then 429). Anonymous pulls work.
+      - run: docker logout
       - run: docker build -t replay-studio .
       - name: The server starts in the image and answers
         run: |
           docker run -d --name smoke -e REPLAY_STUDIO_TOKEN=ci -p 17420:17420 replay-studio
           for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:17420/healthz && exit 0; sleep 1; done
           docker logs smoke
+          exit 1
+      - name: The image built from a prebuilt binary, as in the releases repository, starts too
+        run: |
+          mkdir image
+          docker create --name bin replay-studio
+          docker cp bin:/usr/local/bin/replay-studio image/
+          cp Dockerfile image/
+          docker build --build-arg BIN=prebuilt -t replay-studio:prebuilt image
+          docker run -d --name prebuilt -e REPLAY_STUDIO_TOKEN=ci -p 17421:17420 replay-studio:prebuilt
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:17421/healthz && exit 0; sleep 1; done
+          docker logs prebuilt
           exit 1
       - name: The image's FFmpeg encodes AV1 and Opus
         run: |
@@ -107,5 +120,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The runner image ships a Docker Hub login that Docker Hub refuses (401, then 429). Anonymous pulls work.
+      - run: docker logout
       - name: Lint the workflows, release.yml included
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: Lint the workflows of the releases repository
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color feed/.github/workflows/publish.yml feed/.github/workflows/withdraw.yml

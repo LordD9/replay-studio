@@ -1,0 +1,78 @@
+# The release workflow of LordD9/replay-studio pushes a tag incoming-v<version> on an orphan commit holding
+# dist/ (signed archives and SHA256SUMS), image/ (Linux binary and Dockerfile), notes.md and this file.
+# Source of truth: feed/ in LordD9/replay-studio, see docs/release.md there.
+name: Publish
+
+on:
+  push:
+    tags: ["incoming-v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency: publish
+
+env:
+  IMAGE: ghcr.io/lordd9/replay-studio
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#incoming-v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in
+            *-*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+      # The runner image ships a Docker Hub login that Docker Hub refuses (401, then 429). Anonymous pulls work.
+      - run: docker logout
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: image
+          build-args: BIN=prebuilt
+          load: true
+          tags: replay-studio:smoke
+      - name: The server starts in the image and answers
+        run: |
+          docker run -d --name smoke -e REPLAY_STUDIO_TOKEN=smoke -p 17420:17420 replay-studio:smoke
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:17420/healthz && exit 0; sleep 1; done
+          docker logs smoke
+          exit 1
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: image
+          build-args: BIN=prebuilt
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ steps.version.outputs.prerelease == 'false' && format('{0}:latest', env.IMAGE) || '' }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "v$VERSION" "${flags[@]}" --target main --title "v$VERSION" --notes-file notes.md dist/*
+      - name: Drop the incoming tag
+        run: git push origin --delete "$GITHUB_REF_NAME"

@@ -113,15 +113,16 @@ pub fn fights(events: &[Event]) -> Vec<Fight> {
 }
 
 /// Marks reaching tier 2 or 3: the Necron Citadel upgrade, else a tier production building or HQ upgrade.
+/// Ids carry a variant suffix in real logs, such as `bdg_spm_production3_s1`.
 fn marks_tier(e: &Event, tier: u8) -> bool {
     let level = tier - 1;
     match &e.kind {
         EventKind::UpgradeFinished(x) => {
-            x.id == format!("upg_nec_hq_upgrade{level}")
-                || ["spm", "ork", "adm"].iter().any(|f| x.id == format!("upg_{f}_hq_upgrade{level}"))
+            x.id.starts_with(&format!("upg_nec_hq_upgrade{level}"))
+                || ["spm", "ork", "adm"].iter().any(|f| x.id.starts_with(&format!("upg_{f}_hq_upgrade{level}")))
         }
         EventKind::StructureBuilt(x) => {
-            ["spm", "ork", "adm"].iter().any(|f| x.id == format!("bdg_{f}_production{tier}"))
+            ["spm", "ork", "adm"].iter().any(|f| x.id.starts_with(&format!("bdg_{f}_production{tier}_")))
         }
         _ => false,
     }

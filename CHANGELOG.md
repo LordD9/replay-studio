@@ -51,6 +51,8 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 
 ### Fixed
 
+- Tier 2 and tier 3 timings were never found: real logs name buildings with a variant suffix (`bdg_spm_production3_s1`). The parser is now tested on a real Patch 1 match (#1).
+
 - Docker image build after adding a crate (#15).
 
 ### Docs

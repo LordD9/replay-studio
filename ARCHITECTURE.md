@@ -1,0 +1,46 @@
+# Architecture
+
+Replay Studio turns game logs and recordings into matches, fights and coaching. Dawn of War IV is the first game. Others plug in as adapters.
+
+## Rules
+
+- **No game modification.** Read only what the game writes (`Player.log`) and what a recorder captures. Nothing is injected, so it stays safe in ranked.
+- **No LLM inside.** The analysis comes from an external agent (Hermes, Claude, any MCP client). It reads matches through MCP, writes coaching back through MCP, and the Studio stores and shows it. No API keys live in the Studio.
+- **One binary, Rust**, built for Windows, Linux and macOS.
+
+## Deployments
+
+The same binary runs in two modes.
+
+**All-in-one** (`replay-studio serve --local`). Everything on the gaming PC: log watcher, recorder control, storage, UI, MCP. Made for a single player.
+
+**Split** (`replay-studio agent` + `replay-studio serve`). The preferred mode.
+- `agent` on the gaming PC. Watches the log, drives the recorder, cuts fight clips locally, uploads the log block and the clips.
+- `serve` in a Docker container on the homelab. Ingest API, storage, UI, MCP over HTTP.
+
+Only the agent touches the game, and only the server stores. The local mode runs both in one process, joined in-process instead of over HTTP.
+
+## Crates
+
+| Crate | Role | State |
+|---|---|---|
+| `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, tested on synthetic data |
+| `replay-studio` | CLI. `parse` today, `agent` and `serve` next. | `parse` only |
+| `core` (to come) | Game-agnostic match summary shared by UI, storage and MCP | — |
+| `store` (to come) | SQLite (matches, coaching) + media folder | — |
+| `server` (to come) | axum: ingest, UI, MCP (`rmcp`, streamable HTTP) | — |
+| `agent` (to come) | `notify` watcher, OBS WebSocket (`obws`), ffmpeg clips, upload | — |
+
+A game crate owns its rich model. `core` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
+
+## Recording
+
+Through OBS WebSocket, not the NVIDIA overlay. It works on every GPU and OS, and OBS sits idle until a match starts. Video is never re-encoded on upload: only the fight clips leave the gaming PC.
+
+## Knowledge base
+
+`knowledge/<game>/` holds markdown files with a front-matter of `patch`, `factions` and `topics`. The MCP tool `get_knowledge(game, patch, matchup)` returns only the matching sections, so an agent never loads the whole base. Tags first, embeddings only if tags stop being enough.
+
+## Legacy
+
+`legacy/` is the original Node v2.0 by its author, kept for reference while the Rust version catches up. Deleted once the Rust version covers it.

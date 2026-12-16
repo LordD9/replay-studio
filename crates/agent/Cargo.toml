@@ -1,0 +1,26 @@
+[package]
+name = "agent"
+description = "Gaming PC side: durable upload queue to a Replay Studio server"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+studio.workspace = true
+store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+sha2 = "0.11"
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+
+[dev-dependencies]
+axum.workspace = true
+server.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tempfile = "3"
+
+[lints]
+workspace = true

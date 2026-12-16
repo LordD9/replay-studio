@@ -84,6 +84,25 @@ impl Backoff {
     }
 }
 
+/// What the agent holds between two ticks. No upload runs between ticks, so this is all that a restart
+/// could lose.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Activity {
+    pub game_running: bool,
+    /// A PvP match is in progress, recorded or not.
+    pub match_live: bool,
+    /// Logs of ended matches not yet on the server. They live in memory only.
+    pub logs_unsent: usize,
+}
+
+impl Activity {
+    /// Whether the process may be replaced now. Queued recordings do not count: the queue is on disk and
+    /// resumes at the server's offset.
+    pub fn idle(self) -> bool {
+        !self.game_running && !self.match_live && self.logs_unsent == 0
+    }
+}
+
 #[derive(Debug)]
 struct Live {
     match_id: String,
@@ -139,12 +158,11 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         }
     }
 
-    pub async fn run(mut self, every: Duration) -> ! {
-        let mut interval = tokio::time::interval(every);
-        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-        loop {
-            interval.tick().await;
-            self.tick().await;
+    pub fn activity(&mut self) -> Activity {
+        Activity {
+            game_running: self.watch.game_running(),
+            match_live: self.live.is_some(),
+            logs_unsent: self.pending_logs.len(),
         }
     }
 

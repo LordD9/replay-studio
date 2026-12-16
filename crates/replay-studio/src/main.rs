@@ -8,9 +8,19 @@ use std::time::Duration;
 use agent::{Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue};
 use clap::{Args, Parser, Subcommand};
 use studio::Game;
+use tokio::time::Instant;
 use tracing_subscriber::fmt::writer::MakeWriterExt;
+use updater::{Outcome, Repo, Updater, Verdict};
 
 const POLL: Duration = Duration::from_secs(1);
+const UPDATE_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+/// How long a restart waits for background work, such as an FFmpeg job, before cutting it.
+const SHUTDOWN: Duration = Duration::from_secs(5);
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// zipsign public key of the release archives. See docs/release.md.
+const RELEASE_KEY: updater::VerifyingKey = *include_bytes!("../release-key.pub");
+
+type PcAgent = Agent<NvidiaApp, ProcessWatch>;
 
 #[derive(Parser)]
 #[command(version, about = "Replay Studio: game logs to matches, fights and coaching")]
@@ -54,6 +64,8 @@ enum Command {
         #[arg(long)]
         token: Option<String>,
     },
+    /// Install the newest release now if it is newer and correctly signed.
+    Update,
 }
 
 #[derive(Args)]
@@ -73,18 +85,35 @@ struct PcArgs {
     /// Folder where NVIDIA App saves recordings. Defaults to the Videos folder of the user.
     #[arg(long)]
     gallery: Option<PathBuf>,
+    /// Never update this binary. REPLAY_STUDIO_AUTO_UPDATE=0 does the same.
+    #[arg(long)]
+    no_auto_update: bool,
+}
+
+enum Exit {
+    Done,
+    /// A newer binary is installed and replaces this process.
+    Restart,
 }
 
 fn main() -> ExitCode {
     let result = match Cli::parse().command {
-        Command::Parse { log } => parse(&log),
-        Command::Serve { data_dir, listen } => serve(data_dir, listen),
+        Command::Parse { log } => parse(&log).map(|()| Exit::Done),
+        Command::Serve { data_dir, listen } => serve(data_dir, listen).map(|()| Exit::Done),
         Command::Agent { server, pc } => run_agent(&server, &pc),
         Command::Run { listen, pc } => run_all_in_one(listen, &pc),
-        Command::Send { log, server, token: flag } => send(&log, &server, flag),
+        Command::Send { log, server, token: flag } => send(&log, &server, flag).map(|()| Exit::Done),
+        Command::Update => update().map(|()| Exit::Done),
     };
     match result {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(Exit::Done) => ExitCode::SUCCESS,
+        Ok(Exit::Restart) => match updater::restart() {
+            Ok(never) => match never {},
+            Err(e) => {
+                eprintln!("the update is installed but the restart failed, start Replay Studio again: {e}");
+                ExitCode::FAILURE
+            }
+        },
         Err(e) => {
             eprintln!("{e}");
             ExitCode::FAILURE
@@ -105,27 +134,115 @@ fn serve(data_dir: PathBuf, listen: SocketAddr) -> Result<(), String> {
     runtime()?.block_on(server::serve(config)).map_err(|e| e.to_string())
 }
 
-fn run_agent(server: &str, pc: &PcArgs) -> Result<(), String> {
+fn run_agent(server: &str, pc: &PcArgs) -> Result<Exit, String> {
     let data_dir = data_dir(pc)?;
     let _log_guard = init_logging(&data_dir)?;
     let agent = agent(server, token(pc.token.clone())?, pc, &data_dir)?;
-    runtime()?.block_on(agent.run(POLL))
+    let updates = auto_update(pc)?;
+    let runtime = runtime()?;
+    let exit = runtime.block_on(drive(agent, updates));
+    runtime.shutdown_timeout(SHUTDOWN);
+    Ok(exit)
 }
 
-fn run_all_in_one(listen: SocketAddr, pc: &PcArgs) -> Result<(), String> {
+fn run_all_in_one(listen: SocketAddr, pc: &PcArgs) -> Result<Exit, String> {
     let data_dir = data_dir(pc)?;
     let _log_guard = init_logging(&data_dir)?;
     let token = token(pc.token.clone())?;
     let url = format!("http://{}", reachable(listen));
     let agent = agent(&url, token.clone(), pc, &data_dir)?;
+    let updates = auto_update(pc)?;
     let config = server::Config { data_dir: data_dir.join("server"), listen, token, ffmpeg: ffmpeg() };
     tracing::info!("Replay Studio on {url}");
-    runtime()?.block_on(async {
+    let runtime = runtime()?;
+    let exit = runtime.block_on(async {
         tokio::select! {
-            served = server::serve(config) => served.map_err(|e| e.to_string()),
-            never = agent.run(POLL) => match never {},
+            served = server::serve(config) => served.map(|()| Exit::Done).map_err(|e| e.to_string()),
+            exit = drive(agent, updates) => Ok(exit),
         }
-    })
+    });
+    runtime.shutdown_timeout(SHUTDOWN);
+    exit
+}
+
+/// Ticks the agent every second. Returns only once an update is installed, which happens while the agent
+/// is idle.
+async fn drive(mut agent: PcAgent, mut updates: Option<AutoUpdate>) -> Exit {
+    let mut interval = tokio::time::interval(POLL);
+    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop {
+        interval.tick().await;
+        agent.tick().await;
+        if let Some(updates) = updates.as_mut()
+            && Instant::now() >= updates.next
+            && agent.activity().idle()
+            && updates.check_and_install().await
+        {
+            return Exit::Restart;
+        }
+    }
+}
+
+struct AutoUpdate {
+    updater: Updater,
+    next: Instant,
+    /// The last check failed and was logged. Later failures stay quiet.
+    failing: bool,
+}
+
+impl AutoUpdate {
+    /// `true` once a newer binary is installed.
+    async fn check_and_install(&mut self) -> bool {
+        self.next = Instant::now() + UPDATE_EVERY;
+        let updater = self.updater.clone();
+        let outcome = match tokio::task::spawn_blocking(move || updater.check_and_install()).await {
+            Ok(outcome) => outcome.map_err(|e| e.to_string()),
+            Err(e) => Err(e.to_string()),
+        };
+        match &outcome {
+            Ok(Outcome::Installed { version }) => {
+                tracing::info!(version, "update installed, restarting");
+                return true;
+            }
+            Ok(Outcome::Kept { latest, .. }) => tracing::info!(latest, "no newer release"),
+            Err(e) if !self.failing => {
+                tracing::warn!(repo = %self.updater.repo(), "no update reachable, checking again quietly every 6 hours: {e}");
+            }
+            Err(_) => {}
+        }
+        self.failing = outcome.is_err();
+        false
+    }
+}
+
+fn auto_update(pc: &PcArgs) -> Result<Option<AutoUpdate>, String> {
+    if pc.no_auto_update || env::var_os("REPLAY_STUDIO_AUTO_UPDATE").is_some_and(|v| v == "0") {
+        tracing::info!("auto-update off");
+        return Ok(None);
+    }
+    Ok(Some(AutoUpdate { updater: updater()?, next: Instant::now(), failing: false }))
+}
+
+fn updater() -> Result<Updater, String> {
+    let repo = match env::var("REPLAY_STUDIO_UPDATE_REPO") {
+        Ok(repo) if !repo.is_empty() => repo.parse().map_err(|e| format!("REPLAY_STUDIO_UPDATE_REPO: {e}"))?,
+        Ok(_) | Err(VarError::NotPresent) => Repo::default(),
+        Err(VarError::NotUnicode(_)) => return Err("REPLAY_STUDIO_UPDATE_REPO is not valid UTF-8".to_owned()),
+    };
+    Ok(Updater::new(repo, VERSION, RELEASE_KEY))
+}
+
+fn update() -> Result<(), String> {
+    let updater = updater()?;
+    println!("replay-studio {VERSION}, checking {}", updater.repo());
+    match updater.check_and_install().map_err(|e| e.to_string())? {
+        Outcome::Installed { version } => println!("Installed {version}. Restart Replay Studio to run it."),
+        Outcome::Kept { latest, verdict: Verdict::Downgrade } => {
+            println!("The latest release, {latest}, is older. Kept {VERSION}.");
+        }
+        Outcome::Kept { latest, .. } => println!("Up to date, the latest release is {latest}."),
+    }
+    Ok(())
 }
 
 fn send(log: &Path, server: &str, flag: Option<String>) -> Result<(), String> {
@@ -136,12 +253,7 @@ fn send(log: &Path, server: &str, flag: Option<String>) -> Result<(), String> {
     Ok(())
 }
 
-fn agent(
-    server: &str,
-    token: Option<String>,
-    pc: &PcArgs,
-    data_dir: &Path,
-) -> Result<Agent<NvidiaApp, ProcessWatch>, String> {
+fn agent(server: &str, token: Option<String>, pc: &PcArgs, data_dir: &Path) -> Result<PcAgent, String> {
     let profile = GameProfile::of(Game::Dow4);
     let log = match &pc.log {
         Some(log) => log.clone(),

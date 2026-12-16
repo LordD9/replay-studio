@@ -10,4 +10,4 @@ pub use game_watch::{GameWatch, ProcessWatch};
 pub use games::{GameProfile, PvpMatch};
 pub use queue::{Job, Queue, QueueError, UploadOutcome};
 pub use recorder::{NvidiaApp, NvidiaEndpoint, Pickup, Recorder, RecorderError};
-pub use watcher::Agent;
+pub use watcher::{Activity, Agent};

@@ -32,6 +32,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
+| `updater` | Self-update from signed GitHub releases (`self_update`, zipsign): version comparison, signature check, install, restart | Done |
 
 The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`. The split-mode agent on the PC has no UI. The static files need no token, the API calls do.
 
@@ -72,6 +73,10 @@ Every second the agent reads what the game added to its log. A file that shrank 
 Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
 
 Everything game specific (process names, log path, which matches count and when they end) sits in one `GameProfile` per game in `crates/agent/src/games.rs`.
+
+## Updates
+
+`run` and `agent` check the latest GitHub release at start-up and every 6 hours, between two ticks of the agent loop. No upload runs between ticks. They install only when `Agent::activity()` is idle: game closed, no live match, no match log waiting in memory. Queued recordings do not block it, since the queue is on disk. The archive must carry a zipsign signature from the key in `crates/replay-studio/release-key.pub`, and its version must be newer. Then the runtime stops and the process restarts into the new binary with the same arguments. The Docker server is replaced by Watchtower from GHCR instead. See [docs/release.md](docs/release.md).
 
 ## Knowledge base
 

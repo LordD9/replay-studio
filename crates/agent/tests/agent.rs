@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use agent::{Agent, Client, GameProfile, GameWatch, Queue, Recorder, RecorderError};
+use agent::{Activity, Agent, Client, GameProfile, GameWatch, Queue, Recorder, RecorderError};
 use server::{AppState, router};
 use store::Store;
 use studio::{Game, Outcome};
@@ -263,5 +263,50 @@ async fn a_match_against_the_ai_is_not_recorded() -> Result<()> {
     s.agent.tick().await;
     assert!(s.calls.get().is_empty());
     assert_eq!(s.outcome("A")?, None);
+    Ok(())
+}
+
+#[test]
+fn only_an_idle_agent_may_be_replaced() {
+    let idle = Activity { game_running: false, match_live: false, logs_unsent: 0 };
+    assert!(idle.idle());
+    assert!(!Activity { game_running: true, ..idle }.idle());
+    assert!(!Activity { match_live: true, ..idle }.idle());
+    assert!(!Activity { logs_unsent: 1, ..idle }.idle());
+}
+
+#[tokio::test]
+async fn the_agent_is_busy_from_the_game_start_until_its_log_is_uploaded() -> Result<()> {
+    let mut s = Setup::new(false).await?;
+    s.agent.tick().await;
+    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: false, logs_unsent: 0 });
+
+    s.append(&started("A", false))?;
+    s.agent.tick().await;
+    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, logs_unsent: 0 });
+
+    s.append(&result("A", "Win"))?;
+    s.game.set(false);
+    s.agent.tick().await;
+    assert_eq!(s.agent.activity(), Activity { game_running: false, match_live: false, logs_unsent: 0 });
+    assert!(s.agent.activity().idle());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_log_the_server_has_not_received_keeps_the_agent_busy() -> Result<()> {
+    let pc = tempfile::tempdir()?;
+    let log = pc.path().join("Player.log");
+    std::fs::write(&log, started("A", false) + &result("A", "Win"))?;
+    let mut agent = Agent::new(
+        GameProfile::of(Game::Dow4),
+        log,
+        Client::new("http://127.0.0.1:1", None),
+        Queue::open(&pc.path().join("queue"))?,
+        None::<FakeRecorder>,
+        FakeGame(Arc::new(AtomicBool::new(false))),
+    );
+    agent.tick().await;
+    assert_eq!(agent.activity(), Activity { game_running: false, match_live: false, logs_unsent: 1 });
     Ok(())
 }

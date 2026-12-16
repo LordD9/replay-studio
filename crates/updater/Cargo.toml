@@ -1,0 +1,30 @@
+[package]
+name = "updater"
+description = "Self-update of the replay-studio binary from signed GitHub releases"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+semver = "1"
+thiserror.workspace = true
+self_update = { version = "1.4", default-features = false, features = [
+    "github",
+    "reqwest",
+    "rustls",
+    "signatures",
+    "archive-tar",
+    "compression-tar-gz",
+    "archive-zip",
+    "compression-zip-deflate",
+] }
+
+[dev-dependencies]
+flate2 = "1"
+tar = "0.4"
+tempfile = "3"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+zipsign-api = { version = "0.3", default-features = false, features = ["sign-tar", "sign-zip"] }
+
+[lints]
+workspace = true

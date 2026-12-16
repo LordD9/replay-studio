@@ -1,0 +1,6 @@
+services:
+  replay-studio:
+    image: replay-studio:local
+    build: .
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"

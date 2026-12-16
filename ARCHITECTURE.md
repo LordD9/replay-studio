@@ -36,6 +36,10 @@ The server stores the raw log and parses it itself, so the agent never needs upd
 
 A game crate owns its rich model. `studio` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
 
+## Media
+
+Recordings are optimised after the match, never during it. See [docs/media.md](docs/media.md).
+
 ## Recording
 
 Through OBS WebSocket, not the NVIDIA overlay. It works on every GPU and OS, and OBS sits idle until a match starts. Video is never re-encoded on upload: only the fight clips leave the gaming PC.

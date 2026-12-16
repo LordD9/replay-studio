@@ -1,4 +1,4 @@
-//! Synthetic log in the format the legacy parser expects. Replace with real `Player.log` excerpts once available.
+//! Synthetic log in the format the legacy parser expects. Real fixtures: issue #1.
 
 use dow4::*;
 
@@ -36,10 +36,7 @@ fn sample() -> String {
 #[test]
 fn parses_one_match_per_session_in_log_order() {
     let ms = parse(&sample());
-    assert_eq!(
-        ms.iter().map(|m| m.session_id.as_str()).collect::<Vec<_>>(),
-        ["S1", "S2"]
-    );
+    assert_eq!(ms.iter().map(|m| m.session_id.as_str()).collect::<Vec<_>>(), ["S1", "S2"]);
     assert_eq!(ms[1].outcome, Outcome::Incomplete);
 }
 
@@ -51,16 +48,10 @@ fn reads_match_header_and_players() {
     assert_eq!(m.outcome, Outcome::Loss);
     assert_eq!(m.duration_s, 610.0);
     let me = m.players.iter().find(|p| p.is_local).unwrap();
-    assert_eq!(
-        (me.user_id.as_str(), &me.faction, me.team.as_str()),
-        ("me", &Faction::Necrons, "1")
-    );
+    assert_eq!((me.user_id.as_str(), &me.faction, me.team.as_str()), ("me", &Faction::Necrons, "1"));
     let foe = m.players.iter().find(|p| !p.is_local).unwrap();
     assert_eq!(foe.faction, Faction::SpaceMarines);
-    assert_eq!(
-        foe.hero_id.as_deref(),
-        Some("unit_spm_chaplainuniq_default")
-    );
+    assert_eq!(foe.hero_id.as_deref(), Some("unit_spm_chaplainuniq_default"));
 }
 
 #[test]
@@ -73,17 +64,10 @@ fn skips_malformed_payloads_and_sorts_events() {
 #[test]
 fn clusters_losses_into_fights_ignoring_neutral_structures() {
     let m = &parse(&sample())[0];
-    assert_eq!(
-        m.fights.len(),
-        1,
-        "the lone rating-1 loss at 500s is not a fight"
-    );
+    assert_eq!(m.fights.len(), 1, "the lone rating-1 loss at 500s is not a fight");
     let f = &m.fights[0];
     assert_eq!((f.start_s, f.end_s), (286.0, 328.0));
-    assert_eq!(
-        (f.units_lost, f.buildings_lost, f.total_rating),
-        (2, 0, 6.0)
-    );
+    assert_eq!((f.units_lost, f.buildings_lost, f.total_rating), (2, 0, 6.0));
     assert_eq!(f.severity, Severity::Major);
 }
 
@@ -95,12 +79,6 @@ fn computes_kpis_with_match_result_overrides() {
     assert_eq!((k.units_lost, k.units_killed), (5, Some(7)));
     assert_eq!(k.structures_lost, 0);
     assert_eq!(k.max_bank_dom, 90.0);
-    assert_eq!(
-        k.banking_windows,
-        [Window {
-            start_s: 10.0,
-            end_s: 50.0
-        }]
-    );
+    assert_eq!(k.banking_windows, [Window { start_s: 10.0, end_s: 50.0 }]);
     assert_eq!(k.banking_seconds, 36.0);
 }

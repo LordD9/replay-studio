@@ -12,10 +12,10 @@ pub struct Match {
     pub version: Option<String>,
     pub players: Vec<Player>,
     pub outcome: Outcome,
-    /// Last `MissionGameTime` seen, in seconds.
+    /// Last `MissionGameTime` seen.
     pub duration_s: f64,
     pub resources: Vec<ResourceSample>,
-    /// Every timed entity event, sorted by `t`.
+    /// Sorted by `t`.
     pub events: Vec<Event>,
     pub fights: Vec<Fight>,
     pub kpis: Kpis,
@@ -68,7 +68,7 @@ pub struct Resources {
     pub cp: f64,
 }
 
-/// `multiplayer_current_resources` at `t`, joined with the income/spent events of the same tick.
+/// `multiplayer_current_resources` at `t`, joined with the income and spent events of the same tick.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ResourceSample {
     pub t: f64,
@@ -77,29 +77,31 @@ pub struct ResourceSample {
     pub spent: Option<Resources>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum EventKind {
-    UnitProduced,
-    /// `multiplayer_unit_killed`. The legacy code reads it as a local loss. Confirm on real logs.
-    UnitLost,
-    StructureBuilt,
-    StructureDestroyed,
-    UpgradeFinished,
-    ResearchFinished,
-    PointCaptured,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Event {
     pub t: f64,
+    #[serde(flatten)]
     pub kind: EventKind,
-    /// Blueprint id, e.g. `unit_nec_warrior_gaussflayer_default`. `None` for captures.
-    pub id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum EventKind {
+    UnitProduced(Entity),
+    UnitLost(Entity),
+    StructureBuilt(Entity),
+    StructureDestroyed(Entity),
+    UpgradeFinished(Entity),
+    ResearchFinished(Entity),
+    PointCaptured { position: Option<String> },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Entity {
+    /// Blueprint id, e.g. `unit_nec_warrior_gaussflayer_default`.
+    pub id: String,
     pub entity_id: Option<String>,
     pub rating: Option<f64>,
-    /// Capture point position, captures only.
-    pub position: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -134,7 +136,7 @@ pub struct Window {
 pub struct Kpis {
     pub units_produced: u32,
     pub units_lost: u32,
-    /// From `match_result`, absent on unfinished matches.
+    /// Only `match_result` carries it, so unfinished matches have none.
     pub units_killed: Option<u32>,
     pub vehicles_killed: Option<u32>,
     pub structures_built: u32,

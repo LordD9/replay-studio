@@ -30,11 +30,7 @@ pub fn parse(log: &str) -> Vec<Match> {
         m.apply(name, &payload);
     }
 
-    order
-        .into_iter()
-        .filter_map(|sid| raw.remove(&sid))
-        .map(RawMatch::finish)
-        .collect()
+    order.into_iter().filter_map(|sid| raw.remove(&sid)).map(RawMatch::finish).collect()
 }
 
 struct RawMatch {
@@ -79,13 +75,11 @@ impl RawMatch {
             self.local_player_id = str_field(p, "PlayerId");
         }
         let t = num_field(p, "MissionGameTime").unwrap_or(0.0);
-        let entity = |kind| Event {
-            t,
-            kind,
-            id: str_field(p, "Identifier"),
-            entity_id: str_field(p, "EntityId"),
-            rating: num_field(p, "Rating"),
-            position: None,
+        let entity = |kind: fn(Entity) -> EventKind| {
+            str_field(p, "Identifier").map(|id| Event {
+                t,
+                kind: kind(Entity { id, entity_id: str_field(p, "EntityId"), rating: num_field(p, "Rating") }),
+            })
         };
         match name {
             "multiplayer_game_started" => {
@@ -98,24 +92,15 @@ impl RawMatch {
             "multiplayer_current_resources" => self.current.push((t, resources(p))),
             "multiplayer_income_earned_resources" => self.income.push(resources(p)),
             "multiplayer_spent_resources" => self.spent.push(resources(p)),
-            "multiplayer_unit_produced" => self.events.push(entity(EventKind::UnitProduced)),
-            "multiplayer_unit_killed" => self.events.push(entity(EventKind::UnitLost)),
-            "multiplayer_structure_built" => self.events.push(entity(EventKind::StructureBuilt)),
-            "multiplayer_structure_destroyed" => {
-                self.events.push(entity(EventKind::StructureDestroyed))
+            "multiplayer_unit_produced" => self.events.extend(entity(EventKind::UnitProduced)),
+            "multiplayer_unit_killed" => self.events.extend(entity(EventKind::UnitLost)),
+            "multiplayer_structure_built" => self.events.extend(entity(EventKind::StructureBuilt)),
+            "multiplayer_structure_destroyed" => self.events.extend(entity(EventKind::StructureDestroyed)),
+            "multiplayer_upgrade_finished" => self.events.extend(entity(EventKind::UpgradeFinished)),
+            "multiplayer_research_finished" => self.events.extend(entity(EventKind::ResearchFinished)),
+            "multiplayer_resource_point_captured" => {
+                self.events.push(Event { t, kind: EventKind::PointCaptured { position: str_field(p, "Position") } })
             }
-            "multiplayer_upgrade_finished" => self.events.push(entity(EventKind::UpgradeFinished)),
-            "multiplayer_research_finished" => {
-                self.events.push(entity(EventKind::ResearchFinished))
-            }
-            "multiplayer_resource_point_captured" => self.events.push(Event {
-                t,
-                kind: EventKind::PointCaptured,
-                id: None,
-                entity_id: None,
-                rating: None,
-                position: str_field(p, "Position"),
-            }),
             "multiplayer_won" => self.won_at = Some(t),
             "match_result" => {
                 self.game_mode = p.get("game_mode").and_then(Value::as_i64).map(|m| match m {
@@ -138,8 +123,6 @@ impl RawMatch {
         let result = self.result.as_ref();
         let res_num = |k: &str| result.and_then(|r| num_field(r, k));
 
-        // ponytail: income/spent joined to current by arrival index, like the legacy parser.
-        // Switch to joining on MissionGameTime once real logs show whether ticks can be skipped.
         let resources: Vec<ResourceSample> = self
             .current
             .iter()
@@ -156,11 +139,7 @@ impl RawMatch {
             res_num("MissionGameTime"),
             self.won_at,
             resources.last().map(|r| r.t),
-            self.events
-                .iter()
-                .rev()
-                .find(|e| e.kind == EventKind::UnitLost)
-                .map(|e| e.t),
+            self.events.iter().rev().find(|e| matches!(e.kind, EventKind::UnitLost(_))).map(|e| e.t),
         ]
         .into_iter()
         .flatten()
@@ -173,28 +152,18 @@ impl RawMatch {
             None => Outcome::Incomplete,
         };
 
-        let local =
-            analysis::local_player(&self.players, self.local_player_id.as_deref(), &self.events);
+        let local = analysis::local_player(&self.players, self.local_player_id.as_deref(), &self.events);
         for p in &mut self.players {
             p.is_local = Some(&p.user_id) == local.as_ref();
             if p.is_local && p.hero_id.is_none() {
                 p.hero_id = result.and_then(|r| str_field(r, "heros_chosen"));
             }
         }
-        let economy = self
-            .players
-            .iter()
-            .find(|p| p.is_local)
-            .map(|p| p.faction.clone());
+        let economy = self.players.iter().find(|p| p.is_local).map(|p| p.faction.clone());
 
         let fights = analysis::fights(&self.events);
         let mut kpis = analysis::kpis(&self.events, &resources, economy.as_ref());
-        let count = |k| {
-            result
-                .and_then(|r| r.get(k))
-                .and_then(Value::as_u64)
-                .map(|n| n as u32)
-        };
+        let count = |k| result.and_then(|r| r.get(k)).and_then(Value::as_u64).map(|n| n as u32);
         if let Some(n) = count("units_produced") {
             kpis.units_produced = kpis.units_produced.max(n);
         }
@@ -243,10 +212,7 @@ fn parse_players(v: Option<&Value>) -> Vec<Player> {
                 user_id: scalar(p.get("UserId")?)?,
                 slot: p.get("SlotOrderId").and_then(Value::as_i64).unwrap_or(-1),
                 is_ai: p.get("IsAi").and_then(Value::as_bool).unwrap_or(false),
-                team: props
-                    .get("Team")
-                    .and_then(scalar)
-                    .unwrap_or_else(|| "?".into()),
+                team: props.get("Team").and_then(scalar).unwrap_or_else(|| "?".into()),
                 faction: faction(props.get("Faction").and_then(scalar).as_deref()),
                 hero_id: str_field(props, "FactionHero").filter(|h| !h.is_empty()),
                 is_local: false,

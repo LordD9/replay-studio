@@ -113,31 +113,30 @@ jobs:
       - uses: actions/checkout@v4
       # The runner image ships a Docker Hub login that Docker Hub refuses (401, then 429). Anonymous pulls work.
       - run: docker logout
-      - id: buildx
-        uses: docker/setup-buildx-action@v3
       # The Dockerfile keeps the Cargo registry and target in BuildKit cache mounts. These steps carry them between runs.
       - if: env.SAVE_CACHE == 'true'
+        id: docker-cargo
         uses: actions/cache@v4
         with:
-          path: docker-cargo
+          path: ${{ runner.temp }}/docker-cargo
           key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
           restore-keys: docker-cargo-
       - if: env.SAVE_CACHE != 'true'
         uses: actions/cache/restore@v4
         with:
-          path: docker-cargo
+          path: ${{ runner.temp }}/docker-cargo
           key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
           restore-keys: docker-cargo-
       - uses: reproducible-containers/buildkit-cache-dance@v3
         with:
-          builder: ${{ steps.buildx.outputs.name }}
           cache-map: |
             {
-              "docker-cargo/registry": "/usr/local/cargo/registry",
-              "docker-cargo/target": { "target": "/src/target", "id": "target-rust-bookworm" }
+              "${{ runner.temp }}/docker-cargo/registry": "/usr/local/cargo/registry",
+              "${{ runner.temp }}/docker-cargo/target": { "target": "/src/target", "id": "target-rust-bookworm" }
             }
-          skip-extraction: ${{ env.SAVE_CACHE != 'true' }}
-      - run: docker build --load -t replay-studio .
+          scratch-dir: ${{ runner.temp }}/dance
+          skip-extraction: ${{ env.SAVE_CACHE != 'true' || steps.docker-cargo.outputs.cache-hit == 'true' }}
+      - run: docker build -t replay-studio .
       - name: The server starts in the image and answers
         run: |
           docker run -d --name smoke -e REPLAY_STUDIO_TOKEN=ci -p 17420:17420 replay-studio
@@ -150,7 +149,7 @@ jobs:
           docker create --name bin replay-studio
           docker cp bin:/usr/local/bin/replay-studio image/
           cp Dockerfile image/
-          docker build --load --build-arg BIN=prebuilt -t replay-studio:prebuilt image
+          docker build --build-arg BIN=prebuilt -t replay-studio:prebuilt image
           docker run -d --name prebuilt -e REPLAY_STUDIO_TOKEN=ci -p 17421:17420 replay-studio:prebuilt
           for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:17421/healthz && exit 0; sleep 1; done
           docker logs prebuilt

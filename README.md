@@ -26,7 +26,7 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
    ![The first step of the setup, connected to a home server](docs/desktop/wizard-1-connected.png)
 3. Replay Studio then waits in the tray. Closing the window keeps it running. The tray icon shows a red dot while recording, blue while uploading, orange when something failed. Its menu opens the Studio, pauses recording, opens the settings or quits.
 
-The token stays in Windows Credential Manager. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token.
+The token stays in Windows Credential Manager. Against a server with accounts, it is a device token. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token.
 
 ## Command line: home server, Linux, macOS
 
@@ -43,8 +43,10 @@ The UI is then on `http://localhost:17420/`.
 **Split.** The gaming PC runs only the agent: it watches the log, records, and uploads after the game closes. A home server (Docker) stores the matches and serves the UI and the MCP tools. Uploads wait until the game is closed and survive a reboot.
 
 ```sh
-replay-studio agent --server http://homeserver:17420 --token <REPLAY_STUDIO_TOKEN>
+replay-studio agent --server http://homeserver:17420 --token <device token>
 ```
+
+`--token` takes a device token created in the server's UI, one per PC. See [Accounts and device tokens](#accounts-and-device-tokens).
 
 What both do, and the Windows app too:
 
@@ -71,7 +73,7 @@ The agent logs to the terminal and to `<data-dir>/logs`, one file a day, the las
 Send one log by hand:
 
 ```sh
-replay-studio send Player.log --server http://homeserver:17420 --token <REPLAY_STUDIO_TOKEN>
+replay-studio send Player.log --server http://homeserver:17420 --token <device token>
 ```
 
 ## Updates
@@ -99,17 +101,44 @@ This pulls `ghcr.io/lordd9/replay-studio:latest`, a public image: no `docker log
 docker compose -f compose.yaml -f compose.build.yaml up -d --build
 ```
 
-Send a log and list the matches:
+Then create the admin account with that token, see below. Data lives in the `/data` volume.
+
+### Accounts and device tokens
+
+The web UI logs in with a username and password. Machines (the agent, MCP clients, the Windows app in home server mode) each use their own device token, created and revoked from the UI.
+
+1. On a fresh server, `REPLAY_STUDIO_TOKEN` guards `/api` and `/mcp`. Create the admin with it, once:
+
+   ```sh
+   curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" -H "Content-Type: application/json" \
+     -d '{"username": "admin", "password": "a long password"}' http://localhost:17420/api/v1/auth/setup
+   ```
+
+2. From then on `REPLAY_STUDIO_TOKEN` opens nothing, and the server logs it once. Create a device token per PC or MCP client. It starts with `rs_` and shows only once. Until the UI has its screen, ask the API:
+
+   ```sh
+   curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "a long password", "name": "Hermes MCP"}' \
+     http://localhost:17420/api/v1/auth/devices
+   ```
+
+   The Windows app gets its own from the username and password, with no copy and paste.
+3. Use it like the old token:
+
+   ```sh
+   curl -H "Authorization: Bearer rs_..." --data-binary @Player.log http://localhost:17420/api/v1/logs/dow4
+   ```
+
+   Connect an MCP client to `http://<host>:17420/mcp` with a device token as bearer token. Routes and tools: [docs/api.md](docs/api.md).
+
+With no account and no token, the server only starts on `127.0.0.1`.
+
+**Forgot the password.** Run, on the server:
 
 ```sh
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \
-  http://localhost:17420/api/v1/logs/dow4
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
+docker compose exec replay-studio replay-studio reset-password --data-dir /data admin
 ```
 
-Connect an MCP client to `http://<host>:17420/mcp` with the same bearer token. Routes and tools: [docs/api.md](docs/api.md).
-
-Without a token the server only starts on `127.0.0.1`. Data lives in the `/data` volume.
+It prints a new password and logs out every browser session of that account. Outside Docker, pass the `--data-dir` of `serve`.
 
 ## Run without Docker
 
@@ -123,7 +152,7 @@ cargo run -- run --log path/to/Player.log     # all in one, watching a given log
 
 ## Open the UI
 
-The server serves the web UI at `http://localhost:17420/`. The page loads without a token. If the server has one, the UI asks for it and keeps it in the browser.
+The server serves the web UI at `http://localhost:17420/`. The page loads without a token. If the server has one, the UI asks for it and keeps it in the browser. Once the admin account exists, paste a device token there until the login screen ships.
 
 A match with a recording plays it with the coach's chapters on the timeline and the drawings over the video. Keys: space plays or pauses, the arrows step 5 s, N and P jump to the next or previous chapter.
 

@@ -24,7 +24,8 @@ async fn server(dir: &Path) -> Result<SocketAddr> {
     let store = Store::open(dir)?;
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let addr = listener.local_addr()?;
-    tokio::spawn(async move { axum::serve(listener, router(AppState::new(store, Some("t".into())))).await });
+    let app = router(AppState::new(store, Some("t".into()))?);
+    tokio::spawn(async move { axum::serve(listener, app).await });
     Ok(addr)
 }
 
@@ -111,6 +112,27 @@ async fn run_serves_and_ingests_the_watched_log() {
 async fn version_comes_from_cargo() {
     let out = replay_studio(vec!["--version".into()]).await.unwrap();
     assert_eq!(String::from_utf8_lossy(&out.stdout), "replay-studio 0.3.0\n");
+}
+
+#[test]
+fn reset_password_prints_a_new_password_once() {
+    let dir = tempfile::tempdir().unwrap();
+    Store::open(dir.path()).unwrap().create_first_account("Admin", "$argon2id$old", store::Role::Admin).unwrap();
+    let reset =
+        |user: &str| Command::new(BIN).arg("reset-password").arg("--data-dir").arg(dir.path()).arg(user).output();
+
+    let out = reset("admin").unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let password = stdout.lines().next().and_then(|l| l.strip_prefix("New password for admin: ")).unwrap();
+    assert_eq!(password.len(), 24);
+    let account = Store::open(dir.path()).unwrap().credentials("admin").unwrap().unwrap();
+    assert!(account.password_hash.starts_with("$argon2id$"));
+    assert_ne!(account.password_hash, "$argon2id$old");
+
+    let unknown = reset("nobody").unwrap();
+    assert!(!unknown.status.success());
+    assert_eq!(String::from_utf8_lossy(&unknown.stderr), "no account `nobody`\n");
 }
 
 #[test]

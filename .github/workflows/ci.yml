@@ -87,7 +87,7 @@ jobs:
       - name: Regenerate the TypeScript types
         run: |
           rm -rf ui/src/api/generated
-          cargo test --locked -p studio -p store -p desktop export_bindings
+          cargo test --locked -p studio -p store -p server -p desktop export_bindings
       - name: The generated types match the Rust types
         run: |
           git status --short -- ui/src/api/generated

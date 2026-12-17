@@ -44,7 +44,7 @@ async fn serve(router: Router) -> Result<SocketAddr> {
 /// A real Replay Studio server with a token.
 async fn studio_server(dir: &Path) -> Result<SocketAddr> {
     let store = store::Store::open(dir)?;
-    serve(server::router(server::AppState::new(store, Some(TOKEN.to_owned())))).await
+    serve(server::router(server::AppState::new(store, Some(TOKEN.to_owned()))?)).await
 }
 
 type Seen = Arc<Mutex<Vec<(String, Option<String>, Option<String>)>>>;
@@ -388,6 +388,69 @@ async fn the_wizard_endpoints_answer() -> Result<()> {
 
     let nvidia = body_json(&desk.call(get("/desktop/nvidia")).await)?;
     assert_eq!(nvidia["url"], "http://127.0.0.1:13508/mcp");
+    Ok(())
+}
+
+/// Creates the admin of a fresh server with its bootstrap token, as the server's UI does.
+async fn create_admin(studio: SocketAddr, password: &str) -> Result<()> {
+    let created = reqwest::Client::new()
+        .post(format!("http://{studio}/api/v1/auth/setup"))
+        .header("authorization", format!("Bearer {TOKEN}"))
+        .header("content-type", "application/json")
+        .body(serde_json::json!({ "username": "admin", "password": password }).to_string())
+        .send()
+        .await?;
+    assert_eq!(created.status(), StatusCode::CREATED);
+    Ok(())
+}
+
+#[tokio::test]
+async fn pairing_keeps_a_device_token_the_window_never_sees() -> Result<()> {
+    let desk = desk()?;
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    create_admin(studio, "correct horse battery").await?;
+    let url = format!("http://{studio}");
+    let pair = |password: &str| {
+        let body = serde_json::json!({
+            "url": url, "username": "Admin", "password": password, "device_name": "PC de Taurine"
+        });
+        json("POST", "/desktop/pair", &body)
+    };
+
+    assert_eq!(body_json(&desk.call(pair("wrong one")).await)?, serde_json::json!({ "result": "wrong_credentials" }));
+    assert_eq!(body_json(&desk.call(get("/desktop/state")).await)?["token"], "none");
+
+    let paired = desk.call(pair("correct horse battery")).await;
+    assert_eq!(body_json(&paired)?, serde_json::json!({ "result": "paired", "device": "PC de Taurine" }));
+    assert_eq!(body_json(&desk.call(get("/desktop/state")).await)?["token"], "credential_store");
+
+    desk.save(&settings(remote(&url)?), None).await?;
+    let matches = desk.call(get("/api/v1/matches")).await;
+    assert_eq!((matches.status(), body_json(&matches)?), (StatusCode::OK, serde_json::json!([])));
+
+    for _ in 0..5 {
+        desk.call(pair("wrong again")).await;
+    }
+    let locked = body_json(&desk.call(pair("correct horse battery")).await)?;
+    assert_eq!(locked["result"], "too_many_attempts");
+    assert!(locked["retry_after_s"].as_u64().is_some_and(|s| s > 800), "{locked}");
+
+    let nameless = serde_json::json!({ "url": url, "username": "x", "password": "y", "device_name": " " });
+    let refused = body_json(&desk.call(json("POST", "/desktop/pair", &nameless)).await)?;
+    assert_eq!(
+        refused,
+        serde_json::json!({ "result": "refused", "error": "the device name must be 1 to 64 characters" })
+    );
+    let bad = desk
+        .call(json(
+            "POST",
+            "/desktop/pair",
+            &serde_json::json!({ "url": "nowhere", "username": "a", "password": "b", "device_name": "c" }),
+        ))
+        .await;
+    assert_eq!(bad.status(), StatusCode::BAD_REQUEST);
+    desk.app.stop().await;
     Ok(())
 }
 

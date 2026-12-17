@@ -12,7 +12,7 @@ type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn app() -> Result<(Router, TempDir)> {
     let dir = tempfile::tempdir()?;
-    Ok((router(AppState::new(Store::open(dir.path())?, None)), dir))
+    Ok((router(AppState::new(Store::open(dir.path())?, None)?), dir))
 }
 
 const VIDEO: &[u8] = b"0123456789abcdefghij";

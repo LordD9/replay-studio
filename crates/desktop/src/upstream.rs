@@ -154,6 +154,77 @@ pub enum ConnectionTest {
     },
 }
 
+/// The answer to "sign in" in the first-run wizard and the settings. The device token never leaves Rust.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(tag = "result", rename_all = "snake_case")]
+#[ts(export)]
+pub enum Pairing {
+    /// The server created a device token, now in the OS credential store.
+    Paired {
+        device: String,
+    },
+    WrongCredentials,
+    TooManyAttempts {
+        retry_after_s: u64,
+    },
+    /// The server refused the request, for example an empty device name. `error` says why.
+    Refused {
+        error: String,
+    },
+    Unreachable {
+        reason: String,
+    },
+    Timeout {
+        seconds: u64,
+    },
+    NotReplayStudio {
+        status: u16,
+    },
+}
+
+/// A device token the server just created, with the name it was given.
+pub struct Paired {
+    pub token: String,
+    pub device: String,
+}
+
+/// Asks the server for a device token with a username and password, in one call.
+pub async fn pair(
+    url: &ServerUrl,
+    username: &str,
+    password: &str,
+    device: &str,
+    timeout: Duration,
+) -> Result<Paired, Pairing> {
+    let upstream = Upstream::new(url.as_str(), None, timeout);
+    let body = serde_json::json!({ "username": username, "password": password, "name": device });
+    let mut request = http::Request::new(serde_json::to_vec(&body).unwrap_or_default());
+    *request.method_mut() = http::Method::POST;
+    *request.uri_mut() = http::Uri::from_static("/api/v1/auth/devices");
+    request.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    let answer = upstream.forward(request).await.map_err(|e| match e {
+        ProxyError::Unauthorized => Pairing::WrongCredentials,
+        ProxyError::Unreachable(reason) => Pairing::Unreachable { reason },
+        ProxyError::Timeout(waited) => Pairing::Timeout { seconds: waited.as_secs() },
+    })?;
+    let json: serde_json::Value = serde_json::from_slice(answer.body()).unwrap_or_default();
+    let text = |value: &serde_json::Value| value.as_str().map(str::to_owned);
+    match answer.status() {
+        StatusCode::CREATED => match (text(&json["token"]), text(&json["device"]["name"])) {
+            (Some(token), Some(device)) => Ok(Paired { token, device }),
+            _ => Err(Pairing::NotReplayStudio { status: 201 }),
+        },
+        StatusCode::TOO_MANY_REQUESTS => {
+            let wait = answer.headers().get(header::RETRY_AFTER).and_then(|v| v.to_str().ok()?.parse().ok());
+            Err(Pairing::TooManyAttempts { retry_after_s: wait.unwrap_or(0) })
+        }
+        status if status.is_client_error() && json["error"].is_string() => {
+            Err(Pairing::Refused { error: text(&json["error"]).unwrap_or_default() })
+        }
+        status => Err(Pairing::NotReplayStudio { status: status.as_u16() }),
+    }
+}
+
 /// Checks `/healthz`, then an endpoint that needs the token.
 pub async fn test_connection(url: &ServerUrl, token: Option<String>, timeout: Duration) -> ConnectionTest {
     let upstream = Upstream::new(url.as_str(), token, timeout);

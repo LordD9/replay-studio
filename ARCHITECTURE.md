@@ -24,7 +24,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 
 - The window shows the same React UI, bundled. It loads from a Tauri custom protocol, `studio://`, answered in Rust: `/desktop/...` by the app itself (settings, connection test, NVIDIA App check, file dialogs), `/api`, `/mcp` and `/healthz` forwarded to the local or remote server with the bearer token added, anything else from the embedded UI. The token never reaches JavaScript, and there is no CORS.
 - Forwarded calls wait up to 150 s, since a home server stopped by Sablier wakes in up to 2 minutes. An open video range is cut to 4 MiB per request, since a protocol answer is held in memory whole.
-- Settings live in one typed file in the OS config folder: the mode (remote carries its URL), the gallery folder, the `Player.log` path, launch at login and recording on or off. The token lives in the OS credential store (Windows Credential Manager). `REPLAY_STUDIO_TOKEN` overrides it.
+- Settings live in one typed file in the OS config folder: the mode (remote carries its URL), the gallery folder, the `Player.log` path, launch at login and recording on or off. The token lives in the OS credential store (Windows Credential Manager). In remote mode it is a device token, which `/desktop/pair` gets from the server with a username and password. `REPLAY_STUDIO_TOKEN` overrides it.
 - Closing the window hides it. The tray icon follows `Agent::activity()`: idle, recording, uploading, error. A second launch focuses the running window.
 - Installed per user by an NSIS installer in `%LOCALAPPDATA%`, so the updater can replace the binary without admin rights. No Tauri updater: the same zipsign key and updater as the CLI.
 
@@ -37,13 +37,13 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge and encode profile per game | Done |
 | `store` | SQLite index, content-addressed raw logs and media in one folder per game, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
-| `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), bearer token, embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
+| `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), accounts with browser sessions and per-device tokens (`Caller` in `auth.rs`), embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
 | `updater` | Self-update from signed GitHub releases (`self_update`, zipsign): version comparison, signature check, install, restart. Each program takes only its own archive | Done |
 | `desktop` | Windows app (Tauri 2): window over the bundled UI, API proxy that adds the token, tray, first-run wizard, settings, token in the OS credential store | Done, installer built by CI, not released yet |
 
-The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`, and the Windows app shows it in its window. The split-mode CLI agent on the PC has no UI. The static files need no token, the API calls do.
+The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`, and the Windows app shows it in its window. The split-mode CLI agent on the PC has no UI. The static files need no credentials, the API calls need a session cookie or a device token. See [docs/api.md](docs/api.md).
 
 The TypeScript types in `ui/src/api/generated/` are written by `cargo test` from the Rust types, and CI fails if they drift.
 

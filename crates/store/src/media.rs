@@ -54,6 +54,10 @@ impl fmt::Display for Sha256Hex {
 }
 
 impl Sha256Hex {
+    pub fn of(bytes: &[u8]) -> Self {
+        Self(hex(&Sha256::digest(bytes)))
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }

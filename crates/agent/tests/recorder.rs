@@ -109,7 +109,7 @@ struct Fake {
 
 impl Fake {
     fn game_folder(&self) -> PathBuf {
-        self.gallery.path().join("Dawn of War IV")
+        self.gallery.path().join("NVIDIA").join("DawnOfWar4")
     }
 
     fn calls(&self) -> Vec<Value> {
@@ -136,8 +136,8 @@ fn fast_pickup(gallery: &Path) -> Pickup {
 
 async fn fake(behaviour: Behaviour) -> TestResult<Fake> {
     let gallery = tempfile::tempdir()?;
-    let game_folder = gallery.path().join("Dawn of War IV");
-    std::fs::create_dir(&game_folder)?;
+    let game_folder = gallery.path().join("NVIDIA").join("DawnOfWar4");
+    std::fs::create_dir_all(&game_folder)?;
     let calls = Arc::new(Mutex::new(Vec::new()));
     let server = FakeNvidia {
         behaviour,

@@ -79,23 +79,23 @@ async fn upload(app: &Router, bytes: &[u8]) -> Result<String> {
     Ok(sha)
 }
 
-async fn media_of_a(app: &Router) -> Result<Value> {
+async fn media_of(app: &Router, id: &str) -> Result<Value> {
     let auth = bearer();
-    let reply = get(app, "/api/v1/matches/dow4/A", &[("authorization", auth.as_str())]).await?;
+    let reply = get(app, &format!("/api/v1/matches/dow4/{id}"), &[("authorization", auth.as_str())]).await?;
     Ok(reply.json()?["media"].clone())
 }
 
-/// Waits until the only media of A reaches `stage`.
-async fn settled(app: &Router, stage: &str) -> Result<Value> {
+/// Waits until the only media of match `id` reaches `stage`.
+async fn settled(app: &Router, id: &str, stage: &str) -> Result<Value> {
     for _ in 0..1200 {
-        let media = media_of_a(app).await?;
+        let media = media_of(app, id).await?;
         if media[0]["state"]["stage"] == stage {
             assert_eq!(media.as_array().map(Vec::len), Some(1));
             return Ok(media[0].clone());
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    Err(format!("media of A never reached `{stage}`: {}", media_of_a(app).await?).into())
+    Err(format!("media of {id} never reached `{stage}`: {}", media_of(app, id).await?).into())
 }
 
 fn tool_runs(name: &str) -> bool {
@@ -181,7 +181,7 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
     let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, &raw).await?;
-    let media = settled(&app, "compressed").await?;
+    let media = settled(&app, "A", "compressed").await?;
     worker.abort();
 
     assert_eq!((&media["sha256"], &media["kind"]), (&json!(id), &json!("recording")));
@@ -225,7 +225,7 @@ async fn an_upload_that_meets_the_target_is_only_cut() -> Result {
     let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, &raw).await?;
-    let media = settled(&app, "copied").await?;
+    let media = settled(&app, "A", "copied").await?;
     worker.abort();
 
     let video = &media["video"];
@@ -251,7 +251,7 @@ async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
     let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, BYTES).await?;
-    let media = settled(&app, "failed").await?;
+    let media = settled(&app, "A", "failed").await?;
     worker.abort();
 
     assert_eq!(media["state"]["kept"], "raw");
@@ -293,7 +293,7 @@ async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
     let worker = spawn_media_worker(state, Ffmpeg::new(lying_ffmpeg(tools.path())?), Gate::open());
 
     let id = upload(&app, &raw).await?;
-    let media = settled(&app, "failed").await?;
+    let media = settled(&app, "A", "failed").await?;
     worker.abort();
 
     assert_eq!(media["state"]["kept"], "raw");
@@ -316,7 +316,7 @@ async fn without_ffmpeg_the_media_stays_raw_and_playable() -> Result {
     let worker = spawn_media_worker(state, Ffmpeg::new(&missing), Gate::open());
 
     let id = upload(&app, BYTES).await?;
-    let media = settled(&app, "failed").await?;
+    let media = settled(&app, "A", "failed").await?;
     worker.abort();
 
     let reason = format!(
@@ -380,5 +380,93 @@ async fn the_token_in_the_query_is_accepted_only_by_the_content_route() -> Resul
         refused.push(get(&app, &uri, &[]).await?.status);
     }
     assert_eq!(refused, [StatusCode::UNAUTHORIZED; 5]);
+    Ok(())
+}
+
+/// Matches A and B, 20 s long each by their `MissionGameTime`.
+fn log_two_20_s_matches() -> Vec<u8> {
+    ["A", "B"]
+        .iter()
+        .map(|sid| {
+            format!(
+                "x Telemetry Event sent: multiplayer_game_started\n\
+                 {{\"GameSessionId\":\"{sid}\",\"Timestamp\":\"12/01/2026 10:00:00\",\"Players\":[]}}\n\
+                 x Telemetry Event sent: match_result\n\
+                 {{\"GameSessionId\":\"{sid}\",\"player_match_outcome\":\"Win\",\"MissionGameTime\":20}}\n"
+            )
+        })
+        .collect::<String>()
+        .into_bytes()
+}
+
+/// The first video frame shown from `at` seconds, as 8-bit gray pixels.
+fn frame(path: &Path, at: f64) -> Result<Vec<u8>> {
+    let out = Command::new("ffmpeg")
+        .args(["-v", "error", "-ss", &format!("{at:.3}"), "-i"])
+        .arg(path)
+        .args(["-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+        .output()?;
+    if !out.status.success() || out.stdout.is_empty() {
+        return Err(
+            format!("no frame at {at} s of {}: {}", path.display(), String::from_utf8_lossy(&out.stderr)).into()
+        );
+    }
+    Ok(out.stdout)
+}
+
+#[tokio::test]
+async fn one_recording_of_two_matches_is_cut_into_one_file_per_match() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), AV1, 320, 240, 10, 120)?;
+    let input = videos.path().join("libsvtav1-320x240-10.mkv");
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let auth = bearer();
+    let auth = ("authorization", auth.as_str());
+    let reply = call(&app, Method::POST, "/api/v1/logs/dow4", &[auth], log_two_20_s_matches()).await?;
+    assert_eq!(reply.status, StatusCode::OK);
+
+    let sha = sha_hex(&raw);
+    for (id, offset) in [("A", 5.0), ("B", 60.0)] {
+        let body = json!({ "kind": "recording", "sha256": sha, "size": raw.len(), "match_start_offset_s": offset });
+        let uri = format!("/api/v1/matches/dow4/{id}/media");
+        let reply = call(
+            &app,
+            Method::POST,
+            &uri,
+            &[auth, ("content-type", "application/json")],
+            body.to_string().into_bytes(),
+        )
+        .await?;
+        assert_eq!(reply.status, StatusCode::OK);
+    }
+    let reply =
+        call(&app, Method::PATCH, &format!("/api/v1/media/{sha}"), &[auth, ("upload-offset", "0")], raw).await?;
+    assert_eq!(reply.json()?["complete"], json!(true));
+
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+    let a = settled(&app, "A", "copied").await?;
+    let b = settled(&app, "B", "copied").await?;
+    worker.abort();
+
+    for (media, cut_from, offset, length) in [(&a, 0.0, 5.0, 55.0), (&b, 30.0, 30.0, 80.0)] {
+        assert_eq!(media["match_start_offset_s"], json!(offset));
+        let duration = media["duration_s"].as_f64().ok_or("no duration")?;
+        assert!((duration - length).abs() <= 1.0, "duration {duration}, expected {length}");
+        let id = media["sha256"].as_str().ok_or("no id")?;
+        let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[auth]).await?;
+        let served = videos.path().join(format!("{id}.mp4"));
+        std::fs::write(&served, &reply.body)?;
+        let (_, _, secs) = probe(&served)?;
+        assert!((secs - length).abs() <= 1.0, "served {secs} s, expected {length}");
+        let shown = offset + 0.05;
+        assert!(frame(&served, shown)? == frame(&input, cut_from + shown)?, "match start of {id} moved");
+    }
+    let files = media_files(data.path())?;
+    assert_eq!(files.len(), 2, "one cut per match, the recording deleted: {files:?}");
+    assert!(!stored_path(data.path(), &sha).exists());
     Ok(())
 }

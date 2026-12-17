@@ -89,7 +89,7 @@ impl Recovery {
     }
 }
 
-/// The `.mp4` in `folders` or their direct subfolders that covers the match from `start` to `end`. Of
+/// The `.mp4` in `folders` or their subfolders, three levels down, that covers the match from `start` to `end`. Of
 /// several, the one that starts closest to the match.
 pub fn find_covering(folders: &[PathBuf], start: SystemTime, end: SystemTime) -> Option<PathBuf> {
     folders

@@ -78,9 +78,9 @@ Both sit behind the `Recorder` trait of the `agent` crate: `start`, then `stop`,
 The NVIDIA backend takes two settings:
 
 - **Endpoint.** By default the discovery file above, read before each call, since NVIDIA App moves to a fallback port (13509 to 13518, then 49152 to 49161) when 13508 is taken. Without the file, `http://127.0.0.1:13508/mcp`. A fixed URL can replace both.
-- **Gallery folder.** Where NVIDIA App saves recordings, `%USERPROFILE%\Videos` by default, changeable in NVIDIA App. The agent searches it and its direct subfolders, since NVIDIA files each game under its own folder. After `stop` it takes the newest `.mp4` written since `start`, once its size has not changed for 5 seconds (polled every second, given up after 2 minutes).
+- **Gallery folder.** Where NVIDIA App saves recordings, `%USERPROFILE%\Videos` by default, changeable in NVIDIA App. The agent searches it and its subfolders three levels down, since NVIDIA files each game under its own folder, `Videos\NVIDIA\<game>\` when the gallery is `Videos`. After `stop` it takes the newest `.mp4` written since `start`, once its size has not changed for 5 seconds (polled every second, given up after 2 minutes).
 
-When no file shows up in time, the agent notes the folder it searched, then looks for an `.mp4` that covers the match, give or take 30 s, in `%USERPROFILE%\Videos`, the folder NVIDIA App is set to (`DefaultPathW` under `HKCU\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS`) and the gallery, with their direct subfolders. The Windows app shows the folder in its settings and offers the video on the match page. Nothing uploads until the user attaches it.
+When no file shows up in time, the agent notes the folder it searched, then looks for an `.mp4` that covers the match, give or take 30 s, in `%USERPROFILE%\Videos`, the folder NVIDIA App is set to (`DefaultPathW` under `HKCU\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS`) and the gallery, with their subfolders three levels down. The Windows app shows the folder in its settings and offers the video on the match page. Nothing uploads until the user attaches it.
 
 The player enables the In-Game Overlay and "MCP server access" in NVIDIA App settings once. An overlay that is off gives `OverlayNotReady`, a closed port `Unreachable`, no video `NoFile`.
 
@@ -90,7 +90,7 @@ The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Stea
 
 Every second the agent reads what the game added to its log. A file that shrank or starts with other bytes is a new log, since the game overwrites it at each launch. The agent then closes the matches of the old log and starts over.
 
-Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
+Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, the next PvP match in the log, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
 
 Everything game specific (process names, log path, which matches count and when they end) sits in one `GameProfile` per game in `crates/agent/src/games.rs`.
 

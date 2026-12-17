@@ -153,6 +153,33 @@ async fn a_picked_video_uploads_through_the_queue_once_and_stays_on_disk() -> Re
     Ok(())
 }
 
+#[tokio::test]
+async fn one_video_picked_for_two_matches_gives_each_its_own_offset() -> Result {
+    let server_dir = tempfile::tempdir()?;
+    let pc = tempfile::tempdir()?;
+    let client = Client::new(&format!("http://{}", server(server_dir.path()).await?), Some("t".into()));
+    let started_b = started_a().replace(r#""A""#, r#""B""#).replace("19:44:00", "19:56:00");
+    client.upload_log(Game::Dow4, (started_a() + &result_a() + &started_b).into_bytes()).await?;
+    let queue = Queue::open(&pc.path().join("queue"))?;
+    let start = match_start()?;
+
+    let session = mp4(&pc.path().join("Videos/session.mp4"), 1_500_000, start + secs(1490.0), 0, 1)?;
+    let span = VideoSpan::read(&session)?;
+    for (id, at) in [("A", start), ("B", start + secs(720.0))] {
+        queue.push(Game::Dow4, id, &session, Some(span.match_start_offset_s(at)), Origin::Picked { replace: false })?;
+    }
+    assert_eq!(queue.jobs()?.len(), 2);
+    assert_eq!(queue.upload_all(&client, &mut Closed).await?, UploadOutcome::Drained);
+
+    let store = Store::open(server_dir.path())?;
+    let offsets = ["A", "B"].map(|id| {
+        store.get_match(Game::Dow4, id).ok().flatten().map(|m| m.media.iter().map(|v| v.match_start_offset_s).collect())
+    });
+    assert_eq!(offsets, [Some(vec![10.0]), Some(vec![730.0])]);
+    assert!(session.exists());
+    Ok(())
+}
+
 /// Stops like NVIDIA App when its gallery is not where the agent looks.
 struct LostRecorder {
     gallery: PathBuf,
@@ -186,7 +213,8 @@ async fn a_lost_recording_is_noted_and_a_covering_video_in_a_subfolder_is_sugges
     let videos = pc.path().join("Videos");
     mp4(&videos.join("Other game/old.mp4"), 600_000, start - secs(60.0), 0, 1)?;
     mp4(&videos.join("Too short/clip.mp4"), 60_000, start + secs(120.0), 0, 2)?;
-    let covering = mp4(&videos.join("Dawn of War IV/match.mp4"), 605_000, start + secs(606.0), 0, 3)?;
+    let covering = mp4(&videos.join("NVIDIA/DawnOfWar4/match.mp4"), 605_000, start + secs(606.0), 0, 3)?;
+    mp4(&videos.join("a/b/c/too deep/exact.mp4"), 600_000, start + secs(600.0), 0, 4)?;
 
     let log = pc.path().join("Player.log");
     std::fs::write(&log, "Unity boot\n")?;

@@ -3,8 +3,10 @@ import type { AuthState } from "./generated/AuthState";
 import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
+import type { Language } from "./generated/Language";
 import type { MatchSummary } from "./generated/MatchSummary";
 import type { NewDevice } from "./generated/NewDevice";
+import type { Preferences } from "./generated/Preferences";
 import type { StoredMatch } from "./generated/StoredMatch";
 
 const LIST_LIMIT = 200;
@@ -116,4 +118,10 @@ export async function createDevice(name: string): Promise<NewDevice> {
 
 export async function revokeDevice(id: DeviceId): Promise<void> {
   await send("DELETE", `/api/v1/auth/devices/${String(id)}`);
+}
+
+/** Coaching agents read it and write their reviews in this language. */
+export async function shareLanguage(language: Language): Promise<void> {
+  const preferences: Preferences = { language };
+  await send("PUT", "/api/v1/preferences", { body: preferences });
 }

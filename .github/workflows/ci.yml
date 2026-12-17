@@ -163,6 +163,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
     runs-on: windows-latest
+    env:
+      # A pull request builds the installer in debug, on the Windows debug dependencies `check` saved from main.
+      # Main builds it in release, as release.yml does, so the optimised build is proven before a tag.
+      PROFILE: ${{ github.event_name == 'pull_request' && 'debug' || 'release' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -178,14 +182,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
+          shared-key: ${{ env.PROFILE == 'debug' && 'check' || '' }}
           save-if: ${{ env.SAVE_CACHE }}
       - name: Build the installer
         working-directory: crates/desktop
-        run: npx --yes @tauri-apps/cli@2 build --bundles nsis --ci -- --locked
+        run: npx --yes @tauri-apps/cli@2 build ${{ env.PROFILE == 'debug' && '--debug' || '' }} --bundles nsis --ci -- --locked
       - uses: actions/upload-artifact@v4
         with:
-          name: replay-studio-desktop-windows
-          path: target/release/bundle/nsis/*-setup.exe
+          name: replay-studio-desktop-windows-${{ env.PROFILE }}
+          path: target/${{ env.PROFILE }}/bundle/nsis/*-setup.exe
           if-no-files-found: error
 
   actionlint:

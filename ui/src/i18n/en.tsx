@@ -210,21 +210,31 @@ export const en = {
   },
   recording: {
     region: "Recording",
-    none: "No recording yet.",
+    none: "No recording yet",
     noneHint: "The video of this match will play here once a recording is uploaded.",
+    unplayableTitle: "The video does not play",
+    unplayable:
+      "The server knows this recording but could not send its file. It may have been moved or deleted on the server.",
     stage: { raw: "raw", cut: "cut", compressed: "compressed", copied: "copied" },
     raw: "Processing the recording: converting to MP4. It plays as uploaded meanwhile, if your browser reads that format.",
     cut: "Processing the recording: compressing. It already plays.",
     failed: (kept: string, reason: string) =>
       `Processing stopped, playing the ${kept} file: ${reason}`,
     fullscreen: "Fullscreen",
-    keys: "Space play or pause, arrows 5 s back or forward, N and P next or previous chapter.",
-    chapterPlaying: "Chapter playing",
+    keys: {
+      title: "Keyboard shortcuts",
+      list: [
+        ["Space", "Play or pause"],
+        ["← →", "5 s back or forward"],
+        ["N P", "Next or previous chapter"],
+      ] as readonly (readonly [string, string])[],
+    },
     drawings: (titles: string) => `Drawings: ${titles}`,
   },
   timeline: {
     label: "Match timeline",
     chapters: "Coaching chapters",
+    chaptersRow: "Chapters",
     fights: "Fights",
     play: (label: string, from: string) => `Play ${label} from ${from}`,
   },
@@ -232,9 +242,16 @@ export const en = {
     title: "Coaching",
     saved: (date: string) => `Review saved ${date}`,
     noneTitle: "No review yet",
-    none: (tool: ReactNode, route: ReactNode) => (
+    none: "Ask your coaching agent for one. It reads this match from Replay Studio and saves its review here. Copy this request and paste it to the agent:",
+    request: (game: string, id: string) =>
+      `Review the ${game} match ${id} in Replay Studio and save your coaching.`,
+    copyRequest: "Copy the request",
+    copied: "Request copied. Paste it to your agent.",
+    copyFailed: "Copy failed. Select the request and copy it by hand.",
+    developers: "For developers",
+    api: (tool: ReactNode, route: ReactNode) => (
       <>
-        An agent saves one over MCP with {tool}, or with {route}.
+        An agent saves a review over MCP with {tool}. A script can send it with {route}.
       </>
     ),
     tabs: "Review parts",

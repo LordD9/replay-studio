@@ -231,21 +231,31 @@ export const fr: Messages = {
   },
   recording: {
     region: "Enregistrement",
-    none: "Pas encore d’enregistrement.",
+    none: "Pas encore d’enregistrement",
     noneHint: "La vidéo de cette partie s’affichera ici une fois l’enregistrement envoyé.",
+    unplayableTitle: "La vidéo ne se lit pas",
+    unplayable:
+      "Le serveur connaît cet enregistrement mais n’a pas pu envoyer son fichier. Il a peut-être été déplacé ou supprimé sur le serveur.",
     stage: { raw: "d’origine", cut: "découpé", compressed: "compressé", copied: "copié" },
     raw: `Traitement de l’enregistrement${NBSP}: conversion en MP4. En attendant, il se lit tel quel si votre navigateur prend ce format en charge.`,
     cut: `Traitement de l’enregistrement${NBSP}: compression. Il se lit déjà.`,
     failed: (kept: string, reason: string) =>
       `Traitement interrompu, lecture du fichier ${kept}${NBSP}: ${reason}`,
     fullscreen: "Plein écran",
-    keys: `Espace${NBSP}: lecture ou pause. Flèches${NBSP}: 5 s en arrière ou en avant. N et P${NBSP}: chapitre suivant ou précédent.`,
-    chapterPlaying: "Chapitre en cours",
+    keys: {
+      title: "Raccourcis clavier",
+      list: [
+        ["Espace", "Lecture ou pause"],
+        ["← →", `5${NBSP}s en arrière ou en avant`],
+        ["N P", "Chapitre suivant ou précédent"],
+      ],
+    },
     drawings: (titles: string) => `Annotations${NBSP}: ${titles}`,
   },
   timeline: {
     label: "Chronologie de la partie",
     chapters: "Chapitres du coaching",
+    chaptersRow: "Chapitres",
     fights: "Combats",
     play: (label: string, from: string) => `Lire «${NBSP}${label}${NBSP}» à partir de ${from}`,
   },
@@ -253,11 +263,18 @@ export const fr: Messages = {
     title: "Coaching",
     saved: (date: string) => `Analyse enregistrée le ${date}`,
     noneTitle: "Pas encore d’analyse",
-    none: (tool: ReactNode, route: ReactNode) => (
+    none: `Demandez-en une à votre agent de coaching. Il lit cette partie dans Replay Studio et y enregistre son analyse. Copiez cette demande et collez-la à l’agent${NBSP}:`,
+    request: (game: string, id: string) =>
+      `Analyse la partie ${id} de ${game} dans Replay Studio et enregistre ton coaching.`,
+    copyRequest: "Copier la demande",
+    copied: "Demande copiée. Collez-la à votre agent.",
+    copyFailed: "La copie a échoué. Sélectionnez la demande et copiez-la à la main.",
+    developers: "Pour les développeurs",
+    api: (tool: ReactNode, route: ReactNode) => (
       <>
-        {"Un agent en enregistre une par MCP avec "}
+        {"Un agent enregistre une analyse par MCP avec "}
         {tool}
-        {", ou avec "}
+        {". Un script peut l’envoyer avec "}
         {route}
         {"."}
       </>

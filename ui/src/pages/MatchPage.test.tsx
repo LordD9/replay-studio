@@ -21,9 +21,7 @@ describe("MatchPage", () => {
     expect(
       within(screen.getByRole("region", { name: "Team 2" })).getByText("Orks"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Recording" })).toHaveTextContent(
-      "No recording yet.",
-    );
+    expect(screen.getByRole("region", { name: "Recording" })).toHaveTextContent("No recording yet");
     expect(screen.getAllByText(/Decisive clash/)).not.toHaveLength(0);
   });
 
@@ -32,6 +30,12 @@ describe("MatchPage", () => {
     renderApp("/matches/dow4/S1");
     const coaching = await screen.findByRole("region", { name: "Coaching" });
     expect(within(coaching).getByRole("heading", { name: "No review yet" })).toBeVisible();
+    const user = userEvent.setup();
+    await user.click(within(coaching).getByRole("button", { name: "Copy the request" }));
+    expect(await navigator.clipboard.readText()).toBe(
+      "Review the Dawn of War IV match S1 in Replay Studio and save your coaching.",
+    );
+    expect(await screen.findByText("Request copied. Paste it to your agent.")).toBeInTheDocument();
     expect(coaching).toHaveTextContent("save_coaching");
     expect(coaching).toHaveTextContent("POST /api/v1/matches/dow4/S1/coaching");
   });

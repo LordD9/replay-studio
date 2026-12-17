@@ -5,7 +5,7 @@ import type { TokenSource } from "../api/generated/TokenSource";
 import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
 import { useI18n } from "../i18n";
-import { Button, Card, Choice, Input, Message, Toggle } from "../primitives";
+import { Button, Card, Choice, Disclosure, Input, Message, Toggle } from "../primitives";
 import { checkNvidia, DESKTOP_STATE, pair, pickPath, testConnection } from "./api";
 import { connectionVerdict, pairingVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
@@ -149,8 +149,7 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
               </Button>
             </div>
           </form>
-          <details className="advanced">
-            <summary>{m.mode.advanced}</summary>
+          <Disclosure className="advanced" summary={m.mode.advanced}>
             <div className="fields">
               <p className="muted">{m.mode.advancedHint}</p>
               <Input
@@ -179,7 +178,7 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
                 </Button>
               </div>
             </div>
-          </details>
+          </Disclosure>
           {busy !== null && (
             <Message tone="muted" role="status">
               {m.mode.waiting}

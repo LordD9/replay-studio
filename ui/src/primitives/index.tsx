@@ -351,6 +351,24 @@ export function ErrorState({
   );
 }
 
+/** Secondary detail the reader opens on demand: advanced options, help, developer notes. */
+export function Disclosure({
+  summary,
+  children,
+  className,
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <details className={cx("disclosure", className)}>
+      <summary>{summary}</summary>
+      <div className="disclosure-body">{children}</div>
+    </details>
+  );
+}
+
 export type MessageTone = "good" | "critical" | "info" | "muted";
 
 /** A one-line outcome under a form or a step. */

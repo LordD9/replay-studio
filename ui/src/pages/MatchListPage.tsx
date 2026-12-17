@@ -2,7 +2,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { Outcome } from "../api/generated/Outcome";
-import { useMatches } from "../api/queries";
+import { useAuthState, useMatches } from "../api/queries";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
 import {
@@ -27,6 +27,7 @@ import {
 import {
   Badge,
   Button,
+  ButtonLink,
   Card,
   EmptyState,
   Loading,
@@ -37,21 +38,50 @@ import {
 } from "../primitives";
 import { matchStats } from "../stats";
 
+/** Says how matches arrive here, with the button that starts it. */
 function NoMatches() {
   const { m } = useI18n();
+  const auth = useAuthState();
   if (isDesktop()) {
     return (
-      <EmptyState icon="film" title={m.list.empty.title}>
+      <EmptyState
+        icon="film"
+        title={m.list.empty.title}
+        action={
+          <ButtonLink variant="primary" to="/settings">
+            {m.list.empty.checkSettings}
+          </ButtonLink>
+        }
+      >
         <p>{m.list.empty.desktop}</p>
       </EmptyState>
     );
   }
   const url = `${window.location.origin}/api/v1/logs/dow4`;
+  const withAccount = auth.data?.state === "logged_in";
   return (
-    <EmptyState icon="film" title={m.list.empty.title}>
-      <p>{m.list.empty.server(<code>{"Player.log"}</code>)}</p>
+    <EmptyState
+      icon="film"
+      title={m.list.empty.title}
+      {...(withAccount
+        ? {
+            action: (
+              <ButtonLink variant="primary" to="/account/devices">
+                {m.devices.add}
+              </ButtonLink>
+            ),
+          }
+        : {})}
+    >
+      <p>
+        {withAccount
+          ? m.list.empty.withToken(<code>{"Player.log"}</code>)
+          : m.list.empty.server(<code>{"Player.log"}</code>)}
+      </p>
       <pre>
-        {`curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \\\n  ${url}`}
+        {withAccount
+          ? `curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \\\n  ${url}`
+          : `curl --data-binary @Player.log ${url}`}
       </pre>
       <p className="muted">
         {m.list.empty.where(

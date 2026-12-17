@@ -24,6 +24,14 @@ export class ApiError extends Error {
   }
 }
 
+/** No answer at all: the server is off, asleep, or the network is down. */
+export class Unreachable extends Error {
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = "Unreachable";
+  }
+}
+
 export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
@@ -59,7 +67,9 @@ export async function send(
     headers.set("Content-Type", "application/json");
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(path, init);
+  const response = await fetch(path, init).catch((cause: unknown) => {
+    throw new Unreachable(cause);
+  });
   if (!response.ok) {
     throw await errorFrom(response);
   }

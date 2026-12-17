@@ -314,9 +314,9 @@ describe("desktop settings", () => {
     );
     renderApp("/");
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The server refused the token of this PC. Connect again in the settings.",
+      "The server refused the token of this PC: it was revoked, or the server was reset. Connect this PC again in the settings.",
     );
-    expect(screen.getByRole("link", { name: "Connect again in the settings." })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Connect again" })).toHaveAttribute(
       "href",
       "/settings",
     );

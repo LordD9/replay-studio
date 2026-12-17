@@ -26,6 +26,13 @@ export const fr: Messages = {
     notifications: "Notifications",
     errorTitle: "Un problème est survenu",
     retry: "Réessayer",
+    retrying: "Nouvel essai",
+  },
+  errors: {
+    unreachableTitle: "Le serveur ne répond pas",
+    unreachable:
+      "Vérifiez qu’il est allumé et que ce PC peut le joindre, puis réessayez. Un serveur en veille peut mettre jusqu’à 2 minutes à se réveiller.",
+    server: `Le serveur n’a pas pu répondre. Son message${NBSP}:`,
   },
   notFound: {
     title: "Page introuvable",
@@ -34,8 +41,8 @@ export const fr: Messages = {
   },
   auth: {
     desktopTitle: "Accès refusé",
-    desktopRefused: "Le serveur a refusé le jeton de ce PC.",
-    desktopFix: "Reconnectez-le dans les réglages.",
+    desktopRefused: `Le serveur a refusé le jeton de ce PC${NBSP}: il a été révoqué, ou le serveur a été réinitialisé. Reconnectez ce PC dans les réglages.`,
+    desktopFix: "Reconnecter",
     username: "Nom d’utilisateur",
     password: "Mot de passe",
     newPassword: "Nouveau mot de passe",
@@ -183,6 +190,16 @@ export const fr: Messages = {
       title: "Aucune partie pour l’instant",
       desktop:
         "Lancez une partie multijoueur de Dawn of War IV. Replay Studio l’envoie dès qu’elle se termine, puis son enregistrement une fois le jeu fermé.",
+      checkSettings: "Vérifier les réglages",
+      withToken: (file: ReactNode) => (
+        <>
+          {"Envoyez le "}
+          {file}
+          {
+            " de Dawn of War IV au serveur avec un jeton d’appareil. Il l’analyse et les parties apparaissent ici."
+          }
+        </>
+      ),
       server: (file: ReactNode) => (
         <>
           {"Envoyez le "}
@@ -202,7 +219,9 @@ export const fr: Messages = {
   match: {
     back: "Toutes les parties",
     unknownMap: "Carte inconnue",
-    unknown: "Jeu ou partie inconnus.",
+    notFoundTitle: "Partie introuvable",
+    notFound:
+      "Cette partie n’est pas sur le serveur. Elle a peut-être été supprimée, ou le lien est faux.",
     game: "Jeu",
     mode: "Mode",
     date: "Date",

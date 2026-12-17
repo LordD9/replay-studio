@@ -21,6 +21,13 @@ export const en = {
     notifications: "Notifications",
     errorTitle: "Something went wrong",
     retry: "Try again",
+    retrying: "Trying again",
+  },
+  errors: {
+    unreachableTitle: "The server does not answer",
+    unreachable:
+      "Check that it is on and that this PC can reach it, then try again. A server that sleeps can take up to 2 minutes to wake.",
+    server: "The server could not answer. It said:",
   },
   notFound: {
     title: "Page not found",
@@ -29,8 +36,9 @@ export const en = {
   },
   auth: {
     desktopTitle: "Access refused",
-    desktopRefused: "The server refused the token of this PC.",
-    desktopFix: "Connect again in the settings.",
+    desktopRefused:
+      "The server refused the token of this PC: it was revoked, or the server was reset. Connect this PC again in the settings.",
+    desktopFix: "Connect again",
     username: "Username",
     password: "Password",
     newPassword: "New password",
@@ -167,6 +175,13 @@ export const en = {
       title: "No matches yet",
       desktop:
         "Play a multiplayer match of Dawn of War IV. Replay Studio uploads it when it ends, and its recording once the game is closed.",
+      checkSettings: "Check the settings",
+      withToken: (file: ReactNode) => (
+        <>
+          Send the {file} of Dawn of War IV to the server with a device token. The server parses it
+          and the matches show up here.
+        </>
+      ),
       server: (file: ReactNode) => (
         <>
           Send the {file} of Dawn of War IV to the server. The server parses it and the matches show
@@ -184,7 +199,8 @@ export const en = {
   match: {
     back: "All matches",
     unknownMap: "Unknown map",
-    unknown: "Unknown game or match.",
+    notFoundTitle: "Match not found",
+    notFound: "This match is not on the server. It may have been removed, or the link is wrong.",
     game: "Game",
     mode: "Mode",
     date: "Date",

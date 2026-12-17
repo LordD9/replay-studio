@@ -1,17 +1,19 @@
 import { type UseQueryResult, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect } from "react";
-import { Link, useNavigate } from "react-router";
-import { isUnauthorized } from "../api/client";
+import { useNavigate } from "react-router";
+import { ApiError, isUnauthorized, Unreachable } from "../api/client";
 import type { AuthState } from "../api/generated/AuthState";
 import { AUTH_STATE, signedOut } from "../api/queries";
 import { isDesktop } from "../desktop/api";
 import { useI18n } from "../i18n";
-import { Button, ErrorState } from "../primitives";
+import { Button, ButtonLink, ErrorState } from "../primitives";
 
 interface Props<T> {
   query: UseQueryResult<T>;
   /** The skeleton of the view, shown while the data loads. */
   loading: ReactNode;
+  /** Shown for a `404` instead of the error. */
+  notFound?: ReactNode;
   children: (data: T) => ReactNode;
 }
 
@@ -29,32 +31,56 @@ function SignedOut() {
   return null;
 }
 
-export function QueryView<T>({ query, loading, children }: Props<T>) {
+export function QueryView<T>({ query, loading, notFound, children }: Props<T>) {
   const { m } = useI18n();
   if (query.isPending) {
     return <>{loading}</>;
   }
   if (query.isError) {
-    if (isUnauthorized(query.error)) {
+    const error = query.error;
+    if (isUnauthorized(error)) {
       return isDesktop() ? (
-        <ErrorState title={m.auth.desktopTitle}>
-          <p>
-            {m.auth.desktopRefused} <Link to="/settings">{m.auth.desktopFix}</Link>
-          </p>
+        <ErrorState
+          title={m.auth.desktopTitle}
+          action={
+            <ButtonLink variant="primary" to="/settings">
+              {m.auth.desktopFix}
+            </ButtonLink>
+          }
+        >
+          <p>{m.auth.desktopRefused}</p>
         </ErrorState>
       ) : (
         <SignedOut />
       );
     }
+    if (notFound !== undefined && error instanceof ApiError && error.status === 404) {
+      return <>{notFound}</>;
+    }
+    const unreachable = error instanceof Unreachable;
     return (
       <ErrorState
+        title={unreachable ? m.errors.unreachableTitle : m.common.errorTitle}
         action={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
-            {m.common.retry}
+          <Button
+            variant="primary"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {query.isFetching ? m.common.retrying : m.common.retry}
           </Button>
         }
       >
-        <p>{query.error.message}</p>
+        {unreachable ? (
+          <p>{m.errors.unreachable}</p>
+        ) : (
+          <>
+            <p>{m.errors.server}</p>
+            <p>
+              <code>{error.message}</code>
+            </p>
+          </>
+        )}
       </ErrorState>
     );
   }

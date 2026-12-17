@@ -10,7 +10,7 @@ import { Timeline } from "../components/Timeline";
 import { isGame } from "../games";
 import { useI18n } from "../i18n";
 import { bestMedia, newestChapters } from "../media";
-import { Card, EmptyState, ErrorState, Loading, Skeleton } from "../primitives";
+import { ButtonLink, Card, EmptyState, Loading, Skeleton } from "../primitives";
 
 function Recording({ match }: { match: StoredMatch }) {
   const { m } = useI18n();
@@ -67,10 +67,27 @@ function MatchSkeleton() {
   );
 }
 
+function MatchNotFound() {
+  const { m } = useI18n();
+  return (
+    <EmptyState
+      icon="compass"
+      title={m.match.notFoundTitle}
+      action={
+        <ButtonLink variant="primary" to="/">
+          {m.match.back}
+        </ButtonLink>
+      }
+    >
+      <p>{m.match.notFound}</p>
+    </EmptyState>
+  );
+}
+
 function MatchView({ game, id }: { game: Game; id: string }) {
   const query = useMatch(game, id);
   return (
-    <QueryView query={query} loading={<MatchSkeleton />}>
+    <QueryView query={query} loading={<MatchSkeleton />} notFound={<MatchNotFound />}>
       {(match) => (
         <div className="match" data-game={match.summary.game}>
           <Scoreboard summary={match.summary} />
@@ -95,9 +112,7 @@ export function MatchPage() {
       {game !== undefined && id !== undefined && isGame(game) ? (
         <MatchView game={game} id={id} />
       ) : (
-        <ErrorState>
-          <p>{m.match.unknown}</p>
-        </ErrorState>
+        <MatchNotFound />
       )}
     </>
   );

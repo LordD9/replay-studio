@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import { json, renderApp, stubApi } from "../test/api";
 import { LOSS, WIN } from "../test/fixtures";
@@ -115,13 +115,41 @@ describe("MatchListPage", () => {
     expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Result")).toBeNull();
     expect(screen.getByText(/--data-binary @Player\.log/)).toHaveTextContent(
-      /\/api\/v1\/logs\/dow4$/,
+      /^curl -H "Authorization: Bearer \$TOKEN" .*\/api\/v1\/logs\/dow4$/,
+    );
+    expect(screen.getByRole("link", { name: "Add a device" })).toHaveAttribute(
+      "href",
+      "/account/devices",
     );
   });
 
   it("shows the server error message on other failures", async () => {
     stubApi(() => json({ error: "storage error" }, 500));
     renderApp("/");
-    expect(await screen.findByRole("alert")).toHaveTextContent("storage error");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The server could not answer. It said:storage error");
   });
+
+  it("says the server does not answer, and tries again on request", async () => {
+    let up = false;
+    stubApi(() => json([WIN]));
+    const answer = vi.mocked(fetch);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) =>
+        up || url === "/api/v1/auth/state"
+          ? answer(url, init)
+          : Promise.reject(new TypeError("Failed to fetch")),
+      ),
+    );
+    renderApp("/");
+
+    expect(
+      await screen.findByRole("heading", { name: "The server does not answer" }, { timeout: 5000 }),
+    ).toBeVisible();
+    expect(screen.queryByText("Failed to fetch")).toBeNull();
+    up = true;
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Tarsis Ultra")).toBeVisible();
+  }, 10_000);
 });

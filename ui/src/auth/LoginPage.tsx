@@ -38,7 +38,7 @@ export function LoginPage() {
   }
 
   return (
-    <Card as="form" tone="accent" className="auth-card" onSubmit={(e) => void submit(e)}>
+    <Card as="form" className="auth-card" onSubmit={(e) => void submit(e)}>
       <div className="auth-head">
         <h1>{m.login.title}</h1>
         <p className="muted">{m.login.hint}</p>

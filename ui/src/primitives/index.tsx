@@ -53,14 +53,13 @@ export function ButtonLink({
 }
 
 type CardElement = "section" | "article" | "div" | "aside" | "header" | "form";
-export type CardTone = Tone | "accent";
-
+/** `tone` adds the coloured left stripe: only a status (good, info, warn, critical) has one. */
 export function Card({
   as = "section",
   tone,
   className,
   ...rest
-}: HTMLAttributes<HTMLElement> & { as?: CardElement; tone?: CardTone }) {
+}: HTMLAttributes<HTMLElement> & { as?: CardElement; tone?: Tone }) {
   return createElement(as, {
     className: cx("card", tone !== undefined && `card-tone tone-${tone}`, className),
     ...rest,

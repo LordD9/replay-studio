@@ -465,6 +465,12 @@
   top: calc(var(--size-topbar) + var(--space-4));
 }
 
+.attach-video {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
 .video-placeholder .state {
   min-height: var(--size-video-min);
   align-content: center;

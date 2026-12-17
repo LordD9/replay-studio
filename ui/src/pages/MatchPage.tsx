@@ -10,6 +10,7 @@ import { QueryView } from "../components/QueryView";
 import { Scoreboard } from "../components/Scoreboard";
 import { Shots } from "../components/Shots";
 import { Timeline } from "../components/Timeline";
+import { AttachVideo, ReplaceVideo } from "../desktop/AttachVideo";
 import { isGame } from "../games";
 import { useI18n } from "../i18n";
 import { bestMedia, newestChapters, pinnedSpans } from "../media";
@@ -27,7 +28,11 @@ function Recording({ match }: { match: StoredMatch }) {
       main={
         <>
           <section className="video-placeholder" aria-label={m.recording.region}>
-            <EmptyState icon="film" title={dropped ? m.thinning.droppedTitle : m.recording.none}>
+            <EmptyState
+              icon="film"
+              title={dropped ? m.thinning.droppedTitle : m.recording.none}
+              action={dropped ? undefined : <AttachVideo match={match} />}
+            >
               <p>{dropped ? m.thinning.dropped : m.recording.noneHint}</p>
             </EmptyState>
           </section>
@@ -98,7 +103,15 @@ function MatchView({ game, id }: { game: Game; id: string }) {
     <QueryView query={query} loading={<MatchSkeleton />} notFound={<MatchNotFound />}>
       {(match) => (
         <div className="match" data-game={match.summary.game}>
-          <Scoreboard summary={match.summary} action={<PinMatchButton match={match} />} />
+          <Scoreboard
+            summary={match.summary}
+            action={
+              <>
+                <PinMatchButton match={match} />
+                <ReplaceVideo match={match} />
+              </>
+            }
+          />
           <Progression progression={match.summary.progression} />
           <Recording match={match} />
         </div>

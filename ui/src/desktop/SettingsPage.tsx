@@ -62,7 +62,7 @@ export function SettingsPage({ state }: { state: DesktopState }) {
         <LanguageSelect />
       </Card>
       <ModeStep draft={draft} change={change} token={state.token} />
-      <RecordingStep draft={draft} change={change} />
+      <RecordingStep draft={draft} change={change} missed={state.pickup_miss} />
       <LogStep draft={draft} change={change} found={state.detected.player_log_exists} />
       <StartupStep draft={draft} change={change} />
       {error !== null && (

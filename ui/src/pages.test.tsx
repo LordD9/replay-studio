@@ -32,6 +32,8 @@ const DESKTOP: DesktopState = {
   detected: { gallery: null, player_log: null, player_log_exists: false },
   error: null,
   version: "0.3.0",
+  pickup_miss: null,
+  suggestions: [],
 };
 
 const DEVICES = [
@@ -144,6 +146,26 @@ const PAGES: Page[] = [
     answer: () => json([]),
   },
   { name: "Windows settings", route: "/settings", desktop: DESKTOP, answer: () => json([]) },
+  {
+    name: "Windows settings after a missed recording",
+    route: "/settings",
+    desktop: {
+      ...DESKTOP,
+      pickup_miss: { match_id: "S1", gallery: "C:\\Users\\player\\Videos", at: 1797000000 },
+    },
+    answer: () => json([]),
+  },
+  {
+    name: "Windows match with a suggested video",
+    route: "/matches/dow4/S1",
+    desktop: {
+      ...DESKTOP,
+      suggestions: [
+        { game: "dow4", match_id: "S1", file: "D:\\Videos\\Dawn of War IV\\match.mp4" },
+      ],
+    },
+    answer: () => json({ ...REVIEWED, coaching: [] }),
+  },
 ];
 
 function open(page: Page, locale: Locale) {

@@ -257,6 +257,17 @@ export const en = {
     },
     drawings: (titles: string) => `Drawings: ${titles}`,
   },
+  attach: {
+    action: "Attach a video",
+    suggested: (folder: ReactNode) => <>A video matches this match in {folder}. Attach it?</>,
+    accept: "Attach",
+    ignore: "Ignore",
+    queued: "Video queued. It uploads once the game is closed.",
+    replace: "Replace the video",
+    replaceConfirm: "The current video is deleted once the new one is uploaded.",
+    replacePick: "Pick the new video",
+    cancel: "Cancel",
+  },
   timeline: {
     label: "Match timeline",
     chapters: "Coaching chapters",
@@ -437,6 +448,9 @@ export const en = {
     withoutIt: "Without it, matches are still uploaded, without video.",
     checkAgain: "Check again",
     gallery: "Folder where NVIDIA App saves recordings",
+    missed: (folder: ReactNode) => (
+      <>No video of the last match was found in {folder}. Check the folder NVIDIA App saves to.</>
+    ),
     browse: "Browse",
   },
   log: {

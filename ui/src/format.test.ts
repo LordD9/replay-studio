@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDuration, formatRange, groupByTeam, humanize } from "./format";
+import {
+  formatDateTime,
+  formatDay,
+  formatDuration,
+  formatPercent,
+  formatSavedAt,
+  formatTime,
+  groupByTeam,
+  humanize,
+} from "./format";
 
 describe("formatDuration", () => {
   it("pads minutes and seconds", () => {
@@ -17,19 +26,29 @@ describe("formatDuration", () => {
   });
 });
 
-describe("formatRange", () => {
-  it("joins two times", () => {
-    expect(formatRange(125, 165)).toBe("02:05 to 02:45");
+describe("formatDateTime", () => {
+  it("shows the local date and minutes as written, in the reader's language", () => {
+    expect(formatDateTime("2026-12-01T10:05:09", "en")).toBe("Dec 1, 2026, 10:05 AM");
+    expect(formatDateTime("2026-12-01T10:05:09", "fr")).toBe("1 déc. 2026, 10:05");
+  });
+
+  it("splits the day and the clock for the match list", () => {
+    expect(formatDay("2026-12-16T21:42:10", "fr")).toBe("16 déc. 2026");
+    expect(formatTime("2026-12-16T21:42:10", "en")).toBe("9:42 PM");
+    expect(formatTime("2026-12-16T21:42:10", "fr")).toBe("21:42");
   });
 });
 
-describe("formatDate", () => {
-  it("shows the local date and minutes as written", () => {
-    expect(formatDate("2026-12-01T10:05:09")).toBe("2026-12-01 10:05");
+describe("formatSavedAt", () => {
+  it("reads the UTC save time and shows it in the given zone", () => {
+    expect(formatSavedAt("2026-12-04 09:30:00", "fr", "Europe/Paris")).toBe("4 déc. 2026, 10:30");
   });
+});
 
-  it("names a missing date", () => {
-    expect(formatDate(null)).toBe("Unknown date");
+describe("formatPercent", () => {
+  it("rounds to a whole percent with the language's spacing", () => {
+    expect(formatPercent(2 / 3, "en")).toBe("67%");
+    expect(formatPercent(2 / 3, "fr")).toBe("67\u00a0%");
   });
 });
 

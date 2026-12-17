@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { MediaInfo } from "../api/generated/MediaInfo";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 import { getToken } from "../api/token";
+import { useI18n } from "../i18n";
 import {
   chaptersAt,
   displayedBox,
@@ -12,35 +13,37 @@ import {
   toMatchS,
   toVideoS,
 } from "../media";
+import { Button, Card, Message } from "../primitives";
 import { AnnotationOverlay } from "./AnnotationOverlay";
-import { Timeline } from "./Timeline";
+import { CoachingPanel } from "./CoachingPanel";
+import { type Playback, Timeline } from "./Timeline";
 
 const STEP_S = 5;
 const DEFAULT_ASPECT = 9 / 16;
 
 function ProcessingState({ media }: { media: MediaInfo }) {
+  const { m } = useI18n();
   switch (media.state.stage) {
     case "compressed":
     case "copied":
       return null;
     case "raw":
       return (
-        <p className="processing muted" role="status">
-          Processing the recording: converting to MP4. It plays as uploaded meanwhile, if your
-          browser reads that format.
-        </p>
+        <Message tone="muted" role="status">
+          {m.recording.raw}
+        </Message>
       );
     case "cut":
       return (
-        <p className="processing muted" role="status">
-          Processing the recording: compressing. It already plays.
-        </p>
+        <Message tone="muted" role="status">
+          {m.recording.cut}
+        </Message>
       );
     case "failed":
       return (
-        <p className="processing muted" role="status">
-          Processing stopped, playing the {media.state.kept} file: {media.state.reason}
-        </p>
+        <Message tone="muted" role="status">
+          {m.recording.failed(m.recording.stage[media.state.kept], media.state.reason)}
+        </Message>
       );
   }
 }
@@ -61,7 +64,18 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
+/** Video and timeline on the left, `side` on the right from a wide window, under them below. */
+export function MatchLayout({ main, side }: { main: ReactNode; side: ReactNode }) {
+  return (
+    <div className="match-layout">
+      <div className="match-main">{main}</div>
+      <div className="match-side">{side}</div>
+    </div>
+  );
+}
+
 export function Player({ match, media }: { match: StoredMatch; media: MediaInfo }) {
+  const { m } = useI18n();
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoS, setVideoS] = useState(0);
@@ -81,6 +95,7 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
   const seekMatch = (seconds: number) => {
     seekVideo(toVideoS(seconds, media));
   };
+  const playback: Playback = { playheadS: matchS, onSeek: seekMatch };
 
   useEffect(() => {
     const measure = () => {
@@ -142,64 +157,69 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
   const aspect = size.videoW > 0 && size.videoH > 0 ? size.videoH / size.videoW : DEFAULT_ASPECT;
 
   return (
-    <>
-      <section className="player" aria-label="Recording">
-        <div className="player-stage" ref={stageRef}>
-          <video
-            ref={videoRef}
-            src={mediaUrl(media, getToken())}
-            controls
-            controlsList="nofullscreen"
-            disablePictureInPicture
-            preload="metadata"
-            onLoadedMetadata={(event) => {
-              setSize(sizeOf(event.currentTarget));
-            }}
-            onTimeUpdate={(event) => {
-              setVideoS(event.currentTarget.currentTime);
-            }}
-            onSeeked={(event) => {
-              setVideoS(event.currentTarget.currentTime);
-            }}
+    <MatchLayout
+      main={
+        <>
+          <section className="player" aria-label={m.recording.region}>
+            <div className="player-stage" ref={stageRef}>
+              <video
+                ref={videoRef}
+                src={mediaUrl(media, getToken())}
+                controls
+                controlsList="nofullscreen"
+                disablePictureInPicture
+                preload="metadata"
+                onLoadedMetadata={(event) => {
+                  setSize(sizeOf(event.currentTarget));
+                }}
+                onTimeUpdate={(event) => {
+                  setVideoS(event.currentTarget.currentTime);
+                }}
+                onSeeked={(event) => {
+                  setVideoS(event.currentTarget.currentTime);
+                }}
+              />
+              <AnnotationOverlay
+                chapters={playing}
+                box={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
+                aspect={aspect}
+              />
+            </div>
+            <div className="player-bar">
+              <p className="player-keys">{m.recording.keys}</p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  void stageRef.current?.requestFullscreen();
+                }}
+              >
+                {m.recording.fullscreen}
+              </Button>
+            </div>
+            <ProcessingState media={media} />
+            {playing.map((chapter) => (
+              <Card
+                as="aside"
+                key={`${String(chapter.start_s)}-${chapter.title}`}
+                tone={chapter.tone}
+                className="chapter-now"
+                aria-label={m.recording.chapterPlaying}
+              >
+                <h3>{chapter.title}</h3>
+                <p>{chapter.note}</p>
+              </Card>
+            ))}
+          </section>
+          <Timeline
+            durationS={match.summary.duration_s}
+            markers={match.summary.markers}
+            chapters={chapters}
+            playback={playback}
           />
-          <AnnotationOverlay
-            chapters={playing}
-            box={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
-            aspect={aspect}
-          />
-        </div>
-        <div className="player-bar">
-          <ProcessingState media={media} />
-          <button
-            type="button"
-            className="fullscreen"
-            onClick={() => {
-              void stageRef.current?.requestFullscreen();
-            }}
-          >
-            Fullscreen
-          </button>
-        </div>
-        <p className="muted keys">
-          Space play or pause, arrows 5 s back or forward, N and P next or previous chapter.
-        </p>
-        {playing.map((chapter) => (
-          <aside
-            key={`${String(chapter.start_s)}-${chapter.title}`}
-            className={`chapter-now tone-span-${chapter.tone}`}
-            aria-label="Chapter playing"
-          >
-            <h3>{chapter.title}</h3>
-            <p>{chapter.note}</p>
-          </aside>
-        ))}
-      </section>
-      <Timeline
-        durationS={match.summary.duration_s}
-        markers={match.summary.markers}
-        chapters={chapters}
-        playback={{ playheadS: matchS, onSeek: seekMatch }}
-      />
-    </>
+        </>
+      }
+      side={<CoachingPanel match={match} playback={playback} />}
+    />
   );
 }

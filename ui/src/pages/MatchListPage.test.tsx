@@ -11,14 +11,14 @@ describe("MatchListPage", () => {
 
     const rows = await screen.findAllByRole("row");
     const win = within(rows[1] ?? document.body);
-    expect(win.getByRole("link", { name: "2026-12-01 10:05" })).toHaveAttribute(
+    expect(win.getByRole("link", { name: "Dec 1, 2026 10:05 AM" })).toHaveAttribute(
       "href",
       "/matches/dow4/S1",
     );
     expect(rows[1]).toHaveTextContent("Dawn of War IV");
     expect(rows[1]).toHaveTextContent("Tarsis Ultra");
     expect(rows[1]).toHaveTextContent("Annihilation");
-    expect(rows[1]).toHaveTextContent("Space Marines" + "you");
+    expect(rows[1]).toHaveTextContent("Space MarinesYou");
     expect(rows[1]).toHaveTextContent("vsOrks");
     expect(win.getByText("Win")).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("22:05");

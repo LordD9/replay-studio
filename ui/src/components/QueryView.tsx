@@ -3,31 +3,44 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { isUnauthorized } from "../api/client";
 import { isDesktop } from "../desktop/api";
+import { useI18n } from "../i18n";
+import { Button, ErrorState } from "../primitives";
 import { TokenPrompt } from "./TokenPrompt";
 
 interface Props<T> {
   query: UseQueryResult<T>;
+  /** The skeleton of the view, shown while the data loads. */
+  loading: ReactNode;
   children: (data: T) => ReactNode;
 }
 
-export function QueryView<T>({ query, children }: Props<T>) {
+export function QueryView<T>({ query, loading, children }: Props<T>) {
+  const { m } = useI18n();
   if (query.isPending) {
-    return <p className="muted">Loading</p>;
+    return <>{loading}</>;
   }
   if (query.isError) {
     if (isUnauthorized(query.error)) {
       return isDesktop() ? (
-        <p role="alert" className="panel error">
-          The server refused the token. <Link to="/settings">Change it in the settings.</Link>
-        </p>
+        <ErrorState title={m.auth.desktopTitle}>
+          <p>
+            {m.auth.desktopRefused} <Link to="/settings">{m.auth.desktopFix}</Link>
+          </p>
+        </ErrorState>
       ) : (
         <TokenPrompt />
       );
     }
     return (
-      <p role="alert" className="error">
-        {query.error.message}
-      </p>
+      <ErrorState
+        action={
+          <Button variant="secondary" onClick={() => void query.refetch()}>
+            {m.common.retry}
+          </Button>
+        }
+      >
+        <p>{query.error.message}</p>
+      </ErrorState>
     );
   }
   return <>{children(query.data)}</>;

@@ -1,0 +1,144 @@
+import type { Chapter } from "../api/generated/Chapter";
+import type { StoredCoaching } from "../api/generated/StoredCoaching";
+import type { StoredMatch } from "../api/generated/StoredMatch";
+import { formatDuration, formatSavedAt } from "../format";
+import { useI18n } from "../i18n";
+import { Badge, Card, EmptyState, Num, Tabs } from "../primitives";
+import { DiagramImage } from "./DiagramImage";
+import type { Playback } from "./Timeline";
+
+function ChapterItem({ chapter, playback }: { chapter: Chapter; playback?: Playback }) {
+  const { m } = useI18n();
+  const current =
+    playback !== undefined &&
+    chapter.start_s <= playback.playheadS &&
+    playback.playheadS < chapter.end_s;
+  const head = (
+    <span className="chapter-head">
+      <Badge kind="tier" tone={chapter.tone} />
+      <Num className="chapter-time">
+        {m.time.range(formatDuration(chapter.start_s), formatDuration(chapter.end_s))}
+      </Num>
+      <strong className="chapter-title">{chapter.title}</strong>
+    </span>
+  );
+  return (
+    <li className={`chapter tone-${chapter.tone}`} aria-current={current ? "true" : undefined}>
+      {playback ? (
+        <button
+          type="button"
+          className="chapter-seek"
+          onClick={() => {
+            playback.onSeek(chapter.start_s);
+          }}
+        >
+          {head}
+          <span className="chapter-note">{chapter.note}</span>
+        </button>
+      ) : (
+        <div className="chapter-static">
+          {head}
+          <span className="chapter-note">{chapter.note}</span>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Review({ review, playback }: { review: StoredCoaching; playback?: Playback }) {
+  const { m, locale } = useI18n();
+  return (
+    <article className="review">
+      <p className="review-date">{m.coaching.saved(formatSavedAt(review.created_at, locale))}</p>
+      <p className="review-summary">{review.summary}</p>
+      {review.chapters.length === 0 ? (
+        <p className="muted">{m.coaching.noChapters}</p>
+      ) : (
+        <ol className="chapters">
+          {review.chapters.map((chapter) => (
+            <ChapterItem
+              key={`${String(chapter.start_s)}-${chapter.title}`}
+              chapter={chapter}
+              {...(playback === undefined ? {} : { playback })}
+            />
+          ))}
+        </ol>
+      )}
+    </article>
+  );
+}
+
+function Diagrams({ review }: { review: StoredCoaching }) {
+  const { m } = useI18n();
+  if (review.diagrams.length === 0) {
+    return <p className="muted">{m.coaching.noDiagrams}</p>;
+  }
+  return (
+    <div className="diagrams">
+      {review.diagrams.map((diagram) => (
+        <figure key={diagram.title} className="diagram-figure">
+          <DiagramImage diagram={diagram} />
+          <figcaption>{diagram.title}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** The newest review with its chapters, its diagrams and the older reviews, in tabs. */
+export function CoachingPanel({ match, playback }: { match: StoredMatch; playback?: Playback }) {
+  const { m } = useI18n();
+  const { summary, coaching } = match;
+  const newest = coaching.at(-1);
+  const older = coaching.slice(0, -1).reverse();
+  return (
+    <Card className="coaching" aria-labelledby="coaching-title">
+      <h2 id="coaching-title" className="panel-title">
+        {m.coaching.title}
+      </h2>
+      {newest === undefined ? (
+        <EmptyState icon="list" headingLevel={3} title={m.coaching.noneTitle}>
+          <p>
+            {m.coaching.none(
+              <code>{"save_coaching"}</code>,
+              <code>{`POST /api/v1/matches/${summary.game}/${summary.id}/coaching`}</code>,
+            )}
+          </p>
+        </EmptyState>
+      ) : (
+        <Tabs
+          label={m.coaching.tabs}
+          tabs={[
+            {
+              id: "chapters",
+              label: m.coaching.chapters,
+              extra: <Num>{newest.chapters.length}</Num>,
+              panel: <Review review={newest} {...(playback === undefined ? {} : { playback })} />,
+            },
+            {
+              id: "diagrams",
+              label: m.coaching.diagrams,
+              extra: <Num>{newest.diagrams.length}</Num>,
+              panel: <Diagrams review={newest} />,
+            },
+            {
+              id: "history",
+              label: m.coaching.history,
+              extra: <Num>{older.length}</Num>,
+              panel:
+                older.length === 0 ? (
+                  <p className="muted">{m.coaching.noHistory}</p>
+                ) : (
+                  <div className="history">
+                    {older.map((review) => (
+                      <Review key={review.id} review={review} />
+                    ))}
+                  </div>
+                ),
+            },
+          ]}
+        />
+      )}
+    </Card>
+  );
+}

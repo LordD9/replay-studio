@@ -2,129 +2,102 @@ import { Link, useParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 import { useMatch } from "../api/queries";
-import { CoachingReview } from "../components/CoachingReview";
-import { OutcomeBadge } from "../components/OutcomeBadge";
-import { Player } from "../components/Player";
-import { PlayerChip } from "../components/PlayerChip";
+import { CoachingPanel } from "../components/CoachingPanel";
+import { MatchLayout, Player } from "../components/Player";
 import { QueryView } from "../components/QueryView";
+import { Scoreboard } from "../components/Scoreboard";
 import { Timeline } from "../components/Timeline";
-import { formatDate, formatDuration, groupByTeam, humanize } from "../format";
-import { GAME_LABELS, isGame } from "../games";
+import { isGame } from "../games";
+import { useI18n } from "../i18n";
 import { bestMedia, newestChapters } from "../media";
-
-function Header({ match }: { match: StoredMatch }) {
-  const { summary } = match;
-  return (
-    <header className="match-head">
-      <div className="title-row">
-        <OutcomeBadge outcome={summary.outcome} />
-        <h1>{summary.map ?? "Unknown map"}</h1>
-      </div>
-      <dl className="facts">
-        <div>
-          <dt>Game</dt>
-          <dd>{GAME_LABELS[summary.game]}</dd>
-        </div>
-        <div>
-          <dt>Mode</dt>
-          <dd>{summary.mode === null ? "Unknown" : humanize(summary.mode)}</dd>
-        </div>
-        <div>
-          <dt>Date</dt>
-          <dd>{formatDate(summary.started_at)}</dd>
-        </div>
-        <div>
-          <dt>Duration</dt>
-          <dd>{formatDuration(summary.duration_s)}</dd>
-        </div>
-      </dl>
-      <div className="teams">
-        {groupByTeam(summary.players).map((team) => (
-          <section key={team.team} aria-label={`Team ${team.team}`}>
-            <h3>Team {team.team}</h3>
-            <div className="chips">
-              {team.players.map((player) => (
-                <PlayerChip key={player.id} player={player} />
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </header>
-  );
-}
-
-function CoachingSection({ match }: { match: StoredMatch }) {
-  const { summary, coaching } = match;
-  const newestFirst = [...coaching].reverse();
-  return (
-    <section aria-labelledby="coaching-title">
-      <h2 id="coaching-title">Coaching</h2>
-      {newestFirst.length === 0 ? (
-        <p className="panel muted">
-          No review yet. An agent saves one over MCP with <code>save_coaching</code>, or with{" "}
-          <code>
-            POST /api/v1/matches/{summary.game}/{summary.id}/coaching
-          </code>
-          .
-        </p>
-      ) : (
-        newestFirst.map((review) => <CoachingReview key={review.id} review={review} />)
-      )}
-    </section>
-  );
-}
+import { Card, EmptyState, ErrorState, Loading, Skeleton } from "../primitives";
 
 function Recording({ match }: { match: StoredMatch }) {
+  const { m } = useI18n();
   const media = bestMedia(match.media);
   if (media) {
     return <Player key={media.sha256} match={match} media={media} />;
   }
   return (
-    <>
-      <section className="video-placeholder" aria-label="Recording">
-        <p>No recording yet.</p>
-        <p className="muted">
-          The video of this match will play here once a recording is uploaded.
-        </p>
-      </section>
-      <Timeline
-        durationS={match.summary.duration_s}
-        markers={match.summary.markers}
-        chapters={newestChapters(match.coaching)}
+    <MatchLayout
+      main={
+        <>
+          <section className="video-placeholder" aria-label={m.recording.region}>
+            <EmptyState icon="film" title={m.recording.none}>
+              <p>{m.recording.noneHint}</p>
+            </EmptyState>
+          </section>
+          <Timeline
+            durationS={match.summary.duration_s}
+            markers={match.summary.markers}
+            chapters={newestChapters(match.coaching)}
+          />
+        </>
+      }
+      side={<CoachingPanel match={match} />}
+    />
+  );
+}
+
+function MatchSkeleton() {
+  return (
+    <Loading className="match-loading">
+      <Card className="scoreboard-skeleton">
+        <Skeleton shape="badge" />
+        <Skeleton shape="title" width={40} />
+        <Skeleton shape="line" width={60} />
+      </Card>
+      <MatchLayout
+        main={
+          <>
+            <Skeleton shape="video" />
+            <Skeleton shape="row" />
+          </>
+        }
+        side={
+          <Card>
+            <Skeleton shape="title" width={50} />
+            <Skeleton shape="line" />
+            <Skeleton shape="line" width={80} />
+            <Skeleton shape="block" />
+          </Card>
+        }
       />
-    </>
+    </Loading>
   );
 }
 
 function MatchView({ game, id }: { game: Game; id: string }) {
   const query = useMatch(game, id);
   return (
-    <QueryView query={query}>
+    <QueryView query={query} loading={<MatchSkeleton />}>
       {(match) => (
-        <>
-          <Header match={match} />
+        <div className="match" data-game={match.summary.game}>
+          <Scoreboard summary={match.summary} />
           <Recording match={match} />
-          <CoachingSection match={match} />
-        </>
+        </div>
       )}
     </QueryView>
   );
 }
 
 export function MatchPage() {
+  const { m } = useI18n();
   const { game, id } = useParams();
   return (
     <>
-      <p>
-        <Link to="/">All matches</Link>
-      </p>
+      <nav className="breadcrumb">
+        <Link to="/">
+          <span aria-hidden="true">‹ </span>
+          {m.match.back}
+        </Link>
+      </nav>
       {game !== undefined && id !== undefined && isGame(game) ? (
         <MatchView game={game} id={id} />
       ) : (
-        <p role="alert" className="error">
-          Unknown game or match.
-        </p>
+        <ErrorState>
+          <p>{m.match.unknown}</p>
+        </ErrorState>
       )}
     </>
   );

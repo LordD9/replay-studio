@@ -339,7 +339,7 @@ describe("devices", () => {
       expect.stringContaining("Upload scriptCreated Dec 2, 2026, 10:00 AMNever used"),
     ]);
     expect(screen.getByRole("heading", { name: "Revoked" })).toBeVisible();
-    expect(revoked).toHaveTextContent("Old laptopRevoked Nov 20, 2026, 12:00 PM");
+    expect(revoked).toHaveTextContent("Old laptop RevokedRevoked Nov 20, 2026, 12:00 PM");
     expect(within(revoked ?? document.body).queryByRole("button")).toBeNull();
   });
 
@@ -348,7 +348,11 @@ describe("devices", () => {
     renderApp("/account/devices");
 
     await userEvent.click(await screen.findByRole("button", { name: "Revoke Gaming PC" }));
-    expect(screen.getByText("Revoke Gaming PC? Its token stops working at once.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Revoke Gaming PC? Its token stops working at once: it can no longer send matches until you add it again. Matches it already sent stay.",
+      ),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     expect(screen.getByRole("button", { name: "Revoke Gaming PC" })).toHaveFocus();

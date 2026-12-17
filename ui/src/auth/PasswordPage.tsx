@@ -42,8 +42,8 @@ export function PasswordPage() {
       <div className="page-head">
         <h1>{m.password.title}</h1>
       </div>
+      <p className="muted">{m.password.hint}</p>
       <Card as="form" onSubmit={(e) => void submit(e)}>
-        <p className="muted">{m.password.hint}</p>
         <Input
           label={m.password.current}
           type="password"

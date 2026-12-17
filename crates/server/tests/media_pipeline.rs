@@ -12,7 +12,7 @@ use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use common::{TOKEN, app, log_a_b, state};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use server::{Ffmpeg, router, spawn_media_worker};
+use server::{Ffmpeg, Gate, router, spawn_media_worker};
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -178,7 +178,7 @@ async fn an_upload_is_cut_then_compressed_and_the_raw_deleted() -> Result {
     let raw = test_video(videos.path(), H264, 1920, 1440, 60, 2)?;
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
-    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, &raw).await?;
     let media = settled(&app, "compressed").await?;
@@ -222,7 +222,7 @@ async fn an_upload_that_meets_the_target_is_only_cut() -> Result {
     let raw = test_video(videos.path(), AV1, 640, 360, 30, 2)?;
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
-    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, &raw).await?;
     let media = settled(&app, "copied").await?;
@@ -248,7 +248,7 @@ async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
     }
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
-    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"));
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
 
     let id = upload(&app, BYTES).await?;
     let media = settled(&app, "failed").await?;
@@ -290,7 +290,7 @@ async fn the_raw_file_is_deleted_only_after_the_output_is_checked() -> Result {
     let raw = test_video(tools.path(), H264, 320, 240, 30, 1)?;
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
-    let worker = spawn_media_worker(state, Ffmpeg::new(lying_ffmpeg(tools.path())?));
+    let worker = spawn_media_worker(state, Ffmpeg::new(lying_ffmpeg(tools.path())?), Gate::open());
 
     let id = upload(&app, &raw).await?;
     let media = settled(&app, "failed").await?;
@@ -313,7 +313,7 @@ async fn without_ffmpeg_the_media_stays_raw_and_playable() -> Result {
     let missing = tools.path().join("ffmpeg");
     let (state, data) = state(Some(TOKEN))?;
     let app = router(state.clone());
-    let worker = spawn_media_worker(state, Ffmpeg::new(&missing));
+    let worker = spawn_media_worker(state, Ffmpeg::new(&missing), Gate::open());
 
     let id = upload(&app, BYTES).await?;
     let media = settled(&app, "failed").await?;

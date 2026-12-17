@@ -46,6 +46,14 @@ impl Layout {
         self.work_dir(game).join(format!("{sha256}.{}.mp4", target.as_str()))
     }
 
+    pub(crate) fn work_file(&self, game: Game, name: &str) -> PathBuf {
+        self.work_dir(game).join(name)
+    }
+
+    pub(crate) fn game_dir(&self, game: Game) -> PathBuf {
+        self.game(game)
+    }
+
     fn game(&self, game: Game) -> PathBuf {
         self.root.join("games").join(game.as_str())
     }

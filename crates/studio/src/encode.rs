@@ -82,20 +82,22 @@ impl EncodeProfile {
     /// browser can start playing before the whole file has loaded.
     pub fn ffmpeg_args(&self) -> Vec<String> {
         let mut args: Vec<String> = ["-map", "0:v:0", "-map", "0:a?"].map(str::to_owned).into();
-        args.extend(self.video.args());
-        args.extend(
-            [
-                "-g",
-                &self.keyframe_interval.to_string(),
-                "-r",
-                &self.fps.to_string(),
-                "-vf",
-                &format!("scale=w=-2:h='min(ih,{})'", self.max_height),
-                "-pix_fmt",
-                "yuv420p",
-            ]
-            .map(str::to_owned),
-        );
+        args.extend(self.encoder_args());
+        args.extend(["-vf".to_owned(), self.scale_filter()]);
+        args
+    }
+
+    /// The `-vf` filter that caps the height.
+    pub fn scale_filter(&self) -> String {
+        format!("scale=w=-2:h='min(ih,{})'", self.max_height)
+    }
+
+    /// Codecs, frame rate, keyframes and container options, without `-map` and the scale filter, for a
+    /// command that builds its own filter graph.
+    pub fn encoder_args(&self) -> Vec<String> {
+        let mut args: Vec<String> = self.video.args().into();
+        args.extend(["-g", &self.keyframe_interval.to_string(), "-r", &self.fps.to_string()].map(str::to_owned));
+        args.extend(["-pix_fmt", "yuv420p"].map(str::to_owned));
         args.extend(self.audio.args());
         args.extend(["-movflags", "+faststart"].map(str::to_owned));
         args

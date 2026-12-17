@@ -1,6 +1,7 @@
 mod auth;
 mod layout;
 mod media;
+mod retention;
 
 use std::fs;
 use std::io::{self, Write};
@@ -17,7 +18,11 @@ use layout::Layout;
 pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
-    Sha256Hex, StepOutput, hash_file,
+    Sha256Hex, StepOutput, Thumbnail, hash_file,
+};
+pub use retention::{
+    Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
+    StorageReport, ThumbnailShot,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -52,6 +57,10 @@ pub enum Error {
     AlreadySetUp,
     #[error("no such account")]
     UnknownAccount,
+    #[error("no such pin on this match")]
+    UnknownPin,
+    #[error("the pin ends at {end_s} s, after the match ({duration_s} s)")]
+    PinOutsideMatch { end_s: f64, duration_s: f64 },
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -144,6 +153,25 @@ const MIGRATIONS: &[&str] = &[
     "
     CREATE TABLE preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ",
+    "
+    ALTER TABLE media ADD COLUMN kept_spans TEXT;
+    CREATE TABLE pins (
+        id INTEGER PRIMARY KEY,
+        game TEXT NOT NULL,
+        match_id TEXT NOT NULL,
+        start_s REAL,
+        end_s REAL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CHECK ((start_s IS NULL AND end_s IS NULL) OR (start_s >= 0 AND end_s > start_s))
+    );
+    CREATE INDEX pins_match ON pins (game, match_id);
+    CREATE TABLE thumbnails (
+        media_sha256 TEXT NOT NULL REFERENCES media(sha256),
+        match_s REAL NOT NULL,
+        file_sha256 TEXT NOT NULL,
+        PRIMARY KEY (media_sha256, match_s)
+    );
+",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,6 +190,8 @@ pub struct StoredMatch {
     pub coaching: Vec<StoredCoaching>,
     /// Fully uploaded recordings, oldest first.
     pub media: Vec<MediaInfo>,
+    /// Oldest first.
+    pub pins: Vec<Pin>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -178,10 +208,16 @@ pub struct StoredCoaching {
 pub struct Store {
     db: Connection,
     layout: Layout,
+    clock: Clock,
 }
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Self> {
+        Self::open_with_clock(dir, Clock::system())
+    }
+
+    /// Reads the time from `clock`: when media are uploaded and how old they are.
+    pub fn open_with_clock(dir: &Path, clock: Clock) -> Result<Self> {
         fs::create_dir_all(dir)?;
         let layout = Layout::new(dir);
         let mut db = Connection::open(layout.db())?;
@@ -189,7 +225,7 @@ impl Store {
         db.pragma_update(None, "foreign_keys", "ON")?;
         migrate(&mut db)?;
         layout.relocate_legacy(&db)?;
-        Ok(Self { db, layout })
+        Ok(Self { db, layout, clock })
     }
 
     /// Keeps the raw log and indexes its matches. Re-ingesting the same bytes changes nothing.
@@ -263,6 +299,7 @@ impl Store {
             detail: serde_json::from_str(&detail)?,
             coaching: self.coaching(game, id)?,
             media: self.match_media(game, id)?,
+            pins: self.pins(game, id)?,
         }))
     }
 
@@ -382,7 +419,8 @@ mod tests {
                 "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301",
                 "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de",
                 "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851",
-                "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227"
+                "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227",
+                "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2"
             ],
             "append a new migration instead of editing a shipped one"
         );

@@ -9,6 +9,7 @@ fn config(dir: &std::path::Path, token: Option<&str>) -> Config {
         listen: SocketAddr::from(([0, 0, 0, 0], 0)),
         token: token.map(str::to_owned),
         ffmpeg: server::Ffmpeg::new("ffmpeg"),
+        gate: server::Gate::open(),
     }
 }
 

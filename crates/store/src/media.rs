@@ -7,7 +7,7 @@ use std::str::FromStr;
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{Game, VideoStream};
+use studio::{Game, Span, Spans, VideoStream};
 use ts_rs::TS;
 
 use crate::{Error, Result, Store, hex};
@@ -134,6 +134,10 @@ pub enum MediaState {
     Compressed,
     /// Final, the `Cut` file: the recording already met the game's target, so it is not re-encoded.
     Copied,
+    /// Re-encoded with only the spans in `MediaInfo::kept`, by the retention rules.
+    Thinned,
+    /// No span was left to keep, so the file is gone. The thumbnails stay.
+    Dropped,
     /// The step after `kept` failed. The `kept` file is still served, and the step runs again at the next start.
     Failed {
         kept: MediaStage,
@@ -142,9 +146,11 @@ pub enum MediaState {
 }
 
 impl MediaState {
-    fn new(stage: MediaStage, next: Option<MediaStep>, failure: Option<String>) -> Self {
+    fn new(stage: MediaStage, next: Option<MediaStep>, failure: Option<String>, kept: Option<&Spans>) -> Self {
         match (stage, next, failure) {
             (kept, _, Some(reason)) => MediaState::Failed { kept, reason },
+            _ if kept.is_some_and(Spans::is_empty) => MediaState::Dropped,
+            _ if kept.is_some() => MediaState::Thinned,
             (MediaStage::Raw, _, None) => MediaState::Raw,
             (MediaStage::Cut, Some(_), None) => MediaState::Cut,
             (MediaStage::Cut, None, None) => MediaState::Copied,
@@ -170,6 +176,23 @@ pub struct MediaInfo {
     pub match_start_offset_s: f64,
     /// Of the file served now. `None` until a processing step has probed it.
     pub video: Option<VideoStream>,
+    /// The match spans the file still holds, back to back. `None` while it holds the whole recording.
+    /// Match second `t` in `kept[i]` is then video second `t - kept[i].start_s` plus the lengths of
+    /// `kept[..i]`.
+    pub kept: Option<Vec<Span>>,
+    /// One frame per fight a retention step removed, oldest first.
+    pub thumbnails: Vec<Thumbnail>,
+}
+
+/// A JPEG frame of a span the recording no longer holds.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct Thumbnail {
+    /// Match second of the frame.
+    pub match_s: f64,
+    /// Served at `/api/v1/media/{media}/thumbnails/{sha256}`.
+    #[ts(type = "string")]
+    pub sha256: Sha256Hex,
 }
 
 /// One processing step, from the file a media serves to the next stage.
@@ -243,9 +266,16 @@ impl Store {
             return self.media_status(&req.sha256)?.ok_or(Error::UnknownMedia);
         }
         self.db.execute(
-            "INSERT INTO media (sha256, game, match_id, kind, size, file_sha256, file_size)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5)",
-            params![req.sha256.as_str(), req.game.as_str(), req.match_id, req.kind.as_str(), to_sql(req.size)?],
+            "INSERT INTO media (sha256, game, match_id, kind, size, file_sha256, file_size, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5, datetime(?6, 'unixepoch'))",
+            params![
+                req.sha256.as_str(),
+                req.game.as_str(),
+                req.match_id,
+                req.kind.as_str(),
+                to_sql(req.size)?,
+                self.clock.now()
+            ],
         )?;
         fs::create_dir_all(self.layout.partial_dir(req.game))?;
         File::create(self.layout.partial(req.game, &req.sha256))?.sync_all()?;
@@ -313,7 +343,7 @@ impl Store {
     /// Fully uploaded media of a match, oldest first.
     pub fn match_media(&self, game: Game, id: &str) -> Result<Vec<MediaInfo>> {
         let mut stmt = self.db.prepare(&format!(
-            "SELECT sha256, kind, stage, failure, file_size, duration_s, match_start_offset_s, {VIDEO_COLUMNS}
+            "SELECT sha256, kind, stage, failure, file_size, duration_s, match_start_offset_s, kept_spans, {VIDEO_COLUMNS}
              FROM media WHERE game = ?1 AND match_id = ?2 AND complete = 1 ORDER BY created_at, rowid",
         ))?;
         let rows = stmt.query_map([game.as_str(), id], |r| {
@@ -325,22 +355,38 @@ impl Store {
                 r.get::<_, i64>(4)?,
                 r.get::<_, Option<f64>>(5)?,
                 r.get::<_, f64>(6)?,
-                video_columns(r, 7)?,
+                r.get::<_, Option<String>>(7)?,
+                video_columns(r, 8)?,
             ))
         })?;
         rows.map(|row| {
-            let (sha256, kind, stage, failure, size, duration_s, match_start_offset_s, video) = row?;
+            let (sha256, kind, stage, failure, size, duration_s, match_start_offset_s, kept, video) = row?;
+            let sha256: Sha256Hex = sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
             let stage = MediaStage::from_sql(&stage)?;
             let video = video_from_sql(video)?;
+            let kept: Option<Spans> = kept.map(|json| serde_json::from_str(&json)).transpose()?;
             Ok(MediaInfo {
-                sha256: sha256.parse().map_err(|_| Error::Corrupt("invalid media hash"))?,
+                thumbnails: self.thumbnails(&sha256)?,
+                sha256,
                 kind: MediaKind::from_sql(&kind)?,
-                state: MediaState::new(stage, stage.next_step(game, video.as_ref()), failure),
+                state: MediaState::new(stage, stage.next_step(game, video.as_ref()), failure, kept.as_ref()),
                 size: from_sql(size)?,
                 duration_s,
                 match_start_offset_s,
                 video,
+                kept: kept.map(Vec::from),
             })
+        })
+        .collect()
+    }
+
+    fn thumbnails(&self, media: &Sha256Hex) -> Result<Vec<Thumbnail>> {
+        let mut stmt =
+            self.db.prepare("SELECT match_s, file_sha256 FROM thumbnails WHERE media_sha256 = ?1 ORDER BY match_s")?;
+        let rows = stmt.query_map([media.as_str()], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, String>(1)?)))?;
+        rows.map(|row| {
+            let (match_s, sha256) = row?;
+            Ok(Thumbnail { match_s, sha256: sha256.parse().map_err(|_| Error::Corrupt("invalid thumbnail hash"))? })
         })
         .collect()
     }
@@ -350,7 +396,8 @@ impl Store {
         let row: Option<(String, String)> = self
             .db
             .query_row(
-                "SELECT game, file_sha256 FROM media WHERE sha256 = ?1 AND complete = 1",
+                "SELECT game, file_sha256 FROM media
+                 WHERE sha256 = ?1 AND complete = 1 AND (kept_spans IS NULL OR kept_spans != '[]')",
                 [sha256.as_str()],
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
@@ -365,7 +412,7 @@ impl Store {
     pub fn next_media_job(&self) -> Result<Option<MediaJob>> {
         let mut stmt = self.db.prepare(&format!(
             "SELECT sha256, game, stage, file_sha256, {VIDEO_COLUMNS} FROM media
-             WHERE complete = 1 AND stage != 'compressed' AND failure IS NULL
+             WHERE complete = 1 AND stage != 'compressed' AND failure IS NULL AND kept_spans IS NULL
              ORDER BY created_at, rowid",
         ))?;
         let rows = stmt.query_map([], |r| {
@@ -463,7 +510,7 @@ fn partial_len(path: &std::path::Path) -> Result<u64> {
     }
 }
 
-fn remove_if_present(path: &Path) -> Result<()> {
+pub(crate) fn remove_if_present(path: &Path) -> Result<()> {
     match fs::remove_file(path) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e.into()),
         _ => Ok(()),
@@ -484,12 +531,12 @@ pub fn hash_file(path: &Path) -> io::Result<Sha256Hex> {
     }
 }
 
-const VIDEO_COLUMNS: &str = "video_codec, video_fps, video_bitrate_bps, video_width, video_height";
+pub(crate) const VIDEO_COLUMNS: &str = "video_codec, video_fps, video_bitrate_bps, video_width, video_height";
 
-type VideoColumns = (Option<String>, Option<f64>, Option<i64>, Option<u32>, Option<u32>);
+pub(crate) type VideoColumns = (Option<String>, Option<f64>, Option<i64>, Option<u32>, Option<u32>);
 
 /// The five `VIDEO_COLUMNS`, starting at column `first`.
-fn video_columns(r: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<VideoColumns> {
+pub(crate) fn video_columns(r: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<VideoColumns> {
     Ok((r.get(first)?, r.get(first + 1)?, r.get(first + 2)?, r.get(first + 3)?, r.get(first + 4)?))
 }
 
@@ -503,10 +550,15 @@ fn video_from_sql(columns: VideoColumns) -> Result<Option<VideoStream>> {
     }
 }
 
-fn to_sql(n: u64) -> Result<i64> {
+pub(crate) fn to_sql(n: u64) -> Result<i64> {
     i64::try_from(n).map_err(|_| Error::MediaOverflow { size: n })
 }
 
-fn from_sql(n: i64) -> Result<u64> {
+pub(crate) fn from_sql(n: i64) -> Result<u64> {
     u64::try_from(n).map_err(|_| Error::Corrupt("negative media size"))
+}
+
+/// The pipeline has no step left for this stage, so retention may work on it.
+pub(crate) fn is_final(game: Game, stage: &str, video: VideoColumns) -> Result<bool> {
+    Ok(MediaStage::from_sql(stage)?.next_step(game, video_from_sql(video)?.as_ref()).is_none())
 }

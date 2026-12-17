@@ -6,7 +6,14 @@ import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
 import { useI18n } from "../i18n";
 import { Button, Card, Choice, Disclosure, Input, Message, Toggle } from "../primitives";
-import { checkNvidia, DESKTOP_STATE, pair, pickPath, testConnection } from "./api";
+import {
+  checkNvidia,
+  DESKTOP_STATE,
+  pair,
+  pickPath,
+  testConnection,
+  UNSET_TOKEN_COMMAND,
+} from "./api";
 import { connectionVerdict, pairingVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
 
@@ -143,7 +150,11 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
               setEditing(true);
             }}
           />
-          {connected ? (
+          {token === "environment" ? (
+            <Message tone="warn" role="status">
+              {m.mode.environment(<code>{UNSET_TOKEN_COMMAND}</code>)}
+            </Message>
+          ) : connected ? (
             <div className="fields">
               <Message tone="good" role="status">
                 {verdict?.kind === "connect" && verdict.ok ? verdict.text : m.mode.connected}

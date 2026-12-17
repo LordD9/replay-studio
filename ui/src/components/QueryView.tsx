@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { ApiError, isUnauthorized, Unreachable } from "../api/client";
 import type { AuthState } from "../api/generated/AuthState";
 import { AUTH_STATE, signedOut } from "../api/queries";
-import { isDesktop } from "../desktop/api";
+import { isDesktop, UNSET_TOKEN_COMMAND, useDesktopState } from "../desktop/api";
 import { useI18n } from "../i18n";
 import { Button, ButtonLink, ErrorState } from "../primitives";
 
@@ -31,6 +31,28 @@ function SignedOut() {
   return null;
 }
 
+/** A refused call in the Windows app. Connecting again cannot help while `REPLAY_STUDIO_TOKEN` is set. */
+function DesktopRefused() {
+  const { m } = useI18n();
+  const desktop = useDesktopState(true);
+  return (
+    <ErrorState
+      title={m.auth.desktopTitle}
+      action={
+        <ButtonLink variant="primary" to="/settings">
+          {m.auth.desktopFix}
+        </ButtonLink>
+      }
+    >
+      <p>
+        {desktop.data?.token === "environment"
+          ? m.auth.desktopEnvironment(<code>{UNSET_TOKEN_COMMAND}</code>)
+          : m.auth.desktopRefused}
+      </p>
+    </ErrorState>
+  );
+}
+
 export function QueryView<T>({ query, loading, notFound, children }: Props<T>) {
   const { m } = useI18n();
   if (query.isPending) {
@@ -39,20 +61,7 @@ export function QueryView<T>({ query, loading, notFound, children }: Props<T>) {
   if (query.isError) {
     const error = query.error;
     if (isUnauthorized(error)) {
-      return isDesktop() ? (
-        <ErrorState
-          title={m.auth.desktopTitle}
-          action={
-            <ButtonLink variant="primary" to="/settings">
-              {m.auth.desktopFix}
-            </ButtonLink>
-          }
-        >
-          <p>{m.auth.desktopRefused}</p>
-        </ErrorState>
-      ) : (
-        <SignedOut />
-      );
+      return isDesktop() ? <DesktopRefused /> : <SignedOut />;
     }
     if (notFound !== undefined && error instanceof ApiError && error.status === 404) {
       return <>{notFound}</>;

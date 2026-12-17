@@ -328,6 +328,50 @@ describe("desktop settings", () => {
     );
     expect(screen.queryByLabelText("Password")).toBeNull();
   });
+
+  const COMMAND = '[Environment]::SetEnvironmentVariable("REPLAY_STUDIO_TOKEN", $null, "User")';
+
+  it("names REPLAY_STUDIO_TOKEN and how to remove it when the refused token comes from it", async () => {
+    stubApi((call) =>
+      call.url === "/desktop/state"
+        ? json({ ...REMOTE, token: "environment" })
+        : json({ error: "the server refused the token, change it in the settings" }, 401),
+    );
+    renderApp("/");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `The server refused the token of this PC. It comes from the REPLAY_STUDIO_TOKEN environment variable, which goes before the token from “Connect”. Remove it in PowerShell with ${COMMAND}, then quit Replay Studio from the tray and start it again.`,
+    );
+  });
+
+  it("shows the environment token in the settings instead of a sign-in that would not be used", async () => {
+    desktopApi({ state: { ...REMOTE, token: "environment" } });
+    renderApp("/settings");
+    expect(
+      await screen.findByText(/This PC uses the REPLAY_STUDIO_TOKEN environment variable/),
+    ).toHaveTextContent(
+      `This PC uses the REPLAY_STUDIO_TOKEN environment variable, not a token from “Connect”. To connect from here, remove it in PowerShell with ${COMMAND}, then quit Replay Studio from the tray and start it again.`,
+    );
+    expect(screen.queryByText("This PC is connected to the server.")).toBeNull();
+    expect(screen.queryByLabelText("Password")).toBeNull();
+  });
+
+  it("drops the refused-token message once a request with the new token succeeds", async () => {
+    let refused = true;
+    stubApi((call) =>
+      call.url === "/desktop/state"
+        ? json(REMOTE)
+        : refused
+          ? json({ error: "the server refused the token, change it in the settings" }, 401)
+          : json([]),
+    );
+    renderApp("/");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Access refused");
+    refused = false;
+    await userEvent.click(screen.getByRole("link", { name: "Connect again" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Matches" }));
+    expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeVisible();
+    expect(screen.queryByText("Access refused")).toBeNull();
+  });
 });
 
 describe("desktop account", () => {

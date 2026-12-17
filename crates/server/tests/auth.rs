@@ -324,6 +324,36 @@ async fn the_desktop_pairs_with_a_username_and_password_in_one_call() -> Result 
 }
 
 #[tokio::test]
+async fn pairing_again_with_the_old_token_replaces_it_and_keeps_one_device() -> Result {
+    let (app, _dir) = app(Some(TOKEN))?;
+    let cookie = set_up(&app).await?;
+    let pair = |replaces: Option<&str>| {
+        let mut body = json!({ "username": "admin", "password": PASSWORD, "name": "Sansa" });
+        if let Some(old) = replaces {
+            body["replaces"] = old.into();
+        }
+        call("POST", "/api/v1/auth/devices").json(body)
+    };
+    let token_of = |answer: &Answer| answer.body["token"].as_str().unwrap_or_default().to_owned();
+    let first = token_of(&send(&app, pair(None)).await?);
+    assert_eq!(send(&app, call("GET", "/api/v1/matches").bearer(&first)).await?.status, StatusCode::OK);
+
+    let again = send(&app, pair(Some(&first))).await?;
+    assert_eq!((again.status, again.body["device"]["id"].clone()), (StatusCode::CREATED, json!(1)));
+    let second = token_of(&again);
+    assert_eq!(send(&app, call("GET", "/api/v1/matches").bearer(&first)).await?.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(send(&app, call("GET", "/api/v1/matches").bearer(&second)).await?.status, StatusCode::OK);
+    let listed = send(&app, call("GET", "/api/v1/auth/devices").session(&cookie)).await?;
+    assert_eq!(listed.body.as_array().map(Vec::len), Some(1));
+
+    let stale = send(&app, pair(Some(&first))).await?;
+    assert_eq!(stale.body["device"]["id"], 2);
+    let listed = send(&app, call("GET", "/api/v1/auth/devices").session(&cookie)).await?;
+    assert_eq!(listed.body.as_array().map(Vec::len), Some(2));
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_foreign_origin_cannot_use_the_session() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     let cookie = set_up(&app).await?;

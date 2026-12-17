@@ -114,12 +114,26 @@ pub(crate) struct LoginRequest {
     password: Password,
 }
 
+/// A device token sent in a body. Its `Debug` hides it.
+#[derive(Clone, Deserialize)]
+#[serde(transparent)]
+pub(crate) struct DeviceToken(String);
+
+impl fmt::Debug for DeviceToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DeviceToken(..)")
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub(crate) struct NewDeviceRequest {
     name: String,
     /// With `password`, pairs a device without a session.
     username: Option<String>,
     password: Option<Password>,
+    /// The token this PC used until now. When it is a live token of the same account, that device gets the
+    /// new token in place, so pairing again never adds a device.
+    replaces: Option<DeviceToken>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -357,11 +371,27 @@ impl AppState {
         Ok(session_cookie(&id, SESSION_TTL_S, peer))
     }
 
-    async fn new_device(&self, account: AccountId, name: String) -> Result<NewDevice, ApiError> {
+    async fn new_device(
+        &self,
+        account: AccountId,
+        name: String,
+        replaces: Option<DeviceToken>,
+    ) -> Result<NewDevice, ApiError> {
         let token = format!("{DEVICE_TOKEN_PREFIX}{}", random_hex(32).map_err(ApiError::Secret)?);
         let hash = Sha256Hex::of(token.as_bytes());
-        let device = self.with_store(move |s| s.create_device(account, &name, &hash)).await?;
-        tracing::info!(account = account.0, device = device.id.0, name = device.name, "device token created");
+        let old = replaces.map(|DeviceToken(old)| Sha256Hex::of(old.as_bytes()));
+        let (device, replaced) = self
+            .with_store(move |s| {
+                if let Some(old) = old
+                    && let Some(device) = s.replace_device(account, &old, &name, &hash)?
+                {
+                    return Ok((device, true));
+                }
+                Ok((s.create_device(account, &name, &hash)?, false))
+            })
+            .await?;
+        let what = if replaced { "device token replaced" } else { "device token created" };
+        tracing::info!(account = account.0, device = device.id.0, name = device.name, "{what}");
         Ok(NewDevice { device, token })
     }
 }
@@ -527,7 +557,7 @@ async fn create_device(
         (None, None, _) => return Err(ApiError::Unauthorized),
         _ => return Err(ApiError::BadRequest("send both `username` and `password`, or neither".to_owned())),
     };
-    Ok((StatusCode::CREATED, Json(state.new_device(account, name).await?)))
+    Ok((StatusCode::CREATED, Json(state.new_device(account, name, body.replaces).await?)))
 }
 
 async fn revoke_device(

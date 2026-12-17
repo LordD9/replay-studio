@@ -220,6 +220,30 @@ impl Store {
         self.devices(account)?.into_iter().find(|d| d.id == id).ok_or(Error::Corrupt("device vanished"))
     }
 
+    /// Gives the live device of `account` whose token is `old` the token `new` and the name `name`, in place,
+    /// so a PC that pairs again keeps one entry. `None` when `old` is no live token of `account`.
+    pub fn replace_device(
+        &mut self,
+        account: AccountId,
+        old: &Sha256Hex,
+        name: &str,
+        new: &Sha256Hex,
+    ) -> Result<Option<Device>> {
+        let id = self
+            .db
+            .query_row(
+                "UPDATE device_tokens
+                 SET token_sha256 = ?1, name = ?2, created_at = CURRENT_TIMESTAMP, last_used_at = NULL
+                 WHERE token_sha256 = ?3 AND account_id = ?4 AND revoked_at IS NULL
+                 RETURNING id",
+                params![new.as_str(), name, old.as_str(), account.0],
+                |r| r.get(0).map(DeviceId),
+            )
+            .optional()?;
+        let Some(id) = id else { return Ok(None) };
+        Ok(self.devices(account)?.into_iter().find(|d| d.id == id))
+    }
+
     /// Oldest first, revoked ones included.
     pub fn devices(&self, account: AccountId) -> Result<Vec<Device>> {
         let mut stmt = self.db.prepare(

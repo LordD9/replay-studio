@@ -2,7 +2,7 @@ use axum::http::{HeaderValue, Method, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use rust_embed::RustEmbed;
 
-/// `ui/dist` as built by `npm run build`. The folder is empty until then, see `build.rs`.
+/// `ui/dist` (after3) as built by `npm run build`. The folder is empty until then, see `build.rs`.
 #[derive(RustEmbed)]
 #[folder = "../../ui/dist"]
 struct Assets;

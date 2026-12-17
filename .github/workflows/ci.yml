@@ -4,17 +4,53 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  # Pull requests restore the caches of main and never save their own, so they cannot evict main's.
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
+  # A pull request runs the jobs whose inputs it changes. A push to main runs them all.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.paths.outputs.rust }}
+      ui: ${{ steps.paths.outputs.ui }}
+      docker: ${{ steps.paths.outputs.docker }}
+      desktop: ${{ steps.paths.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then git diff --name-only "$BASE"...HEAD > changed; else git ls-files > changed; fi
+          # job <name> <paths that are its inputs> [paths among those that are not]
+          job() {
+            if grep -E "$2" changed | grep -qvE "${3:-^$}"; then echo "$1=true"; else echo "$1=false"; fi | tee -a "$GITHUB_OUTPUT"
+          }
+          workflow='^\.github/workflows/ci\.yml$'
+          rust="^(crates/|knowledge/|\.cargo/|Cargo\.(toml|lock)$|(rustfmt|clippy)\.toml$|ui/src/api/generated/)|$workflow"
+          job rust "$rust"
+          job ui "^ui/|$workflow"
+          job docker "^(Dockerfile|\.dockerignore)$|^ui/|$rust"
+          # The desktop app bundles the UI and links every crate but the CLI and the conventions tests.
+          job desktop "^ui/|$rust" '^crates/(replay-studio/(src|tests)|conventions)/'
+
   check:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +62,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ env.SAVE_CACHE }}
       - name: FFmpeg for the media pipeline tests, WebKitGTK for the desktop crate
         if: runner.os == 'Linux'
         run: |
@@ -34,28 +72,20 @@ jobs:
           for encoder in libsvtav1 libopus; do ffmpeg -hide_banner -encoders | grep -w "$encoder"; done
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked
-      - run: cargo test --locked
-
-  changelog:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Code changes need a CHANGELOG.md entry
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          WAIVED: ${{ contains(github.event.pull_request.labels.*.name, 'no changelog') }}
+      - name: cargo test, which also writes the TypeScript types
+        shell: bash
         run: |
-          if [ "$WAIVED" = true ]; then echo "Waived by the 'no changelog' label."; exit 0; fi
-          changed=$(git diff --name-only "$BASE"...HEAD)
-          if echo "$changed" | grep -qE '^(crates|ui|knowledge)/|^Dockerfile$' && ! echo "$changed" | grep -qx 'CHANGELOG.md'; then
-            echo "::error::Add a line to CHANGELOG.md under [Unreleased], or label the PR 'no changelog'."
-            exit 1
-          fi
+          rm -rf ui/src/api/generated
+          cargo test --locked
+      - name: The generated types match the Rust types
+        if: runner.os == 'Linux'
+        run: |
+          git status --short -- ui/src/api/generated
+          test -z "$(git status --porcelain -- ui/src/api/generated)"
 
   ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,31 +104,37 @@ jobs:
       - run: npm test -- --run
       - run: npm run build
 
-  types:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: WebKitGTK for the desktop crate
-        run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
-      - name: Regenerate the TypeScript types
-        run: |
-          rm -rf ui/src/api/generated
-          cargo test --locked -p studio -p store -p server -p desktop export_bindings
-      - name: The generated types match the Rust types
-        run: |
-          git status --short -- ui/src/api/generated
-          test -z "$(git status --porcelain -- ui/src/api/generated)"
-
   docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # The runner image ships a Docker Hub login that Docker Hub refuses (401, then 429). Anonymous pulls work.
       - run: docker logout
+      # The Dockerfile keeps the Cargo registry and target in BuildKit cache mounts. These steps carry them between runs.
+      - if: env.SAVE_CACHE == 'true'
+        id: docker-cargo
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/docker-cargo
+          key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
+          restore-keys: docker-cargo-
+      - if: env.SAVE_CACHE != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/docker-cargo
+          key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
+          restore-keys: docker-cargo-
+      - uses: reproducible-containers/buildkit-cache-dance@v3
+        with:
+          cache-map: |
+            {
+              "${{ runner.temp }}/docker-cargo/registry": "/usr/local/cargo/registry",
+              "${{ runner.temp }}/docker-cargo/target": { "target": "/src/target", "id": "target-rust-bookworm" }
+            }
+          scratch-dir: ${{ runner.temp }}/dance
+          skip-extraction: ${{ env.SAVE_CACHE != 'true' || steps.docker-cargo.outputs.cache-hit == 'true' }}
       - run: docker build -t replay-studio .
       - name: The server starts in the image and answers
         run: |
@@ -124,6 +160,8 @@ jobs:
           done
 
   desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,6 +177,8 @@ jobs:
           npm run build
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ env.SAVE_CACHE }}
       - name: Build the installer
         working-directory: crates/desktop
         run: npx --yes @tauri-apps/cli@2 build --bundles nsis --ci -- --locked
@@ -158,3 +198,17 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
       - name: Lint the workflows of the releases repository
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color feed/.github/workflows/publish.yml feed/.github/workflows/withdraw.yml
+
+  # The one check to require. It fails when a job failed or was cancelled, and passes when every job passed or had nothing to check.
+  ci-ok:
+    if: always()
+    needs: [changes, check, ui, docker, desktop, actionlint]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case $result in success|skipped) ;; *) exit 1 ;; esac
+          done

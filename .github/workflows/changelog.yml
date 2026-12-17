@@ -1,0 +1,28 @@
+name: Changelog
+
+# Apart from CI so that adding or removing the 'no changelog' label reruns this check only.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Code changes need a CHANGELOG.md entry
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          WAIVED: ${{ contains(github.event.pull_request.labels.*.name, 'no changelog') }}
+        run: |
+          if [ "$WAIVED" = true ]; then echo "Waived by the 'no changelog' label."; exit 0; fi
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          if echo "$changed" | grep -qE '^(crates|ui|knowledge)/|^Dockerfile$' && ! echo "$changed" | grep -qx 'CHANGELOG.md'; then
+            echo "::error::Add a line to CHANGELOG.md under [Unreleased], or label the PR 'no changelog'."
+            exit 1
+          fi

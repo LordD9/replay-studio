@@ -61,8 +61,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      # aws-lc-sys records one of its sources under its 8.3 short name, which depends on the order cargo
+      # unpacks the crates. Without short names the recorded path is the same on every run and the cache holds.
+      - name: No 8.3 short names on the Cargo home volume
+        if: runner.os == 'Windows'
+        run: "fsutil 8dot3name set C: 1"
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-rust
           save-if: ${{ env.SAVE_CACHE }}
       - name: FFmpeg for the media pipeline tests, WebKitGTK for the desktop crate
         if: runner.os == 'Linux'
@@ -182,13 +188,14 @@ jobs:
           npm ci
           npm run build
       - uses: dtolnay/rust-toolchain@stable
+      # See the check job.
+      - name: No 8.3 short names on the Cargo home volume
+        run: "fsutil 8dot3name set C: 1"
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-rust
           key: ${{ matrix.profile }}
           save-if: ${{ env.SAVE_CACHE }}
-      - name: Build offline when the cache holds every crate
-        shell: bash
-        run: if cargo fetch --locked --offline; then echo CARGO_NET_OFFLINE=true >> "$GITHUB_ENV"; fi
       - name: Build the installer
         working-directory: crates/desktop
         env:

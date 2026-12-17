@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci/speed]
   pull_request:
 
 permissions:
@@ -17,7 +17,7 @@ env:
   RUSTFLAGS: -D warnings
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
   # Pull requests restore the caches of main and never save their own, so they cannot evict main's.
-  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' }}
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci/speed' }}
 
 jobs:
   # A pull request runs the jobs whose inputs it changes. A push to main runs them all.

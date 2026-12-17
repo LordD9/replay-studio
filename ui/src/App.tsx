@@ -24,6 +24,7 @@ function NotFound() {
   return (
     <EmptyState
       icon="compass"
+      headingLevel={1}
       title={m.notFound.title}
       action={<ButtonLink to="/">{m.notFound.action}</ButtonLink>}
     >

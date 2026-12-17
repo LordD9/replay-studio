@@ -72,6 +72,7 @@ function MatchNotFound() {
   return (
     <EmptyState
       icon="compass"
+      headingLevel={1}
       title={m.match.notFoundTitle}
       action={
         <ButtonLink variant="primary" to="/">

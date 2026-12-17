@@ -315,6 +315,8 @@ export function Icon({ name, className }: { name: IconName; className?: string }
   );
 }
 
+const HEADINGS = { 1: "h1", 2: "h2", 3: "h3" } as const;
+
 export function EmptyState({
   icon = "list",
   title,
@@ -326,9 +328,9 @@ export function EmptyState({
   title: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
 }) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const Heading = HEADINGS[headingLevel];
   return (
     <Card as="div" className="state">
       <Icon name={icon} className="state-icon" />

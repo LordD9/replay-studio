@@ -79,6 +79,7 @@ impl Fixture {
             kind: MediaKind::Recording,
             sha256: sha(&raw)?,
             size: raw.len() as u64,
+            match_start_offset_s: None,
         };
         self.store.begin_media(&req)?;
         self.store.append_media(&req.sha256, 0, &raw)?;

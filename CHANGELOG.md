@@ -13,6 +13,12 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - A *Storage* page per game, in the browser and the Windows app: usage, quota, the retention settings and what the next pass will free (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`).
 - Over a game's quota, the worker thins then removes its oldest unpinned recordings first. It never deletes a pinned span nor a match log.
 - In all-in-one mode the media worker waits while the game runs.
+- Attach a video to a match after the fact. In the Windows app, a match without video has *Attach a video*: the picked MP4 goes through the same queue as a recording and uploads once the game is closed. A match with a video has *Replace the video*. `POST /api/v1/matches/{game}/{id}/media` refuses a second video unless the request replaces it.
+- When NVIDIA App's recording is not found after 2 minutes, the agent looks for an MP4 covering the match in the Videos folder and the folder NVIDIA App is set to, with their subfolders. The match page offers it, and uploads it only if the user attaches it. The settings warn under the gallery folder and name the folder searched.
+
+### Changed
+
+- A recording's `match_start_offset_s` now comes from the file: its last write is its end, its MP4 header gives its length, and the log gives the match start. It was always 0.
 
 ### Fixed
 

@@ -13,6 +13,7 @@ fn request(bytes: &[u8]) -> Result<MediaRequest, InvalidSha256> {
         kind: MediaKind::Recording,
         sha256: sha(bytes)?,
         size: bytes.len() as u64,
+        match_start_offset_s: None,
     })
 }
 

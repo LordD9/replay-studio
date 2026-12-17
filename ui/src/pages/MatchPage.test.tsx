@@ -1,8 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { DesktopState } from "../api/generated/DesktopState";
+import type { StoredMatch } from "../api/generated/StoredMatch";
 import { ADMIN, json, renderApp, stubApi } from "../test/api";
-import { REVIEWED, SVG_WITH_SCRIPT, WIN } from "../test/fixtures";
+import { REVIEWED, recording, SVG_WITH_SCRIPT, WIN } from "../test/fixtures";
 
 describe("MatchPage", () => {
   it("shows the header, the players by team and the recording placeholder", async () => {
@@ -131,5 +133,119 @@ describe("MatchPage", () => {
     renderApp("/matches/chess/1");
     expect(await screen.findByRole("heading", { name: "Match not found" })).toBeVisible();
     expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state"]);
+  });
+});
+
+const WINDOWS: DesktopState = {
+  settings: {
+    mode: { kind: "all_in_one" },
+    gallery: "D:\\Clips",
+    player_log: "C:\\Player.log",
+    launch_at_login: true,
+    recording: true,
+  },
+  settings_error: null,
+  token: "none",
+  detected: { gallery: null, player_log: null, player_log_exists: false },
+  error: null,
+  version: "0.3.0",
+  pickup_miss: null,
+  suggestions: [],
+};
+
+/** The Windows app with `desktop` as its state and `match` on its server. */
+function windowsApp(desktop: DesktopState, match: StoredMatch = { ...REVIEWED, coaching: [] }) {
+  vi.stubGlobal("__TAURI_INTERNALS__", {});
+  return stubApi(({ url }) => {
+    if (url === "/desktop/state") {
+      return json(desktop);
+    }
+    if (url === "/desktop/attach") {
+      return json({ file: "D:\\Clips\\picked.mp4" });
+    }
+    if (url === "/desktop/suggestions/dismiss") {
+      return new Response(null, { status: 204 });
+    }
+    return json(match);
+  });
+}
+
+describe("Attaching a video in the Windows app", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("picks a file for a match without video and queues it", async () => {
+    const calls = windowsApp(WINDOWS);
+    renderApp("/matches/dow4/S1");
+
+    const recordingRegion = await screen.findByRole("region", { name: "Recording" });
+    await userEvent.click(
+      await within(recordingRegion).findByRole("button", { name: "Attach a video" }),
+    );
+
+    expect(
+      await screen.findByText("Video queued. It uploads once the game is closed."),
+    ).toBeVisible();
+    const attach = calls.find((c) => c.url === "/desktop/attach");
+    expect(JSON.parse(attach?.body ?? "null")).toEqual({
+      game: "dow4",
+      match_id: "S1",
+      started_at: "2026-12-01T10:05:09",
+      replace: false,
+    });
+  });
+
+  it("offers the video the agent found, attaches it, or lets it go", async () => {
+    const found = "D:\\Videos\\Dawn of War IV\\match.mp4";
+    const calls = windowsApp({
+      ...WINDOWS,
+      suggestions: [{ game: "dow4", match_id: "S1", file: found }],
+    });
+    renderApp("/matches/dow4/S1");
+
+    const offer = await screen.findByRole("group", { name: "Attach a video" });
+    expect(offer).toHaveTextContent(
+      "A video matches this match in D:\\Videos\\Dawn of War IV. Attach it?",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Attach" }));
+    expect(
+      await screen.findByText("Video queued. It uploads once the game is closed."),
+    ).toBeVisible();
+    const attach = calls.find((c) => c.url === "/desktop/attach");
+    expect(JSON.parse(attach?.body ?? "null")).toMatchObject({ file: found, replace: false });
+
+    await userEvent.click(screen.getByRole("button", { name: "Ignore" }));
+    const dismiss = calls.find((c) => c.url === "/desktop/suggestions/dismiss");
+    expect(JSON.parse(dismiss?.body ?? "null")).toEqual({ match_id: "S1" });
+  });
+
+  it("replaces a video only after a confirmation", async () => {
+    const calls = windowsApp(WINDOWS, {
+      ...REVIEWED,
+      media: [recording("a".repeat(64), { stage: "compressed" })],
+    });
+    renderApp("/matches/dow4/S1");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Replace the video" }));
+    expect(
+      screen.getByText("The current video is deleted once the new one is uploaded."),
+    ).toBeVisible();
+    expect(calls.some((c) => c.url === "/desktop/attach")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Pick the new video" }));
+
+    expect(
+      await screen.findByText("Video queued. It uploads once the game is closed."),
+    ).toBeVisible();
+    const attach = calls.find((c) => c.url === "/desktop/attach");
+    expect(JSON.parse(attach?.body ?? "null")).toMatchObject({ replace: true });
+  });
+
+  it("has no attach action in a browser", async () => {
+    const calls = stubApi(() => json({ ...REVIEWED, coaching: [] }));
+    renderApp("/matches/dow4/S1");
+    expect(await screen.findByText("No recording yet")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Attach a video" })).toBeNull();
+    expect(calls.some((c) => c.url.startsWith("/desktop"))).toBe(false);
   });
 });

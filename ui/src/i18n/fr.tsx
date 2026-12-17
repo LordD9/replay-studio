@@ -275,6 +275,22 @@ export const fr: Messages = {
     },
     drawings: (titles: string) => `Annotations${NBSP}: ${titles}`,
   },
+  attach: {
+    action: "Associer une vidéo",
+    suggested: (folder: ReactNode) => (
+      <>
+        Une vidéo correspond à ce match dans {folder}
+        {NBSP}: l’associer{NNBSP}?
+      </>
+    ),
+    accept: "Associer",
+    ignore: "Ignorer",
+    queued: "Vidéo en file d’attente. Elle s’envoie une fois le jeu fermé.",
+    replace: "Remplacer la vidéo",
+    replaceConfirm: "La vidéo actuelle est supprimée une fois la nouvelle envoyée.",
+    replacePick: "Choisir la nouvelle vidéo",
+    cancel: "Annuler",
+  },
   timeline: {
     label: "Chronologie de la partie",
     chapters: "Chapitres du coaching",
@@ -468,6 +484,12 @@ export const fr: Messages = {
     withoutIt: "Sans cela, les parties sont tout de même envoyées, sans vidéo.",
     checkAgain: "Vérifier à nouveau",
     gallery: "Dossier où NVIDIA App enregistre les vidéos",
+    missed: (folder: ReactNode) => (
+      <>
+        Aucune vidéo de la dernière partie n’a été trouvée dans {folder}. Vérifiez le dossier où
+        NVIDIA App enregistre.
+      </>
+    ),
     browse: "Parcourir",
   },
   log: {

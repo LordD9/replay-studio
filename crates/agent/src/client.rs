@@ -48,8 +48,21 @@ impl Client {
     pub(crate) async fn begin(&self, req: &MediaRequest) -> Result<RemoteMedia, ClientError> {
         let body = serde_json::json!({
             "game": req.game, "match_id": req.match_id, "kind": req.kind, "sha256": req.sha256, "size": req.size,
+            "match_start_offset_s": req.match_start_offset_s,
         });
         let res = self.request(reqwest::Method::POST, "/api/v1/media").json(&body).send().await?;
+        serde_json::from_value(ok_json(res).await?).map_err(|e| rejected(StatusCode::OK, e.to_string()))
+    }
+
+    /// Announces a video for a match the server already has. `409` when the match has a video and `replace`
+    /// is false.
+    pub(crate) async fn attach(&self, req: &MediaRequest, replace: bool) -> Result<RemoteMedia, ClientError> {
+        let body = serde_json::json!({
+            "kind": req.kind, "sha256": req.sha256, "size": req.size,
+            "match_start_offset_s": req.match_start_offset_s, "replace": replace,
+        });
+        let path = format!("/api/v1/matches/{}/{}/media", req.game, req.match_id);
+        let res = self.request(reqwest::Method::POST, &path).json(&body).send().await?;
         serde_json::from_value(ok_json(res).await?).map_err(|e| rejected(StatusCode::OK, e.to_string()))
     }
 

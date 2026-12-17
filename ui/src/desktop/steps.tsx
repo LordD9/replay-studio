@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useId, useState } from "react";
 import type { Pick } from "../api/generated/Pick";
+import type { PickupMiss } from "../api/generated/PickupMiss";
 import type { TokenSource } from "../api/generated/TokenSource";
 import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
@@ -291,7 +292,12 @@ function PathField({
   );
 }
 
-export function RecordingStep({ draft, change }: StepProps) {
+/** `missed` is the last recording the agent did not find, in the settings only. */
+export function RecordingStep({
+  draft,
+  change,
+  missed = null,
+}: StepProps & { missed?: PickupMiss | null }) {
   const { m } = useI18n();
   const nvidia = useQuery({ queryKey: ["desktop", "nvidia"], queryFn: checkNvidia, retry: false });
 
@@ -335,6 +341,11 @@ export function RecordingStep({ draft, change }: StepProps) {
           change({ gallery });
         }}
       />
+      {missed !== null && (
+        <Message tone="warn" role="status">
+          {m.nvidia.missed(<code>{missed.gallery}</code>)}
+        </Message>
+      )}
     </Card>
   );
 }

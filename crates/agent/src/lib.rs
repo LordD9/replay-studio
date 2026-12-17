@@ -3,13 +3,17 @@ mod game_watch;
 mod games;
 mod queue;
 mod recorder;
+mod recovery;
+mod video;
 mod watcher;
 
 pub use client::{Client, ClientError};
 pub use game_watch::{GameWatch, ProcessWatch};
 pub use games::{GameProfile, PvpMatch};
-pub use queue::{Job, Queue, QueueError, UploadOutcome};
+pub use queue::{Job, Origin, Queue, QueueError, UploadOutcome};
 pub use recorder::{NvidiaApp, NvidiaEndpoint, Pickup, Recorder, RecorderError};
+pub use recovery::{PickupMiss, Recovery, Suggestion, find_covering};
+pub use video::{VideoError, VideoSpan, local_time};
 pub use watcher::{Activity, Agent};
 
 use std::env;

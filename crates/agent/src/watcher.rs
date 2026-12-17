@@ -2,17 +2,18 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use store::MediaKind;
 use tokio::time::Instant;
 use tracing::{info, warn};
 
 use crate::client::Client;
 use crate::game_watch::GameWatch;
 use crate::games::{GameProfile, PvpMatch};
-use crate::queue::{Queue, UploadOutcome};
-use crate::recorder::Recorder;
+use crate::queue::{Origin, Queue, UploadOutcome};
+use crate::recorder::{Recorder, RecorderError};
+use crate::recovery::{PickupMiss, Recovery, Suggestion, find_covering};
+use crate::video::{VideoSpan, local_time};
 
 /// Bytes compared at the start of the log to tell a new file from a grown one.
 const HEAD_BYTES: usize = 512;
@@ -141,6 +142,8 @@ pub struct Agent<R, W> {
     log_retry: Backoff,
     queue_retry: Backoff,
     recorder_failed: bool,
+    /// Where to note a recording the recorder did not find, and the folders to look for it in.
+    recovery: Option<(Recovery, Vec<PathBuf>)>,
 }
 
 impl<R: Recorder, W: GameWatch> Agent<R, W> {
@@ -168,7 +171,15 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             log_retry: Backoff::new(),
             queue_retry: Backoff::new(),
             recorder_failed: false,
+            recovery: None,
         }
+    }
+
+    /// When the recorder finds no video, notes the folder it searched and looks for a video covering the
+    /// match in `search` and their direct subfolders. A video found is only suggested, never uploaded.
+    pub fn with_recovery(mut self, recovery: Recovery, search: Vec<PathBuf>) -> Self {
+        self.recovery = Some((recovery, search));
+        self
     }
 
     pub fn activity(&mut self) -> Activity {
@@ -216,7 +227,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     async fn observe(&mut self, log: &[u8], running: bool) {
         let matches = self.profile.scan(&String::from_utf8_lossy(log));
         let mut ended = false;
-        for PvpMatch { id, over } in &matches {
+        for PvpMatch { id, over, .. } in &matches {
             if (*over || !running) && self.done.insert(id.clone()) {
                 info!(match_id = %id, "match over");
                 ended = true;
@@ -229,7 +240,12 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         if self.live.as_ref().is_some_and(|l| self.done.contains(&l.match_id))
             && let Some(live) = self.live.take()
         {
-            self.stop(live).await;
+            let ended = matches.iter().find(|m| m.id == live.match_id);
+            let times = ended.and_then(|m| {
+                let start = local_time(m.started_at.as_deref()?)?;
+                Some((start, start.checked_add(Duration::try_from_secs_f64(m.duration_s).ok()?)?))
+            });
+            self.stop(live, times).await;
         }
         if self.live.is_none()
             && running
@@ -255,7 +271,8 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         self.live = Some(Live { match_id, recording });
     }
 
-    async fn stop(&mut self, live: Live) {
+    /// `times` are the start and end of the match, when the log gives them.
+    async fn stop(&mut self, live: Live, times: Option<(SystemTime, SystemTime)>) {
         let Some(recorder) = self.recorder.as_mut().filter(|_| live.recording) else {
             return;
         };
@@ -264,13 +281,36 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             Err(e) => {
                 warn!(match_id = %live.match_id, "recording lost: {e}");
                 self.recorder_failed = true;
+                if let RecorderError::NoFile { gallery, .. } = e {
+                    self.recover(&live.match_id, gallery, times);
+                }
                 return;
             }
         };
         self.recorder_failed = false;
-        match self.queue.push(self.profile.game, &live.match_id, MediaKind::Recording, &video) {
+        if let Some((recovery, _)) = &self.recovery
+            && let Err(e) = recovery.clear_miss()
+        {
+            warn!("cannot clear the last missed recording: {e}");
+        }
+        let offset = times.and_then(|(start, _)| Some(VideoSpan::read(&video).ok()?.match_start_offset_s(start)));
+        match self.queue.push(self.profile.game, &live.match_id, &video, offset, Origin::Recorder) {
             Ok(job) => info!(match_id = %live.match_id, file = %video.display(), size = job.size, "recording queued"),
             Err(e) => warn!(match_id = %live.match_id, file = %video.display(), "cannot queue the recording: {e}"),
+        }
+    }
+
+    fn recover(&self, match_id: &str, gallery: PathBuf, times: Option<(SystemTime, SystemTime)>) {
+        let Some((recovery, search)) = &self.recovery else { return };
+        let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        if let Err(e) = recovery.record_miss(&PickupMiss { match_id: match_id.to_owned(), gallery, at }) {
+            warn!("cannot note the missed recording: {e}");
+        }
+        let Some(file) = times.and_then(|(start, end)| find_covering(search, start, end)) else { return };
+        info!(match_id, file = %file.display(), "a video covers the match, the app offers to attach it");
+        let suggestion = Suggestion { game: self.profile.game, match_id: match_id.to_owned(), file };
+        if let Err(e) = recovery.suggest(&suggestion) {
+            warn!("cannot keep the suggested video: {e}");
         }
     }
 

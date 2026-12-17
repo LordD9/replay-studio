@@ -17,7 +17,8 @@ use rmcp::transport::streamable_http_server::{
 use serde::Deserialize;
 use serde_json::json;
 use store::{
-    Ingested, InvalidSha256, MediaRequest, MediaStatus, Pin, PinId, Sha256Hex, StorageReport, Store, StoredMatch,
+    Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Sha256Hex, StorageReport,
+    Store, StoredMatch,
 };
 use studio::{Coaching, Game, MatchSummary, Preferences, RetentionPolicy, Span, UnknownGame};
 use tokio::sync::Notify;
@@ -101,7 +102,9 @@ impl ApiError {
                 }
                 store::Error::PinOutsideMatch { .. } => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
-                store::Error::MediaSizeConflict { .. } | store::Error::OffsetMismatch { .. } => StatusCode::CONFLICT,
+                store::Error::MediaSizeConflict { .. }
+                | store::Error::OffsetMismatch { .. }
+                | store::Error::MatchHasVideo { .. } => StatusCode::CONFLICT,
                 store::Error::MediaOverflow { .. } => StatusCode::PAYLOAD_TOO_LARGE,
                 store::Error::ChecksumMismatch => StatusCode::UNPROCESSABLE_ENTITY,
                 _ => StatusCode::INTERNAL_SERVER_ERROR,
@@ -268,6 +271,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches/{game}/{id}/coaching", post(save_coaching))
         .route("/api/v1/matches/{game}/{id}/pins", post(add_pin))
         .route("/api/v1/matches/{game}/{id}/pins/{pin}", delete(remove_pin))
+        .route("/api/v1/matches/{game}/{id}/media", post(attach_media))
         .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
         .route("/api/v1/storage", get(storage))
         .route("/api/v1/storage/{game}", put(set_storage))
@@ -406,6 +410,34 @@ async fn begin_media(
     Json(req): Json<MediaRequest>,
 ) -> Result<Json<MediaStatus>, ApiError> {
     Ok(Json(state.begin_media(req).await?))
+}
+
+#[derive(Deserialize)]
+struct AttachRequest {
+    kind: MediaKind,
+    sha256: Sha256Hex,
+    size: u64,
+    #[serde(default)]
+    match_start_offset_s: Option<f64>,
+    #[serde(default)]
+    replace: bool,
+}
+
+async fn attach_media(
+    State(state): State<AppState>,
+    Path((game, id)): Path<(String, String)>,
+    Json(req): Json<AttachRequest>,
+) -> Result<Json<MediaStatus>, ApiError> {
+    let media = MediaRequest {
+        game: game.parse()?,
+        match_id: id,
+        kind: req.kind,
+        sha256: req.sha256,
+        size: req.size,
+        match_start_offset_s: req.match_start_offset_s,
+    };
+    let on_existing = if req.replace { OnExisting::Replace } else { OnExisting::Refuse };
+    Ok(Json(state.with_store(move |s| s.attach_media(&media, on_existing)).await?))
 }
 
 async fn media_status(

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use agent::{Activity, Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue};
+use agent::{Activity, Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue, Recovery};
 use studio::Game;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -82,8 +82,10 @@ impl Services {
         report: watch::Sender<Report>,
         on_update: OnUpdate,
     ) -> Result<Self, StartError> {
-        let queue_dir = data_dir.join("queue");
+        let queue_dir = queue_dir(data_dir);
         let queue = Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?;
+        let recovery_dir = recovery_dir(data_dir);
+        let recovery = Recovery::open(&recovery_dir).map_err(|source| StartError { path: recovery_dir, source })?;
         let (stop, stopped) = watch::channel(false);
         report.send_replace(Report::default());
         let (game_running, gate) = watch::channel(false);
@@ -107,7 +109,7 @@ impl Services {
                 }
             })
         });
-        let agent = agent(&plan, queue);
+        let agent = agent(&plan, queue, recovery);
         tracing::info!(server = plan.server, recording = plan.gallery.is_some(), "agent started");
         let agent = tokio::spawn(drive(agent, updates, stopped, report, game_running, on_update));
         let upstream = Upstream::new(&plan.server, plan.token.clone(), upstream::TIMEOUT);
@@ -135,7 +137,28 @@ impl Services {
     }
 }
 
-fn agent(plan: &Plan, queue: Queue) -> Agent<NvidiaApp, ProcessWatch> {
+/// The agent's upload queue, which the window's "Attach a video" also feeds.
+pub fn queue_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join("queue")
+}
+
+/// Missed recordings and the videos that may replace them.
+pub fn recovery_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join("recovery")
+}
+
+/// Where a lost recording may be: the gallery, the user's Videos folder and the folder NVIDIA App is set to.
+fn search_folders(gallery: Option<&Path>) -> Vec<PathBuf> {
+    let mut folders: Vec<PathBuf> = gallery.map(Path::to_owned).into_iter().collect();
+    for folder in [Pickup::user_videos().map(|p| p.gallery), NvidiaApp::configured_gallery()].into_iter().flatten() {
+        if !folders.contains(&folder) {
+            folders.push(folder);
+        }
+    }
+    folders
+}
+
+fn agent(plan: &Plan, queue: Queue, recovery: Recovery) -> Agent<NvidiaApp, ProcessWatch> {
     let profile = GameProfile::of(Game::Dow4);
     let recorder = match &plan.gallery {
         Some(gallery) if cfg!(windows) => Some(NvidiaApp::new(NvidiaEndpoint::windows_default(), Pickup::new(gallery))),
@@ -147,6 +170,7 @@ fn agent(plan: &Plan, queue: Queue) -> Agent<NvidiaApp, ProcessWatch> {
     };
     let watch = ProcessWatch::new(profile.process_names);
     Agent::new(profile, plan.log.clone(), Client::new(&plan.server, plan.token.clone()), queue, recorder, watch)
+        .with_recovery(recovery, search_folders(plan.gallery.as_deref()))
 }
 
 /// Ticks the agent every second until stopped. Installs an update only while the agent is idle. Tells

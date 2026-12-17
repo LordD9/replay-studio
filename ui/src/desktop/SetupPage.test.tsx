@@ -17,6 +17,8 @@ const FIRST_RUN: DesktopState = {
   },
   error: null,
   version: "0.3.0",
+  pickup_miss: null,
+  suggestions: [],
 };
 
 interface Answers {
@@ -310,6 +312,21 @@ describe("desktop settings", () => {
     expect(await screen.findByText("Saved.")).toBeVisible();
     const save = calls.find((c) => c.url === "/desktop/settings");
     expect(JSON.parse(save?.body ?? "null")).toEqual({ settings: REMOTE.settings });
+  });
+
+  it("warns under the gallery when the last recording was not found there", async () => {
+    desktopApi({
+      state: {
+        ...REMOTE,
+        pickup_miss: { match_id: "S1", gallery: "C:\\Users\\player\\Videos", at: 1797000000 },
+      },
+    });
+    renderApp("/settings");
+
+    const gallery = await screen.findByText("C:\\Users\\player\\Videos", { selector: "code" });
+    expect(gallery.parentElement).toHaveTextContent(
+      "No video of the last match was found in C:\\Users\\player\\Videos. Check the folder NVIDIA App saves to.",
+    );
   });
 
   it("points a refused token to the settings instead of asking for it", async () => {

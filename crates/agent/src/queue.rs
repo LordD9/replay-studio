@@ -2,6 +2,7 @@ use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
+use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use store::{MediaKind, MediaRequest, Sha256Hex};
@@ -15,7 +16,7 @@ const CHUNK_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_CORRUPT_RETRIES: u32 = 2;
 
 /// A recording waiting for upload. Lives as one JSON file in the queue directory until the server has it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Job {
     pub game: Game,
     pub match_id: String,
@@ -23,6 +24,23 @@ pub struct Job {
     pub file: PathBuf,
     pub sha256: Sha256Hex,
     pub size: u64,
+    /// Video second at which match second 0 happens, from [`crate::VideoSpan`].
+    #[serde(default)]
+    pub match_start_offset_s: Option<f64>,
+    #[serde(default)]
+    pub origin: Origin,
+}
+
+/// Where a recording comes from, which decides how it reaches the server and what happens to its file.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "from", rename_all = "snake_case")]
+pub enum Origin {
+    /// Recorded by the agent. The file is deleted once the server has it.
+    #[default]
+    Recorder,
+    /// Chosen by the user for a match already on the server. The file stays where it is. Without `replace`,
+    /// the server refuses it when the match has a video, and the job is dropped.
+    Picked { replace: bool },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,9 +76,25 @@ impl Queue {
     }
 
     /// Hashes the recording and queues it. Queuing the same file twice keeps one job.
-    pub fn push(&self, game: Game, match_id: &str, kind: MediaKind, file: &Path) -> Result<Job, QueueError> {
+    pub fn push(
+        &self,
+        game: Game,
+        match_id: &str,
+        file: &Path,
+        match_start_offset_s: Option<f64>,
+        origin: Origin,
+    ) -> Result<Job, QueueError> {
         let (sha256, size) = hash_file(file)?;
-        let job = Job { game, match_id: match_id.to_owned(), kind, file: file.to_owned(), sha256, size };
+        let job = Job {
+            game,
+            match_id: match_id.to_owned(),
+            kind: MediaKind::Recording,
+            file: file.to_owned(),
+            sha256,
+            size,
+            match_start_offset_s,
+            origin,
+        };
         let path = self.job_path(&job.sha256);
         let tmp = path.with_extension("tmp");
         let mut f = File::create(&tmp)?;
@@ -89,13 +123,24 @@ impl Queue {
             if watch.game_running() {
                 return Ok(UploadOutcome::PausedForGame);
             }
-            if !self.upload(client, watch, &job).await? {
-                return Ok(UploadOutcome::PausedForGame);
+            match self.upload(client, watch, &job).await {
+                Ok(true) => {}
+                Ok(false) => return Ok(UploadOutcome::PausedForGame),
+                Err(QueueError::Client(ClientError::Rejected { status: StatusCode::CONFLICT, message }))
+                    if job.origin != Origin::Recorder =>
+                {
+                    tracing::warn!(match_id = %job.match_id, file = %job.file.display(), "video not attached: {message}");
+                    fs::remove_file(self.job_path(&job.sha256))?;
+                    continue;
+                }
+                Err(e) => return Err(e),
             }
             fs::remove_file(self.job_path(&job.sha256))?;
-            match fs::remove_file(&job.file) {
-                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
-                _ => {}
+            if job.origin == Origin::Recorder {
+                match fs::remove_file(&job.file) {
+                    Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
+                    _ => {}
+                }
             }
         }
         Ok(UploadOutcome::Drained)
@@ -109,8 +154,12 @@ impl Queue {
             kind: job.kind,
             sha256: job.sha256.clone(),
             size: job.size,
+            match_start_offset_s: job.match_start_offset_s,
         };
-        let mut remote = client.begin(&request).await?;
+        let mut remote = match job.origin {
+            Origin::Recorder => client.begin(&request).await?,
+            Origin::Picked { replace } => client.attach(&request, replace).await?,
+        };
         let mut corrupt = 0;
         let mut file = File::open(&job.file)?;
         while !remote.complete {

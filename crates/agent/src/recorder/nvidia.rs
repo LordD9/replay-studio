@@ -57,9 +57,47 @@ pub struct NvidiaApp {
     started: Option<SystemTime>,
 }
 
+/// NVIDIA App keeps its "Videos" folder setting in the ShadowPlay capture key.
+const CAPTURE_KEY: &str = r"HKCU\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS";
+const GALLERY_VALUE: &str = "DefaultPathW";
+/// `CREATE_NO_WINDOW`, so `reg.exe` flashes no console over the app.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 impl NvidiaApp {
     pub fn new(endpoint: NvidiaEndpoint, pickup: Pickup) -> Self {
         Self { endpoint, pickup, started: None }
+    }
+
+    /// The folder NVIDIA App saves recordings to, as set in NVIDIA App. `None` off Windows, or when NVIDIA
+    /// App never stored one.
+    pub fn configured_gallery() -> Option<PathBuf> {
+        if !cfg!(windows) {
+            return None;
+        }
+        let mut reg = std::process::Command::new("reg");
+        reg.args(["query", CAPTURE_KEY, "/v", GALLERY_VALUE]);
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut reg, CREATE_NO_WINDOW);
+        let out = reg.output().ok().filter(|out| out.status.success())?;
+        Self::gallery_from_reg_query(&String::from_utf8_lossy(&out.stdout))
+    }
+
+    /// Reads the output of `reg query` for the gallery value: a `REG_BINARY` in hex, the path in UTF-16LE
+    /// ending with a NUL.
+    pub fn gallery_from_reg_query(output: &str) -> Option<PathBuf> {
+        let hex = output.lines().find_map(|line| {
+            let mut words = line.split_whitespace();
+            (words.next()? == GALLERY_VALUE && words.next()? == "REG_BINARY").then(|| words.next()).flatten()
+        })?;
+        let bytes: Vec<u8> = (0..hex.len())
+            .step_by(2)
+            .map(|at| hex.get(at..at + 2).and_then(|pair| u8::from_str_radix(pair, 16).ok()))
+            .collect::<Option<_>>()?;
+        let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
+        let path = String::from_utf16(&units).ok()?;
+        let path = path.trim_end_matches('\0');
+        (!path.is_empty()).then(|| PathBuf::from(path))
     }
 
     async fn toggle_recording(&self, enable: bool) -> Result<(), RecorderError> {

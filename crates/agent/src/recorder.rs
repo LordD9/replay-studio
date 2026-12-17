@@ -7,6 +7,7 @@ mod pickup;
 
 pub use nvidia::{NvidiaApp, NvidiaEndpoint};
 pub use pickup::Pickup;
+pub(crate) use pickup::videos;
 
 #[derive(Debug, thiserror::Error)]
 pub enum RecorderError {

@@ -83,11 +83,13 @@ What each game keeps of its recordings as they age, and how much disk they may t
 
 Uploads resume after any interruption.
 
-1. `POST /api/v1/media` with `{"game", "match_id", "kind": "recording", "sha256", "size"}`. The answer holds `offset`, the bytes the server already has.
+1. `POST /api/v1/media` with `{"game", "match_id", "kind": "recording", "sha256", "size", "match_start_offset_s"}`. The answer holds `offset`, the bytes the server already has. `match_start_offset_s` is optional, 0 when absent.
 2. `PATCH /api/v1/media/{sha256}` with header `Upload-Offset: <offset>` and up to 32 MiB, until `complete` is true.
    - A wrong offset gets `409` with `expected_offset`.
    - The server checks the SHA-256 on the last chunk. On a mismatch it answers `422` and the upload restarts at 0.
 3. `GET /api/v1/media/{sha256}` returns where the upload stands.
+
+To add a video to a match the server already has, step 1 is `POST /api/v1/matches/{game}/{id}/media` with `{"kind": "recording", "sha256", "size", "match_start_offset_s", "replace"}` instead. It answers like step 1, `404` for an unknown match, and `409` when the match already has a video, even one still uploading, unless `replace` is true. A replacing upload deletes the match's other videos, their files and frames, once its last chunk is in. Steps 2 and 3 are the same.
 
 The SHA-256 of the uploaded file names the recording for its whole life. Once it is complete, the server processes it in the background ([media.md](media.md)), so the file behind that name changes.
 

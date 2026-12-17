@@ -238,13 +238,26 @@ pub struct StepOutput {
 }
 
 /// Announces a file before its bytes, so the upload can resume after any interruption.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct MediaRequest {
     pub game: Game,
     pub match_id: String,
     pub kind: MediaKind,
     pub sha256: Sha256Hex,
     pub size: u64,
+    /// Video second at which match second 0 happens. `None` when the recorder could not tell, read as 0.
+    #[serde(default)]
+    pub match_start_offset_s: Option<f64>,
+}
+
+/// What to do when the match already has a video.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OnExisting {
+    /// Refuse with [`Error::MatchHasVideo`].
+    Refuse,
+    /// Delete the other videos of the match once this one is fully uploaded.
+    Replace,
 }
 
 /// `offset` is how many bytes the server holds. The client sends from there.
@@ -265,21 +278,88 @@ impl Store {
             }
             return self.media_status(&req.sha256)?.ok_or(Error::UnknownMedia);
         }
+        self.insert_media(req, false)
+    }
+
+    /// Announces a video for a match the store already has. With [`OnExisting::Refuse`], a match that
+    /// already has a video, even one still uploading, gets [`Error::MatchHasVideo`]. Idempotent like
+    /// [`Store::begin_media`].
+    pub fn attach_media(&mut self, req: &MediaRequest, on_existing: OnExisting) -> Result<MediaStatus> {
+        if self.media_size(&req.sha256)?.is_some() {
+            return self.begin_media(req);
+        }
+        let known: Option<i64> = self
+            .db
+            .query_row("SELECT 1 FROM matches WHERE game = ?1 AND id = ?2", [req.game.as_str(), &req.match_id], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        if known.is_none() {
+            return Err(Error::UnknownMatch { game: req.game, id: req.match_id.clone() });
+        }
+        let videos: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM media WHERE game = ?1 AND match_id = ?2",
+            [req.game.as_str(), &req.match_id],
+            |r| r.get(0),
+        )?;
+        if videos > 0 && on_existing == OnExisting::Refuse {
+            return Err(Error::MatchHasVideo { game: req.game, id: req.match_id.clone() });
+        }
+        self.insert_media(req, on_existing == OnExisting::Replace)
+    }
+
+    fn insert_media(&mut self, req: &MediaRequest, replaces_others: bool) -> Result<MediaStatus> {
         self.db.execute(
-            "INSERT INTO media (sha256, game, match_id, kind, size, file_sha256, file_size, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5, datetime(?6, 'unixepoch'))",
+            "INSERT INTO media (sha256, game, match_id, kind, size, file_sha256, file_size, created_at,
+                match_start_offset_s, replaces_others)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?1, ?5, datetime(?6, 'unixepoch'), ?7, ?8)",
             params![
                 req.sha256.as_str(),
                 req.game.as_str(),
                 req.match_id,
                 req.kind.as_str(),
                 to_sql(req.size)?,
-                self.clock.now()
+                self.clock.now(),
+                req.match_start_offset_s.unwrap_or(0.0),
+                replaces_others,
             ],
         )?;
         fs::create_dir_all(self.layout.partial_dir(req.game))?;
         File::create(self.layout.partial(req.game, &req.sha256))?.sync_all()?;
         self.media_status(&req.sha256)?.ok_or(Error::UnknownMedia)
+    }
+
+    /// Deletes the other media of the match of `sha256`, their files and their thumbnails.
+    fn remove_others(&mut self, game: Game, sha256: &Sha256Hex) -> Result<()> {
+        let mut stmt = self.db.prepare(
+            "SELECT o.sha256, o.file_sha256 FROM media m JOIN media o
+               ON o.game = m.game AND o.match_id = m.match_id AND o.sha256 != m.sha256
+             WHERE m.sha256 = ?1",
+        )?;
+        let others: Vec<(String, String)> =
+            stmt.query_map([sha256.as_str()], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+        drop(stmt);
+        for (other, file) in others {
+            let other: Sha256Hex = other.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+            let mut files = vec![file];
+            let mut stmt = self.db.prepare("SELECT file_sha256 FROM thumbnails WHERE media_sha256 = ?1")?;
+            files.extend(
+                stmt.query_map([other.as_str()], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?,
+            );
+            drop(stmt);
+            let tx = self.db.transaction()?;
+            tx.execute("DELETE FROM thumbnails WHERE media_sha256 = ?1", [other.as_str()])?;
+            tx.execute("DELETE FROM media WHERE sha256 = ?1", [other.as_str()])?;
+            tx.commit()?;
+            remove_if_present(&self.layout.partial(game, &other))?;
+            for file in files {
+                let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
+                if !self.file_in_use(&file)? {
+                    remove_if_present(&self.layout.media(game, &file))?;
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn media_status(&self, sha256: &Sha256Hex) -> Result<Option<MediaStatus>> {
@@ -332,6 +412,12 @@ impl Store {
         }
         fs::rename(&partial, &done)?;
         self.db.execute("UPDATE media SET complete = 1 WHERE sha256 = ?1", [sha256.as_str()])?;
+        let replaces_others: bool =
+            self.db
+                .query_row("SELECT replaces_others FROM media WHERE sha256 = ?1", [sha256.as_str()], |r| r.get(0))?;
+        if replaces_others {
+            self.remove_others(game, sha256)?;
+        }
         Ok(MediaStatus { offset: end, complete: true, ..status })
     }
 

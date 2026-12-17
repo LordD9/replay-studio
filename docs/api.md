@@ -91,7 +91,9 @@ Uploads resume after any interruption.
 
 To add a video to a match the server already has, step 1 is `POST /api/v1/matches/{game}/{id}/media` with `{"kind": "recording", "sha256", "size", "match_start_offset_s", "replace"}` instead. It answers like step 1, `404` for an unknown match, and `409` when the match already has a video, even one still uploading, unless `replace` is true. A replacing upload deletes the match's other videos, their files and frames, once its last chunk is in. Steps 2 and 3 are the same.
 
-The SHA-256 of the uploaded file names the recording for its whole life. Once it is complete, the server processes it in the background ([media.md](media.md)), so the file behind that name changes.
+One file may be the video of several matches, such as a recording that ran across them. Announcing the same `sha256` for another match, by either route, gives that match its own recording with its own `match_start_offset_s`. The bytes upload once, and step 2 completes every match of the file. Each extra recording is named by the SHA-256 of `<file sha256>\n<game>\n<match id>`. The media worker then cuts each match out of the file. `409` when the file was already thinned for its other matches.
+
+The name of a recording stays for its whole life. Once it is complete, the server processes it in the background ([media.md](media.md)), so the file behind that name changes.
 
 ### Recordings of a match
 
@@ -99,7 +101,7 @@ Each entry of `media` on a match (TypeScript: `ui/src/api/generated/MediaInfo.ts
 
 | Field | Meaning |
 |---|---|
-| `sha256` | Name of the recording, the hash of the uploaded file |
+| `sha256` | Name of the recording: the hash of the uploaded file, or of the file and the match when the file is shared, see [Recordings](#recordings) |
 | `kind` | `recording` |
 | `state` | `{"stage": "raw"}`, `{"stage": "cut"}`, `{"stage": "compressed"}`, `{"stage": "copied"}`, `{"stage": "thinned"}`, `{"stage": "dropped"}`, or `{"stage": "failed", "kept": <stage>, "reason": "..."}`. `compressed` and `copied` are final until retention. `copied` serves the cut file, because the recording already met the game's target. `thinned` serves only the `kept` spans. `dropped` has no file left |
 | `size` | Bytes of the file served now |

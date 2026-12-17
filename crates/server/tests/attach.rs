@@ -45,7 +45,11 @@ async fn upload(app: &Router, bytes: &[u8]) -> Result<(StatusCode, Value)> {
 
 /// `(sha256, match_start_offset_s)` of each video of match `A`.
 async fn videos_of_a(app: &Router) -> Result<Vec<(String, f64)>> {
-    let (_, body) = send(app, Method::GET, "/api/v1/matches/dow4/A", None, Body::empty()).await?;
+    videos_of(app, "A").await
+}
+
+async fn videos_of(app: &Router, id: &str) -> Result<Vec<(String, f64)>> {
+    let (_, body) = send(app, Method::GET, &format!("/api/v1/matches/dow4/{id}"), None, Body::empty()).await?;
     let media = body["media"].as_array().cloned().unwrap_or_default();
     Ok(media
         .iter()
@@ -85,5 +89,28 @@ async fn a_match_takes_one_video_unless_the_user_replaces_it() -> Result {
     let (status, _) =
         send(&app, Method::GET, &format!("/api/v1/media/{}/content", sha(FIRST)), None, Body::empty()).await?;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    Ok(())
+}
+
+#[tokio::test]
+async fn one_recording_attached_to_two_matches_uploads_once_and_gives_each_its_own_media() -> Result {
+    let (app, _dir) = common::app(Some(common::TOKEN))?;
+    send(&app, Method::POST, "/api/v1/logs/dow4", None, Body::from(common::log_a_b())).await?;
+
+    assert_eq!(attach(&app, "A", FIRST, false).await?.1["offset"], json!(0));
+    let body =
+        json!({ "kind": "recording", "sha256": sha(FIRST), "size": FIRST.len(), "match_start_offset_s": 1500.0 });
+    let uri = "/api/v1/matches/dow4/B/media";
+    let (status, shared) = send(&app, Method::POST, uri, None, Body::from(body.to_string())).await?;
+    assert_eq!((status, &shared["sha256"], &shared["complete"]), (StatusCode::OK, &json!(sha(FIRST)), &json!(false)));
+    assert_eq!(send(&app, Method::POST, uri, None, Body::from(body.to_string())).await?.0, StatusCode::OK);
+    assert_eq!(videos_of(&app, "B").await?, []);
+
+    assert_eq!(upload(&app, FIRST).await?.1["complete"], json!(true));
+    assert_eq!(videos_of_a(&app).await?, [(sha(FIRST), 12.5)]);
+    let b = sha(format!("{}\ndow4\nB", sha(FIRST)).as_bytes());
+    assert_eq!(videos_of(&app, "B").await?, [(b.clone(), 1500.0)]);
+    let (status, _) = send(&app, Method::GET, &format!("/api/v1/media/{b}/content"), None, Body::empty()).await?;
+    assert_eq!(status, StatusCode::OK);
     Ok(())
 }

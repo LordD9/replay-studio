@@ -75,7 +75,8 @@ impl Queue {
         Ok(Self { dir: dir.to_owned() })
     }
 
-    /// Hashes the recording and queues it. Queuing the same file twice keeps one job.
+    /// Hashes the recording and queues it for the match. Queuing the same file twice for one match keeps one
+    /// job, and one file may be queued for several matches.
     pub fn push(
         &self,
         game: Game,
@@ -95,7 +96,7 @@ impl Queue {
             match_start_offset_s,
             origin,
         };
-        let path = self.job_path(&job.sha256);
+        let path = self.job_path(&job);
         let tmp = path.with_extension("tmp");
         let mut f = File::create(&tmp)?;
         f.write_all(&serde_json::to_vec(&job)?)?;
@@ -106,6 +107,11 @@ impl Queue {
 
     /// Oldest first, by the time the job was queued.
     pub fn jobs(&self) -> Result<Vec<Job>, QueueError> {
+        Ok(self.entries()?.into_iter().map(|(_, job)| job).collect())
+    }
+
+    /// Each job with the file that holds it, oldest first.
+    fn entries(&self) -> Result<Vec<(PathBuf, Job)>, QueueError> {
         let mut entries: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
         for entry in fs::read_dir(&self.dir)? {
             let path = entry?.path();
@@ -114,12 +120,12 @@ impl Queue {
             }
         }
         entries.sort();
-        entries.into_iter().map(|(_, p)| Ok(serde_json::from_slice(&fs::read(p)?)?)).collect()
+        entries.into_iter().map(|(_, p)| Ok((p.clone(), serde_json::from_slice(&fs::read(p)?)?))).collect()
     }
 
     /// Uploads every job, oldest first, unless a game is running. Checks the game between chunks.
     pub async fn upload_all(&self, client: &Client, watch: &mut impl GameWatch) -> Result<UploadOutcome, QueueError> {
-        for job in self.jobs()? {
+        for (path, job) in self.entries()? {
             if watch.game_running() {
                 return Ok(UploadOutcome::PausedForGame);
             }
@@ -130,13 +136,13 @@ impl Queue {
                     if job.origin != Origin::Recorder =>
                 {
                     tracing::warn!(match_id = %job.match_id, file = %job.file.display(), "video not attached: {message}");
-                    fs::remove_file(self.job_path(&job.sha256))?;
+                    fs::remove_file(path)?;
                     continue;
                 }
                 Err(e) => return Err(e),
             }
-            fs::remove_file(self.job_path(&job.sha256))?;
-            if job.origin == Origin::Recorder {
+            fs::remove_file(path)?;
+            if job.origin == Origin::Recorder && !self.jobs()?.iter().any(|other| other.file == job.file) {
                 match fs::remove_file(&job.file) {
                     Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
                     _ => {}
@@ -183,8 +189,8 @@ impl Queue {
         Ok(true)
     }
 
-    fn job_path(&self, sha256: &Sha256Hex) -> PathBuf {
-        self.dir.join(format!("{sha256}.json"))
+    fn job_path(&self, job: &Job) -> PathBuf {
+        self.dir.join(format!("{}.json", Sha256Hex::of(format!("{}\n{}", job.sha256, job.match_id).as_bytes())))
     }
 }
 

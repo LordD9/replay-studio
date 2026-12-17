@@ -4,7 +4,7 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use store::{MediaJob, MediaStep, RetentionCut, RetentionJob, RetentionOutput, StepOutput};
+use store::{MediaJob, MediaStep, RetentionCut, RetentionJob, RetentionOutput, StepOutput, Trim};
 use studio::VideoStream;
 use tokio::process::Command;
 use tokio::sync::watch;
@@ -146,7 +146,15 @@ impl Ffmpeg {
         self.version().await?;
         let input_s = self.probe(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?.duration_s;
         let mut cmd = Command::new(&self.ffmpeg);
-        cmd.args(["-nostdin", "-y", "-v", "error", "-i"]).arg(&job.input);
+        cmd.args(["-nostdin", "-y", "-v", "error"]);
+        let expected_s = match job.trim {
+            Some(Trim { start_s, end_s }) => {
+                cmd.args(["-ss", &format!("{start_s:.3}"), "-t", &format!("{:.3}", end_s - start_s)]);
+                end_s.min(input_s) - start_s
+            }
+            None => input_s,
+        };
+        cmd.arg("-i").arg(&job.input);
         match job.step {
             MediaStep::Cut => cmd.args(["-map", "0:v", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart"]),
             MediaStep::Compress => cmd.args(job.game.encode_profile().ffmpeg_args()),
@@ -163,8 +171,8 @@ impl Ffmpeg {
         }
         let Probe { duration_s: output_s, video } =
             self.probe(&job.output).await.map_err(|e| format!("output unreadable, {e}"))?;
-        if (output_s - input_s).abs() > MAX_DURATION_DRIFT_S {
-            return Err(format!("output lasts {output_s:.2} s but the input {input_s:.2} s"));
+        if (output_s - expected_s).abs() > MAX_DURATION_DRIFT_S {
+            return Err(format!("output lasts {output_s:.2} s but should last {expected_s:.2} s"));
         }
         let (input, output) = (job.input.clone(), job.output.clone());
         tokio::task::spawn_blocking(move || {

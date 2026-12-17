@@ -18,7 +18,7 @@ use layout::Layout;
 pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
-    OnExisting, Sha256Hex, StepOutput, Thumbnail, hash_file,
+    OnExisting, Sha256Hex, StepOutput, Thumbnail, Trim, hash_file,
 };
 pub use retention::{
     Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
@@ -43,6 +43,8 @@ pub enum Error {
     UnknownMedia,
     #[error("media already announced with size {known}, not {announced}")]
     MediaSizeConflict { known: u64, announced: u64 },
+    #[error("this recording was thinned for its other matches, so the server no longer holds it whole")]
+    SharedFileThinned,
     #[error("upload must resume at offset {expected}")]
     OffsetMismatch { expected: u64 },
     #[error("chunk goes past the announced size {size}")]
@@ -176,6 +178,11 @@ const MIGRATIONS: &[&str] = &[
 ",
     "
     ALTER TABLE media ADD COLUMN replaces_others INTEGER NOT NULL DEFAULT 0;
+",
+    "
+    ALTER TABLE media ADD COLUMN upload_sha256 TEXT;
+    UPDATE media SET upload_sha256 = sha256;
+    CREATE INDEX media_upload ON media (upload_sha256);
 ",
 ];
 
@@ -426,7 +433,8 @@ mod tests {
                 "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851",
                 "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227",
                 "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2",
-                "1bcce6aa346568ee221d236ca9a19dbeeef9ab3f608629bf1fbdb2e33a2055de"
+                "1bcce6aa346568ee221d236ca9a19dbeeef9ab3f608629bf1fbdb2e33a2055de",
+                "d2eae70fa667b480fd6d554522efb2ef949b709a369d0c2acc1f24c68213e4f0"
             ],
             "append a new migration instead of editing a shipped one"
         );

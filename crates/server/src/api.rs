@@ -104,7 +104,8 @@ impl ApiError {
                 store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::MediaSizeConflict { .. }
                 | store::Error::OffsetMismatch { .. }
-                | store::Error::MatchHasVideo { .. } => StatusCode::CONFLICT,
+                | store::Error::MatchHasVideo { .. }
+                | store::Error::SharedFileThinned => StatusCode::CONFLICT,
                 store::Error::MediaOverflow { .. } => StatusCode::PAYLOAD_TOO_LARGE,
                 store::Error::ChecksumMismatch => StatusCode::UNPROCESSABLE_ENTITY,
                 _ => StatusCode::INTERNAL_SERVER_ERROR,

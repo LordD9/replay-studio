@@ -28,7 +28,7 @@ Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins
 
 - A worker in the server runs one step at a time, oldest recording first. It starts on the next step as soon as an upload completes, and resumes pending work when the server starts.
 - Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
-- **Cut** remuxes the whole recording to MP4 (`ffmpeg -c copy`, `+faststart`) and keeps the whole file. A trim to the match window is not built.
+- **Cut** remuxes the recording to MP4 (`ffmpeg -c copy`, `+faststart`). It keeps the whole file, unless the same upload is the video of several matches: then each match gets its own cut, from 30 s before its start to 30 s after its end, and its `match_start_offset_s` moves with it. The MP4 edit list starts the cut on the exact frame, between keyframes. A trim of a recording of one match is not built.
 - `match_start_offset_s` comes from the agent. A recorder writes the file until it stops, so the file's last write is its end, and the `mvhd` box of the MP4 gives its length. The match start is the log's local time on the gaming PC. The offset is the match start minus the video start, negative when the match started first. A file without a length, or a match without a start time, gets 0.
 - **Compressed** re-encodes with the game's profile (`Game::encode_profile` in `crates/studio`).
 - A recording that already meets the game's recording target (`Game::recording_target`) is not re-encoded. Its Cut is final, and its state is `copied`.

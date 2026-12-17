@@ -114,7 +114,8 @@
   --size-side-panel: 400px;
   --size-main-min: 728px;
   --size-stat-min: 180px;
-  --size-players-min: 300px;
+  --size-players-min: 260px;
+  --size-map-min: 170px;
   --size-team-min: 260px;
   --size-track: 30px;
   --size-chapter-track: 16px;

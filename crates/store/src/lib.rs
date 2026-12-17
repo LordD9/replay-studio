@@ -1,3 +1,4 @@
+//! Probe for CI timing.
 mod auth;
 mod layout;
 mod media;

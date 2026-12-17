@@ -3,4 +3,4 @@
 /**
  * The answer to "sign in" in the first-run wizard and the settings. The device token never leaves Rust.
  */
-export type Pairing = { "result": "paired", device: string, } | { "result": "wrong_credentials" } | { "result": "too_many_attempts", retry_after_s: number, } | { "result": "refused", error: string, } | { "result": "unreachable", reason: string, } | { "result": "timeout", seconds: number, } | { "result": "not_replay_studio", status: number, };
+export type Pairing = { "result": "paired", device: string, } | { "result": "wrong_credentials" } | { "result": "too_many_attempts", retry_after_s: number, } | { "result": "refused", error: string, } | { "result": "unreachable", reason: string, } | { "result": "timeout", seconds: number, } | { "result": "not_replay_studio", status: number, } | { "result": "environment_override" };

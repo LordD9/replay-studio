@@ -20,7 +20,7 @@ TypeScript types: `AuthState`, `Account`, `Device` and `NewDevice` in `ui/src/ap
 | `POST /api/v1/auth/logout` | session | | `204`, the session ends and the cookie is cleared |
 | `POST /api/v1/auth/password` | session or device | `{"current_password", "new_password"}` | `204`. Every other session of the account ends |
 | `GET /api/v1/auth/devices` | session or device | | The account's device tokens, oldest first, revoked ones with `revoked_at` |
-| `POST /api/v1/auth/devices` | session, or none | `{"name"}` from a session. `{"name", "username", "password"}` without one | `201`, `{"device", "token"}`. The token shows only here |
+| `POST /api/v1/auth/devices` | session, or none | `{"name"}` from a session. `{"name", "username", "password"}` without one. Optional `"replaces"`: a live device token of the same account, which this one replaces in place | `201`, `{"device", "token"}`. The token shows only here. With `replaces`, the device keeps its id and the old token is refused from the next request |
 | `DELETE /api/v1/auth/devices/{id}` | session or device | | `204`. The token is refused from the next request. `404` if it is not yours or already revoked |
 
 - Usernames are 1 to 64 characters and compare case-insensitively (ASCII). Passwords are 8 to 1024 characters, hashed with argon2id.

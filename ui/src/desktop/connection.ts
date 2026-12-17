@@ -42,5 +42,7 @@ export function pairingVerdict(pairing: Pairing, m: Messages, locale: Locale): V
       return { ok: false, text: m.verdict.timeout(pairing.seconds) };
     case "not_replay_studio":
       return { ok: false, text: m.verdict.notReplayStudio(pairing.status) };
+    case "environment_override":
+      return { ok: false, text: m.pairing.environment };
   }
 }

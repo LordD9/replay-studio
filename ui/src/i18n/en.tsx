@@ -40,6 +40,13 @@ export const en = {
     desktopRefused:
       "The server refused the token of this PC: it was revoked, or the server was reset. Connect this PC again in the settings.",
     desktopFix: "Connect again",
+    desktopEnvironment: (command: ReactNode) => (
+      <>
+        The server refused the token of this PC. It comes from the REPLAY_STUDIO_TOKEN environment
+        variable, which goes before the token from “Connect”. Remove it in PowerShell with {command}
+        , then quit Replay Studio from the tray and start it again.
+      </>
+    ),
     username: "Username",
     password: "Password",
     newPassword: "New password",
@@ -378,6 +385,13 @@ export const en = {
     tokenSaved: "Saved. Type to replace it.",
     tokenHint: "The token is kept in Windows Credential Manager, never in a file.",
     tokenEnvironment: "REPLAY_STUDIO_TOKEN is set on this PC and overrides it.",
+    environment: (command: ReactNode) => (
+      <>
+        This PC uses the REPLAY_STUDIO_TOKEN environment variable, not a token from “Connect”. To
+        connect from here, remove it in PowerShell with {command}, then quit Replay Studio from the
+        tray and start it again.
+      </>
+    ),
     test: "Test connection",
     testing: "Testing",
     waiting: "Waiting for the server. A home server that sleeps can take up to 2 minutes to wake.",
@@ -386,6 +400,8 @@ export const en = {
     paired: (device: string) => `Connected. This PC is “${device}” on the server.`,
     wrong: "Wrong username or password.",
     refused: (error: string) => `The server refused: ${error}`,
+    environment:
+      "No token was created: this PC uses the REPLAY_STUDIO_TOKEN environment variable, which would go before it. Remove the variable, then restart Replay Studio.",
   },
   verdict: {
     ok: "Connected. The server accepts the token.",

@@ -44,6 +44,14 @@ export const fr: Messages = {
     desktopTitle: "Accès refusé",
     desktopRefused: `Le serveur a refusé le jeton de ce PC${NBSP}: il a été révoqué, ou le serveur a été réinitialisé. Reconnectez ce PC dans les réglages.`,
     desktopFix: "Reconnecter",
+    desktopEnvironment: (command: ReactNode) => (
+      <>
+        Le serveur a refusé le jeton de ce PC. Il vient de la variable d’environnement
+        REPLAY_STUDIO_TOKEN, qui passe avant le jeton obtenu par «{NBSP}Connecter{NBSP}».
+        Supprimez-la dans PowerShell avec {command}, puis quittez Replay Studio depuis la zone de
+        notification et relancez-le.
+      </>
+    ),
     username: "Nom d’utilisateur",
     password: "Mot de passe",
     newPassword: "Nouveau mot de passe",
@@ -406,6 +414,13 @@ export const fr: Messages = {
     tokenHint:
       "Le jeton est conservé dans le Gestionnaire d’identification Windows, jamais dans un fichier.",
     tokenEnvironment: "REPLAY_STUDIO_TOKEN est défini sur ce PC et passe avant.",
+    environment: (command: ReactNode) => (
+      <>
+        Ce PC utilise la variable d’environnement REPLAY_STUDIO_TOKEN, pas un jeton obtenu par «
+        {NBSP}Connecter{NBSP}». Pour vous connecter d’ici, supprimez-la dans PowerShell avec{" "}
+        {command}, puis quittez Replay Studio depuis la zone de notification et relancez-le.
+      </>
+    ),
     test: "Tester la connexion",
     testing: "Test en cours",
     waiting:
@@ -416,6 +431,7 @@ export const fr: Messages = {
       `Connecté. Ce PC s’appelle «${NBSP}${device}${NBSP}» sur le serveur.`,
     wrong: "Nom d’utilisateur ou mot de passe incorrect.",
     refused: (error: string) => `Le serveur a refusé${NBSP}: ${error}`,
+    environment: `Aucun jeton créé${NBSP}: ce PC utilise la variable d’environnement REPLAY_STUDIO_TOKEN, qui passerait avant. Supprimez la variable, puis relancez Replay Studio.`,
   },
   verdict: {
     ok: "Connecté. Le serveur accepte le jeton.",

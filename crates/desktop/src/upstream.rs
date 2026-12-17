@@ -180,6 +180,8 @@ pub enum Pairing {
     NotReplayStudio {
         status: u16,
     },
+    /// `REPLAY_STUDIO_TOKEN` is set on this PC and would be sent instead of a new token, so none is created.
+    EnvironmentOverride,
 }
 
 /// A device token the server just created, with the name it was given.
@@ -188,16 +190,18 @@ pub struct Paired {
     pub device: String,
 }
 
-/// Asks the server for a device token with a username and password, in one call.
+/// Asks the server for a device token with a username and password, in one call. `replaces` is the token
+/// this PC holds: the server swaps it for the new one instead of adding a device.
 pub async fn pair(
     url: &ServerUrl,
     username: &str,
     password: &str,
     device: &str,
+    replaces: Option<&str>,
     timeout: Duration,
 ) -> Result<Paired, Pairing> {
     let upstream = Upstream::new(url.as_str(), None, timeout);
-    let body = serde_json::json!({ "username": username, "password": password, "name": device });
+    let body = serde_json::json!({ "username": username, "password": password, "name": device, "replaces": replaces });
     let mut request = http::Request::new(serde_json::to_vec(&body).unwrap_or_default());
     *request.method_mut() = http::Method::POST;
     *request.uri_mut() = http::Uri::from_static("/api/v1/auth/devices");

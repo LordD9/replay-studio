@@ -14,6 +14,11 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Over a game's quota, the worker thins then removes its oldest unpinned recordings first. It never deletes a pinned span nor a match log.
 - In all-in-one mode the media worker waits while the game runs.
 
+### Fixed
+
+- Windows app: with `REPLAY_STUDIO_TOKEN` set on the PC, *Connect* created a device token the app never sent, and the server kept refusing it. The settings and the refused-token message now say the variable is in use and how to remove it. *Connect* creates nothing while it is set.
+- Connecting a PC again replaces its device token on the server instead of adding a device. `POST /api/v1/auth/devices` takes `replaces`, the previous token.
+
 ## [0.3.1] - 2026-12-17
 
 ### Added

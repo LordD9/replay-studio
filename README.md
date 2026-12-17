@@ -26,7 +26,7 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
    ![The first step of the setup, connected to a home server](docs/desktop/wizard-1-connected.png)
 3. Replay Studio then waits in the tray. Closing the window keeps it running. The tray icon shows a red dot while recording, blue while uploading, orange when something failed. Its menu opens the Studio, pauses recording, opens the settings or quits.
 
-The token stays in Windows Credential Manager. Against a server with accounts, it is a device token. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token.
+The token stays in Windows Credential Manager. Against a server with accounts, it is a device token. The settings are in `%APPDATA%\com.lordd9.replaystudio\settings.json`, the matches and the upload queue in `%LOCALAPPDATA%\ReplayStudio`, the same folder as the command line's. `REPLAY_STUDIO_TOKEN` set on the PC overrides the stored token, and *Connect* refuses to run while it is set. Remove it in PowerShell with `[Environment]::SetEnvironmentVariable("REPLAY_STUDIO_TOKEN", $null, "User")`, then quit the app from the tray and start it again. Connecting a PC again replaces its device token instead of adding one.
 
 ## Command line: home server, Linux, macOS
 

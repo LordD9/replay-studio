@@ -253,16 +253,30 @@ impl App {
         self.apply(&save.settings).await
     }
 
-    /// Gets a device token from the server at `url` and stores it in place of the current token. The services
-    /// restart with it when they already run against a remote server.
+    /// Gets a device token from the server at `url` and stores it in place of the current token, which the
+    /// server retires. The services restart with it when they already run against a remote server. Nothing is
+    /// asked of the server while [`crate::token::ENV`] would be sent instead.
     pub async fn pair(&self, url: &ServerUrl, request: &PairRequest) -> Result<Pairing, AppError> {
-        let paired =
-            match upstream::pair(url, &request.username, &request.password, &request.device_name, upstream::TIMEOUT)
-                .await
-            {
-                Ok(paired) => paired,
-                Err(refused) => return Ok(refused),
-            };
+        if self.tokens.overridden() {
+            return Ok(Pairing::EnvironmentOverride);
+        }
+        let current = self.tokens.stored().unwrap_or_else(|e| {
+            tracing::warn!("pairing without retiring the current token: {e}");
+            None
+        });
+        let paired = match upstream::pair(
+            url,
+            &request.username,
+            &request.password,
+            &request.device_name,
+            current.as_deref(),
+            upstream::TIMEOUT,
+        )
+        .await
+        {
+            Ok(paired) => paired,
+            Err(refused) => return Ok(refused),
+        };
         self.tokens.save(&paired.token)?;
         if let Some(settings) = self.settings()?
             && matches!(settings.mode, Mode::Remote { .. })

@@ -43,6 +43,10 @@ export async function pickPath(what: Pick): Promise<string | null> {
 
 export const DESKTOP_STATE = ["desktop", "state"] as const;
 
+/** Removes `REPLAY_STUDIO_TOKEN` for the Windows user, typed in PowerShell. */
+export const UNSET_TOKEN_COMMAND =
+  '[Environment]::SetEnvironmentVariable("REPLAY_STUDIO_TOKEN", $null, "User")';
+
 export function useDesktopState(enabled: boolean) {
   return useQuery({ queryKey: DESKTOP_STATE, queryFn: fetchDesktopState, enabled });
 }

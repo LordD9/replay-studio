@@ -268,6 +268,11 @@ struct Desk {
 }
 
 fn desk() -> Result<Desk> {
+    desk_with(None)
+}
+
+/// `env` is the value of `REPLAY_STUDIO_TOKEN` the app starts with.
+fn desk_with(env: Option<&str>) -> Result<Desk> {
     keyring::set_default_credential_builder(keyring::mock::default_credential_builder());
     let dir = tempfile::tempdir()?;
     let shell = FakeShell::default();
@@ -278,7 +283,7 @@ fn desk() -> Result<Desk> {
         listen: closed_port()?,
     };
     let detected = Detected { gallery: Some("V".into()), player_log: Some("P".into()), player_log_exists: false };
-    let app = App::new(paths, Tokens::new(None), Box::new(shell), None, Arc::new(|| {}), detected);
+    let app = App::new(paths, Tokens::new(env.map(str::to_owned)), Box::new(shell), None, Arc::new(|| {}), detected);
     Ok(Desk { _dir: dir, app, autostart })
 }
 
@@ -450,6 +455,81 @@ async fn pairing_keeps_a_device_token_the_window_never_sees() -> Result<()> {
         ))
         .await;
     assert_eq!(bad.status(), StatusCode::BAD_REQUEST);
+    desk.app.stop().await;
+    Ok(())
+}
+
+/// The names of the admin's devices, as the server's Devices page lists them.
+async fn devices(studio: SocketAddr, password: &str) -> Result<Vec<String>> {
+    let client = reqwest::Client::new();
+    let login = client
+        .post(format!("http://{studio}/api/v1/auth/login"))
+        .header("content-type", "application/json")
+        .body(serde_json::json!({ "username": "admin", "password": password }).to_string())
+        .send()
+        .await?;
+    let cookie = login.headers().get("set-cookie").and_then(|v| v.to_str().ok()).unwrap_or_default();
+    let cookie = cookie.split(';').next().unwrap_or_default().to_owned();
+    let listed = client.get(format!("http://{studio}/api/v1/auth/devices")).header("cookie", cookie).send().await?;
+    let listed: serde_json::Value = serde_json::from_str(&listed.text().await?)?;
+    let names = listed.as_array().into_iter().flatten().filter_map(|d| d["name"].as_str().map(str::to_owned));
+    Ok(names.collect())
+}
+
+fn pair_request(url: &str) -> http::Request<Vec<u8>> {
+    let body = serde_json::json!({
+        "url": url, "username": "admin", "password": "correct horse battery", "device_name": "Sansa"
+    });
+    json("POST", "/desktop/pair", &body)
+}
+
+#[tokio::test]
+async fn a_token_in_the_environment_shows_and_pairing_creates_no_token_it_would_hide() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    create_admin(studio, "correct horse battery").await?;
+    let url = format!("http://{studio}");
+    let desk = desk_with(Some(TOKEN))?;
+    desk.save(&settings(remote(&url)?), None).await?;
+    assert_eq!(body_json(&desk.call(get("/desktop/state")).await)?["token"], "environment");
+    assert_eq!(desk.call(get("/api/v1/matches")).await.status(), StatusCode::UNAUTHORIZED);
+
+    let paired = body_json(&desk.call(pair_request(&url)).await)?;
+    assert_eq!(paired, serde_json::json!({ "result": "environment_override" }));
+    assert_eq!(devices(studio, "correct horse battery").await?, Vec::<String>::new());
+
+    let body = serde_json::json!({ "settings": settings(remote(&url)?), "token": "typed by hand" });
+    let typed = desk.call(json("PUT", "/desktop/settings", &body)).await;
+    assert_eq!(
+        (typed.status(), body_json(&typed)?),
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            serde_json::json!({ "error": "this PC uses the REPLAY_STUDIO_TOKEN environment variable, which overrides a stored token. Remove it, then restart" })
+        )
+    );
+    desk.app.stop().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn pairing_again_replaces_this_pcs_token_and_the_refusal_ends() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let studio = studio_server(dir.path()).await?;
+    create_admin(studio, "correct horse battery").await?;
+    let url = format!("http://{studio}");
+    let desk = desk()?;
+    desk.save(&settings(remote(&url)?), Some(TOKEN)).await?;
+    assert_eq!(desk.call(get("/api/v1/matches")).await.status(), StatusCode::UNAUTHORIZED);
+
+    for _ in 0..3 {
+        let paired = body_json(&desk.call(pair_request(&url)).await)?;
+        assert_eq!(paired, serde_json::json!({ "result": "paired", "device": "Sansa" }));
+        let matches = desk.call(get("/api/v1/matches")).await;
+        assert_eq!((matches.status(), body_json(&matches)?), (StatusCode::OK, serde_json::json!([])));
+    }
+    assert_eq!(devices(studio, "correct horse battery").await?, ["Sansa"]);
+    let state = body_json(&desk.call(get("/desktop/state")).await)?;
+    assert_eq!((&state["token"], &state["error"]), (&serde_json::json!("credential_store"), &serde_json::Value::Null));
     desk.app.stop().await;
     Ok(())
 }

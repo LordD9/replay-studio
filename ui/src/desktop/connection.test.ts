@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "../i18n/en";
 import { fr } from "../i18n/fr";
-import { connectionVerdict } from "./connection";
+import { connectionVerdict, pairingVerdict } from "./connection";
 
 describe("connectionVerdict", () => {
   it("says what to do for each answer of the connection test", () => {
@@ -24,6 +24,13 @@ describe("connectionVerdict", () => {
     expect(connectionVerdict({ result: "not_replay_studio", status: 404 }, en)).toEqual({
       ok: false,
       text: "Something answers at this address, but it is not a Replay Studio server (HTTP 404). Check the port and the path.",
+    });
+  });
+
+  it("says why pairing created nothing while REPLAY_STUDIO_TOKEN is set", () => {
+    expect(pairingVerdict({ result: "environment_override" }, fr, "fr")).toEqual({
+      ok: false,
+      text: "Aucun jeton créé\u00a0: ce PC utilise la variable d’environnement REPLAY_STUDIO_TOKEN, qui passerait avant. Supprimez la variable, puis relancez Replay Studio.",
     });
   });
 

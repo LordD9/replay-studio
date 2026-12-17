@@ -72,3 +72,26 @@ fn a_revoked_device_token_no_longer_resolves() -> Result {
     assert!(store.devices(id)?[0].revoked_at.is_some());
     Ok(())
 }
+
+#[test]
+fn replacing_a_device_token_keeps_one_entry_and_refuses_the_old_token() -> Result {
+    let dir = tempfile::tempdir()?;
+    let mut store = Store::open(dir.path())?;
+    let id = store.create_first_account("a", "h", Role::Admin)?.id;
+    let old = Sha256Hex::of(b"rs_old");
+    let new = Sha256Hex::of(b"rs_new");
+    store.create_device(id, "Sansa", &old)?;
+    store.use_device(&old)?;
+
+    let replaced = store.replace_device(id, &old, "Sansa 2", &new)?.map(|d| (d.id, d.name, d.last_used_at));
+    assert_eq!(replaced, Some((DeviceId(1), "Sansa 2".to_owned(), None)));
+    assert_eq!(store.use_device(&old)?, None);
+    assert_eq!(store.use_device(&new)?.map(|o| o.device), Some(DeviceId(1)));
+    assert_eq!(store.devices(id)?.len(), 1);
+
+    assert_eq!(store.replace_device(id, &old, "again", &Sha256Hex::of(b"rs_x"))?, None);
+    assert_eq!(store.replace_device(AccountId(2), &new, "other", &Sha256Hex::of(b"rs_y"))?, None);
+    store.revoke_device(id, DeviceId(1))?;
+    assert_eq!(store.replace_device(id, &new, "revoked", &Sha256Hex::of(b"rs_z"))?, None);
+    Ok(())
+}

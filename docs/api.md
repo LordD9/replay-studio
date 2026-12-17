@@ -103,3 +103,5 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 - `get_match`: one match with its full detail and past reviews.
 - `get_knowledge`: coaching notes for a match's matchup, with the patch they follow.
 - `save_coaching`: store a review with timed chapters, drawings over the video and diagrams.
+
+Probe for CI timing.

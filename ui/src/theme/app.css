@@ -755,6 +755,137 @@ kbd {
   background: var(--importance);
 }
 
+.pin-label {
+  height: var(--size-chapter-track);
+}
+
+.pin-track {
+  height: var(--size-chapter-track);
+  border: 0;
+  background: transparent;
+}
+
+.pin-span {
+  position: absolute;
+  top: var(--space-0);
+  bottom: var(--space-0);
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+}
+
+/* Pins and removed fights, under the timeline */
+
+.pins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pin-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border: var(--border-thin) solid var(--accent);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.pin-seek {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.pin-seek:hover {
+  color: var(--accent);
+}
+
+.pins-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.shots {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shots-title {
+  font-size: var(--text-lg);
+}
+
+.shot-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-stat-min), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shot {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.shot img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-video);
+}
+
+/* Storage settings */
+
+.storage {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.storage-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-players-min), 1fr));
+  gap: var(--space-4);
+}
+
+.storage-next {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.storage-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.storage-step {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) max-content;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  font-size: var(--text-sm);
+}
+
 /* Coaching panel */
 
 .coaching {

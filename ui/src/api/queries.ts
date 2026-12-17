@@ -1,5 +1,12 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
-import { ApiError, fetchAuthState, fetchDevices, fetchMatch, fetchMatches } from "./client";
+import {
+  ApiError,
+  fetchAuthState,
+  fetchDevices,
+  fetchMatch,
+  fetchMatches,
+  fetchStorage,
+} from "./client";
 import type { Account } from "./generated/Account";
 import type { AuthState } from "./generated/AuthState";
 import type { Game } from "./generated/Game";
@@ -19,8 +26,18 @@ export function useMatches(game: Game | undefined) {
   return useQuery({ queryKey: ["matches", game ?? "all"], queryFn: () => fetchMatches(game) });
 }
 
+export function matchKey(game: Game, id: string) {
+  return ["match", game, id] as const;
+}
+
 export function useMatch(game: Game, id: string) {
-  return useQuery({ queryKey: ["match", game, id], queryFn: () => fetchMatch(game, id) });
+  return useQuery({ queryKey: matchKey(game, id), queryFn: () => fetchMatch(game, id) });
+}
+
+export const STORAGE = ["storage"] as const;
+
+export function useStorage() {
+  return useQuery({ queryKey: STORAGE, queryFn: fetchStorage });
 }
 
 export const AUTH_STATE = ["auth", "state"] as const;

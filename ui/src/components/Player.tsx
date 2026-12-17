@@ -8,6 +8,7 @@ import {
   mediaUrl,
   newestChapters,
   nextChapter,
+  pinnedSpans,
   previousChapter,
   toMatchS,
   toVideoS,
@@ -15,6 +16,8 @@ import {
 import { Button, Disclosure, EmptyState, Message } from "../primitives";
 import { AnnotationOverlay } from "./AnnotationOverlay";
 import { CoachingPanel } from "./CoachingPanel";
+import { PinnedMoments } from "./Pins";
+import { Shots } from "./Shots";
 import { type Playback, Timeline } from "./Timeline";
 
 const STEP_S = 5;
@@ -25,7 +28,14 @@ function ProcessingState({ media }: { media: MediaInfo }) {
   switch (media.state.stage) {
     case "compressed":
     case "copied":
+    case "dropped":
       return null;
+    case "thinned":
+      return (
+        <Message tone="info" role="status">
+          {m.thinning.thinned}
+        </Message>
+      );
     case "raw":
       return (
         <Message tone="info" role="status">
@@ -255,8 +265,11 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
             durationS={match.summary.duration_s}
             markers={match.summary.markers}
             chapters={chapters}
+            pins={pinnedSpans(match)}
             playback={playback}
           />
+          <PinnedMoments match={match} playback={playback} />
+          <Shots media={match.media} />
         </>
       }
       side={<CoachingPanel match={match} playback={playback} />}

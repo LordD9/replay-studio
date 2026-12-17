@@ -42,8 +42,12 @@ curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "
 |---|---|---|
 | `POST /api/v1/logs/{game}` | Raw log, 64 MiB max | `{"sha256", "match_ids"}`. Sending the same bytes again changes nothing. |
 | `GET /api/v1/matches?game=&limit=` | | Match summaries, newest first. `limit` 1 to 500, default 50. |
-| `GET /api/v1/matches/{game}/{id}` | | `{"summary", "detail", "coaching", "media"}`. `media` lists the fully uploaded recordings, see below. |
+| `GET /api/v1/matches/{game}/{id}` | | `{"summary", "detail", "coaching", "media", "pins"}`. `media` lists the fully uploaded recordings, see below. `pins` lists the pins, oldest first. |
 | `POST /api/v1/matches/{game}/{id}/coaching` | A review, see `crates/studio/src/coaching.rs` | `{"id"}` |
+| `POST /api/v1/matches/{game}/{id}/pins` | `{"span": {"start_s", "end_s"}}` in match seconds, or `{"span": null}` for the whole match | `201`, `{"id", "span", "created_at"}`. Pinning the whole match again returns the first pin. `422` for a span past the end of the match |
+| `DELETE /api/v1/matches/{game}/{id}/pins/{pin}` | | `204`. `404` for a pin this match does not have |
+
+Retention never thins nor deletes a pinned span, see [media.md](media.md#retention).
 
 With `TOKEN` a device token:
 
@@ -63,6 +67,17 @@ TypeScript types: `Preferences` and `Language` in `ui/src/api/generated/`.
 | `PUT /api/v1/preferences` | `{"language": "fr"}` | The stored preferences. `422` for a language other than `en` or `fr` |
 
 The preferences belong to the server, not to an account. The web UI sets the language and MCP agents read it, see [MCP](#mcp).
+
+## Storage
+
+What each game keeps of its recordings as they age, and how much disk they may take. TypeScript types: `StorageReport`, `RetentionPolicy` and `PlannedStep` in `ui/src/api/generated/`.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/v1/storage` | | One report per game: `{"game", "policy", "usage_bytes", "next_pass", "frees_bytes", "over_quota"}` |
+| `PUT /api/v1/storage/{game}` | A policy: `{"full_days", "spans_days", "spans_importance", "late_importance", "quota_bytes"}` | The game's new report. The worker runs a pass at once. `422` when `spans_days < full_days`, or when `late_importance` keeps more than `spans_importance` |
+
+`next_pass` lists what the next pass does, oldest recording first: `{"sha256", "match_id", "action", "reason", "frees_bytes"}`. `action` is `thin` or `drop`. `reason` is `{"rule": "age", "days"}` or `{"rule": "quota", "quota_bytes"}`. `frees_bytes` is an estimate. `over_quota` is true when the folder stays over its quota after that pass, because what is left is pinned, recent or a match log. See [media.md](media.md#retention).
 
 ## Recordings
 
@@ -84,13 +99,15 @@ Each entry of `media` on a match (TypeScript: `ui/src/api/generated/MediaInfo.ts
 |---|---|
 | `sha256` | Name of the recording, the hash of the uploaded file |
 | `kind` | `recording` |
-| `state` | `{"stage": "raw"}`, `{"stage": "cut"}`, `{"stage": "compressed"}`, `{"stage": "copied"}`, or `{"stage": "failed", "kept": <stage>, "reason": "..."}`. `compressed` and `copied` are final. `copied` serves the cut file, because the recording already met the game's target |
+| `state` | `{"stage": "raw"}`, `{"stage": "cut"}`, `{"stage": "compressed"}`, `{"stage": "copied"}`, `{"stage": "thinned"}`, `{"stage": "dropped"}`, or `{"stage": "failed", "kept": <stage>, "reason": "..."}`. `compressed` and `copied` are final until retention. `copied` serves the cut file, because the recording already met the game's target. `thinned` serves only the `kept` spans. `dropped` has no file left |
 | `size` | Bytes of the file served now |
 | `duration_s` | Of the file served now. `null` until FFmpeg has probed it |
 | `match_start_offset_s` | Video second at which match second 0 happens. Match second `t` is video second `t + match_start_offset_s` |
 | `video` | `{"codec", "fps", "bitrate_bps", "width", "height"}` of the file served now, as ffprobe reads it. `null` until a processing step has probed it |
+| `kept` | The match spans the file still holds, back to back. `null` while it holds the whole recording. Match second `t` in `kept[i]` is video second `t - kept[i].start_s` plus the lengths of `kept[..i]` |
+| `thumbnails` | `{"match_s", "sha256"}`, one JPEG frame per fight retention removed. Served at `GET /api/v1/media/{sha256}/thumbnails/{thumbnail sha256}` |
 
-Every state is playable. `failed` serves the `kept` file and says why the next step failed, for example when FFmpeg is missing. Failed steps run again when the server restarts.
+Every state but `dropped` is playable. `failed` serves the `kept` file and says why the next step failed, for example when FFmpeg is missing. Failed steps run again when the server restarts.
 
 ### Playback
 

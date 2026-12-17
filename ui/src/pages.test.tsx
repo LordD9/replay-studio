@@ -3,8 +3,11 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./api/generated/AuthState";
 import type { DesktopState } from "./api/generated/DesktopState";
+import type { MediaInfo } from "./api/generated/MediaInfo";
+import type { StorageReport } from "./api/generated/StorageReport";
+import type { StoredMatch } from "./api/generated/StoredMatch";
 import { type Call, json, renderApp, stubApi } from "./test/api";
-import { LOSS, REVIEWED, WIN } from "./test/fixtures";
+import { LOSS, REVIEWED, recording, WIN } from "./test/fixtures";
 
 type Locale = "en" | "fr";
 
@@ -50,6 +53,44 @@ const DEVICES = [
 
 const noReview = { ...REVIEWED, coaching: [] };
 
+const THINNED: MediaInfo = {
+  ...recording("tt", { stage: "thinned" }),
+  kept: [{ start_s: 900, end_s: 1010 }],
+  thumbnails: [{ match_s: 330, sha256: "f2" }],
+};
+
+const PINNED: StoredMatch = {
+  ...REVIEWED,
+  media: [THINNED],
+  pins: [
+    { id: 1, span: null, created_at: "2026-12-17 10:00:00" },
+    { id: 2, span: { start_s: 900, end_s: 1010 }, created_at: "2026-12-17 10:01:00" },
+  ],
+};
+
+const STORAGE: StorageReport = {
+  game: "dow4",
+  policy: {
+    full_days: 7,
+    spans_days: 90,
+    spans_importance: "medium",
+    late_importance: null,
+    quota_bytes: null,
+  },
+  usage_bytes: 12_400_000_000,
+  next_pass: [
+    {
+      sha256: "aa",
+      match_id: "S1",
+      action: "thin",
+      reason: { rule: "age", days: 8 },
+      frees_bytes: 700_000_000,
+    },
+  ],
+  frees_bytes: 700_000_000,
+  over_quota: false,
+};
+
 const PAGES: Page[] = [
   { name: "match list", route: "/", answer: () => json([WIN, LOSS]) },
   { name: "empty match list", route: "/", answer: () => json([]) },
@@ -73,6 +114,27 @@ const PAGES: Page[] = [
     route: "/setup",
     auth: { state: "setup_required" },
     answer: () => json(null),
+  },
+  {
+    name: "pinned match with a thinned recording",
+    route: "/matches/dow4/S1",
+    answer: () => json(PINNED),
+  },
+  {
+    name: "match whose recording was removed",
+    route: "/matches/dow4/S1",
+    answer: () =>
+      json({
+        ...REVIEWED,
+        media: [{ ...THINNED, state: { stage: "dropped" }, kept: [] }],
+      }),
+  },
+  { name: "storage", route: "/storage", answer: () => json([STORAGE]) },
+  {
+    name: "storage over its quota",
+    route: "/storage",
+    answer: () =>
+      json([{ ...STORAGE, policy: { ...STORAGE.policy, quota_bytes: 1e9 }, over_quota: true }]),
   },
   { name: "missing page", route: "/nowhere", answer: () => json([]) },
   {

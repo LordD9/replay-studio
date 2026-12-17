@@ -84,6 +84,7 @@ export const REVIEWED: StoredMatch = {
     },
   ],
   media: [],
+  pins: [],
 };
 
 export function recording(sha256: string, state: MediaState): MediaInfo {
@@ -95,5 +96,7 @@ export function recording(sha256: string, state: MediaState): MediaInfo {
     duration_s: 1330,
     match_start_offset_s: 0,
     video: null,
+    kept: null,
+    thumbnails: [],
   };
 }

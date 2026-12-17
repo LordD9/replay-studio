@@ -6,6 +6,14 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- Retention: after 7 days a recording is thinned to its medium and high fights and its pins, after 90 days to its pins only, and dropped when nothing is left. Each removed fight keeps one frame. The delays, the fights kept and a disk quota per game are user settings. See [docs/media.md](docs/media.md#retention).
+- Pins: the match page pins the whole match from its header, or the fight under the playhead from the timeline. Pinned spans are never thinned nor deleted. `POST` and `DELETE /api/v1/matches/{game}/{id}/pins`.
+- A *Storage* page per game, in the browser and the Windows app: usage, quota, the retention settings and what the next pass will free (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`).
+- Over a game's quota, the worker thins then removes its oldest unpinned recordings first. It never deletes a pinned span nor a match log.
+- In all-in-one mode the media worker waits while the game runs.
+
 ## [0.3.1] - 2026-12-17
 
 ### Added

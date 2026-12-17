@@ -11,7 +11,7 @@ The agent records the whole match with a fast hardware encoder (NVENC, AMF, Quic
 Each media file moves through a state machine. Each step is idempotent and can resume. It writes a new file, checks it, and only then deletes its input. A crash never loses the last good copy.
 
 ```
-Raw ──▶ Cut ──▶ Compressed ──▶ Thinned
+Raw ──▶ Cut ──▶ Compressed ──▶ Thinned ──▶ Dropped
 ```
 
 | State | Kept | When |
@@ -19,11 +19,12 @@ Raw ──▶ Cut ──▶ Compressed ──▶ Thinned
 | `Raw` | The full recording, as recorded | Right after the match |
 | `Cut` | The spans worth keeping, plus padding, stream-copied (no re-encode, seconds of work) | Once the log is parsed and the spans are known |
 | `Compressed` | The same spans re-encoded with the game's profile | Idle window, e.g. at night |
-| `Thinned` | Only pinned spans. The rest becomes a few thumbnails | After the retention delay |
+| `Thinned` | The important fights and the pinned spans, back to back in a new smaller file. A frame of each removed fight stays | After the retention delay, or over the quota |
+| `Dropped` | No video. The match log and the frames stay | When nothing is left to keep |
 
 ### What the server does today
 
-Raw, Cut and Compressed are built. Thinned, retention and quotas are not yet (#5).
+Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins and a quota per game. The global quota is not built yet (#5).
 
 - A worker in the server runs one step at a time, oldest recording first. It starts on the next step as soon as an upload completes, and resumes pending work when the server starts.
 - Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
@@ -34,8 +35,9 @@ Raw, Cut and Compressed are built. Thinned, retention and quotas are not yet (#5
 - The same probe stores the codec, frame rate, bit rate, width and height of the file served now. The match answer shows them as `video`.
 - A failed step keeps the previous file, which stays playable, and records the reason. It runs again when the server restarts.
 - FFmpeg comes from `REPLAY_STUDIO_FFMPEG`, else `ffmpeg` on `PATH`. `ffprobe` is taken next to it. Without them every step fails with a clear reason and recordings stay raw. The Docker image ships a static FFmpeg.
-- The server has no game running next to it, so it does not wait for an idle window. The all-in-one mode will need that gate.
+- The server has no game running next to it, so it does not wait for an idle window. In all-in-one mode (`run` and the Windows app) the worker waits while the game runs. A step it started stops, drops its output and runs again later.
 - Each step logs bytes in, bytes out and the time spent.
+- Once no processing step is left, the worker runs a retention pass, then one every hour and after each settings change. See [Retention](#retention).
 
 ### On disk
 
@@ -86,9 +88,21 @@ These are the defaults. The user changes them in the app settings: both delays, 
 | 7 days to 3 months | Compressed | Compressed | Thumbnails |
 | > 3 months | Compressed if pinned, else thumbnails | Thumbnails | Thumbnails |
 
-A span is **pinned** when the user stars it or a coaching entry points into it. Pinned spans never go below `Compressed`.
+A span is **pinned** when the user pins it on the match page or a coaching chapter covers it. A whole match can be pinned too. Pinned spans never go below `Compressed`, whatever their age and whatever the quota.
 
-Disk quotas come on top of the ages: one optional quota per game, plus an optional global one. Over a quota, the worker thins the lowest `importance × recency` of that game first (all games for the global quota). It never thins a pinned span. If pinned spans alone exceed a quota, the worker stops there and the UI shows the overrun instead of deleting anything.
+Disk quotas come on top of the ages: one optional quota per game, plus an optional global one (not built yet). Over a game's quota, the worker first thins its oldest recordings to their important fights, oldest first, then down to their pins, again oldest first, until the folder fits. It never thins a pinned span and never deletes a match log. If what is left is pinned, a log or kept by age, the worker stops there and the settings page shows the overrun instead of deleting anything.
+
+### How it is built
+
+- The policy is per game and lives in the store (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`, see [docs/api.md](api.md#storage)). Its fields are `full_days` (7), `spans_days` (90), `spans_importance` (`medium`: medium and high fights are kept), `late_importance` (`null`: only the pins are kept after `spans_days`) and `quota_bytes` (`null`: no quota). The defaults come from the game (`Game::retention_defaults` in `crates/studio`), and so do the fight importances, from the match markers.
+- Age counts from the upload. A recording is thinned once the next pass finds it past a delay, so a pass that runs late thins it late, never early.
+- A thinning that would free less than 1 s of video is skipped.
+- **Thinned** cuts the kept spans out of the current file and joins them with FFmpeg (`trim`, `concat`), re-encoded with the game's profile. The check: the output's duration is within 1 s of the kept spans. The match answer then lists the kept spans in `kept`, and the player maps match seconds onto them.
+- Each removed fight leaves one JPEG frame from its middle, listed in `thumbnails`.
+- **Dropped** deletes the file once its frames are written. The match log is never touched.
+- A failed step keeps the previous file and records the reason. The media waits for the next start, like the other steps.
+- Each step logs the media, the match, the action, the reason (`8 days old`, `over the 10000000000 bytes quota`), the bytes freed and the time spent. Each pass logs its total.
+- The settings page shows each game's usage, its quota, and what the next pass will thin or remove, with an estimate of the bytes it frees. The estimate is the share of video seconds removed.
 
 ## Where it runs
 

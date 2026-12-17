@@ -50,6 +50,22 @@ export function formatPercent(ratio: number, locale: Locale): string {
   );
 }
 
+const BYTE_UNITS = [
+  [1e9, "gigabyte"],
+  [1e6, "megabyte"],
+  [1e3, "kilobyte"],
+] as const;
+
+/** Decimal units, as disks and the quota setting count them. */
+export function formatBytes(bytes: number, locale: Locale): string {
+  const [size, unit] = BYTE_UNITS.find(([size]) => bytes >= size) ?? [1, "byte"];
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit,
+    maximumFractionDigits: 1,
+  }).format(bytes / size);
+}
+
 export function humanize(snake: string): string {
   return snake
     .split("_")

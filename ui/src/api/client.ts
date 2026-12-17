@@ -6,7 +6,12 @@ import type { Game } from "./generated/Game";
 import type { Language } from "./generated/Language";
 import type { MatchSummary } from "./generated/MatchSummary";
 import type { NewDevice } from "./generated/NewDevice";
+import type { Pin } from "./generated/Pin";
+import type { PinId } from "./generated/PinId";
 import type { Preferences } from "./generated/Preferences";
+import type { RetentionPolicy } from "./generated/RetentionPolicy";
+import type { Span } from "./generated/Span";
+import type { StorageReport } from "./generated/StorageReport";
 import type { StoredMatch } from "./generated/StoredMatch";
 
 const LIST_LIMIT = 200;
@@ -85,7 +90,7 @@ export async function fetchMatches(game: Game | undefined): Promise<MatchSummary
 }
 
 export async function fetchMatch(game: Game, id: string): Promise<StoredMatch> {
-  return (await send("GET", `/api/v1/matches/${game}/${encodeURIComponent(id)}`)) as StoredMatch;
+  return (await send("GET", matchPath(game, id))) as StoredMatch;
 }
 
 export interface Credentials {
@@ -128,6 +133,27 @@ export async function createDevice(name: string): Promise<NewDevice> {
 
 export async function revokeDevice(id: DeviceId): Promise<void> {
   await send("DELETE", `/api/v1/auth/devices/${String(id)}`);
+}
+
+function matchPath(game: Game, id: string): string {
+  return `/api/v1/matches/${game}/${encodeURIComponent(id)}`;
+}
+
+/** `null` pins the whole match. */
+export async function addPin(game: Game, id: string, span: Span | null): Promise<Pin> {
+  return (await send("POST", `${matchPath(game, id)}/pins`, { body: { span } })) as Pin;
+}
+
+export async function removePin(game: Game, id: string, pin: PinId): Promise<void> {
+  await send("DELETE", `${matchPath(game, id)}/pins/${String(pin)}`);
+}
+
+export async function fetchStorage(): Promise<StorageReport[]> {
+  return (await send("GET", "/api/v1/storage")) as StorageReport[];
+}
+
+export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<StorageReport> {
+  return (await send("PUT", `/api/v1/storage/${game}`, { body: policy })) as StorageReport;
 }
 
 /** Coaching agents read it and write their reviews in this language. */

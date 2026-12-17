@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatBytes,
   formatDateTime,
   formatDay,
   formatDuration,
@@ -23,6 +24,16 @@ describe("formatDuration", () => {
 
   it("never goes negative", () => {
     expect(formatDuration(-5)).toBe("00:00");
+  });
+});
+
+describe("formatBytes", () => {
+  it("counts in decimal units, like the quota setting", () => {
+    expect(formatBytes(1_500_000_000, "en")).toBe("1.5 GB");
+    expect(formatBytes(250_000_000, "en")).toBe("250 MB");
+    expect(formatBytes(12_345, "en")).toBe("12.3 kB");
+    expect(formatBytes(0, "en")).toBe("0 byte");
+    expect(formatBytes(1_500_000_000, "fr")).toBe("1,5\u202fGo");
   });
 });
 

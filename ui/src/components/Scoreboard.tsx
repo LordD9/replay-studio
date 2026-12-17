@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import { formatDateTime, formatDuration, groupByTeam, humanize, type Team } from "../format";
 import { factionOf, gameLabel } from "../games";
@@ -41,7 +42,7 @@ function TeamColumn({
 }
 
 /** Both teams face to face around the result, the map and the clock. */
-export function Scoreboard({ summary }: { summary: MatchSummary }) {
+export function Scoreboard({ summary, action }: { summary: MatchSummary; action?: ReactNode }) {
   const { m, locale } = useI18n();
   const [first, ...others] = groupByTeam(summary.players);
   return (
@@ -82,6 +83,7 @@ export function Scoreboard({ summary }: { summary: MatchSummary }) {
             <dd>{gameLabel(summary.game)}</dd>
           </div>
         </dl>
+        {action}
       </div>
       {others.length > 0 && (
         <div className="scoreboard-others">

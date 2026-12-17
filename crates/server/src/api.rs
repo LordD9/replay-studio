@@ -17,7 +17,7 @@ use rmcp::transport::streamable_http_server::{
 use serde::Deserialize;
 use serde_json::json;
 use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
-use studio::{Coaching, Game, MatchSummary, UnknownGame};
+use studio::{Coaching, Game, MatchSummary, Preferences, UnknownGame};
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
@@ -229,6 +229,10 @@ impl AppState {
         self.with_store(move |s| s.save_coaching(game, &id, &coaching)).await
     }
 
+    pub(crate) async fn preferences(&self) -> Result<Preferences, ApiError> {
+        self.with_store(|s| s.preferences()).await
+    }
+
     async fn begin_media(&self, req: MediaRequest) -> Result<MediaStatus, ApiError> {
         self.with_store(move |s| s.begin_media(&req)).await
     }
@@ -257,6 +261,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches", get(list))
         .route("/api/v1/matches/{game}/{id}", get(get_match))
         .route("/api/v1/matches/{game}/{id}/coaching", post(save_coaching))
+        .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
         .route("/api/v1/media", post(begin_media))
         .route(
             "/api/v1/media/{sha256}",
@@ -303,6 +308,18 @@ async fn save_coaching(
     Json(coaching): Json<Coaching>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     Ok(Json(json!({ "id": state.save_coaching(game.parse()?, id, coaching).await? })))
+}
+
+async fn get_preferences(State(state): State<AppState>) -> Result<Json<Preferences>, ApiError> {
+    Ok(Json(state.preferences().await?))
+}
+
+async fn put_preferences(
+    State(state): State<AppState>,
+    Json(preferences): Json<Preferences>,
+) -> Result<Json<Preferences>, ApiError> {
+    state.with_store(move |s| s.set_preferences(&preferences)).await?;
+    Ok(Json(preferences))
 }
 
 async fn begin_media(

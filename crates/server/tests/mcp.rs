@@ -111,6 +111,30 @@ async fn knowledge_follows_the_matchup() -> Result {
 }
 
 #[tokio::test]
+async fn knowledge_carries_the_players_language() -> Result {
+    let (router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    let knowledge = || {
+        CallToolRequestParams::new("get_knowledge").with_arguments(arguments(json!({ "game": "dow4", "roles": [] })))
+    };
+
+    assert_eq!(payload(&client.call_tool(knowledge()).await?)?["language"], "en");
+
+    let put = Request::builder()
+        .method("PUT")
+        .uri("/api/v1/preferences")
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(r#"{"language":"fr"}"#))?;
+    router.clone().oneshot(put).await?;
+
+    let answer = payload(&client.call_tool(knowledge()).await?)?;
+    assert_eq!(answer["language"], "fr");
+    assert_eq!(answer["game_version"], "1.0.7");
+    Ok(())
+}
+
+#[tokio::test]
 async fn saved_coaching_shows_up_on_the_match() -> Result {
     let (router, addr, _dir) = started().await?;
     let client = ().serve(transport(addr, TOKEN)).await?;

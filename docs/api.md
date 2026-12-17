@@ -114,3 +114,4 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 - `get_match`: one match with its full detail and past reviews.
 - `get_knowledge`: coaching notes for a match's matchup, with the patch they follow. The answer has a `language` field, `en` or `fr`, the player's language from the preferences.
 - `save_coaching`: store a review with timed chapters, drawings over the video and diagrams. Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.
+Probe before.

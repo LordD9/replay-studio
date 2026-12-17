@@ -111,7 +111,8 @@ async fn run_serves_and_ingests_the_watched_log() {
 #[tokio::test(flavor = "multi_thread")]
 async fn version_comes_from_cargo() {
     let out = replay_studio(vec!["--version".into()]).await.unwrap();
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "replay-studio 0.3.0\n");
+    let expected = format!("replay-studio {}\n", env!("CARGO_PKG_VERSION"));
+    assert_eq!(String::from_utf8_lossy(&out.stdout), expected);
 }
 
 #[test]

@@ -1,12 +1,12 @@
-# Dawn of War IV — Base de Connaissances Coaching (v2.0 — Post-Patch 1)
+# Dawn of War IV — Base de Connaissances Coaching (v2.1 — Post-Patch 2)
 
-> **Statut :** Source de vérité unique (*Single Source of Truth*) consolidée au **15 décembre 2026**
-> **Build officiel live :** **Patch 1** (`10 déc. 2026`, SteamDB Build `27288060`) — confirmé dernier build en date au 15 déc. 2026.
+> **Statut :** Source de vérité unique (*Single Source of Truth*) consolidée au **17 décembre 2026**
+> **Build officiel live :** **Patch 2** (`17 déc. 2026`, SteamDB Build `27447005`) — Walkers buff + rééquilibrage Orks (nerf Beast Snagga Boyz, buff Squighog Riders, Stormboyz, Mega Nobz, Deff Dread, Gorkanaut).
 > **Couverture :** 45+ vidéos pro/high-Elo (Marinelord, Inekura, Salty Scarab, Bikerushownz, Turin, uThermal, N7 SHARK, RektbyProtoss, nogioski, Anthonyontv, WreakingHavoc, Noob Nath, ZenOvermind, WintergamingTV, Zerkovich, ItalianSpartacus, Solo-Brit, Costin Gaming, ThatAverageIdiot, Beastyqt, RTS_Papercut) + Patch Notes officiels + Datamines (`dawnofcalc.com`, `dow4codex.com`, `dow4tactics.wiki`, `metabot.gg`, `th.gl`).
 
 ---
 
-## 2. Historique Complet des Patchs (1er – 15 Décembre 2026)
+## 2. Historique Complet des Patchs (1er – 17 Décembre 2026)
 
 | Date | Version Officielle | Build SteamDB | Impact Compétitif MP |
 | :--- | :--- | :--- | :--- |
@@ -14,8 +14,9 @@
 | 3 déc. 2026 | **Day 1 / Launch Patch** | `27088309` | Fix bug Terminators/Meganobz immortels à 0 PV, ultrawide 32:9, crashes. |
 | 4 déc. 2026 | **Hotfix 1.0.5** | `27144697` | **Équilibrage & anti-exploits** (Commanders, AdMech, Chronomancer, SM Reserve). |
 | 8 déc. 2026 | **Hotfix 1.0.6** | `27209568` | Fix crash Nécrons, fix exploit spawn illégitime, fix erreurs CPU. **0 balance.** |
-| **10 déc. 2026** | **Patch 1** *(Live)* | **`27288060`** | **Refonte majeure** : input lag réduit, QG +50 % PV, nerf Ruststalkers, nerf Translocation & Gravity Pulse, alertes Stratagèmes raccourcies. |
+| **10 déc. 2026** | **Patch 1** | **`27288060`** | **Refonte majeure** : input lag réduit, QG +50 % PV, nerf Ruststalkers, nerf Translocation & Gravity Pulse, alertes Stratagèmes raccourcies. |
 | 11–15 déc. 2026 | *(Aucun patch)* | `27288060` | Confirmé aucun hotfix/Patch 2 déployé. |
+| 17 déc. 2026 | **Patch 2** | `27447005` | **Buff Walkers** (survivabilité + dégâts contre groupes). **Orks** : fix/nerf *Beast Snagga Boyz* (Thump Guns vs véhicules/bâtiments, -PV/-Armure, +XP vétérance) ; buff *Squighog Riders* (+PV/+mêlée hors bât.), *Stormboyz* (-Req, +PV/+mêlée), *Mega Nobz* (+PV, Invulnerable Save), *Deff Dread* (-Req, +PV/+mêlée/+Big Shoota/+Kustom Mega-Blasta), *Gorkanaut* (+PV). |
 
 ---
 

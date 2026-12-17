@@ -18,6 +18,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
+- The DoW4 coaching knowledge covers Patch 2 (build 27447005): Walkers buff and the Orks rebalance. Thanks saussette.
 - A recording's `match_start_offset_s` now comes from the file: its last write is its end, its MP4 header gives its length, and the log gives the match start. It was always 0.
 
 ### Fixed

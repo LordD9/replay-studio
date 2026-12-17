@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
 ### Added
 
 - Accounts on the server: the web UI logs in with a username and password, machines use one device token each (`rs_...`), created and revoked through the API. Sessions last 30 days while used. Failed logins are limited to 5 per username and per IP in 15 minutes. See [docs/api.md](docs/api.md#accounts-and-devices).
@@ -121,5 +123,6 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/LordD9/replay-studio/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0

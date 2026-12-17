@@ -175,6 +175,10 @@ jobs:
         # so the optimised build is proven before a tag, and in debug to save the cache pull requests restore.
         profile: ${{ fromJSON(github.event_name == 'pull_request' && '["debug"]' || '["debug", "release"]') }}
     runs-on: windows-latest
+    # D: is the runner's fast local disk. C: is several times slower at unpacking many small files.
+    env:
+      CARGO_HOME: D:\cargo
+      npm_config_cache: D:\npm-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -190,17 +194,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       # See the check job.
       - name: No 8.3 short names on the Cargo home volume
-        run: "fsutil 8dot3name set C: 1"
+        run: "fsutil 8dot3name set D: 1"
       - uses: Swatinem/rust-cache@v2
         with:
-          prefix-key: v1-rust
+          prefix-key: v2-rust
           key: ${{ matrix.profile }}
           save-if: ${{ env.SAVE_CACHE }}
       # rust-cache prunes the crates.io index. A full one lets cargo build offline instead of refreshing it.
       - id: index
         uses: actions/cache/restore@v4
         with:
-          path: ~/.cargo/registry/index
+          path: ${{ env.CARGO_HOME }}\registry\index
           key: cargo-index-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - name: Build offline when the cache holds every crate
         shell: bash
@@ -219,7 +223,7 @@ jobs:
       - if: env.SAVE_CACHE == 'true' && steps.index.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ~/.cargo/registry/index
+          path: ${{ env.CARGO_HOME }}\registry\index
           key: cargo-index-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - uses: actions/upload-artifact@v4
         with:

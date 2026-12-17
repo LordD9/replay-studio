@@ -63,6 +63,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v0-cold
           save-if: ${{ env.SAVE_CACHE }}
       - name: FFmpeg for the media pipeline tests, WebKitGTK for the desktop crate
         if: runner.os == 'Linux'
@@ -118,14 +119,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/docker-cargo
-          key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
-          restore-keys: docker-cargo-
+          key: docker-cargo-cold-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
+          restore-keys: docker-cargo-cold-
       - if: env.SAVE_CACHE != 'true'
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/docker-cargo
-          key: docker-cargo-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
-          restore-keys: docker-cargo-
+          key: docker-cargo-cold-${{ hashFiles('Cargo.lock', 'Dockerfile') }}
+          restore-keys: docker-cargo-cold-
       - uses: reproducible-containers/buildkit-cache-dance@v3
         with:
           cache-map: |
@@ -184,6 +185,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v0-cold
           key: ${{ matrix.profile }}
           save-if: ${{ env.SAVE_CACHE }}
       - name: Build offline when the cache holds every crate

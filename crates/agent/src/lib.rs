@@ -13,8 +13,9 @@ pub use games::{GameProfile, PvpMatch};
 pub use queue::{Job, Origin, Queue, QueueError, UploadOutcome};
 pub use recorder::{NvidiaApp, NvidiaEndpoint, Pickup, Recorder, RecorderError};
 pub use recovery::{PickupMiss, Recovery, Suggestion, find_covering};
+pub use tokio_util::sync::CancellationToken;
 pub use video::{VideoError, VideoSpan, local_time};
-pub use watcher::{Activity, Agent};
+pub use watcher::{Activity, Agent, FailingPart, Failure};
 
 use std::env;
 use std::path::PathBuf;

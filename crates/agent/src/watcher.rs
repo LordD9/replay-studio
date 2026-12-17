@@ -4,8 +4,11 @@ use std::io::{self, Read, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use serde::Serialize;
 use tokio::time::Instant;
+use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
+use ts_rs::TS;
 
 use crate::client::Client;
 use crate::game_watch::GameWatch;
@@ -62,37 +65,53 @@ impl LogTail {
 struct Backoff {
     next: Instant,
     delay: Duration,
+    /// Of the last attempt, while it failed.
+    error: Option<String>,
 }
 
 impl Backoff {
     fn new() -> Self {
-        Self { next: Instant::now(), delay: FIRST_RETRY }
+        Self { next: Instant::now(), delay: FIRST_RETRY, error: None }
     }
 
     fn ready(&self) -> bool {
         Instant::now() >= self.next
     }
 
-    fn failed(&mut self) -> Duration {
+    fn failed(&mut self, error: String) -> Duration {
         let waited = self.delay;
         self.next = Instant::now() + waited;
         self.delay = (self.delay * 2).min(MAX_RETRY);
+        self.error = Some(error);
         waited
     }
 
     fn succeeded(&mut self) {
         *self = Self::new();
     }
+}
 
-    /// The last attempt failed.
-    fn failing(&self) -> bool {
-        self.delay > FIRST_RETRY
-    }
+/// The part of the agent that failed. Each one retries on its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum FailingPart {
+    LogUpload,
+    Recorder,
+    /// Reading the upload queue or uploading a recording.
+    Queue,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct Failure {
+    pub part: FailingPart,
+    pub error: String,
 }
 
 /// What the agent holds between two ticks. No upload runs between ticks, so this is all that a restart
 /// could lose.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Activity {
     pub game_running: bool,
     /// A PvP match is in progress, recorded or not.
@@ -103,14 +122,14 @@ pub struct Activity {
     pub recording: bool,
     /// Recordings waiting on disk. They upload once the game is closed.
     pub recordings_queued: usize,
-    /// The last upload, queue read or recorder call failed. Retries go on.
-    pub failing: bool,
+    /// What failed at its last attempt, with the error. Retries go on.
+    pub failures: Vec<Failure>,
 }
 
 impl Activity {
     /// Whether the process may be replaced now. Queued recordings do not count: the queue is on disk and
     /// resumes at the server's offset.
-    pub fn idle(self) -> bool {
+    pub fn idle(&self) -> bool {
         !self.game_running && !self.match_live && self.logs_unsent == 0
     }
 }
@@ -161,7 +180,10 @@ pub struct Agent<R, W> {
     pending_logs: Vec<(u64, Vec<u8>)>,
     log_retry: Backoff,
     queue_retry: Backoff,
-    recorder_failed: bool,
+    /// Of the last recorder call, while it failed.
+    recorder_error: Option<String>,
+    /// Cancelled when the agent is stopping. An upload in progress gives way and resumes at the next start.
+    stop: CancellationToken,
     /// Where to note a recording the recorder did not find, and the folders to look for it in.
     recovery: Option<(Recovery, Vec<PathBuf>)>,
 }
@@ -190,9 +212,16 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             pending_logs: Vec::new(),
             log_retry: Backoff::new(),
             queue_retry: Backoff::new(),
-            recorder_failed: false,
+            recorder_error: None,
+            stop: CancellationToken::new(),
             recovery: None,
         }
+    }
+
+    /// Cancelling `stop` ends a recording upload in progress, so the tick returns within one request.
+    pub fn with_stop(mut self, stop: CancellationToken) -> Self {
+        self.stop = stop;
+        self
     }
 
     /// When the recorder finds no video, notes the folder it searched and looks for a video covering the
@@ -204,13 +233,19 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
 
     pub fn activity(&mut self) -> Activity {
         let queued = self.queue.jobs().map(|jobs| jobs.len());
+        let queue_error = queued.as_ref().err().map(ToString::to_string).or_else(|| self.queue_retry.error.clone());
+        let failures = [
+            (FailingPart::LogUpload, self.log_retry.error.clone()),
+            (FailingPart::Recorder, self.recorder_error.clone()),
+            (FailingPart::Queue, queue_error),
+        ];
         Activity {
             game_running: self.watch.game_running(),
             match_live: self.live.is_some(),
             logs_unsent: self.pending_logs.len(),
             recording: self.live.as_ref().is_some_and(|l| l.recording),
             recordings_queued: *queued.as_ref().unwrap_or(&0),
-            failing: queued.is_err() || self.recorder_failed || self.log_retry.failing() || self.queue_retry.failing(),
+            failures: failures.into_iter().filter_map(|(part, error)| Some(Failure { part, error: error? })).collect(),
         }
     }
 
@@ -289,14 +324,17 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         let recording = match &mut self.recorder {
             None => false,
             Some(recorder) => match recorder.start().await {
-                Ok(()) => true,
+                Ok(()) => {
+                    self.recorder_error = None;
+                    true
+                }
                 Err(e) => {
                     warn!(match_id = %match_id, "recording did not start, the match will have no video: {e}");
+                    self.recorder_error = Some(format!("recording did not start: {e}"));
                     false
                 }
             },
         };
-        self.recorder_failed = self.recorder.is_some() && !recording;
         self.live = Some(Live { match_id, recording });
     }
 
@@ -309,14 +347,14 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             Ok(video) => video,
             Err(e) => {
                 warn!(match_id = %live.match_id, "recording lost: {e}");
-                self.recorder_failed = true;
+                self.recorder_error = Some(format!("recording lost: {e}"));
                 if let RecorderError::NoFile { gallery, .. } = e {
                     self.recover(&live.match_id, gallery, times);
                 }
                 return;
             }
         };
-        self.recorder_failed = false;
+        self.recorder_error = None;
         if let Some((recovery, _)) = &self.recovery
             && let Err(e) = recovery.clear_miss()
         {
@@ -361,7 +399,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
                     self.log_retry.succeeded();
                 }
                 Err(e) => {
-                    let wait = self.log_retry.failed();
+                    let wait = self.log_retry.failed(e.to_string());
                     warn!("log upload failed, retrying in {wait:?}: {e}");
                 }
             }
@@ -372,11 +410,12 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         if !self.queue_retry.ready() {
             return;
         }
-        match self.queue.upload_all(&self.client, &mut self.watch).await {
+        match self.queue.upload_all(&self.client, &mut self.watch, &self.stop).await {
             Ok(UploadOutcome::Drained) => self.queue_retry.succeeded(),
             Ok(UploadOutcome::PausedForGame) => info!("the game started, recordings wait"),
+            Ok(UploadOutcome::Stopped) => info!("stopping, recordings resume at the next start"),
             Err(e) => {
-                let wait = self.queue_retry.failed();
+                let wait = self.queue_retry.failed(e.to_string());
                 warn!("recording upload failed, retrying in {wait:?}: {e}");
             }
         }

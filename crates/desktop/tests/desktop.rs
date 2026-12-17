@@ -3,18 +3,18 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use agent::Activity;
+use agent::{Activity, FailingPart, Failure};
 use axum::Router;
 use axum::http::{self, HeaderMap, StatusCode};
 use axum::routing;
-use desktop::app::{App, Detected, Paths, Pick, Shell};
+use desktop::app::{App, Detected, Paths, Pick, SaveSettings, Shell};
 use desktop::services::{Plan, Report};
 use desktop::settings::{Mode, ServerUrl, Settings};
 use desktop::token::Tokens;
 use desktop::tray::{self, TrayState};
 use desktop::upstream::{self, ConnectionTest, ProxyError, Upstream};
 use tokio::net::TcpListener;
-use tokio::sync::oneshot;
+use tokio::sync::{Notify, oneshot, watch};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -545,13 +545,91 @@ async fn pausing_recording_from_the_tray_saves_it() -> Result<()> {
     Ok(())
 }
 
+/// A synthetic DoW4 PvP match with its result, in the format of `crates/dow4/tests`.
+const ENDED_MATCH: &str = r#"[Telemetry] Telemetry Event sent: multiplayer_game_started
+{"GameSessionId":"A","Timestamp":"12/14/2026 19:44:00","Players":[{"UserId":"me","IsAi":false},{"UserId":"foe","IsAi":false}]}
+[Telemetry] Telemetry Event sent: match_result
+{"GameSessionId":"A","player_match_outcome":"Win","MissionGameTime":600}
+"#;
+
+/// Answers "ok" to anything but a log upload. A log upload waits until `gate` opens, then fails with
+/// "disk full". `arrived` is notified when one comes in.
+async fn full_server(gate: watch::Receiver<bool>, arrived: Arc<Notify>) -> Result<SocketAddr> {
+    let logs = routing::post(move || {
+        let (mut gate, arrived) = (gate.clone(), Arc::clone(&arrived));
+        async move {
+            arrived.notify_one();
+            gate.wait_for(|open| *open).await.ok();
+            (StatusCode::SERVICE_UNAVAILABLE, axum::Json(serde_json::json!({ "error": "disk full" })))
+        }
+    });
+    serve(Router::new().route("/api/v1/logs/{game}", logs).fallback(|| async { "ok" })).await
+}
+
+/// Remote settings with the agent reading `log`, recording off.
+fn agent_settings(addr: SocketAddr, log: &Path) -> Result<Settings> {
+    Ok(Settings { player_log: log.to_owned(), recording: false, ..settings(remote(&format!("http://{addr}"))?) })
+}
+
+#[tokio::test]
+async fn the_window_keeps_its_server_while_the_settings_apply() -> Result<()> {
+    let desk = desk()?;
+    let logs = tempfile::tempdir()?;
+    std::fs::write(logs.path().join("Player.log"), ENDED_MATCH)?;
+    let (gate, open) = watch::channel(false);
+    let arrived = Arc::new(Notify::new());
+    let addr = full_server(open, Arc::clone(&arrived)).await?;
+    let first = agent_settings(addr, &logs.path().join("Player.log"))?;
+    desk.save(&first, None).await?;
+    tokio::time::timeout(Duration::from_secs(10), arrived.notified()).await?;
+
+    let second = Settings { player_log: logs.path().join("Other.log"), ..first };
+    let app = Arc::clone(&desk.app);
+    let applying = tokio::spawn(async move { app.save(SaveSettings { settings: second, token: None }).await });
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(!applying.is_finished());
+    let during = desk.call(get("/api/v1/matches")).await;
+    assert_eq!((during.status(), String::from_utf8_lossy(during.body())), (StatusCode::OK, "ok".into()));
+
+    gate.send_replace(true);
+    tokio::time::timeout(Duration::from_secs(10), applying).await???;
+    desk.app.stop().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_reason_of_a_failure_reaches_the_window() -> Result<()> {
+    let desk = desk()?;
+    let logs = tempfile::tempdir()?;
+    std::fs::write(logs.path().join("Player.log"), ENDED_MATCH)?;
+    let (_gate, open) = watch::channel(true);
+    let addr = full_server(open, Arc::new(Notify::new())).await?;
+    desk.save(&agent_settings(addr, &logs.path().join("Player.log"))?, None).await?;
+
+    let mut state = serde_json::Value::Null;
+    for _ in 0..50 {
+        state = body_json(&desk.call(get("/desktop/state")).await)?;
+        if state["failures"] != serde_json::json!([]) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(
+        state["failures"],
+        serde_json::json!([{ "part": "log_upload", "error": "server answered 503 Service Unavailable: disk full" }])
+    );
+    assert_eq!(state["error"], serde_json::Value::Null);
+    desk.app.stop().await;
+    Ok(())
+}
+
 const IDLE: Activity = Activity {
     game_running: false,
     match_live: false,
     logs_unsent: 0,
     recording: false,
     recordings_queued: 0,
-    failing: false,
+    failures: Vec::new(),
 };
 
 #[test]
@@ -563,7 +641,8 @@ fn the_tray_shows_the_agent_state() {
     assert_eq!(with(Activity { logs_unsent: 1, ..IDLE }), TrayState::Uploading);
     assert_eq!(with(Activity { recordings_queued: 1, ..IDLE }), TrayState::Uploading);
     assert_eq!(with(Activity { game_running: true, recordings_queued: 1, ..IDLE }), TrayState::Idle);
-    assert_eq!(with(Activity { recording: true, failing: true, ..IDLE }), TrayState::Error);
+    let failures = vec![Failure { part: FailingPart::Recorder, error: "recording lost".into() }];
+    assert_eq!(with(Activity { recording: true, failures, ..IDLE }), TrayState::Error);
     assert_eq!(TrayState::of(&Report { activity: Some(IDLE), error: Some("port taken".into()) }), TrayState::Error);
 }
 

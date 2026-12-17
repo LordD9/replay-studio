@@ -148,6 +148,7 @@ const WINDOWS: DesktopState = {
   token: "none",
   detected: { gallery: null, player_log: null, player_log_exists: false },
   error: null,
+  failures: [],
   version: "0.3.0",
   pickup_miss: null,
   suggestions: [],

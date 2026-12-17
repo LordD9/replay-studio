@@ -3,7 +3,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use agent::{Activity, Agent, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue, Recovery};
+use agent::{
+    Activity, Agent, CancellationToken, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue,
+    Recovery,
+};
 use studio::Game;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -62,7 +65,7 @@ pub type OnUpdate = Arc<dyn Fn() + Send + Sync>;
 pub struct Services {
     plan: Plan,
     upstream: Upstream,
-    stop: watch::Sender<bool>,
+    stop: CancellationToken,
     server: Option<JoinHandle<()>>,
     agent: JoinHandle<Option<AutoUpdate>>,
 }
@@ -86,7 +89,7 @@ impl Services {
         let queue = Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?;
         let recovery_dir = recovery_dir(data_dir);
         let recovery = Recovery::open(&recovery_dir).map_err(|source| StartError { path: recovery_dir, source })?;
-        let (stop, stopped) = watch::channel(false);
+        let stop = CancellationToken::new();
         report.send_replace(Report::default());
         let (game_running, gate) = watch::channel(false);
         let server = plan.serve.map(|listen| {
@@ -98,20 +101,17 @@ impl Services {
                 gate: server::Gate::game_running(gate),
             };
             let report = report.clone();
-            let mut stopped = stopped.clone();
+            let stopped = stop.clone().cancelled_owned();
             tokio::spawn(async move {
-                let stop = async move {
-                    stopped.wait_for(|stop| *stop).await.ok();
-                };
-                if let Err(e) = server::serve_until(config, stop).await {
+                if let Err(e) = server::serve_until(config, stopped).await {
                     tracing::error!("the Replay Studio server stopped: {e}");
                     report.send_modify(|r| r.error = Some(e.to_string()));
                 }
             })
         });
-        let agent = agent(&plan, queue, recovery);
+        let agent = agent(&plan, queue, recovery).with_stop(stop.clone());
         tracing::info!(server = plan.server, recording = plan.gallery.is_some(), "agent started");
-        let agent = tokio::spawn(drive(agent, updates, stopped, report, game_running, on_update));
+        let agent = tokio::spawn(drive(agent, updates, stop.clone(), report, game_running, on_update));
         let upstream = Upstream::new(&plan.server, plan.token.clone(), upstream::TIMEOUT);
         Ok(Self { plan, upstream, stop, server, agent })
     }
@@ -124,9 +124,10 @@ impl Services {
         &self.upstream
     }
 
-    /// Lets the agent finish its tick and the server its requests. Hands back the update schedule.
+    /// Lets the agent finish its tick and the server its requests. A recording upload gives way within one
+    /// request. Hands back the update schedule.
     pub async fn stop(self) -> Option<AutoUpdate> {
-        self.stop.send_replace(true);
+        self.stop.cancel();
         if let Some(server) = self.server {
             let abort = server.abort_handle();
             if tokio::time::timeout(SHUTDOWN, server).await.is_err() {
@@ -178,7 +179,7 @@ fn agent(plan: &Plan, queue: Queue, recovery: Recovery) -> Agent<NvidiaApp, Proc
 async fn drive(
     mut agent: Agent<NvidiaApp, ProcessWatch>,
     mut updates: Option<AutoUpdate>,
-    mut stopped: watch::Receiver<bool>,
+    stopped: CancellationToken,
     report: watch::Sender<Report>,
     game_running: watch::Sender<bool>,
     on_update: OnUpdate,
@@ -188,15 +189,16 @@ async fn drive(
     loop {
         tokio::select! {
             _ = interval.tick() => {}
-            _ = stopped.wait_for(|stop| *stop) => return updates,
+            () = stopped.cancelled() => return updates,
         }
         agent.tick().await;
         let activity = agent.activity();
-        report.send_modify(|r| r.activity = Some(activity));
+        let idle = activity.idle();
         game_running.send_if_modified(|running| std::mem::replace(running, activity.game_running) != *running);
+        report.send_modify(|r| r.activity = Some(activity));
         if let Some(schedule) = updates.as_mut()
             && schedule.due()
-            && activity.idle()
+            && idle
             && schedule.check_and_install().await
         {
             on_update();

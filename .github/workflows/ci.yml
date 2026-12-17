@@ -58,17 +58,21 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # D: is the runner's fast local disk.
+      # aws-lc-sys records one of its sources under its 8.3 short name, which depends on the order cargo
+      # unpacks the crates. Without short names the recorded path is the same on every run and the cache holds.
+      - name: Cargo home on D:, without 8.3 short names
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          fsutil 8dot3name set D: 1
+          "CARGO_HOME=D:\cargo" >> $env:GITHUB_ENV
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      # aws-lc-sys records one of its sources under its 8.3 short name, which depends on the order cargo
-      # unpacks the crates. Without short names the recorded path is the same on every run and the cache holds.
-      - name: No 8.3 short names on the Cargo home volume
-        if: runner.os == 'Windows'
-        run: "fsutil 8dot3name set C: 1"
       - uses: Swatinem/rust-cache@v2
         with:
-          prefix-key: v1-rust
+          prefix-key: v2-rust
           save-if: ${{ env.SAVE_CACHE }}
       - name: FFmpeg for the media pipeline tests, WebKitGTK for the desktop crate
         if: runner.os == 'Linux'
@@ -175,7 +179,7 @@ jobs:
         # so the optimised build is proven before a tag, and in debug to save the cache pull requests restore.
         profile: ${{ fromJSON(github.event_name == 'pull_request' && '["debug"]' || '["debug", "release"]') }}
     runs-on: windows-latest
-    # D: is the runner's fast local disk. C: is several times slower at unpacking many small files.
+    # D: is the runner's fast local disk.
     env:
       CARGO_HOME: D:\cargo
       npm_config_cache: D:\npm-cache

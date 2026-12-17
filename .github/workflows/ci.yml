@@ -189,6 +189,11 @@ jobs:
       - name: Build offline when the cache holds every crate
         shell: bash
         run: if cargo fetch --locked --offline; then echo CARGO_NET_OFFLINE=true >> "$GITHUB_ENV"; fi
+      - name: diag
+        shell: bash
+        env:
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: cargo build -v --locked -p desktop 2>&1 | grep -E "Dirty|Fresh aws|Compiling aws|Finished" || true
       - name: Build the installer
         working-directory: crates/desktop
         env:

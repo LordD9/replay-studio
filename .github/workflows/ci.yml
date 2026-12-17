@@ -73,6 +73,8 @@ jobs:
           for encoder in libsvtav1 libopus; do ffmpeg -hide_banner -encoders | grep -w "$encoder"; done
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked
+        env:
+          CARGO_LOG: cargo::core::compiler::fingerprint=info
       - name: cargo test, which also writes the TypeScript types
         shell: bash
         run: |

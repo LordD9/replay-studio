@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { json, renderApp, stubApi } from "../test/api";
+import { ADMIN, json, renderApp, stubApi } from "../test/api";
 import { REVIEWED, SVG_WITH_SCRIPT, WIN } from "../test/fixtures";
 
 describe("MatchPage", () => {
@@ -10,7 +10,7 @@ describe("MatchPage", () => {
     renderApp("/matches/dow4/S1");
 
     expect(await screen.findByRole("heading", { name: "Tarsis Ultra" })).toBeInTheDocument();
-    expect(calls.map((c) => c.url)).toEqual(["/api/v1/matches/dow4/S1"]);
+    expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state", "/api/v1/matches/dow4/S1"]);
     expect(screen.getByText("Win")).toBeInTheDocument();
     expect(screen.getByText("Annihilation")).toBeInTheDocument();
     expect(screen.getByText("Dec 1, 2026, 10:05 AM")).toBeInTheDocument();
@@ -68,10 +68,25 @@ describe("MatchPage", () => {
     expect(within(section).getByRole("article")).toHaveTextContent("First review.");
   });
 
-  it("asks for the token on 401", async () => {
-    stubApi(() => json({ error: "missing or wrong bearer token" }, 401));
+  it("sends an ended session to the login page, then back to the match", async () => {
+    let session = false;
+    stubApi(({ url }) => {
+      if (url === "/api/v1/auth/login") {
+        session = true;
+        return json(ADMIN);
+      }
+      return session
+        ? json(REVIEWED)
+        : json({ error: "log in, or send a valid bearer token" }, 401);
+    });
     renderApp("/matches/dow4/S1");
-    expect(await screen.findByRole("heading", { name: "Access token needed" })).toBeInTheDocument();
+
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeVisible();
+    await userEvent.type(screen.getByLabelText("Username"), "taurine");
+    await userEvent.type(screen.getByLabelText("Password"), "correct horse");
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
+
+    expect(await screen.findByRole("heading", { name: "Tarsis Ultra" })).toBeVisible();
   });
 
   it("reports a match the server does not know", async () => {
@@ -80,10 +95,10 @@ describe("MatchPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("no dow4 match `nope`");
   });
 
-  it("rejects an unknown game without calling the server", () => {
+  it("rejects an unknown game without calling the server", async () => {
     const calls = stubApi(() => json(WIN));
     renderApp("/matches/chess/1");
-    expect(screen.getByRole("alert")).toHaveTextContent("Unknown game or match.");
-    expect(calls).toEqual([]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unknown game or match.");
+    expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state"]);
   });
 });

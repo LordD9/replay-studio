@@ -1,17 +1,24 @@
+import type { Account } from "./generated/Account";
+import type { AuthState } from "./generated/AuthState";
+import type { Device } from "./generated/Device";
+import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
 import type { MatchSummary } from "./generated/MatchSummary";
+import type { NewDevice } from "./generated/NewDevice";
 import type { StoredMatch } from "./generated/StoredMatch";
-import { getToken } from "./token";
 
 const LIST_LIMIT = 200;
 
 export class ApiError extends Error {
   readonly status: number;
+  /** From `Retry-After`, sent with a `429`. */
+  readonly retryAfterS: number | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, retryAfterS: number | null = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.retryAfterS = retryAfterS;
   }
 }
 
@@ -19,30 +26,42 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
 
-async function errorMessage(response: Response): Promise<string> {
+async function errorFrom(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "error" in body &&
-    typeof body.error === "string"
-  ) {
-    return body.error;
-  }
-  return `${String(response.status)} ${response.statusText}`.trim();
+  const message =
+    typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
+      ? body.error
+      : `${String(response.status)} ${response.statusText}`.trim();
+  const wait = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
+  return new ApiError(response.status, message, Number.isNaN(wait) ? null : wait);
 }
 
-async function getJson(path: string): Promise<unknown> {
-  const token = getToken();
+interface Send {
+  body?: unknown;
+  /** Only the first-run setup sends one: the server's `REPLAY_STUDIO_TOKEN`. */
+  bearer?: string;
+}
+
+/** The browser adds the session cookie. In the Windows app, its proxy adds the device token. */
+export async function send(
+  method: string,
+  path: string,
+  { body, bearer }: Send = {},
+): Promise<unknown> {
   const headers = new Headers({ Accept: "application/json" });
-  if (token !== null) {
-    headers.set("Authorization", `Bearer ${token}`);
+  if (bearer !== undefined) {
+    headers.set("Authorization", `Bearer ${bearer}`);
   }
-  const response = await fetch(path, { headers });
+  const init: RequestInit = { method, headers };
+  if (body !== undefined) {
+    headers.set("Content-Type", "application/json");
+    init.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, init);
   if (!response.ok) {
-    throw new ApiError(response.status, await errorMessage(response));
+    throw await errorFrom(response);
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 export async function fetchMatches(game: Game | undefined): Promise<MatchSummary[]> {
@@ -50,9 +69,51 @@ export async function fetchMatches(game: Game | undefined): Promise<MatchSummary
   if (game !== undefined) {
     query.set("game", game);
   }
-  return (await getJson(`/api/v1/matches?${query.toString()}`)) as MatchSummary[];
+  return (await send("GET", `/api/v1/matches?${query.toString()}`)) as MatchSummary[];
 }
 
 export async function fetchMatch(game: Game, id: string): Promise<StoredMatch> {
-  return (await getJson(`/api/v1/matches/${game}/${encodeURIComponent(id)}`)) as StoredMatch;
+  return (await send("GET", `/api/v1/matches/${game}/${encodeURIComponent(id)}`)) as StoredMatch;
+}
+
+export interface Credentials {
+  username: string;
+  password: string;
+}
+
+export async function fetchAuthState(): Promise<AuthState> {
+  return (await send("GET", "/api/v1/auth/state")) as AuthState;
+}
+
+export async function setUp(bootstrap: string, credentials: Credentials): Promise<Account> {
+  return (await send("POST", "/api/v1/auth/setup", {
+    body: credentials,
+    bearer: bootstrap,
+  })) as Account;
+}
+
+export async function logIn(credentials: Credentials): Promise<Account> {
+  return (await send("POST", "/api/v1/auth/login", { body: credentials })) as Account;
+}
+
+export async function logOut(): Promise<void> {
+  await send("POST", "/api/v1/auth/logout");
+}
+
+export async function changePassword(current: string, next: string): Promise<void> {
+  await send("POST", "/api/v1/auth/password", {
+    body: { current_password: current, new_password: next },
+  });
+}
+
+export async function fetchDevices(): Promise<Device[]> {
+  return (await send("GET", "/api/v1/auth/devices")) as Device[];
+}
+
+export async function createDevice(name: string): Promise<NewDevice> {
+  return (await send("POST", "/api/v1/auth/devices", { body: { name } })) as NewDevice;
+}
+
+export async function revokeDevice(id: DeviceId): Promise<void> {
+  await send("DELETE", `/api/v1/auth/devices/${String(id)}`);
 }

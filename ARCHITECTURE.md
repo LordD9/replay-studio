@@ -56,7 +56,8 @@ A game crate owns its rich model. `studio` only holds what every screen needs (g
 - Design tokens live in `ui/src/theme/tokens.css`: colours, spacing, radii, type scale, shadows, motion. A test fails if another stylesheet or component writes a literal colour or length. Each game can set its own accent there (`[data-game="dow4"]`).
 - Pages are built from the primitives of `ui/src/primitives/` (Button, Card, Badge, Input, Select, Toggle, Tabs, Tooltip, Toast, Skeleton, EmptyState, ErrorState). Page stylesheets only lay them out.
 - Faction names, colours and icons come from the game registry, `ui/src/games.ts`. A second game brings its own factions there.
-- Text comes from a typed dictionary: `ui/src/i18n/en.tsx` is the source, `fr.tsx` must match its shape or `tsc` fails. A test fails if a component writes visible text outside it. The language follows the browser or OS on first launch and can be changed in the header and in the desktop settings.
+- Text comes from a typed dictionary: `ui/src/i18n/en.tsx` is the source, `fr.tsx` must match its shape or `tsc` fails. A test fails if a component writes visible text outside it. The language follows the browser or OS on first launch and can be changed in the header (in the account menu once logged in) and in the desktop settings.
+- A browser holds no token: it logs in and the session cookie authorises every call, videos included. `GET /api/v1/auth/state` decides between login and the app; a `401` on any call sends to the login page, or to the first-run setup while the server has no account. In the Windows app the proxy adds the device token, so there is no login and no "Log out".
 - Fonts are bundled (Inter, Barlow Condensed, JetBrains Mono, all OFL), so the UI works offline.
 
 ## Media

@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { DesktopState } from "../api/generated/DesktopState";
+import { AUTH_STATE } from "../api/queries";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { useI18n } from "../i18n";
 import { Button, Card, Message, useToast } from "../primitives";
@@ -31,7 +32,12 @@ export function SettingsPage({ state }: { state: DesktopState }) {
     try {
       queryClient.setQueryData(DESKTOP_STATE, await saveSettings(toSave(draft)));
       await queryClient.invalidateQueries({ queryKey: ["matches"] });
-      setDraft((current) => ({ ...current, token: "" }));
+      await queryClient.invalidateQueries({ queryKey: AUTH_STATE });
+      setDraft((current) => ({
+        ...current,
+        token: "",
+        hasToken: current.hasToken || current.token.trim() !== "",
+      }));
       toast(m.desktop.saved);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));

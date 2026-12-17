@@ -6,15 +6,15 @@ const OPTIONS = (Object.keys(LOCALES) as Locale[]).map((value) => ({
   label: LOCALES[value].name,
 }));
 
-/** Compact in the header, with its label and a hint in the desktop settings. */
-export function LanguageSelect({ compact = false }: { compact?: boolean }) {
+/** Bare in the header, labelled in the account menu, with a hint in the desktop settings. */
+export function LanguageSelect({ place = "settings" }: { place?: "header" | "menu" | "settings" }) {
   const { m, locale, setLocale } = useI18n();
   return (
     <Select
       label={m.app.language}
-      hideLabel={compact}
-      {...(compact ? {} : { hint: m.desktop.languageHint })}
-      size={compact ? "sm" : "md"}
+      hideLabel={place === "header"}
+      {...(place === "settings" ? { hint: m.desktop.languageHint } : {})}
+      size={place === "settings" ? "md" : "sm"}
       value={locale}
       options={OPTIONS}
       onChange={setLocale}

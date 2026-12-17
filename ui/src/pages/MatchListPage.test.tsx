@@ -38,6 +38,7 @@ describe("MatchListPage", () => {
 
     await screen.findByText("Tarsis Ultra");
     expect(calls.map((c) => c.url)).toEqual([
+      "/api/v1/auth/state",
       "/api/v1/matches?limit=200",
       "/api/v1/matches?limit=200&game=dow4",
     ]);
@@ -50,34 +51,6 @@ describe("MatchListPage", () => {
     expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeInTheDocument();
     expect(screen.getByText(/--data-binary @Player\.log/)).toHaveTextContent(
       /\/api\/v1\/logs\/dow4$/,
-    );
-  });
-
-  it("asks for the token on 401, keeps it and retries with it", async () => {
-    const calls = stubApi(({ authorization }) =>
-      authorization === "Bearer s3cret"
-        ? json([WIN])
-        : json({ error: "missing or wrong bearer token" }, 401),
-    );
-    renderApp("/");
-
-    await userEvent.type(await screen.findByLabelText("Token"), "s3cret");
-    await userEvent.click(screen.getByRole("button", { name: "Save token" }));
-
-    expect(await screen.findByText("Tarsis Ultra")).toBeInTheDocument();
-    expect(localStorage.getItem("replay-studio-token")).toBe("s3cret");
-    expect(calls.map((c) => c.authorization)).toEqual([null, "Bearer s3cret"]);
-  });
-
-  it("says when the saved token is refused", async () => {
-    stubApi(() => json({ error: "missing or wrong bearer token" }, 401));
-    renderApp("/");
-
-    await userEvent.type(await screen.findByLabelText("Token"), "nope");
-    await userEvent.click(screen.getByRole("button", { name: "Save token" }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The server refused the saved token.",
     );
   });
 

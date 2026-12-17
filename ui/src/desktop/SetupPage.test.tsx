@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
 import type { DesktopState } from "../api/generated/DesktopState";
+import type { Pairing } from "../api/generated/Pairing";
 import { type Call, json, renderApp, stubApi } from "../test/api";
 
 const FIRST_RUN: DesktopState = {
@@ -22,10 +23,11 @@ interface Answers {
   state?: DesktopState;
   nvidia?: boolean[];
   connection?: ConnectionTest;
+  pairing?: Pairing;
 }
 
 /** Answers like the desktop app: its own `/desktop` endpoints, then the API. */
-function desktopApi({ state = FIRST_RUN, nvidia = [true], connection }: Answers): Call[] {
+function desktopApi({ state = FIRST_RUN, nvidia = [true], connection, pairing }: Answers): Call[] {
   let nvidiaCalls = 0;
   return stubApi((call) => {
     if (call.url === "/desktop/state") {
@@ -38,6 +40,9 @@ function desktopApi({ state = FIRST_RUN, nvidia = [true], connection }: Answers)
     }
     if (call.url === "/desktop/connection-test" && connection !== undefined) {
       return json(connection);
+    }
+    if (call.url === "/desktop/pair" && pairing !== undefined) {
+      return json(pairing);
     }
     if (call.url === "/desktop/settings") {
       const saved = JSON.parse(call.body ?? "{}") as { settings: DesktopState["settings"] };
@@ -109,15 +114,17 @@ describe("desktop first run", () => {
     renderApp("/setup");
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
 
+    expect(screen.getByLabelText("Device token")).not.toBeVisible();
+    await userEvent.click(screen.getByText("Advanced"));
     const test = screen.getByRole("button", { name: "Test connection" });
     expect(test).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Server address"), "http://homeserver:17420");
-    await userEvent.type(screen.getByLabelText("Token"), "s3cret");
+    await userEvent.type(screen.getByLabelText("Device token"), "s3cret");
     await userEvent.click(test);
 
     expect(
       await screen.findByText(
-        "The server refused the token. Copy REPLAY_STUDIO_TOKEN from the server again.",
+        "The server refused the token. Connect again with your username and password.",
       ),
     ).toBeVisible();
     const sent = calls.find((c) => c.url === "/desktop/connection-test");
@@ -133,6 +140,7 @@ describe("desktop first run", () => {
     renderApp("/setup");
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
     await userEvent.type(screen.getByLabelText("Server address"), "https://studio.example.net");
+    await userEvent.click(screen.getByText("Advanced"));
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
     expect(await screen.findByText(/did not answer within 150 seconds/)).toBeVisible();
 
@@ -143,6 +151,74 @@ describe("desktop first run", () => {
         "Nothing answers at this address. Check the address and that the server is on. (connection refused)",
       ),
     ).toBeVisible();
+  });
+
+  async function signIn(username: string, password: string, device: string) {
+    await userEvent.type(screen.getByLabelText("Username"), username);
+    await userEvent.type(screen.getByLabelText("Password"), password);
+    await userEvent.type(screen.getByLabelText("Name of this PC"), device);
+  }
+
+  it("signs in to a home server and keeps a device token for this PC", async () => {
+    const calls = desktopApi({ pairing: { result: "paired", device: "Gaming PC" } });
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter the server address, like http://homeserver:17420.",
+    );
+    await userEvent.type(screen.getByLabelText("Server address"), "http://homeserver:17420");
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Connect to the server first, or paste a device token under Advanced.",
+    );
+
+    const connect = screen.getByRole("button", { name: "Connect" });
+    expect(connect).toBeDisabled();
+    await signIn("taurine", "correct horse", "Gaming PC");
+    await userEvent.click(connect);
+
+    expect(
+      await screen.findByText("Connected. This PC is “Gaming PC” on the server."),
+    ).toBeVisible();
+    expect(screen.getByLabelText("Password")).toHaveValue("");
+    const sent = calls.find((c) => c.url === "/desktop/pair");
+    expect(sent?.method).toBe("POST");
+    expect(JSON.parse(sent?.body ?? "null")).toEqual({
+      url: "http://homeserver:17420",
+      username: "taurine",
+      password: "correct horse",
+      device_name: "Gaming PC",
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
+  });
+
+  it.each<[Pairing, string]>([
+    [{ result: "wrong_credentials" }, "Wrong username or password."],
+    [
+      { result: "too_many_attempts", retry_after_s: 90 },
+      "Too many failed attempts. Try again in 2 minutes.",
+    ],
+    [
+      { result: "refused", error: "the device name is too long" },
+      "The server refused: the device name is too long",
+    ],
+    [
+      { result: "not_replay_studio", status: 404 },
+      "Something answers at this address, but it is not a Replay Studio server (HTTP 404). Check the port and the path.",
+    ],
+  ])("explains a failed sign-in: %j", async (pairing, text) => {
+    desktopApi({ pairing });
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
+    await userEvent.type(screen.getByLabelText("Server address"), "http://homeserver:17420");
+    await signIn("taurine", "nope nope", "Gaming PC{Enter}");
+
+    expect(await screen.findByText(text)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
   });
 
   it("refuses to leave the first step without a server address", async () => {
@@ -218,7 +294,7 @@ describe("desktop settings", () => {
     renderApp("/settings");
 
     expect(await screen.findByLabelText("Server address")).toHaveValue("http://homeserver:17420");
-    expect(screen.getByLabelText("Token")).toHaveAttribute(
+    expect(screen.getByLabelText("Device token")).toHaveAttribute(
       "placeholder",
       "Saved. Type to replace it.",
     );
@@ -238,13 +314,60 @@ describe("desktop settings", () => {
     );
     renderApp("/");
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The server refused the token. Change it in the settings.",
+      "The server refused the token of this PC. Connect again in the settings.",
     );
-    expect(screen.getByRole("link", { name: "Change it in the settings." })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Connect again in the settings." })).toHaveAttribute(
       "href",
       "/settings",
     );
-    expect(screen.queryByLabelText("Token")).toBeNull();
+    expect(screen.queryByLabelText("Password")).toBeNull();
+  });
+});
+
+describe("desktop account", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__TAURI_INTERNALS__", {});
+  });
+
+  const PAIRED: DesktopState = {
+    ...FIRST_RUN,
+    token: "credential_store",
+    settings: {
+      mode: { kind: "remote", url: "http://homeserver:17420" },
+      gallery: "D:\\Clips",
+      player_log: "C:\\Player.log",
+      launch_at_login: true,
+      recording: true,
+    },
+  };
+
+  it("has the account menu without Log out, and devices without Add", async () => {
+    stubApi((call) =>
+      call.url === "/desktop/state"
+        ? json(PAIRED)
+        : call.url === "/api/v1/auth/devices"
+          ? json([])
+          : json([]),
+    );
+    renderApp("/");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Account taurine" }));
+    expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Devices" }));
+
+    expect(
+      await screen.findByText("To add a device, log in to the server from a browser."),
+    ).toBeVisible();
+    expect(screen.queryByLabelText("Device name")).toBeNull();
+  });
+
+  it("keeps the language in the header when the server has no account", async () => {
+    stubApi((call) => (call.url === "/desktop/state" ? json(PAIRED) : json([])), {
+      state: "setup_required",
+    });
+    renderApp("/");
+    expect(await screen.findByLabelText("Language")).toHaveValue("en");
+    expect(screen.queryByRole("button", { name: /Account/ })).toBeNull();
   });
 });
 
@@ -254,6 +377,6 @@ describe("in a browser", () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
-    expect(calls.map((c) => c.url)).toEqual(["/api/v1/matches?limit=200"]);
+    expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state", "/api/v1/matches?limit=200"]);
   });
 });

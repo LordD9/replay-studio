@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 use agent::{
-    Agent, Client, GameProfile, GameWatch, Origin, PickupMiss, Queue, Recorder, RecorderError, Recovery, Suggestion,
-    UploadOutcome, VideoError, VideoSpan, local_time,
+    Agent, CancellationToken, Client, GameProfile, GameWatch, Origin, PickupMiss, Queue, Recorder, RecorderError,
+    Recovery, Suggestion, UploadOutcome, VideoError, VideoSpan, local_time,
 };
 use server::{AppState, router};
 use store::Store;
@@ -136,18 +136,18 @@ async fn a_picked_video_uploads_through_the_queue_once_and_stays_on_disk() -> Re
     let first = mp4(&pc.path().join("Videos/first.mp4"), 640_000, start + secs(627.5), 0, 1)?;
     let offset = VideoSpan::read(&first)?.match_start_offset_s(start);
     let job = queue.push(Game::Dow4, "A", &first, Some(offset), Origin::Picked { replace: false })?;
-    assert_eq!(queue.upload_all(&client, &mut Closed).await?, UploadOutcome::Drained);
+    assert_eq!(queue.upload_all(&client, &mut Closed, &CancellationToken::new()).await?, UploadOutcome::Drained);
     assert_eq!(videos_of_a(server_dir.path())?, [(job.sha256.to_string(), 12.5)]);
     assert!(first.exists());
 
     let second = mp4(&pc.path().join("Videos/second.mp4"), 640_000, start + secs(630.0), 0, 2)?;
     queue.push(Game::Dow4, "A", &second, Some(10.0), Origin::Picked { replace: false })?;
-    assert_eq!(queue.upload_all(&client, &mut Closed).await?, UploadOutcome::Drained);
+    assert_eq!(queue.upload_all(&client, &mut Closed, &CancellationToken::new()).await?, UploadOutcome::Drained);
     assert_eq!(queue.jobs()?.len(), 0);
     assert_eq!(videos_of_a(server_dir.path())?, [(job.sha256.to_string(), 12.5)]);
 
     let replacing = queue.push(Game::Dow4, "A", &second, Some(10.0), Origin::Picked { replace: true })?;
-    assert_eq!(queue.upload_all(&client, &mut Closed).await?, UploadOutcome::Drained);
+    assert_eq!(queue.upload_all(&client, &mut Closed, &CancellationToken::new()).await?, UploadOutcome::Drained);
     assert_eq!(videos_of_a(server_dir.path())?, [(replacing.sha256.to_string(), 10.0)]);
     assert!(second.exists());
     Ok(())
@@ -169,7 +169,7 @@ async fn one_video_picked_for_two_matches_gives_each_its_own_offset() -> Result 
         queue.push(Game::Dow4, id, &session, Some(span.match_start_offset_s(at)), Origin::Picked { replace: false })?;
     }
     assert_eq!(queue.jobs()?.len(), 2);
-    assert_eq!(queue.upload_all(&client, &mut Closed).await?, UploadOutcome::Drained);
+    assert_eq!(queue.upload_all(&client, &mut Closed, &CancellationToken::new()).await?, UploadOutcome::Drained);
 
     let store = Store::open(server_dir.path())?;
     let offsets = ["A", "B"].map(|id| {

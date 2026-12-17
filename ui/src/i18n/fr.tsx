@@ -408,6 +408,16 @@ export const fr: Messages = {
     starting: "Démarrage",
     settingsTitle: "Réglages",
     version: (version: string) => `Replay Studio ${version}`,
+    failed: {
+      log_upload: "L’envoi du journal de partie a échoué",
+      recorder: "L’enregistrement a échoué",
+      queue: "L’envoi d’un enregistrement a échoué",
+    },
+    retrying: (what: string, error: ReactNode) => (
+      <>
+        {what}, nouvel essai automatique{NBSP}: {error}
+      </>
+    ),
     save: "Enregistrer",
     saving: "Enregistrement",
     saved: "Enregistré.",

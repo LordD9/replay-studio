@@ -11,10 +11,10 @@ pub enum TrayState {
 
 impl TrayState {
     pub fn of(report: &Report) -> Self {
-        let Some(activity) = report.activity else {
+        let Some(activity) = &report.activity else {
             return if report.error.is_some() { Self::Error } else { Self::Idle };
         };
-        if report.error.is_some() || activity.failing {
+        if report.error.is_some() || !activity.failures.is_empty() {
             Self::Error
         } else if activity.recording {
             Self::Recording
@@ -30,7 +30,7 @@ impl TrayState {
             Self::Idle => "Replay Studio: waiting for a match",
             Self::Recording => "Replay Studio: recording",
             Self::Uploading => "Replay Studio: uploading",
-            Self::Error => "Replay Studio: something failed, open Studio for details",
+            Self::Error => "Replay Studio: something failed, open Settings for details",
         }
     }
 

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use agent::{Origin, Pickup, PickupMiss, Queue, Recovery, Suggestion, VideoSpan};
+use agent::{Failure, Origin, Pickup, PickupMiss, Queue, Recovery, Suggestion, VideoSpan};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::{Request, State};
@@ -76,6 +76,8 @@ pub struct DesktopState {
     pub detected: Detected,
     /// The agent or the all-in-one server stopped on this error.
     pub error: Option<String>,
+    /// What the running agent retries after a failure, from its last tick. The tray turns to error for these.
+    pub failures: Vec<Failure>,
     pub version: String,
     /// The last recording the agent did not find, while no later one was found.
     pub pickup_miss: Option<PickupMiss>,
@@ -183,7 +185,8 @@ pub struct App {
     detected: Detected,
     /// Held across a restart of the services, so two saves never interleave.
     running: tokio::sync::Mutex<Running>,
-    /// Read by every proxied request, so kept apart from the slow restart lock.
+    /// Read by every proxied request, so kept apart from the slow restart lock. A restart replaces it once
+    /// the new services run, so the window never sees a set-up app as not set up.
     upstream: Mutex<Option<Upstream>>,
 }
 
@@ -269,7 +272,6 @@ impl App {
             return Ok(());
         }
         if let Some(services) = running.services.take() {
-            *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = None;
             running.updates = services.stop().await;
         }
         let services = Services::start(
@@ -335,9 +337,9 @@ impl App {
         self.save(SaveSettings { settings: Settings { recording: on, ..settings }, token: None }).await
     }
 
+    /// The window keeps its upstream: in remote mode it still answers while the app quits.
     pub async fn stop(&self) {
         let mut running = self.running.lock().await;
-        *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = None;
         if let Some(services) = running.services.take() {
             running.updates = services.stop().await;
         }
@@ -351,12 +353,14 @@ impl App {
         let recovery = self.recovery();
         let miss = recovery.as_ref().ok().map(Recovery::last_miss);
         let suggestions = recovery.as_ref().ok().map(Recovery::suggestions);
+        let report = self.report.borrow().clone();
         DesktopState {
             settings,
             settings_error,
             token: self.tokens.source().unwrap_or(TokenSource::None),
             detected: self.detected.clone(),
-            error: self.report.borrow().error.clone(),
+            error: report.error,
+            failures: report.activity.map(|a| a.failures).unwrap_or_default(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
             pickup_miss: miss.and_then(Result::ok).flatten(),
             suggestions: suggestions.and_then(Result::ok).unwrap_or_default(),

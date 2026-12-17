@@ -59,6 +59,12 @@ export const DESKTOP_STATE = ["desktop", "state"] as const;
 export const UNSET_TOKEN_COMMAND =
   '[Environment]::SetEnvironmentVariable("REPLAY_STUDIO_TOKEN", $null, "User")';
 
+/** Refetched every few seconds, so a failure the tray shows also shows in the window. */
 export function useDesktopState(enabled: boolean) {
-  return useQuery({ queryKey: DESKTOP_STATE, queryFn: fetchDesktopState, enabled });
+  return useQuery({
+    queryKey: DESKTOP_STATE,
+    queryFn: fetchDesktopState,
+    enabled,
+    refetchInterval: 5000,
+  });
 }

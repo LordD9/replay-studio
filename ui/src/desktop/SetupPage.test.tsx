@@ -16,6 +16,7 @@ const FIRST_RUN: DesktopState = {
     player_log_exists: true,
   },
   error: null,
+  failures: [],
   version: "0.3.0",
   pickup_miss: null,
   suggestions: [],
@@ -312,6 +313,25 @@ describe("desktop settings", () => {
     expect(await screen.findByText("Saved.")).toBeVisible();
     const save = calls.find((c) => c.url === "/desktop/settings");
     expect(JSON.parse(save?.body ?? "null")).toEqual({ settings: REMOTE.settings });
+  });
+
+  it("shows what failed and why", async () => {
+    desktopApi({
+      state: {
+        ...REMOTE,
+        failures: [
+          { part: "log_upload", error: "server answered 503 Service Unavailable: disk full" },
+          { part: "recorder", error: "recording did not start: NVIDIA overlay not ready: off" },
+        ],
+      },
+    });
+    renderApp("/settings");
+
+    await screen.findByLabelText("Server address");
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Uploading the match log failed, retrying on its own: server answered 503 Service Unavailable: disk full",
+      "Recording failed, retrying on its own: recording did not start: NVIDIA overlay not ready: off",
+    ]);
   });
 
   it("warns under the gallery when the last recording was not found there", async () => {

@@ -57,6 +57,11 @@ export function SettingsPage({ state }: { state: DesktopState }) {
           {state.error}
         </Message>
       )}
+      {state.failures.map((failure) => (
+        <Message key={failure.part} tone="warn" role="alert">
+          {m.desktop.retrying(m.desktop.failed[failure.part], <code>{failure.error}</code>)}
+        </Message>
+      ))}
       <Card className="step">
         <h2>{m.desktop.display}</h2>
         <LanguageSelect />

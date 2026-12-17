@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use store::{MediaKind, MediaRequest, Sha256Hex};
 use studio::Game;
+use tokio_util::sync::CancellationToken;
 
 use crate::client::{Append, Client, ClientError};
 use crate::game_watch::GameWatch;
@@ -49,6 +50,8 @@ pub enum UploadOutcome {
     Drained,
     /// A game started. Jobs stay queued and resume from the server's offset next time.
     PausedForGame,
+    /// The stop token was cancelled. Jobs stay queued and resume from the server's offset next time.
+    Stopped,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -123,15 +126,18 @@ impl Queue {
         entries.into_iter().map(|(_, p)| Ok((p.clone(), serde_json::from_slice(&fs::read(p)?)?))).collect()
     }
 
-    /// Uploads every job, oldest first, unless a game is running. Checks the game between chunks.
-    pub async fn upload_all(&self, client: &Client, watch: &mut impl GameWatch) -> Result<UploadOutcome, QueueError> {
+    /// Uploads every job, oldest first, unless a game is running. Checks the game between chunks. Cancelling
+    /// `stop` drops the request in flight and returns at once: the server keeps what it acknowledged.
+    pub async fn upload_all(
+        &self,
+        client: &Client,
+        watch: &mut impl GameWatch,
+        stop: &CancellationToken,
+    ) -> Result<UploadOutcome, QueueError> {
         for (path, job) in self.entries()? {
-            if watch.game_running() {
-                return Ok(UploadOutcome::PausedForGame);
-            }
-            match self.upload(client, watch, &job).await {
-                Ok(true) => {}
-                Ok(false) => return Ok(UploadOutcome::PausedForGame),
+            match self.upload(client, watch, stop, &job).await {
+                Ok(UploadOutcome::Drained) => {}
+                Ok(gave_way) => return Ok(gave_way),
                 Err(QueueError::Client(ClientError::Rejected { status: StatusCode::CONFLICT, message }))
                     if job.origin != Origin::Recorder =>
                 {
@@ -152,8 +158,17 @@ impl Queue {
         Ok(UploadOutcome::Drained)
     }
 
-    /// `true` once the server holds the whole file, `false` when paused for a game.
-    async fn upload(&self, client: &Client, watch: &mut impl GameWatch, job: &Job) -> Result<bool, QueueError> {
+    /// `Drained` once the server holds the whole file.
+    async fn upload(
+        &self,
+        client: &Client,
+        watch: &mut impl GameWatch,
+        stop: &CancellationToken,
+        job: &Job,
+    ) -> Result<UploadOutcome, QueueError> {
+        if watch.game_running() {
+            return Ok(UploadOutcome::PausedForGame);
+        }
         let request = MediaRequest {
             game: job.game,
             match_id: job.match_id.clone(),
@@ -162,21 +177,25 @@ impl Queue {
             size: job.size,
             match_start_offset_s: job.match_start_offset_s,
         };
-        let mut remote = match job.origin {
-            Origin::Recorder => client.begin(&request).await?,
-            Origin::Picked { replace } => client.attach(&request, replace).await?,
+        let begun = match job.origin {
+            Origin::Recorder => stop.run_until_cancelled(client.begin(&request)).await,
+            Origin::Picked { replace } => stop.run_until_cancelled(client.attach(&request, replace)).await,
         };
+        let Some(begun) = begun else { return Ok(UploadOutcome::Stopped) };
+        let mut remote = begun?;
         let mut corrupt = 0;
         let mut file = File::open(&job.file)?;
         while !remote.complete {
             if watch.game_running() {
-                return Ok(false);
+                return Ok(UploadOutcome::PausedForGame);
             }
             let len = CHUNK_BYTES.min(job.size - remote.offset);
             let mut chunk = vec![0; usize::try_from(len).unwrap_or(usize::MAX)];
             file.seek(SeekFrom::Start(remote.offset))?;
             file.read_exact(&mut chunk)?;
-            match client.append(&job.sha256, remote.offset, chunk).await? {
+            let appended = stop.run_until_cancelled(client.append(&job.sha256, remote.offset, chunk)).await;
+            let Some(appended) = appended else { return Ok(UploadOutcome::Stopped) };
+            match appended? {
                 Append::Accepted(next) => remote = next,
                 Append::ResumeAt(offset) => remote.offset = offset,
                 Append::Corrupted if corrupt < MAX_CORRUPT_RETRIES => {
@@ -186,7 +205,7 @@ impl Queue {
                 Append::Corrupted => return Err(QueueError::Unstable(job.file.clone())),
             }
         }
-        Ok(true)
+        Ok(UploadOutcome::Drained)
     }
 
     fn job_path(&self, job: &Job) -> PathBuf {

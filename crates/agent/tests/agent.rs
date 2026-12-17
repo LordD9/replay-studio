@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use agent::{Activity, Agent, Client, GameProfile, GameWatch, Queue, Recorder, RecorderError};
+use agent::{Activity, Agent, Client, FailingPart, Failure, GameProfile, GameWatch, Queue, Recorder, RecorderError};
 use server::{AppState, router};
 use store::Store;
 use studio::{Game, Outcome};
@@ -318,8 +318,12 @@ const IDLE: Activity = Activity {
     logs_unsent: 0,
     recording: false,
     recordings_queued: 0,
-    failing: false,
+    failures: Vec::new(),
 };
+
+fn failure(part: FailingPart, error: &str) -> Vec<Failure> {
+    vec![Failure { part, error: error.to_owned() }]
+}
 
 #[test]
 fn only_an_idle_agent_may_be_replaced() {
@@ -327,7 +331,7 @@ fn only_an_idle_agent_may_be_replaced() {
     assert!(!Activity { game_running: true, ..IDLE }.idle());
     assert!(!Activity { match_live: true, ..IDLE }.idle());
     assert!(!Activity { logs_unsent: 1, ..IDLE }.idle());
-    assert!(Activity { recordings_queued: 2, failing: true, ..IDLE }.idle());
+    assert!(Activity { recordings_queued: 2, failures: failure(FailingPart::Queue, "disk full"), ..IDLE }.idle());
 }
 
 #[tokio::test]
@@ -355,7 +359,8 @@ async fn a_recorder_that_does_not_start_shows_as_failing() -> Result<()> {
     let mut s = Setup::new(true).await?;
     s.append(&started("A", false))?;
     s.agent.tick().await;
-    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, failing: true, ..IDLE });
+    let failures = failure(FailingPart::Recorder, "recording did not start: NVIDIA overlay not ready: off");
+    assert_eq!(s.agent.activity(), Activity { game_running: true, match_live: true, failures, ..IDLE });
     Ok(())
 }
 
@@ -373,6 +378,8 @@ async fn a_log_the_server_has_not_received_keeps_the_agent_busy() -> Result<()> 
         FakeGame(Arc::new(AtomicBool::new(false))),
     );
     agent.tick().await;
-    assert_eq!(agent.activity(), Activity { logs_unsent: 1, failing: true, ..IDLE });
+    let failures =
+        failure(FailingPart::LogUpload, "error sending request for url (http://127.0.0.1:1/api/v1/logs/dow4)");
+    assert_eq!(agent.activity(), Activity { logs_unsent: 1, failures, ..IDLE });
     Ok(())
 }

@@ -376,6 +376,16 @@ export const en = {
     starting: "Starting",
     settingsTitle: "Settings",
     version: (version: string) => `Replay Studio ${version}`,
+    failed: {
+      log_upload: "Uploading the match log failed",
+      recorder: "Recording failed",
+      queue: "Uploading a recording failed",
+    },
+    retrying: (what: string, error: ReactNode) => (
+      <>
+        {what}, retrying on its own: {error}
+      </>
+    ),
     save: "Save",
     saving: "Saving",
     saved: "Saved.",

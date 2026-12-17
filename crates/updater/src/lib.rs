@@ -4,7 +4,7 @@
 use std::cmp::Ordering;
 use std::convert::Infallible;
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -90,6 +90,11 @@ impl Program {
     }
 }
 
+/// The Rust target triple this binary was built for, as in the archive names.
+pub fn target() -> &'static str {
+    self_update::get_target()
+}
+
 /// A release compared to the running version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
@@ -130,41 +135,75 @@ pub struct Updater {
     program: Program,
     current: String,
     key: VerifyingKey,
+    api: Option<String>,
+    install: Option<PathBuf>,
 }
 
 impl Updater {
     pub fn new(repo: Repo, program: Program, current: &str, key: VerifyingKey) -> Self {
-        Self { repo, program, current: current.to_owned(), key }
+        Self { repo, program, current: current.to_owned(), key, api: None, install: None }
+    }
+
+    /// Reads the releases from this GitHub API instead of `https://api.github.com`, without a trailing slash.
+    pub fn api(mut self, base: &str) -> Self {
+        self.api = Some(base.to_owned());
+        self
+    }
+
+    /// Writes the new binary to `path` instead of replacing the running executable.
+    pub fn install_to(mut self, path: &Path) -> Self {
+        self.install = Some(path.to_owned());
+        self
     }
 
     pub fn repo(&self) -> &Repo {
         &self.repo
     }
 
-    /// Blocking. Installs the newest release of this platform if it is newer and correctly signed.
+    /// Blocking. Installs the latest full release if it is newer and correctly signed. A pre-release is never
+    /// installed, even a newer one.
     pub fn check_and_install(&self) -> Result<Outcome, Error> {
+        let latest = self
+            .update(None)?
+            .get_latest_release()?
+            .latest()
+            .map(|r| r.version().to_owned())
+            .ok_or(Error::NoRelease)?;
+        match compare(&self.current, &latest)? {
+            Verdict::Upgrade => {}
+            verdict => return Ok(Outcome::Kept { latest, verdict }),
+        }
+        match self.update(Some(&format!("v{latest}")))?.update_extended()?.into_updated_release() {
+            Some(release) => Ok(Outcome::Installed { version: release.version().to_owned() }),
+            None => Ok(Outcome::Kept { latest, verdict: Verdict::Same }),
+        }
+    }
+
+    fn update(&self, tag: Option<&str>) -> Result<github::Update, Error> {
         let program = self.program;
-        let target = self_update::get_target();
-        let update = github::Update::configure()
+        let target = target();
+        let mut builder = github::Update::configure();
+        builder
             .repo_owner(&self.repo.owner)
             .repo_name(&self.repo.name)
             .bin_name(program.bin())
             .asset_matcher(move |assets| assets.iter().find(|a| program.is_archive_for(a.name(), target)).cloned())
             .current_version(&self.current)
             .verifying_keys([self.key])
+            .check_install_path_writable(true)
             .unattended()
             .show_download_progress(false)
-            .timeout(TIMEOUT)
-            .build()?;
-        let latest = update.get_latest_release()?.latest().map(|r| r.version().to_owned()).ok_or(Error::NoRelease)?;
-        match compare(&self.current, &latest)? {
-            Verdict::Upgrade => {}
-            verdict => return Ok(Outcome::Kept { latest, verdict }),
+            .timeout(TIMEOUT);
+        if let Some(api) = &self.api {
+            builder.api_base_url(api);
         }
-        match update.update_extended()?.into_updated_release() {
-            Some(release) => Ok(Outcome::Installed { version: release.version().to_owned() }),
-            None => Ok(Outcome::Kept { latest, verdict: Verdict::Same }),
+        if let Some(path) = &self.install {
+            builder.bin_install_path(path);
         }
+        if let Some(tag) = tag {
+            builder.release_tag(tag);
+        }
+        Ok(builder.build()?)
     }
 }
 

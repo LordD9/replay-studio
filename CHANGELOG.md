@@ -16,6 +16,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Match page: a scoreboard with both teams face to face, and the coaching in a side panel next to the video from 1200 px wide.
 - Match list: a strip with wins and losses, win rate, average duration and most played faction.
 - Every view has a loading skeleton, an empty state and an error state.
+- Releases ship the Windows app: the installer `replay-studio-setup-<version>-x64.exe` with a detached ed25519 signature, and `replay-studio-desktop-<version>-x86_64-pc-windows-msvc.zip` that the installed app updates itself from, without admin rights.
 
 ### Changed
 
@@ -28,6 +29,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Licensed under PolyForm Noncommercial 1.0.0: free for noncommercial use, commercial use needs an agreement.
 - The original Node version (`legacy/`) is removed; it stays in the git history.
 - CI checks pull requests and `main` on Linux and Windows. macOS is only built for numbered releases.
+- The updater installs the latest full release only. Before, a pre-release newer than it could be installed in its place.
 
 ## [0.3.0] - 2026-12-16
 

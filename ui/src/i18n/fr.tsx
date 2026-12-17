@@ -333,6 +333,7 @@ export const fr: Messages = {
     deviceExample: "PC de jeu",
     deviceHint: "Le nom de ce PC dans la liste des appareils du serveur.",
     connect: "Connecter",
+    connected: "Ce PC est connecté au serveur.",
     connecting: "Connexion",
     advanced: "Avancé",
     advancedHint: "Collez un jeton d’appareil au lieu de vous connecter.",

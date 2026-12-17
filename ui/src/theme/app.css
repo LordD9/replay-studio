@@ -130,7 +130,10 @@
 
 .actions-sticky {
   position: sticky;
-  bottom: var(--space-4);
+  bottom: 0;
+  padding: var(--space-3) 0;
+  border-top: var(--border-thin) solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .breadcrumb {
@@ -940,11 +943,6 @@ kbd {
   border-color: transparent;
   background: var(--gradient-accent);
   fill: var(--color-on-accent);
-}
-
-.setup-progress {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .step h2 {

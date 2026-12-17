@@ -67,6 +67,7 @@ describe("desktop first run", () => {
     expect(await screen.findByRole("heading", { name: "Welcome to Replay Studio" })).toBeVisible();
     expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
     expect(screen.getByRole("radio", { name: /On this PC/ })).toBeChecked();
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
   it("walks through the four steps and saves the answers", async () => {
@@ -182,7 +183,8 @@ describe("desktop first run", () => {
     expect(
       await screen.findByText("Connected. This PC is “Gaming PC” on the server."),
     ).toBeVisible();
-    expect(screen.getByLabelText("Password")).toHaveValue("");
+    expect(screen.queryByLabelText("Password")).toBeNull();
+    expect(screen.getByRole("button", { name: "Connect again" })).toBeVisible();
     const sent = calls.find((c) => c.url === "/desktop/pair");
     expect(sent?.method).toBe("POST");
     expect(JSON.parse(sent?.body ?? "null")).toEqual({
@@ -298,7 +300,11 @@ describe("desktop settings", () => {
       "placeholder",
       "Saved. Type to replace it.",
     );
+    expect(screen.getByText("This PC is connected to the server.")).toBeVisible();
+    expect(screen.queryByLabelText("Password")).toBeNull();
     expect(screen.getByRole("switch", { name: "Record my PvP matches" })).not.toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Connect again" }));
+    expect(screen.getByLabelText("Password")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Saved.")).toBeVisible();

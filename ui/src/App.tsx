@@ -125,7 +125,7 @@ function Shell() {
           <span className="brand-mark" aria-hidden="true" />
           {m.app.name}
         </Link>
-        {!loggedOut && (
+        {!loggedOut && pathname !== "/setup" && pathname !== "/login" && (
           <nav className="topbar-nav" aria-label={m.app.nav}>
             <NavLink
               to="/"

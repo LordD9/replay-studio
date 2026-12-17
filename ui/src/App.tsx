@@ -17,6 +17,7 @@ import { SetupPage } from "./desktop/SetupPage";
 import { LocaleProvider, useI18n } from "./i18n";
 import { MatchListPage } from "./pages/MatchListPage";
 import { MatchPage } from "./pages/MatchPage";
+import { StoragePage } from "./pages/StoragePage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
 
 function NotFound() {
@@ -36,6 +37,7 @@ function NotFound() {
 const studioRoutes = [
   <Route key="list" path="/" element={<MatchListPage />} />,
   <Route key="match" path="/matches/:game/:id" element={<MatchPage />} />,
+  <Route key="storage" path="/storage" element={<StoragePage />} />,
   <Route key="password" path="/account/password" element={<PasswordPage />} />,
   <Route key="devices" path="/account/devices" element={<DevicesPage />} />,
   <Route key="missing" path="*" element={<NotFound />} />,
@@ -136,6 +138,9 @@ function Shell() {
               end
             >
               {m.app.matches}
+            </NavLink>
+            <NavLink to="/storage" className="nav-link">
+              {m.app.storage}
             </NavLink>
             {desktop && (
               <NavLink to="/settings" className="nav-link">

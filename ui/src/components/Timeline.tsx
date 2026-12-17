@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import type { Chapter } from "../api/generated/Chapter";
 import type { Importance } from "../api/generated/Importance";
 import type { Marker } from "../api/generated/Marker";
+import type { Span } from "../api/generated/Span";
 import { formatDuration } from "../format";
 import { useI18n } from "../i18n";
 import { Tooltip } from "../primitives";
@@ -27,11 +28,13 @@ export function Timeline({
   durationS,
   markers,
   chapters = [],
+  pins = [],
   playback,
 }: {
   durationS: number;
   markers: readonly Marker[];
   chapters?: readonly Chapter[];
+  pins?: readonly Span[];
   playback?: Playback;
 }) {
   const { m } = useI18n();
@@ -68,7 +71,7 @@ export function Timeline({
       />
     );
 
-  if (chapters.length === 0 && markers.length === 0) {
+  if (chapters.length === 0 && markers.length === 0 && pins.length === 0) {
     return null;
   }
 
@@ -77,6 +80,7 @@ export function Timeline({
       <div className="timeline-labels" aria-hidden="true">
         {chapters.length > 0 && <span className="chapter-label">{m.timeline.chaptersRow}</span>}
         {markers.length > 0 && <span className="fight-label">{m.timeline.fights}</span>}
+        {pins.length > 0 && <span className="pin-label">{m.timeline.pinned}</span>}
       </div>
       <div className="timeline-tracks" onClick={seekAtClick}>
         {chapters.length > 0 && (
@@ -135,6 +139,22 @@ export function Timeline({
                     {seekButton(marker.start_s, marker.label)}
                   </span>
                 </Tooltip>
+              </li>
+            ))}
+          </ol>
+        )}
+        {pins.length > 0 && (
+          <ol className="timeline-track pin-track" aria-label={m.timeline.pinned}>
+            {pins.map((pin) => (
+              <li
+                key={`${String(pin.start_s)}-${String(pin.end_s)}`}
+                className="pin-span"
+                style={span(pin.start_s, pin.end_s)}
+              >
+                <span className="span-hit">
+                  <span className="sr-only">{range(pin.start_s, pin.end_s)}</span>
+                  {seekButton(pin.start_s, m.timeline.pinned)}
+                </span>
               </li>
             ))}
           </ol>

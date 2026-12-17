@@ -143,7 +143,7 @@ fn serve(data_dir: PathBuf, listen: SocketAddr) -> Result<(), String> {
         .with_writer(std::io::stderr)
         .try_init()
         .map_err(|e| e.to_string())?;
-    let config = server::Config { data_dir, listen, token: token(None)?, ffmpeg: ffmpeg() };
+    let config = server::Config { data_dir, listen, token: token(None)?, ffmpeg: ffmpeg(), gate: server::Gate::open() };
     runtime()?.block_on(server::serve(config)).map_err(|e| e.to_string())
 }
 
@@ -160,7 +160,7 @@ fn run_agent(server: &str, pc: &PcArgs) -> Result<Exit, String> {
     let agent = agent(server, token(pc.token.clone())?, pc, &data_dir)?;
     let updates = auto_update(pc)?;
     let runtime = runtime()?;
-    let exit = runtime.block_on(drive(agent, updates));
+    let exit = runtime.block_on(drive(agent, updates, None));
     runtime.shutdown_timeout(SHUTDOWN);
     Ok(exit)
 }
@@ -172,13 +172,15 @@ fn run_all_in_one(listen: SocketAddr, pc: &PcArgs) -> Result<Exit, String> {
     let url = format!("http://{}", reachable(listen));
     let agent = agent(&url, token.clone(), pc, &data_dir)?;
     let updates = auto_update(pc)?;
-    let config = server::Config { data_dir: data_dir.join("server"), listen, token, ffmpeg: ffmpeg() };
+    let (game_running, gate) = tokio::sync::watch::channel(false);
+    let gate = server::Gate::game_running(gate);
+    let config = server::Config { data_dir: data_dir.join("server"), listen, token, ffmpeg: ffmpeg(), gate };
     tracing::info!("Replay Studio on {url}");
     let runtime = runtime()?;
     let exit = runtime.block_on(async {
         tokio::select! {
             served = server::serve(config) => served.map(|()| Exit::Done).map_err(|e| e.to_string()),
-            exit = drive(agent, updates) => Ok(exit),
+            exit = drive(agent, updates, Some(game_running)) => Ok(exit),
         }
     });
     runtime.shutdown_timeout(SHUTDOWN);
@@ -186,13 +188,20 @@ fn run_all_in_one(listen: SocketAddr, pc: &PcArgs) -> Result<Exit, String> {
 }
 
 /// Ticks the agent every second. Returns only once an update is installed, which happens while the agent
-/// is idle.
-async fn drive(mut agent: PcAgent, mut updates: Option<AutoUpdate>) -> Exit {
+/// is idle. Tells `game_running` whether the game runs, so the media worker of the all-in-one server waits.
+async fn drive(
+    mut agent: PcAgent,
+    mut updates: Option<AutoUpdate>,
+    game_running: Option<tokio::sync::watch::Sender<bool>>,
+) -> Exit {
     let mut interval = tokio::time::interval(POLL);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         interval.tick().await;
         agent.tick().await;
+        if let Some(tx) = &game_running {
+            tx.send_if_modified(|running| std::mem::replace(running, agent.activity().game_running) != *running);
+        }
         if let Some(updates) = updates.as_mut()
             && updates.due()
             && agent.activity().idle()

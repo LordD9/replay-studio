@@ -28,8 +28,6 @@ fn dow4_compresses_to_av1_at_30_fps_and_at_most_1080p() {
             "240",
             "-r",
             "30",
-            "-vf",
-            "scale=w=-2:h='min(ih,1080)'",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -37,7 +35,9 @@ fn dow4_compresses_to_av1_at_30_fps_and_at_most_1080p() {
             "-b:a",
             "96k",
             "-movflags",
-            "+faststart"
+            "+faststart",
+            "-vf",
+            "scale=w=-2:h='min(ih,1080)'"
         ]
     );
 }

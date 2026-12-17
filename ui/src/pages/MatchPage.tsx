@@ -3,13 +3,15 @@ import type { Game } from "../api/generated/Game";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 import { useMatch } from "../api/queries";
 import { CoachingPanel } from "../components/CoachingPanel";
+import { PinMatchButton, PinnedMoments } from "../components/Pins";
 import { MatchLayout, Player } from "../components/Player";
 import { QueryView } from "../components/QueryView";
 import { Scoreboard } from "../components/Scoreboard";
+import { Shots } from "../components/Shots";
 import { Timeline } from "../components/Timeline";
 import { isGame } from "../games";
 import { useI18n } from "../i18n";
-import { bestMedia, newestChapters } from "../media";
+import { bestMedia, newestChapters, pinnedSpans } from "../media";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton } from "../primitives";
 
 function Recording({ match }: { match: StoredMatch }) {
@@ -18,20 +20,24 @@ function Recording({ match }: { match: StoredMatch }) {
   if (media) {
     return <Player key={media.sha256} match={match} media={media} />;
   }
+  const dropped = match.media.length > 0;
   return (
     <MatchLayout
       main={
         <>
           <section className="video-placeholder" aria-label={m.recording.region}>
-            <EmptyState icon="film" title={m.recording.none}>
-              <p>{m.recording.noneHint}</p>
+            <EmptyState icon="film" title={dropped ? m.thinning.droppedTitle : m.recording.none}>
+              <p>{dropped ? m.thinning.dropped : m.recording.noneHint}</p>
             </EmptyState>
           </section>
           <Timeline
             durationS={match.summary.duration_s}
             markers={match.summary.markers}
             chapters={newestChapters(match.coaching)}
+            pins={pinnedSpans(match)}
           />
+          <PinnedMoments match={match} />
+          <Shots media={match.media} />
         </>
       }
       side={<CoachingPanel match={match} />}
@@ -91,7 +97,7 @@ function MatchView({ game, id }: { game: Game; id: string }) {
     <QueryView query={query} loading={<MatchSkeleton />} notFound={<MatchNotFound />}>
       {(match) => (
         <div className="match" data-game={match.summary.game}>
-          <Scoreboard summary={match.summary} />
+          <Scoreboard summary={match.summary} action={<PinMatchButton match={match} />} />
           <Recording match={match} />
         </div>
       )}

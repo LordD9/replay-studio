@@ -13,7 +13,7 @@ use tokio::net::TcpListener;
 
 pub use api::{AppState, router};
 pub use auth::{AuthState, Caller, DEVICE_TOKEN_PREFIX, NewDevice, SecretError};
-pub use media::{Ffmpeg, spawn_media_worker};
+pub use media::{Ffmpeg, Gate, spawn_media_worker};
 pub use ui::serve as serve_ui;
 
 #[derive(Debug, Clone)]
@@ -25,6 +25,8 @@ pub struct Config {
     pub token: Option<String>,
     /// Runs the media steps. Without it, recordings stay raw and playable.
     pub ffmpeg: Ffmpeg,
+    /// Holds the media worker while the game runs, in all-in-one mode.
+    pub gate: Gate,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -59,7 +61,7 @@ pub async fn serve_until(cfg: Config, stop: impl Future<Output = ()> + Send + 's
         return Err(Error::OpenOnNetwork(cfg.listen));
     }
     let listener = TcpListener::bind(cfg.listen).await?;
-    let worker = spawn_media_worker(state.clone(), cfg.ffmpeg);
+    let worker = spawn_media_worker(state.clone(), cfg.ffmpeg, cfg.gate);
     let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
     let served = axum::serve(listener, app).with_graceful_shutdown(stop).await;
     worker.abort();

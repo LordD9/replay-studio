@@ -86,12 +86,14 @@ impl Services {
         let queue = Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?;
         let (stop, stopped) = watch::channel(false);
         report.send_replace(Report::default());
+        let (game_running, gate) = watch::channel(false);
         let server = plan.serve.map(|listen| {
             let config = server::Config {
                 data_dir: data_dir.join("server"),
                 listen,
                 token: plan.token.clone(),
                 ffmpeg: ffmpeg(),
+                gate: server::Gate::game_running(gate),
             };
             let report = report.clone();
             let mut stopped = stopped.clone();
@@ -107,7 +109,7 @@ impl Services {
         });
         let agent = agent(&plan, queue);
         tracing::info!(server = plan.server, recording = plan.gallery.is_some(), "agent started");
-        let agent = tokio::spawn(drive(agent, updates, stopped, report, on_update));
+        let agent = tokio::spawn(drive(agent, updates, stopped, report, game_running, on_update));
         let upstream = Upstream::new(&plan.server, plan.token.clone(), upstream::TIMEOUT);
         Ok(Self { plan, upstream, stop, server, agent })
     }
@@ -147,12 +149,14 @@ fn agent(plan: &Plan, queue: Queue) -> Agent<NvidiaApp, ProcessWatch> {
     Agent::new(profile, plan.log.clone(), Client::new(&plan.server, plan.token.clone()), queue, recorder, watch)
 }
 
-/// Ticks the agent every second until stopped. Installs an update only while the agent is idle.
+/// Ticks the agent every second until stopped. Installs an update only while the agent is idle. Tells
+/// `game_running` whether the game runs, so the media worker of the all-in-one server waits.
 async fn drive(
     mut agent: Agent<NvidiaApp, ProcessWatch>,
     mut updates: Option<AutoUpdate>,
     mut stopped: watch::Receiver<bool>,
     report: watch::Sender<Report>,
+    game_running: watch::Sender<bool>,
     on_update: OnUpdate,
 ) -> Option<AutoUpdate> {
     let mut interval = tokio::time::interval(POLL);
@@ -165,6 +169,7 @@ async fn drive(
         agent.tick().await;
         let activity = agent.activity();
         report.send_modify(|r| r.activity = Some(activity));
+        game_running.send_if_modified(|running| std::mem::replace(running, activity.game_running) != *running);
         if let Some(schedule) = updates.as_mut()
             && schedule.due()
             && activity.idle()

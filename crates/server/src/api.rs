@@ -10,14 +10,16 @@ use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post, put};
 use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
 use serde::Deserialize;
 use serde_json::json;
-use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
-use studio::{Coaching, Game, MatchSummary, Preferences, UnknownGame};
+use store::{
+    Ingested, InvalidSha256, MediaRequest, MediaStatus, Pin, PinId, Sha256Hex, StorageReport, Store, StoredMatch,
+};
+use studio::{Coaching, Game, MatchSummary, Preferences, RetentionPolicy, Span, UnknownGame};
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
@@ -94,7 +96,10 @@ impl ApiError {
                 store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
                 store::Error::AlreadySetUp => StatusCode::CONFLICT,
                 store::Error::UnknownAccount => StatusCode::NOT_FOUND,
-                store::Error::UnknownMedia | store::Error::UnknownMatch { .. } => StatusCode::NOT_FOUND,
+                store::Error::UnknownMedia | store::Error::UnknownMatch { .. } | store::Error::UnknownPin => {
+                    StatusCode::NOT_FOUND
+                }
+                store::Error::PinOutsideMatch { .. } => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::MediaSizeConflict { .. } | store::Error::OffsetMismatch { .. } => StatusCode::CONFLICT,
                 store::Error::MediaOverflow { .. } => StatusCode::PAYLOAD_TOO_LARGE,
@@ -261,7 +266,12 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches", get(list))
         .route("/api/v1/matches/{game}/{id}", get(get_match))
         .route("/api/v1/matches/{game}/{id}/coaching", post(save_coaching))
+        .route("/api/v1/matches/{game}/{id}/pins", post(add_pin))
+        .route("/api/v1/matches/{game}/{id}/pins/{pin}", delete(remove_pin))
         .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
+        .route("/api/v1/storage", get(storage))
+        .route("/api/v1/storage/{game}", put(set_storage))
+        .route("/api/v1/media/{sha256}/thumbnails/{file}", get(thumbnail))
         .route("/api/v1/media", post(begin_media))
         .route(
             "/api/v1/media/{sha256}",
@@ -308,6 +318,75 @@ async fn save_coaching(
     Json(coaching): Json<Coaching>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     Ok(Json(json!({ "id": state.save_coaching(game.parse()?, id, coaching).await? })))
+}
+
+#[derive(Deserialize)]
+struct PinRequest {
+    span: Option<Span>,
+}
+
+async fn add_pin(
+    State(state): State<AppState>,
+    Path((game, id)): Path<(String, String)>,
+    Json(req): Json<PinRequest>,
+) -> Result<(StatusCode, Json<Pin>), ApiError> {
+    let game: Game = game.parse()?;
+    let pin = state.with_store(move |s| s.add_pin(game, &id, req.span)).await?;
+    Ok((StatusCode::CREATED, Json(pin)))
+}
+
+async fn remove_pin(
+    State(state): State<AppState>,
+    Path((game, id, pin)): Path<(String, String, i64)>,
+) -> Result<StatusCode, ApiError> {
+    let game: Game = game.parse()?;
+    state.with_store(move |s| s.remove_pin(game, &id, PinId(pin))).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn storage(State(state): State<AppState>) -> Result<Json<Vec<StorageReport>>, ApiError> {
+    let reports = state.with_store(|s| Game::ALL.into_iter().map(|g| s.storage_report(g)).collect()).await?;
+    Ok(Json(reports))
+}
+
+/// Wakes the worker, so the new policy applies at once.
+async fn set_storage(
+    State(state): State<AppState>,
+    Path(game): Path<String>,
+    Json(policy): Json<RetentionPolicy>,
+) -> Result<Json<StorageReport>, ApiError> {
+    let game: Game = game.parse()?;
+    let report = state
+        .with_store(move |s| {
+            s.set_retention_policy(game, &policy)?;
+            s.storage_report(game)
+        })
+        .await?;
+    state.media_ready.notify_one();
+    Ok(Json(report))
+}
+
+/// Content-addressed, so a browser may keep it.
+async fn thumbnail(
+    State(state): State<AppState>,
+    Path((media, file)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, ApiError> {
+    let (media, file): (Sha256Hex, Sha256Hex) = (media.parse()?, file.parse()?);
+    let path = state
+        .with_store(move |s| s.thumbnail_file(&media, &file))
+        .await?
+        .ok_or(ApiError::Missing("no such thumbnail"))?;
+    let mut response = match ServeFile::new(path).oneshot(request).await {
+        Ok(response) => response.map(Body::new),
+        Err(never) => match never {},
+    };
+    if response.status().is_success() {
+        let headers = response.headers_mut();
+        headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("image/jpeg"));
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("private, max-age=31536000, immutable"));
+    }
+    Ok(response)
 }
 
 async fn get_preferences(State(state): State<AppState>) -> Result<Json<Preferences>, ApiError> {

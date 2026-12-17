@@ -4,11 +4,13 @@ mod dow4_summary;
 mod encode;
 mod knowledge;
 mod preferences;
+mod retention;
 
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 pub use preferences::{Language, Preferences};
+pub use retention::{InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 
 use std::fmt;
 use std::str::FromStr;
@@ -49,6 +51,14 @@ impl Game {
     pub fn encode_profile(self) -> EncodeProfile {
         match self {
             Game::Dow4 => encode::DOW4,
+        }
+    }
+
+    /// What the worker keeps of recordings until the user changes it. Spans come from `MatchSummary::markers`,
+    /// so the game decides what matters through their importance.
+    pub fn retention_defaults(self) -> RetentionPolicy {
+        match self {
+            Game::Dow4 => retention::DOW4_RETENTION,
         }
     }
 

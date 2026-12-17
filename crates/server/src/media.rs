@@ -1,17 +1,23 @@
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use store::{MediaJob, MediaStep, StepOutput};
+use store::{MediaJob, MediaStep, RetentionCut, RetentionJob, RetentionOutput, StepOutput};
 use studio::VideoStream;
 use tokio::process::Command;
+use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::api::AppState;
 
 /// A step output may differ from its input by this much before it is refused.
 const MAX_DURATION_DRIFT_S: f64 = 1.0;
+/// Ages move on without any upload, so the worker looks for retention work at least this often.
+const PASS_INTERVAL: Duration = Duration::from_secs(60 * 60);
+/// Width of a thumbnail of a removed fight.
+const THUMBNAIL_WIDTH: u32 = 480;
 /// Enough of FFmpeg's stderr to say why it failed, short enough for the UI.
 const MAX_REASON_CHARS: usize = 400;
 
@@ -67,6 +73,74 @@ impl Ffmpeg {
         }
     }
 
+    async fn has_audio(&self, file: &Path) -> Result<bool, String> {
+        let out = Command::new(&self.ffprobe)
+            .args(["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0"])
+            .arg(file)
+            .stdin(Stdio::null())
+            .kill_on_drop(true)
+            .output()
+            .await
+            .map_err(|e| format!("cannot run ffprobe at `{}`: {e}", self.ffprobe.display()))?;
+        if !out.status.success() {
+            return Err(format!("ffprobe cannot read the streams: {}", last_line(&out.stderr)));
+        }
+        Ok(!out.stdout.trim_ascii().is_empty())
+    }
+
+    async fn ffmpeg(&self, args: Vec<String>, output: &Path) -> Result<(), String> {
+        let out = Command::new(&self.ffmpeg)
+            .args(["-nostdin", "-y", "-v", "error"])
+            .args(args)
+            .arg(output)
+            .stdin(Stdio::null())
+            .kill_on_drop(true)
+            .output()
+            .await
+            .map_err(|e| format!("cannot run ffmpeg: {e}"))?;
+        if out.status.success() {
+            Ok(())
+        } else {
+            Err(format!("ffmpeg failed ({}): {}", out.status, last_line(&out.stderr)))
+        }
+    }
+
+    /// Writes the thumbnails and the thinned file of `job`, and checks them. Leaves the input alone.
+    async fn retain(&self, job: &RetentionJob) -> Result<RetentionOutput, String> {
+        if !job.thumbnails.is_empty() || matches!(job.cut, RetentionCut::Thin { .. }) {
+            self.version().await?;
+        }
+        let mut thumbnails = Vec::with_capacity(job.thumbnails.len());
+        for shot in &job.thumbnails {
+            let mut args = vec!["-ss".to_owned(), format!("{:.3}", shot.video_s), "-i".to_owned()];
+            args.push(job.input.display().to_string());
+            args.extend(["-frames:v", "1", "-q:v", "4", "-vf"].map(str::to_owned));
+            args.push(format!("scale=w={THUMBNAIL_WIDTH}:h=-2"));
+            self.ffmpeg(args, &shot.output).await.map_err(|e| format!("thumbnail at {:.0} s: {e}", shot.match_s))?;
+            thumbnails.push((shot.match_s, hash(shot.output.clone()).await?));
+        }
+        let RetentionCut::Thin { segments, output, .. } = &job.cut else {
+            return Ok(RetentionOutput { thinned: None, thumbnails });
+        };
+        let audio = self.has_audio(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?;
+        let profile = job.game.encode_profile();
+        let mut args = vec!["-i".to_owned(), job.input.display().to_string(), "-filter_complex".to_owned()];
+        args.push(thin_graph(segments, audio, &profile.scale_filter()));
+        args.extend(["-map", "[v]"].map(str::to_owned));
+        if audio {
+            args.extend(["-map", "[a]"].map(str::to_owned));
+        }
+        args.extend(profile.encoder_args());
+        self.ffmpeg(args, output).await?;
+        let Probe { duration_s, video } = self.probe(output).await.map_err(|e| format!("output unreadable, {e}"))?;
+        let expected_s: f64 = segments.iter().map(|(start, end)| end - start).sum();
+        if (duration_s - expected_s).abs() > MAX_DURATION_DRIFT_S {
+            return Err(format!("output lasts {duration_s:.2} s but the kept spans {expected_s:.2} s"));
+        }
+        let sha256 = hash(output.clone()).await?;
+        Ok(RetentionOutput { thinned: Some(StepOutput { sha256, duration_s, video }), thumbnails })
+    }
+
     /// Writes `job.output` from `job.input` and checks it. Leaves the input alone.
     async fn run(&self, job: &MediaJob) -> Result<Done, String> {
         self.version().await?;
@@ -105,6 +179,62 @@ impl Ffmpeg {
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("cannot hash the output: {e}"))
+    }
+}
+
+/// Trims each segment from the input, joins them, then scales like the `Compressed` step.
+fn thin_graph(segments: &[(f64, f64)], audio: bool, scale: &str) -> String {
+    let mut graph = String::new();
+    let mut joined = String::new();
+    for (n, (start, end)) in segments.iter().enumerate() {
+        let _ = write!(graph, "[0:v]trim=start={start:.3}:end={end:.3},setpts=PTS-STARTPTS[v{n}];");
+        let _ = write!(joined, "[v{n}]");
+        if audio {
+            let _ = write!(graph, "[0:a]atrim=start={start:.3}:end={end:.3},asetpts=PTS-STARTPTS[a{n}];");
+            let _ = write!(joined, "[a{n}]");
+        }
+    }
+    let (streams, audio_out) = if audio { ("a=1", "[a]") } else { ("a=0", "") };
+    let _ = write!(graph, "{joined}concat=n={}:v=1:{streams}[joined]{audio_out};[joined]{scale}[v]", segments.len());
+    graph
+}
+
+async fn hash(file: PathBuf) -> Result<store::Sha256Hex, String> {
+    tokio::task::spawn_blocking(move || store::hash_file(&file))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| format!("cannot hash an output: {e}"))
+}
+
+/// Holds the worker while the game runs, in all-in-one mode. A server alone is always idle.
+#[derive(Debug, Clone)]
+pub struct Gate(Option<watch::Receiver<bool>>);
+
+impl Gate {
+    pub fn open() -> Self {
+        Self(None)
+    }
+
+    /// `game_running` is true while the game process runs.
+    pub fn game_running(game_running: watch::Receiver<bool>) -> Self {
+        Self(Some(game_running))
+    }
+
+    /// A closed channel counts as idle, so a stopped agent never holds the worker.
+    async fn idle(&mut self) {
+        if let Some(rx) = &mut self.0 {
+            let _ = rx.wait_for(|running| !running).await;
+        }
+    }
+
+    async fn busy(&mut self) {
+        let running = match &mut self.0 {
+            Some(rx) => rx.wait_for(|running| *running).await.is_ok(),
+            None => false,
+        };
+        if !running {
+            std::future::pending::<()>().await;
+        }
     }
 }
 
@@ -154,9 +284,11 @@ fn step_name(step: MediaStep) -> &'static str {
     }
 }
 
-/// Runs the media steps one at a time, oldest media first, until the runtime stops. Failed steps
-/// from a previous run are retried once at start-up. Dropping the task kills a running FFmpeg.
-pub fn spawn_media_worker(state: AppState, ffmpeg: Ffmpeg) -> JoinHandle<()> {
+/// Runs the media steps one at a time, oldest media first, then the retention steps, until the runtime
+/// stops. Failed steps from a previous run are retried once at start-up. While `gate` says the game
+/// runs nothing starts, and a running step is stopped and its output dropped. Dropping the task kills a
+/// running FFmpeg.
+pub fn spawn_media_worker(state: AppState, ffmpeg: Ffmpeg, mut gate: Gate) -> JoinHandle<()> {
     tokio::spawn(async move {
         match ffmpeg.version().await {
             Ok(version) => eprintln!("media worker: {version}"),
@@ -165,21 +297,139 @@ pub fn spawn_media_worker(state: AppState, ffmpeg: Ffmpeg) -> JoinHandle<()> {
         if let Err(e) = state.with_store(|s| s.retry_failed_media()).await {
             eprintln!("media worker: cannot reset failed steps: {e:?}");
         }
+        let mut pass = Pass::default();
         loop {
-            match state.with_store(|s| s.next_media_job()).await {
-                Ok(Some(job)) => {
-                    if !process(&state, &ffmpeg, job).await {
-                        state.media_ready().notified().await;
+            gate.idle().await;
+            let stored = match next(&state).await {
+                Next::Step(job) => {
+                    let output = job.output.clone();
+                    tokio::select! {
+                        stored = process(&state, &ffmpeg, job) => stored,
+                        () = gate.busy() => abandon(&state, output).await,
                     }
                 }
-                Ok(None) => state.media_ready().notified().await,
-                Err(e) => {
-                    eprintln!("media worker: cannot read the queue: {e:?}");
-                    state.media_ready().notified().await;
+                Next::Retain(job) => {
+                    let stopped = job.clone();
+                    tokio::select! {
+                        stored = retain(&state, &ffmpeg, job, &mut pass) => stored,
+                        () = gate.busy() => abandon_retention(&state, stopped).await,
+                    }
                 }
+                Next::Wait => {
+                    pass.report();
+                    tokio::select! {
+                        () = state.media_ready().notified() => {}
+                        () = tokio::time::sleep(PASS_INTERVAL) => {}
+                    }
+                    true
+                }
+            };
+            if !stored {
+                state.media_ready().notified().await;
             }
         }
     })
+}
+
+enum Next {
+    Step(MediaJob),
+    Retain(RetentionJob),
+    Wait,
+}
+
+/// Processing steps come before retention, so a new upload never waits behind a pass.
+async fn next(state: &AppState) -> Next {
+    match state.with_store(|s| s.next_media_job()).await {
+        Ok(Some(job)) => return Next::Step(job),
+        Ok(None) => {}
+        Err(e) => {
+            eprintln!("media worker: cannot read the queue: {e:?}");
+            return Next::Wait;
+        }
+    }
+    match state.with_store(|s| s.next_retention_job()).await {
+        Ok(Some(job)) => Next::Retain(job),
+        Ok(None) => Next::Wait,
+        Err(e) => {
+            eprintln!("media worker: cannot plan the retention pass: {e:?}");
+            Next::Wait
+        }
+    }
+}
+
+/// What a retention pass did, logged once the pass has nothing left.
+#[derive(Default)]
+struct Pass {
+    steps: u32,
+    freed_bytes: u64,
+}
+
+impl Pass {
+    fn report(&mut self) {
+        if self.steps > 0 {
+            tracing::info!(steps = self.steps, freed_bytes = self.freed_bytes, "retention pass done");
+        }
+        *self = Self::default();
+    }
+}
+
+async fn abandon(state: &AppState, output: PathBuf) -> bool {
+    eprintln!("media worker: the game started, the step stops and runs again later");
+    let _ = tokio::fs::remove_file(output).await;
+    state.media_ready().notify_one();
+    true
+}
+
+async fn abandon_retention(state: &AppState, job: RetentionJob) -> bool {
+    tracing::info!(media = %job.sha256, "the game started, the retention step stops and runs again later");
+    let stored = state.with_store(move |s| s.abandon_retention(&job)).await.is_ok();
+    state.media_ready().notify_one();
+    stored
+}
+
+/// `false` when the outcome could not be stored, so the caller waits instead of retrying at once.
+async fn retain(state: &AppState, ffmpeg: &Ffmpeg, job: RetentionJob, pass: &mut Pass) -> bool {
+    let started = Instant::now();
+    let (id, match_id, reason) = (job.sha256.clone(), job.match_id.clone(), job.reason);
+    let (action, kept_path) = match &job.cut {
+        RetentionCut::Thin { output, .. } => ("thin", Some(output.clone())),
+        RetentionCut::Drop => ("drop", None),
+    };
+    let bytes_in = file_len(job.input.clone()).await;
+    let outcome = ffmpeg.retain(&job).await;
+    let secs = started.elapsed().as_secs_f64();
+    let stored = match outcome {
+        Ok(output) => {
+            let bytes_out = match kept_path {
+                Some(path) => file_len(path).await,
+                None => 0,
+            };
+            let thumbnails = output.thumbnails.len();
+            let stored = state.with_store(move |s| s.finish_retention(&job, &output)).await;
+            if stored.is_ok() {
+                let freed_bytes = bytes_in.saturating_sub(bytes_out);
+                pass.steps += 1;
+                pass.freed_bytes += freed_bytes;
+                tracing::info!(media = %id, match_id, action, %reason, freed_bytes, thumbnails, secs, "retention step done");
+            }
+            stored
+        }
+        Err(why) => {
+            tracing::warn!(media = %id, match_id, action, %reason, secs, why, "retention step failed, the file is kept");
+            state.with_store(move |s| s.fail_retention(&job, &why)).await
+        }
+    };
+    match stored {
+        Ok(()) => true,
+        Err(e) => {
+            eprintln!("media {id}: cannot store the retention outcome: {e:?}");
+            false
+        }
+    }
+}
+
+async fn file_len(path: PathBuf) -> u64 {
+    tokio::fs::metadata(path).await.map_or(0, |m| m.len())
 }
 
 /// `false` when the outcome could not be stored, so the caller waits instead of retrying at once.

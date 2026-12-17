@@ -4,8 +4,11 @@ import {
   bestMedia,
   displayedBox,
   mediaUrl,
+  momentAt,
   nextChapter,
   previousChapter,
+  thumbnailsOf,
+  thumbnailUrl,
   toMatchS,
   toVideoS,
 } from "./media";
@@ -57,6 +60,69 @@ describe("time mapping", () => {
     expect(toVideoS(125, offset)).toBe(137.5);
     expect(toMatchS(137.5, offset)).toBe(125);
     expect(toVideoS(125, compressed)).toBe(125);
+  });
+});
+
+describe("retention", () => {
+  const thinned: MediaInfo = {
+    ...recording("tt", { stage: "thinned" }),
+    duration_s: 90,
+    kept: [
+      { start_s: 300, end_s: 360 },
+      { start_s: 900, end_s: 930 },
+    ],
+    thumbnails: [{ match_s: 600, sha256: "f1" }],
+  };
+  const dropped: MediaInfo = {
+    ...recording("xx", { stage: "dropped" }),
+    kept: [],
+    thumbnails: [
+      { match_s: 950, sha256: "f3" },
+      { match_s: 330, sha256: "f2" },
+    ],
+  };
+
+  it("plays a thinned recording, never a dropped one", () => {
+    expect(bestMedia([raw, thinned])?.sha256).toBe("tt");
+    expect(bestMedia([thinned, dropped])?.sha256).toBe("tt");
+    expect(bestMedia([dropped])).toBeUndefined();
+  });
+
+  it("maps match seconds onto the spans a thinned file holds, back to back", () => {
+    expect(toVideoS(300, thinned)).toBe(0);
+    expect(toVideoS(330, thinned)).toBe(30);
+    expect(toVideoS(910, thinned)).toBe(70);
+    expect(toMatchS(30, thinned)).toBe(330);
+    expect(toMatchS(70, thinned)).toBe(910);
+    expect(toMatchS(90, thinned)).toBe(930);
+  });
+
+  it("plays a removed second from the next span kept", () => {
+    expect(toVideoS(100, thinned)).toBe(0);
+    expect(toVideoS(600, thinned)).toBe(60);
+    expect(toVideoS(1200, thinned)).toBe(90);
+  });
+
+  it("lists the frames of removed fights in match order", () => {
+    expect(thumbnailsOf([thinned, dropped]).map(thumbnailUrl)).toEqual([
+      "/api/v1/media/xx/thumbnails/f2",
+      "/api/v1/media/tt/thumbnails/f1",
+      "/api/v1/media/xx/thumbnails/f3",
+    ]);
+  });
+});
+
+describe("momentAt", () => {
+  const markers = REVIEWED.summary.markers;
+
+  it("pins the fight under the playhead", () => {
+    expect(momentAt(markers, 950, 1325)).toEqual({ start_s: 900, end_s: 1010 });
+  });
+
+  it("pins a minute around the playhead outside a fight, inside the match", () => {
+    expect(momentAt(markers, 600, 1325)).toEqual({ start_s: 570, end_s: 630 });
+    expect(momentAt(markers, 10, 1325)).toEqual({ start_s: 0, end_s: 40 });
+    expect(momentAt(markers, 1320, 1325)).toEqual({ start_s: 1290, end_s: 1325 });
   });
 });
 

@@ -1,0 +1,410 @@
+//! Synthetic DoW4 logs and fake media bytes, aged by a fake clock. The real FFmpeg run is in
+//! `crates/server/tests/media_pipeline.rs`.
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use sha2::{Digest, Sha256};
+use store::{
+    Clock, MediaKind, MediaRequest, MediaState, PlannedStep, RetentionAction, RetentionCut, RetentionJob,
+    RetentionOutput, RetentionReason, Sha256Hex, StepOutput, Store,
+};
+use studio::{Game, Importance, RetentionPolicy, Span, VideoStream};
+use tempfile::TempDir;
+
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+const T0: i64 = 1_800_000_000;
+const DAY: i64 = 86_400;
+
+fn ev(name: &str, sid: &str, json: &str) -> String {
+    format!("[Telemetry] Telemetry Event sent: {name}\n{{\"GameSessionId\":\"{sid}\",{json}}}\n")
+}
+
+fn killed(sid: &str, t: u32, rating: u32) -> String {
+    ev(
+        "multiplayer_unit_killed",
+        sid,
+        &format!(r#""MissionGameTime":{t},"Identifier":"unit_nec_warrior_gaussflayer_default","Rating":{rating}"#),
+    )
+}
+
+/// 600 s matches with three fights: low (86 to 108 s), medium (186 to 218 s), high (386 to 423 s).
+fn log(sessions: &[&str]) -> Vec<u8> {
+    sessions
+        .iter()
+        .map(|sid| {
+            [
+                ev("multiplayer_game_started", sid, r#""Timestamp":"12/01/2026 10:00:00","Players":[]"#),
+                killed(sid, 100, 6),
+                killed(sid, 200, 3),
+                killed(sid, 210, 3),
+                killed(sid, 400, 1),
+                killed(sid, 405, 1),
+                killed(sid, 410, 1),
+                killed(sid, 415, 1),
+                ev("match_result", sid, r#""MissionGameTime":600,"player_match_outcome":"Win""#),
+            ]
+            .concat()
+        })
+        .collect::<String>()
+        .into_bytes()
+}
+
+struct Fixture {
+    store: Store,
+    dir: TempDir,
+    now: Arc<AtomicI64>,
+}
+
+impl Fixture {
+    fn new(sessions: &[&str]) -> Result<Self> {
+        let dir = tempfile::tempdir()?;
+        let now = Arc::new(AtomicI64::new(T0));
+        let clock = Arc::clone(&now);
+        let mut store = Store::open_with_clock(dir.path(), Clock::new(move || clock.load(Ordering::SeqCst)))?;
+        store.ingest_log(Game::Dow4, &log(sessions))?;
+        Ok(Self { store, dir, now })
+    }
+
+    fn at(&self, t: i64) {
+        self.now.store(t, Ordering::SeqCst);
+    }
+
+    /// Uploads a recording of `match_id` and cuts it into a 600 s file that meets the DoW4 target, so it is final.
+    fn recorded(&mut self, match_id: &str, cut_bytes: &[u8]) -> Result<Sha256Hex> {
+        let raw = format!("raw {match_id}").into_bytes();
+        let req = MediaRequest {
+            game: Game::Dow4,
+            match_id: match_id.into(),
+            kind: MediaKind::Recording,
+            sha256: sha(&raw)?,
+            size: raw.len() as u64,
+        };
+        self.store.begin_media(&req)?;
+        self.store.append_media(&req.sha256, 0, &raw)?;
+        let job = self.store.next_media_job()?.ok_or("no cut job")?;
+        std::fs::write(&job.output, cut_bytes)?;
+        self.store.finish_media_step(&job, &StepOutput { sha256: sha(cut_bytes)?, duration_s: 600.0, video: av1() })?;
+        Ok(req.sha256)
+    }
+
+    fn state(&self, match_id: &str) -> Result<MediaState> {
+        Ok(self.store.match_media(Game::Dow4, match_id)?.first().ok_or("no media")?.state.clone())
+    }
+
+    /// Does what the worker does, with fake bytes for every output.
+    fn run(&mut self, job: &RetentionJob) -> Result {
+        let mut thumbnails = Vec::new();
+        for shot in &job.thumbnails {
+            let bytes = format!("frame {} {}", job.sha256, shot.match_s).into_bytes();
+            std::fs::write(&shot.output, &bytes)?;
+            thumbnails.push((shot.match_s, sha(&bytes)?));
+        }
+        let thinned = match &job.cut {
+            RetentionCut::Thin { segments, output, .. } => {
+                let bytes = format!("thinned {} {segments:?}", job.sha256).into_bytes();
+                std::fs::write(output, &bytes)?;
+                let duration_s = segments.iter().map(|(a, b)| b - a).sum();
+                Some(StepOutput { sha256: sha(&bytes)?, duration_s, video: av1() })
+            }
+            RetentionCut::Drop => None,
+        };
+        self.store.finish_retention(job, &RetentionOutput { thinned, thumbnails })?;
+        Ok(())
+    }
+
+    fn run_all(&mut self) -> Result<Vec<(String, RetentionAction, RetentionReason)>> {
+        let mut done = Vec::new();
+        while let Some(job) = self.store.next_retention_job()? {
+            let action =
+                if matches!(job.cut, RetentionCut::Drop) { RetentionAction::Drop } else { RetentionAction::Thin };
+            done.push((job.match_id.clone(), action, job.reason));
+            self.run(&job)?;
+        }
+        Ok(done)
+    }
+
+    fn set_quota(&mut self, quota_bytes: Option<u64>) -> Result {
+        let policy = RetentionPolicy { quota_bytes, ..Game::Dow4.retention_defaults() };
+        Ok(self.store.set_retention_policy(Game::Dow4, &policy)?)
+    }
+
+    fn log_files(&self) -> Result<usize> {
+        let mut n = 0;
+        for fan in std::fs::read_dir(self.dir.path().join("games/dow4/logs"))? {
+            n += std::fs::read_dir(fan?.path())?.count();
+        }
+        Ok(n)
+    }
+}
+
+fn sha(bytes: &[u8]) -> Result<Sha256Hex> {
+    Ok(Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect::<String>().parse()?)
+}
+
+fn av1() -> VideoStream {
+    VideoStream { codec: "av1".into(), fps: 30.0, bitrate_bps: 4_000_000, width: 1920, height: 1080 }
+}
+
+fn span(start_s: f64, end_s: f64) -> Result<Span> {
+    Ok(Span::new(start_s, end_s)?)
+}
+
+fn steps(report: &[PlannedStep]) -> Vec<(&str, RetentionAction, RetentionReason, u64)> {
+    report.iter().map(|s| (s.match_id.as_str(), s.action, s.reason, s.frees_bytes)).collect()
+}
+
+#[test]
+fn the_defaults_keep_seven_days_whole_then_medium_and_high_fights_then_nothing() {
+    assert_eq!(
+        Game::Dow4.retention_defaults(),
+        RetentionPolicy {
+            full_days: 7,
+            spans_days: 90,
+            spans_importance: Importance::Medium,
+            late_importance: None,
+            quota_bytes: None,
+        }
+    );
+}
+
+#[test]
+fn a_recording_is_whole_for_7_days_then_thinned_to_its_fights_then_dropped_at_90() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    let id = f.recorded("A", &[b'a'; 6000])?;
+    assert_eq!(f.state("A")?, MediaState::Copied);
+
+    f.at(T0 + 7 * DAY - 1);
+    assert_eq!(f.store.next_retention_job()?, None);
+
+    f.at(T0 + 7 * DAY);
+    let job = f.store.next_retention_job()?.ok_or("no job at 7 days")?;
+    assert_eq!((job.sha256.clone(), job.reason), (id.clone(), RetentionReason::Age { days: 7 }));
+    let RetentionCut::Thin { segments, kept, .. } = &job.cut else { return Err("not a thin step".into()) };
+    assert_eq!(segments, &[(186.0, 218.0), (386.0, 423.0)]);
+    assert_eq!(kept.as_slice(), [span(186.0, 218.0)?, span(386.0, 423.0)?]);
+    assert_eq!(job.thumbnails.iter().map(|t| (t.match_s, t.video_s)).collect::<Vec<_>>(), [(97.0, 97.0)]);
+    assert_eq!(job.frees_bytes, 5310);
+    f.run(&job)?;
+
+    let media = &f.store.match_media(Game::Dow4, "A")?[0];
+    assert_eq!(media.state, MediaState::Thinned);
+    assert_eq!(media.kept, Some(vec![span(186.0, 218.0)?, span(386.0, 423.0)?]));
+    assert_eq!(media.duration_s, Some(69.0));
+    assert_eq!(media.thumbnails.iter().map(|t| t.match_s).collect::<Vec<_>>(), [97.0]);
+    assert!(f.store.media_file(&id)?.is_some_and(|p| p.exists()));
+
+    f.at(T0 + 90 * DAY - 1);
+    assert_eq!(f.store.next_retention_job()?, None);
+
+    f.at(T0 + 90 * DAY);
+    let job = f.store.next_retention_job()?.ok_or("no job at 90 days")?;
+    assert_eq!((&job.cut, job.reason), (&RetentionCut::Drop, RetentionReason::Age { days: 90 }));
+    assert_eq!(
+        job.thumbnails.iter().map(|t| (t.match_s, t.video_s)).collect::<Vec<_>>(),
+        [(202.0, 16.0), (404.5, 50.5)]
+    );
+    let input = job.input.clone();
+    f.run(&job)?;
+
+    let media = &f.store.match_media(Game::Dow4, "A")?[0];
+    assert_eq!((&media.state, media.size, &media.kept), (&MediaState::Dropped, 0, &Some(vec![])));
+    assert_eq!(media.thumbnails.iter().map(|t| t.match_s).collect::<Vec<_>>(), [97.0, 202.0, 404.5]);
+    for t in &media.thumbnails {
+        assert!(f.store.thumbnail_file(&id, &t.sha256)?.is_some_and(|p| p.exists()));
+    }
+    assert!(!input.exists());
+    assert_eq!(f.store.media_file(&id)?, None);
+    assert_eq!(f.store.next_retention_job()?, None);
+    assert_eq!(f.log_files()?, 1);
+    assert!(f.store.get_match(Game::Dow4, "A")?.is_some());
+    Ok(())
+}
+
+#[test]
+fn lengthening_a_delay_brings_nothing_back_and_shortening_it_applies_at_the_next_pass() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    f.recorded("A", &[b'a'; 6000])?;
+    f.at(T0 + 3 * DAY);
+    assert_eq!(f.store.next_retention_job()?, None);
+
+    let short = RetentionPolicy { full_days: 2, ..Game::Dow4.retention_defaults() };
+    f.store.set_retention_policy(Game::Dow4, &short)?;
+    assert_eq!(f.run_all()?, [("A".to_owned(), RetentionAction::Thin, RetentionReason::Age { days: 3 })]);
+
+    let long = RetentionPolicy { full_days: 30, spans_days: 365, ..Game::Dow4.retention_defaults() };
+    f.store.set_retention_policy(Game::Dow4, &long)?;
+    assert_eq!(f.store.retention_policy(Game::Dow4)?, long);
+    assert_eq!(f.store.next_retention_job()?, None);
+    assert_eq!(f.state("A")?, MediaState::Thinned);
+    Ok(())
+}
+
+#[test]
+fn a_pinned_span_survives_age_and_quota() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    let id = f.recorded("A", &[b'a'; 6000])?;
+    let pin = f.store.add_pin(Game::Dow4, "A", Some(span(390.0, 400.0)?))?;
+    f.set_quota(Some(0))?;
+
+    f.at(T0 + 3 * DAY);
+    assert_eq!(
+        f.run_all()?,
+        [
+            ("A".to_owned(), RetentionAction::Thin, RetentionReason::Quota { quota_bytes: 0 }),
+            ("A".to_owned(), RetentionAction::Thin, RetentionReason::Quota { quota_bytes: 0 }),
+        ]
+    );
+    let media = &f.store.match_media(Game::Dow4, "A")?[0];
+    assert_eq!((&media.state, &media.kept), (&MediaState::Thinned, &Some(vec![span(390.0, 400.0)?])));
+
+    f.at(T0 + 1000 * DAY);
+    assert_eq!(f.store.next_retention_job()?, None);
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((report.next_pass.len(), report.over_quota), (0, true));
+    assert!(f.store.media_file(&id)?.is_some_and(|p| p.exists()));
+    assert_eq!(f.store.get_match(Game::Dow4, "A")?.ok_or("no match")?.pins, [pin]);
+    Ok(())
+}
+
+#[test]
+fn the_second_thinning_maps_match_seconds_into_the_thinned_file() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    f.recorded("A", &[b'a'; 6000])?;
+    f.store.add_pin(Game::Dow4, "A", Some(span(390.0, 400.0)?))?;
+    f.at(T0 + 7 * DAY);
+    let first = f.store.next_retention_job()?.ok_or("no job at 7 days")?;
+    f.run(&first)?;
+
+    f.at(T0 + 90 * DAY);
+    let job = f.store.next_retention_job()?.ok_or("no job at 90 days")?;
+    let RetentionCut::Thin { segments, kept, .. } = &job.cut else { return Err("not a thin step".into()) };
+    assert_eq!((segments.as_slice(), kept.as_slice()), ([(36.0, 46.0)].as_slice(), [span(390.0, 400.0)?].as_slice()));
+    assert_eq!(
+        job.thumbnails.iter().map(|t| (t.match_s, t.video_s)).collect::<Vec<_>>(),
+        [(202.0, 16.0), (404.5, 50.5)]
+    );
+    Ok(())
+}
+
+#[test]
+fn a_pinned_match_and_a_coached_span_are_never_thinned_below_their_pins() -> Result {
+    let mut f = Fixture::new(&["A", "B"])?;
+    f.recorded("A", &[b'a'; 6000])?;
+    f.recorded("B", &[b'b'; 6000])?;
+    let whole = f.store.add_pin(Game::Dow4, "A", None)?;
+    assert_eq!(f.store.add_pin(Game::Dow4, "A", None)?, whole);
+    let coaching = serde_json::from_value(serde_json::json!({
+        "summary": "One chapter.",
+        "chapters": [{ "start_s": 100, "end_s": 120, "title": "Skirmish", "tone": "info", "note": "Look." }]
+    }))?;
+    f.store.save_coaching(Game::Dow4, "B", &coaching)?;
+    f.set_quota(Some(0))?;
+
+    f.at(T0 + 1000 * DAY);
+    f.run_all()?;
+    assert_eq!(f.state("A")?, MediaState::Copied);
+    assert_eq!(f.store.match_media(Game::Dow4, "B")?[0].kept, Some(vec![span(100.0, 120.0)?]));
+    Ok(())
+}
+
+#[test]
+fn over_the_quota_the_oldest_unpinned_recording_goes_first() -> Result {
+    let mut f = Fixture::new(&["A", "B", "C"])?;
+    for (n, id) in ["A", "B", "C"].into_iter().enumerate() {
+        f.at(T0 + n as i64 * DAY);
+        f.recorded(id, &[id.as_bytes()[0]; 1000])?;
+    }
+    f.at(T0 + 3 * DAY);
+    let usage = f.store.storage_report(Game::Dow4)?.usage_bytes;
+    let thin = |id| (id, RetentionAction::Thin, RetentionReason::Quota { quota_bytes: 0 }, 885);
+
+    f.set_quota(Some(usage - 500))?;
+    let report = f.store.storage_report(Game::Dow4)?;
+    let quota = RetentionReason::Quota { quota_bytes: usage - 500 };
+    assert_eq!(steps(&report.next_pass), [("A", RetentionAction::Thin, quota, 885)]);
+    assert_eq!((report.frees_bytes, report.over_quota), (885, false));
+
+    f.set_quota(Some(usage - 2700))?;
+    let quota = RetentionReason::Quota { quota_bytes: usage - 2700 };
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!(
+        steps(&report.next_pass),
+        [
+            ("A", RetentionAction::Thin, quota, 885),
+            ("B", RetentionAction::Thin, quota, 885),
+            ("C", RetentionAction::Thin, quota, 885),
+            ("A", RetentionAction::Drop, quota, 115),
+        ]
+    );
+
+    f.set_quota(Some(0))?;
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!(
+        steps(&report.next_pass),
+        [
+            thin("A"),
+            thin("B"),
+            thin("C"),
+            ("A", RetentionAction::Drop, RetentionReason::Quota { quota_bytes: 0 }, 115),
+            ("B", RetentionAction::Drop, RetentionReason::Quota { quota_bytes: 0 }, 115),
+            ("C", RetentionAction::Drop, RetentionReason::Quota { quota_bytes: 0 }, 115),
+        ]
+    );
+    assert!(report.over_quota, "the match log stays");
+    Ok(())
+}
+
+#[test]
+fn the_quota_never_deletes_a_match_log() -> Result {
+    let mut f = Fixture::new(&["A", "B"])?;
+    f.recorded("A", &[b'a'; 1000])?;
+    f.recorded("B", &[b'b'; 1000])?;
+    f.set_quota(Some(0))?;
+    f.run_all()?;
+
+    assert_eq!((f.state("A")?, f.state("B")?), (MediaState::Dropped, MediaState::Dropped));
+    assert_eq!(f.log_files()?, 1);
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((report.next_pass.len(), report.over_quota), (0, true));
+    assert!(report.usage_bytes > 0);
+    assert_eq!(f.store.list_matches(Some(Game::Dow4), 10)?.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn a_failed_step_keeps_the_file_and_the_media_waits_for_the_next_start() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    let id = f.recorded("A", &[b'a'; 6000])?;
+    f.at(T0 + 7 * DAY);
+    let job = f.store.next_retention_job()?.ok_or("no job")?;
+    let RetentionCut::Thin { output, .. } = &job.cut else { return Err("not a thin step".into()) };
+    std::fs::write(output, b"half written")?;
+    f.store.fail_retention(&job, "ffmpeg failed")?;
+
+    assert!(!output.exists());
+    assert_eq!(f.state("A")?, MediaState::Failed { kept: store::MediaStage::Cut, reason: "ffmpeg failed".into() });
+    assert_eq!(f.store.media_file(&id)?, Some(job.input.clone()));
+    assert!(job.input.exists());
+    assert_eq!(f.store.next_retention_job()?, None);
+    assert_eq!(f.store.retry_failed_media()?, 1);
+    assert!(f.store.next_retention_job()?.is_some());
+    Ok(())
+}
+
+#[test]
+fn pins_need_a_known_match_and_a_span_inside_it() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    assert!(matches!(f.store.add_pin(Game::Dow4, "nope", None), Err(store::Error::UnknownMatch { .. })));
+    assert!(matches!(
+        f.store.add_pin(Game::Dow4, "A", Some(span(590.0, 610.0)?)),
+        Err(store::Error::PinOutsideMatch { .. })
+    ));
+    let pin = f.store.add_pin(Game::Dow4, "A", Some(span(10.0, 40.0)?))?;
+    assert_eq!(pin.span, Some(span(10.0, 40.0)?));
+    assert!(matches!(f.store.remove_pin(Game::Dow4, "B", pin.id), Err(store::Error::UnknownPin)));
+    f.store.remove_pin(Game::Dow4, "A", pin.id)?;
+    assert_eq!(f.store.pins(Game::Dow4, "A")?, []);
+    assert!(matches!(f.store.remove_pin(Game::Dow4, "A", pin.id), Err(store::Error::UnknownPin)));
+    Ok(())
+}

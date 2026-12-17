@@ -162,11 +162,13 @@ jobs:
   desktop:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # A pull request builds the installer in debug. Main builds it in release, as release.yml does,
+        # so the optimised build is proven before a tag, and in debug to save the cache pull requests restore.
+        profile: ${{ fromJSON(github.event_name == 'pull_request' && '["debug"]' || '["debug", "release"]') }}
     runs-on: windows-latest
-    env:
-      # A pull request builds the installer in debug, on the Windows debug dependencies `check` saved from main.
-      # Main builds it in release, as release.yml does, so the optimised build is proven before a tag.
-      PROFILE: ${{ github.event_name == 'pull_request' && 'debug' || 'release' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -182,15 +184,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: ${{ env.PROFILE == 'debug' && 'check' || '' }}
+          key: ${{ matrix.profile }}
           save-if: ${{ env.SAVE_CACHE }}
+      - name: Build offline when the cache holds every crate
+        shell: bash
+        run: if cargo fetch --locked --offline; then echo CARGO_NET_OFFLINE=true >> "$GITHUB_ENV"; fi
       - name: Build the installer
         working-directory: crates/desktop
-        run: npx --yes @tauri-apps/cli@2 build ${{ env.PROFILE == 'debug' && '--debug' || '' }} --bundles nsis --ci -- --locked
+        env:
+          # Debug info only slows the debug build, its link and its installer.
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: npx --yes @tauri-apps/cli@2 build ${{ matrix.profile == 'debug' && '--debug' || '' }} --bundles nsis --ci -- --locked
       - uses: actions/upload-artifact@v4
         with:
-          name: replay-studio-desktop-windows-${{ env.PROFILE }}
-          path: target/${{ env.PROFILE }}/bundle/nsis/*-setup.exe
+          name: replay-studio-desktop-windows-${{ matrix.profile }}
+          path: target/${{ matrix.profile }}/bundle/nsis/*-setup.exe
           if-no-files-found: error
 
   actionlint:

@@ -1,0 +1,186 @@
+/*
+ * Every colour, length, radius, shadow and duration of the UI. `tokens.test.ts` fails when
+ * another stylesheet or component writes a literal one.
+ */
+
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0a0c12;
+  --color-bg-raised: #0d1017;
+  --color-surface: #121620;
+  --color-surface-2: #181d29;
+  --color-surface-3: #212736;
+  --color-border: #262d3c;
+  --color-border-strong: #384054;
+  --color-text: #eef1f7;
+  --color-text-muted: #a0a9bb;
+  --color-shadow: #000000a6;
+  --color-scrim: #05060acc;
+  --color-video: #000000;
+
+  --color-win: #3ddc84;
+  --color-loss: #ff5468;
+  --color-other: #8f98ab;
+
+  --color-good: #3ddc84;
+  --color-info: #5aa9ff;
+  --color-warn: #ffb547;
+  --color-critical: #ff5468;
+
+  --brand-accent: #ff2fd6;
+  --brand-accent-2: #8b5cf6;
+
+  /* Text on the accent: white is 3.2:1 on the pink, this is 6.1:1. */
+  --color-on-accent: #0a0c12;
+
+  --dow4-accent: #ff2fd6;
+  --dow4-accent-2: #8b5cf6;
+  --dow4-faction-space-marines: #4f8dff;
+  --dow4-faction-orks: #6fcf3f;
+  --dow4-faction-necrons: #23e0b0;
+  --dow4-faction-adeptus-mechanicus: #f2553d;
+  --faction-unknown: #8f98ab;
+
+  --accent: var(--brand-accent);
+  --accent-2: var(--brand-accent-2);
+
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem;
+  --leading-tight: 1.15;
+  --leading-body: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --tracking-tight: 0.01em;
+  --tracking-display: 0.03em;
+  --tracking-caps: 0.08em;
+  --tracking-label: 0.12em;
+
+  --space-0: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3.5rem;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --border-thin: 1px;
+  --border-thick: 2px;
+  --stripe: 4px;
+  --focus-offset: 2px;
+
+  --size-sr-only: 1px;
+  --size-icon-sm: 14px;
+  --size-icon: 16px;
+  --size-icon-lg: 22px;
+  --size-control-sm: 30px;
+  --size-control: 38px;
+  --size-topbar: 56px;
+  --size-brand-mark: 26px;
+  --size-page: 1360px;
+  --size-form: 760px;
+  --size-prompt: 440px;
+  /* The match page goes to two columns from a 1200px wide window: 1200 - 2 x 24 padding - 24 gap - 400 panel. */
+  --size-side-panel: 400px;
+  --size-main-min: 728px;
+  --size-stat-min: 180px;
+  --size-players-min: 300px;
+  --size-team-min: 260px;
+  --size-track: 30px;
+  --size-chapter-track: 16px;
+  --size-axis: 20px;
+  --size-playhead: 3px;
+  --size-legend-dot: 10px;
+  --size-toggle-w: 40px;
+  --size-toggle-h: 22px;
+  --size-toggle-knob: 16px;
+  --size-toast-max: 380px;
+  --size-tooltip-max: 280px;
+  --size-step-dot: 28px;
+  --size-skeleton-line: 12px;
+  --size-skeleton-title: 28px;
+  --size-skeleton-row: 64px;
+  --size-skeleton-block: 160px;
+  --size-video-min: 220px;
+  --size-video-max: 70vh;
+  --size-diagram-max: 800px;
+  --size-empty-icon: 44px;
+
+  --annotation-stroke: 0.45;
+  --annotation-halo: 0.35;
+  --annotation-halo-color: #000000;
+
+  --shadow-1: 0 1px 2px var(--color-shadow);
+  --shadow-2: 0 8px 24px var(--color-shadow);
+  --shadow-3: 0 20px 60px var(--color-shadow);
+  --glow-sm: 8px;
+  --glow-md: 14px;
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-shimmer: 1400ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --z-topbar: 10;
+  --z-tooltip: 30;
+  --z-toast: 40;
+
+  --surface-tint-win: color-mix(in srgb, var(--color-win) 10%, transparent);
+  --surface-tint-loss: color-mix(in srgb, var(--color-loss) 10%, transparent);
+  --surface-tint-other: color-mix(in srgb, var(--color-other) 8%, transparent);
+  --bg-glow: radial-gradient(1200px 420px at 50% -220px, #1d1730 0%, transparent 70%);
+  --diagram-surface:
+    linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--color-surface);
+}
+
+[data-game="dow4"] {
+  --accent: var(--dow4-accent);
+  --accent-2: var(--dow4-accent-2);
+}
+
+/* Redeclared under each game so they follow its accent. */
+:root,
+[data-game] {
+  --gradient-accent: linear-gradient(100deg, var(--accent), var(--accent-2));
+  --glow-accent:
+    0 0 0 1px var(--accent), 0 0 var(--glow-md) color-mix(in srgb, var(--accent) 55%, transparent);
+  --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-shimmer: 0ms;
+  }
+}

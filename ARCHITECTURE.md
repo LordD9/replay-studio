@@ -38,7 +38,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge and encode profile per game | Done |
 | `store` | SQLite index, content-addressed raw logs and media in one folder per game, resumable upload, media state, coaching history | Raw, Cut, Compressed done; Thinned and quotas to come (#5) |
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), accounts with browser sessions and per-device tokens (`Caller` in `auth.rs`), embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
-| `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). | Done |
+| `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). English and French, see [UI](#ui). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
 | `updater` | Self-update from signed GitHub releases (`self_update`, zipsign): version comparison, signature check, install, restart. Each program takes only its own archive | Done |
 | `desktop` | Windows app (Tauri 2): window over the bundled UI, API proxy that adds the token, tray, first-run wizard, settings, token in the OS credential store | Done, installer built by CI, not released yet |
@@ -50,6 +50,14 @@ The TypeScript types in `ui/src/api/generated/` are written by `cargo test` from
 The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.
 
 A game crate owns its rich model. `studio` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
+
+## UI
+
+- Design tokens live in `ui/src/theme/tokens.css`: colours, spacing, radii, type scale, shadows, motion. A test fails if another stylesheet or component writes a literal colour or length. Each game can set its own accent there (`[data-game="dow4"]`).
+- Pages are built from the primitives of `ui/src/primitives/` (Button, Card, Badge, Input, Select, Toggle, Tabs, Tooltip, Toast, Skeleton, EmptyState, ErrorState). Page stylesheets only lay them out.
+- Faction names, colours and icons come from the game registry, `ui/src/games.ts`. A second game brings its own factions there.
+- Text comes from a typed dictionary: `ui/src/i18n/en.tsx` is the source, `fr.tsx` must match its shape or `tsc` fails. A test fails if a component writes visible text outside it. The language follows the browser or OS on first launch and can be changed in the header and in the desktop settings.
+- Fonts are bundled (Inter, Barlow Condensed, JetBrains Mono, all OFL), so the UI works offline.
 
 ## Media
 

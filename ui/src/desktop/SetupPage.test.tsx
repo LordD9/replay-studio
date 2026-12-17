@@ -83,7 +83,7 @@ describe("desktop first run", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Step 4 of 4: Start-up")).toBeVisible();
     expect(
-      screen.getByRole("checkbox", { name: /Launch Replay Studio when I log in/ }),
+      screen.getByRole("switch", { name: /Launch Replay Studio when I log in/ }),
     ).toBeChecked();
 
     await userEvent.click(screen.getByRole("button", { name: "Finish" }));
@@ -222,7 +222,7 @@ describe("desktop settings", () => {
       "placeholder",
       "Saved. Type to replace it.",
     );
-    expect(screen.getByRole("checkbox", { name: "Record my PvP matches" })).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Record my PvP matches" })).not.toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Saved.")).toBeVisible();

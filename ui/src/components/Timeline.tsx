@@ -1,11 +1,15 @@
 import type { MouseEvent } from "react";
 import type { Chapter } from "../api/generated/Chapter";
+import type { Importance } from "../api/generated/Importance";
 import type { Marker } from "../api/generated/Marker";
-import { formatDuration, formatRange } from "../format";
+import { formatDuration } from "../format";
+import { useI18n } from "../i18n";
+import { Tooltip } from "../primitives";
 
 const TICK_STEPS_S = [60, 120, 300, 600, 1200, 1800];
 const MAX_TICKS = 10;
 const MIN_MARKER_WIDTH_PCT = 0.6;
+const IMPORTANCES: readonly Importance[] = ["low", "medium", "high"];
 
 function ticks(durationS: number): number[] {
   const step = TICK_STEPS_S.find((s) => durationS / s <= MAX_TICKS) ?? 3600;
@@ -30,12 +34,19 @@ export function Timeline({
   chapters?: readonly Chapter[];
   playback?: Playback;
 }) {
+  const { m } = useI18n();
   const total = Math.max(durationS, 1);
   const pct = (seconds: number) => Math.min(100, Math.max(0, (seconds / total) * 100));
   const span = (startS: number, endS: number) => ({
     left: `${String(pct(startS))}%`,
     width: `${String(Math.max(pct(endS) - pct(startS), MIN_MARKER_WIDTH_PCT))}%`,
   });
+  const range = (startS: number, endS: number) =>
+    m.time.range(formatDuration(startS), formatDuration(endS));
+  const playing = (chapter: Chapter) =>
+    playback !== undefined &&
+    chapter.start_s <= playback.playheadS &&
+    playback.playheadS < chapter.end_s;
 
   const seekAtClick = (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -49,7 +60,7 @@ export function Timeline({
       <button
         type="button"
         className="span-button"
-        aria-label={`Play ${label} from ${formatDuration(startS)}`}
+        aria-label={m.timeline.play(label, formatDuration(startS))}
         onClick={(event) => {
           event.stopPropagation();
           playback.onSeek(startS);
@@ -58,39 +69,63 @@ export function Timeline({
     );
 
   return (
-    <section className={playback ? "timeline seekable" : "timeline"} aria-label="Match timeline">
+    <section className={playback ? "timeline seekable" : "timeline"} aria-label={m.timeline.label}>
       <div className="timeline-tracks" onClick={seekAtClick}>
         {chapters.length > 0 && (
-          <ol className="timeline-track chapter-track" aria-label="Coaching chapters">
+          <ol className="timeline-track chapter-track" aria-label={m.timeline.chapters}>
             {chapters.map((chapter) => (
               <li
                 key={`${String(chapter.start_s)}-${chapter.title}`}
-                className={`chapter-span tone-span-${chapter.tone}`}
-                title={`${chapter.title}, ${formatRange(chapter.start_s, chapter.end_s)}`}
+                className={`chapter-span tone-${chapter.tone}`}
+                aria-current={playing(chapter) ? "true" : undefined}
                 style={span(chapter.start_s, chapter.end_s)}
               >
-                <span className="sr-only">
-                  {chapter.title}, {formatRange(chapter.start_s, chapter.end_s)}
-                </span>
-                {seekButton(chapter.start_s, chapter.title)}
+                <Tooltip
+                  content={
+                    <>
+                      <strong>{chapter.title}</strong>
+                      <span className="num">{range(chapter.start_s, chapter.end_s)}</span>
+                    </>
+                  }
+                >
+                  <span className="span-hit">
+                    <span className="sr-only">
+                      {chapter.title}, {range(chapter.start_s, chapter.end_s)}
+                    </span>
+                    {seekButton(chapter.start_s, chapter.title)}
+                  </span>
+                </Tooltip>
               </li>
             ))}
           </ol>
         )}
-        <ol className="timeline-track" aria-label="Fights">
+        <ol className="timeline-track" aria-label={m.timeline.fights}>
           {markers.map((marker) => (
             <li
               key={`${String(marker.start_s)}-${String(marker.end_s)}`}
               className={`marker importance-${marker.importance}`}
               data-importance={marker.importance}
-              title={`${marker.label}, ${formatRange(marker.start_s, marker.end_s)}`}
               style={span(marker.start_s, marker.end_s)}
             >
-              <span className="sr-only">
-                {marker.label}, {formatRange(marker.start_s, marker.end_s)}, {marker.importance}{" "}
-                importance
-              </span>
-              {seekButton(marker.start_s, marker.label)}
+              <Tooltip
+                content={
+                  <>
+                    <strong>{marker.label}</strong>
+                    <span className="num">{range(marker.start_s, marker.end_s)}</span>
+                  </>
+                }
+              >
+                <span className="span-hit">
+                  <span className="sr-only">
+                    {m.importance.described(
+                      marker.label,
+                      range(marker.start_s, marker.end_s),
+                      m.importance.spoken[marker.importance],
+                    )}
+                  </span>
+                  {seekButton(marker.start_s, marker.label)}
+                </span>
+              </Tooltip>
             </li>
           ))}
         </ol>
@@ -102,7 +137,7 @@ export function Timeline({
           />
         )}
       </div>
-      <div className="timeline-axis" aria-hidden="true">
+      <div className="timeline-axis num" aria-hidden="true">
         {ticks(durationS).map((seconds) => (
           <span key={seconds} style={{ left: `${String(pct(seconds))}%` }}>
             {formatDuration(seconds)}
@@ -110,9 +145,11 @@ export function Timeline({
         ))}
       </div>
       <ul className="legend">
-        <li className="importance-low">Minor fight</li>
-        <li className="importance-medium">Fight</li>
-        <li className="importance-high">Major fight</li>
+        {IMPORTANCES.map((importance) => (
+          <li key={importance} className={`importance-${importance}`}>
+            {m.importance[importance]}
+          </li>
+        ))}
       </ul>
     </section>
   );

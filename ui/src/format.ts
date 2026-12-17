@@ -1,4 +1,5 @@
 import type { PlayerSummary } from "./api/generated/PlayerSummary";
+import type { Locale } from "./i18n";
 
 export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
@@ -6,13 +7,47 @@ export function formatDuration(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function formatRange(startS: number, endS: number): string {
-  return `${formatDuration(startS)} to ${formatDuration(endS)}`;
+/**
+ * `started_at` is `YYYY-MM-DDTHH:mm:ss` in the player's local time with no zone. It is read and
+ * printed as UTC, so the clock time stays as written whatever the zone of the viewer.
+ */
+function asWritten(startedAt: string): Date {
+  return new Date(`${startedAt.slice(0, 19)}Z`);
 }
 
-/** `started_at` is `YYYY-MM-DDTHH:mm:ss` in the player's local time, so it is shown as written. */
-export function formatDate(startedAt: string | null): string {
-  return startedAt === null ? "Unknown date" : startedAt.slice(0, 16).replace("T", " ");
+export function formatDateTime(startedAt: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(asWritten(startedAt));
+}
+
+export function formatDay(startedAt: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
+    asWritten(startedAt),
+  );
+}
+
+export function formatTime(startedAt: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(
+    asWritten(startedAt),
+  );
+}
+
+/** `createdAt` is UTC, `YYYY-MM-DD HH:MM:SS`. Shown in `timeZone`, the viewer's by default. */
+export function formatSavedAt(createdAt: string, locale: Locale, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(new Date(`${createdAt.replace(" ", "T")}Z`));
+}
+
+export function formatPercent(ratio: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(
+    ratio,
+  );
 }
 
 export function humanize(snake: string): string {

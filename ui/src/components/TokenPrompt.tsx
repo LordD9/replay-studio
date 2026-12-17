@@ -1,13 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type SubmitEvent } from "react";
+import { type SubmitEvent, useState } from "react";
 import { getToken, setToken } from "../api/token";
+import { useI18n } from "../i18n";
+import { Button, Card, Input, Message } from "../primitives";
 
 export function TokenPrompt() {
+  const { m } = useI18n();
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
   const refused = getToken() !== null;
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
+  function submit(event: SubmitEvent<HTMLElement>) {
     event.preventDefault();
     const token = value.trim();
     if (token === "") {
@@ -19,29 +22,26 @@ export function TokenPrompt() {
   }
 
   return (
-    <form className="panel token-prompt" onSubmit={submit}>
-      <h2>Access token needed</h2>
-      <p className="muted">
-        This server asks for a token. It is the value of <code>REPLAY_STUDIO_TOKEN</code> on the
-        server. It stays in this browser.
-      </p>
+    <Card as="form" tone="accent" className="token-prompt" onSubmit={submit}>
+      <h2>{m.auth.title}</h2>
+      <p className="muted">{m.auth.body(<code>{"REPLAY_STUDIO_TOKEN"}</code>)}</p>
       {refused && (
-        <p role="alert" className="error">
-          The server refused the saved token. Enter it again.
-        </p>
+        <Message tone="critical" role="alert">
+          {m.auth.refused}
+        </Message>
       )}
-      <label>
-        Token
-        <input
-          type="password"
-          autoComplete="off"
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-          }}
-        />
-      </label>
-      <button type="submit">Save token</button>
-    </form>
+      <Input
+        label={m.auth.token}
+        type="password"
+        autoComplete="off"
+        value={value}
+        onChange={(event) => {
+          setValue(event.target.value);
+        }}
+      />
+      <div className="actions">
+        <Button type="submit">{m.auth.save}</Button>
+      </div>
+    </Card>
   );
 }

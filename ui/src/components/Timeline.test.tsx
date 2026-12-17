@@ -19,7 +19,7 @@ describe("Timeline", () => {
       />,
     );
 
-    const fight = screen.getByText(/Skirmish at the relic/).closest("li");
+    const fight = screen.getByText(/Skirmish at the relic,/).closest("li");
     expect(fight).toHaveStyle({ left: "10%", width: "10%" });
     expect(fight).toHaveAttribute("data-importance", "low");
     expect(fight).toHaveTextContent("01:00 to 02:00, low importance");

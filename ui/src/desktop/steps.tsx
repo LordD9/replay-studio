@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Pick } from "../api/generated/Pick";
 import type { TokenSource } from "../api/generated/TokenSource";
+import { useI18n } from "../i18n";
+import { Button, Card, Choice, Input, Message, Toggle } from "../primitives";
 import { checkNvidia, pickPath, testConnection } from "./api";
 import { connectionVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
@@ -12,6 +14,7 @@ export interface StepProps {
 }
 
 export function ModeStep({ draft, change, token }: StepProps & { token: TokenSource }) {
+  const { m } = useI18n();
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [testing, setTesting] = useState(false);
 
@@ -23,7 +26,7 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
       const result = await testConnection(
         typed === "" ? { url: draft.url.trim() } : { url: draft.url.trim(), token: typed },
       );
-      setVerdict(connectionVerdict(result));
+      setVerdict(connectionVerdict(result, m));
     } catch (error) {
       setVerdict({ ok: false, text: error instanceof Error ? error.message : String(error) });
     } finally {
@@ -32,97 +35,78 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
   }
 
   return (
-    <section className="panel step">
-      <h2>Where should your matches live?</h2>
-      <label className="choice">
-        <input
-          type="radio"
+    <Card className="step">
+      <h2>{m.mode.title}</h2>
+      <div className="choices">
+        <Choice
           name="mode"
+          title={m.mode.local}
+          description={m.mode.localHint}
           checked={draft.mode === "all_in_one"}
-          onChange={() => {
+          onSelect={() => {
             change({ mode: "all_in_one" });
           }}
         />
-        <span>
-          <strong>On this PC</strong>
-          <span className="muted"> Everything runs here. Best for a single player.</span>
-        </span>
-      </label>
-      <label className="choice">
-        <input
-          type="radio"
+        <Choice
           name="mode"
+          title={m.mode.remote}
+          description={m.mode.remoteHint}
           checked={draft.mode === "remote"}
-          onChange={() => {
+          onSelect={() => {
             change({ mode: "remote" });
           }}
         />
-        <span>
-          <strong>On my home server</strong>
-          <span className="muted">
-            {" "}
-            This PC records and uploads. The Replay Studio server keeps the matches.
-          </span>
-        </span>
-      </label>
+      </div>
       {draft.mode === "remote" && (
         <div className="fields">
-          <label>
-            Server address
-            <input
-              type="url"
-              placeholder="http://homeserver:17420"
-              value={draft.url}
-              onChange={(event) => {
-                change({ url: event.target.value });
-                setVerdict(null);
-              }}
-            />
-          </label>
-          <label>
-            Token
-            <input
-              type="password"
-              autoComplete="off"
-              placeholder={
-                token === "none"
-                  ? "REPLAY_STUDIO_TOKEN of the server"
-                  : "Saved. Type to replace it."
-              }
-              value={draft.token}
-              onChange={(event) => {
-                change({ token: event.target.value });
-                setVerdict(null);
-              }}
-            />
-          </label>
-          <p className="muted hint">
-            The token is kept in Windows Credential Manager, never in a file.
-            {token === "environment" && " REPLAY_STUDIO_TOKEN is set on this PC and overrides it."}
-          </p>
-          <div className="actions">
-            <button
-              type="button"
-              className="secondary"
+          <Input
+            label={m.mode.address}
+            type="url"
+            placeholder={m.mode.addressExample}
+            value={draft.url}
+            onChange={(event) => {
+              change({ url: event.target.value });
+              setVerdict(null);
+            }}
+          />
+          <Input
+            label={m.mode.token}
+            type="password"
+            autoComplete="off"
+            placeholder={token === "none" ? m.mode.tokenNone : m.mode.tokenSaved}
+            hint={
+              token === "environment"
+                ? `${m.mode.tokenHint} ${m.mode.tokenEnvironment}`
+                : m.mode.tokenHint
+            }
+            value={draft.token}
+            onChange={(event) => {
+              change({ token: event.target.value });
+              setVerdict(null);
+            }}
+          />
+          <div className="actions actions-start">
+            <Button
+              variant="secondary"
               disabled={testing || !isServerUrl(draft.url)}
               onClick={() => void test()}
             >
-              {testing ? "Testing" : "Test connection"}
-            </button>
+              {testing ? m.mode.testing : m.mode.test}
+            </Button>
           </div>
           {testing && (
-            <p className="muted" role="status">
-              Waiting for the server. A home server that sleeps can take up to 2 minutes to wake.
-            </p>
+            <Message tone="muted" role="status">
+              {m.mode.waiting}
+            </Message>
           )}
           {verdict !== null && (
-            <p role="status" className={verdict.ok ? "good" : "error"}>
+            <Message tone={verdict.ok ? "good" : "critical"} role="status">
               {verdict.text}
-            </p>
+            </Message>
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -137,20 +121,19 @@ function PathField({
   what: Pick;
   onChange: (path: string) => void;
 }) {
+  const { m } = useI18n();
   return (
-    <label>
-      {label}
-      <span className="path-field">
-        <input
-          type="text"
-          value={value}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-        />
-        <button
-          type="button"
-          className="secondary"
+    <Input
+      label={label}
+      type="text"
+      className="input-path"
+      value={value}
+      onChange={(event) => {
+        onChange(event.target.value);
+      }}
+      action={
+        <Button
+          variant="secondary"
           onClick={() =>
             void pickPath(what).then((path) => {
               if (path !== null) {
@@ -159,73 +142,69 @@ function PathField({
             })
           }
         >
-          Browse
-        </button>
-      </span>
-    </label>
+          {m.nvidia.browse}
+        </Button>
+      }
+    />
   );
 }
 
 export function RecordingStep({ draft, change }: StepProps) {
+  const { m } = useI18n();
   const nvidia = useQuery({ queryKey: ["desktop", "nvidia"], queryFn: checkNvidia, retry: false });
 
   return (
-    <section className="panel step">
-      <h2>Recording with NVIDIA App</h2>
-      <label className="choice">
-        <input
-          type="checkbox"
-          checked={draft.recording}
-          onChange={(event) => {
-            change({ recording: event.target.checked });
-          }}
-        />
-        <span>Record my PvP matches</span>
-      </label>
-      {nvidia.isPending && <p className="muted">Looking for NVIDIA App</p>}
+    <Card className="step">
+      <h2>{m.nvidia.title}</h2>
+      <Toggle
+        label={m.nvidia.record}
+        checked={draft.recording}
+        onChange={(recording) => {
+          change({ recording });
+        }}
+      />
+      {nvidia.isPending && <Message tone="muted">{m.nvidia.looking}</Message>}
       {nvidia.data?.reachable === true && (
-        <p className="good" role="status">
-          NVIDIA App is ready to record.
-        </p>
+        <Message tone="good" role="status">
+          {m.nvidia.ready}
+        </Message>
       )}
       {(nvidia.isError || nvidia.data?.reachable === false) && (
-        <div className="notice" role="status">
+        <Card as="div" tone="warn" className="notice" role="status">
           <p>
-            <strong>NVIDIA App does not answer.</strong> Replay Studio starts and stops its
-            recording for you. Turn this on once:
+            <strong>{m.nvidia.silent}</strong> {m.nvidia.silentHint}
           </p>
           <ol>
-            <li>Open NVIDIA App and its Settings.</li>
-            <li>Under Features, turn on the In-Game Overlay.</li>
-            <li>Turn on MCP server access.</li>
+            {m.nvidia.howTo.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ol>
-          <p className="muted">Without it, matches are still uploaded, without video.</p>
-          <button type="button" className="secondary" onClick={() => void nvidia.refetch()}>
-            Check again
-          </button>
-        </div>
+          <p className="muted">{m.nvidia.withoutIt}</p>
+          <Button variant="secondary" size="sm" onClick={() => void nvidia.refetch()}>
+            {m.nvidia.checkAgain}
+          </Button>
+        </Card>
       )}
       <PathField
-        label="Folder where NVIDIA App saves recordings"
+        label={m.nvidia.gallery}
         value={draft.gallery}
         what="gallery"
         onChange={(gallery) => {
           change({ gallery });
         }}
       />
-    </section>
+    </Card>
   );
 }
 
 export function LogStep({ draft, change, found }: StepProps & { found: boolean }) {
+  const { m } = useI18n();
   return (
-    <section className="panel step">
-      <h2>Dawn of War IV log</h2>
-      <p className="muted">
-        Replay Studio reads the matches from the log the game writes. Nothing touches the game.
-      </p>
+    <Card className="step">
+      <h2>{m.log.title}</h2>
+      <p className="muted">{m.log.hint}</p>
       <PathField
-        label="Player.log"
+        label={m.log.label}
         value={draft.playerLog}
         what="player_log"
         onChange={(playerLog) => {
@@ -233,33 +212,27 @@ export function LogStep({ draft, change, found }: StepProps & { found: boolean }
         }}
       />
       {found ? (
-        <p className="good">Found the game log.</p>
+        <Message tone="good">{m.log.found}</Message>
       ) : (
-        <p className="muted">
-          No log there yet. The game writes it at its first launch, so this is fine on a new PC.
-        </p>
+        <Message tone="muted">{m.log.missing}</Message>
       )}
-    </section>
+    </Card>
   );
 }
 
 export function StartupStep({ draft, change }: StepProps) {
+  const { m } = useI18n();
   return (
-    <section className="panel step">
-      <h2>Start with Windows</h2>
-      <label className="choice">
-        <input
-          type="checkbox"
-          checked={draft.launchAtLogin}
-          onChange={(event) => {
-            change({ launchAtLogin: event.target.checked });
-          }}
-        />
-        <span>
-          Launch Replay Studio when I log in
-          <span className="muted"> It waits in the tray and records when a match starts.</span>
-        </span>
-      </label>
-    </section>
+    <Card className="step">
+      <h2>{m.startup.title}</h2>
+      <Toggle
+        label={m.startup.launch}
+        description={m.startup.launchHint}
+        checked={draft.launchAtLogin}
+        onChange={(launchAtLogin) => {
+          change({ launchAtLogin });
+        }}
+      />
+    </Card>
   );
 }

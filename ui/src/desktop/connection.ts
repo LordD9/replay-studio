@@ -1,4 +1,5 @@
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
+import type { Messages } from "../i18n/en";
 
 export interface Verdict {
   ok: boolean;
@@ -6,29 +7,17 @@ export interface Verdict {
 }
 
 /** What the "Test connection" button tells the player. */
-export function connectionVerdict(test: ConnectionTest): Verdict {
+export function connectionVerdict(test: ConnectionTest, m: Messages): Verdict {
   switch (test.result) {
     case "ok":
-      return { ok: true, text: "Connected. The server accepts the token." };
+      return { ok: true, text: m.verdict.ok };
     case "unauthorized":
-      return {
-        ok: false,
-        text: "The server refused the token. Copy REPLAY_STUDIO_TOKEN from the server again.",
-      };
+      return { ok: false, text: m.verdict.unauthorized };
     case "unreachable":
-      return {
-        ok: false,
-        text: `Nothing answers at this address. Check the address and that the server is on. (${test.reason})`,
-      };
+      return { ok: false, text: m.verdict.unreachable(test.reason) };
     case "timeout":
-      return {
-        ok: false,
-        text: `The server did not answer within ${String(test.seconds)} seconds. If it sleeps when unused, it may still be starting: test again in a minute.`,
-      };
+      return { ok: false, text: m.verdict.timeout(test.seconds) };
     case "not_replay_studio":
-      return {
-        ok: false,
-        text: `Something answers at this address, but it is not a Replay Studio server (HTTP ${String(test.status)}). Check the port and the path.`,
-      };
+      return { ok: false, text: m.verdict.notReplayStudio(test.status) };
   }
 }

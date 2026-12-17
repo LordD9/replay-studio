@@ -13,6 +13,9 @@ export interface Draft {
   launchAtLogin: boolean;
 }
 
+/** What the player still has to fill in. The UI words it in their language. */
+export type Problem = "server_url" | "gallery" | "player_log";
+
 export function draftFrom(state: DesktopState): Draft {
   const saved = state.settings;
   if (saved === null) {
@@ -42,24 +45,20 @@ export function isServerUrl(url: string): boolean {
 }
 
 /** What each wizard step asks for, in step order. */
-const STEP_CHECKS: ((draft: Draft) => string | null)[] = [
-  (draft) =>
-    draft.mode === "remote" && !isServerUrl(draft.url)
-      ? "Enter the server address, like http://homeserver:17420."
-      : null,
-  (draft) =>
-    draft.gallery.trim() === "" ? "Choose the folder where NVIDIA App saves recordings." : null,
-  (draft) => (draft.playerLog.trim() === "" ? "Choose the Dawn of War IV Player.log." : null),
+const STEP_CHECKS: ((draft: Draft) => Problem | null)[] = [
+  (draft) => (draft.mode === "remote" && !isServerUrl(draft.url) ? "server_url" : null),
+  (draft) => (draft.gallery.trim() === "" ? "gallery" : null),
+  (draft) => (draft.playerLog.trim() === "" ? "player_log" : null),
 ];
 
 /** What to fix before leaving wizard step `step`, or `null`. */
-export function stepProblem(step: number, draft: Draft): string | null {
+export function stepProblem(step: number, draft: Draft): Problem | null {
   return STEP_CHECKS[step]?.(draft) ?? null;
 }
 
 /** The first thing to fix before saving, or `null`. */
-export function draftProblem(draft: Draft): string | null {
-  return STEP_CHECKS.reduce<string | null>((found, check) => found ?? check(draft), null);
+export function draftProblem(draft: Draft): Problem | null {
+  return STEP_CHECKS.reduce<Problem | null>((found, check) => found ?? check(draft), null);
 }
 
 export function toSave(draft: Draft): SaveSettings {

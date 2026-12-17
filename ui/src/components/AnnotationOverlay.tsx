@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { Annotation } from "../api/generated/Annotation";
 import type { Chapter } from "../api/generated/Chapter";
 import type { Point } from "../api/generated/Point";
+import { useI18n } from "../i18n";
 import type { Box } from "../media";
 
 const LABEL_SIZE = 2.6;
@@ -98,6 +99,7 @@ export function AnnotationOverlay({
   /** Frame height over frame width. */
   aspect: number;
 }) {
+  const { m } = useI18n();
   const arrowHead = useId();
   const height = 100 * aspect;
   const at = (p: Point) => ({ x: p.x, y: (p.y / 100) * height });
@@ -109,7 +111,7 @@ export function AnnotationOverlay({
     <svg
       className="annotation-overlay"
       role="img"
-      aria-label={`Drawings: ${drawn.map((c) => c.title).join(", ")}`}
+      aria-label={m.recording.drawings(drawn.map((c) => c.title).join(", "))}
       viewBox={`0 0 100 ${String(height)}`}
       preserveAspectRatio="none"
       style={{
@@ -133,10 +135,7 @@ export function AnnotationOverlay({
         </marker>
       </defs>
       {drawn.map((chapter) => (
-        <g
-          key={`${String(chapter.start_s)}-${chapter.title}`}
-          className={`tone-draw-${chapter.tone}`}
-        >
+        <g key={`${String(chapter.start_s)}-${chapter.title}`} className={`tone-${chapter.tone}`}>
           {chapter.annotations.map((annotation, i) => (
             <Shape key={i} annotation={annotation} at={at} arrowHead={arrowHead} />
           ))}

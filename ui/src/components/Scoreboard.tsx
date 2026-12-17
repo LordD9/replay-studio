@@ -49,11 +49,17 @@ export function Scoreboard({ summary }: { summary: MatchSummary }) {
       {first && <TeamColumn game={summary.game} team={first} side="left" />}
       <div className="scoreboard-center">
         <Badge kind="result" outcome={summary.outcome} large />
-        <h1 className="scoreboard-map">{summary.map ?? m.match.unknownMap}</h1>
+        <h1 className={summary.map === null ? "scoreboard-map muted" : "scoreboard-map"}>
+          {summary.map ?? m.match.unknownMap}
+        </h1>
         <dl className="scoreboard-facts">
           <div>
             <dt>{m.match.mode}</dt>
-            <dd>{summary.mode === null ? m.common.unknown : humanize(summary.mode)}</dd>
+            {summary.mode === null ? (
+              <dd className="muted">{m.common.unknown}</dd>
+            ) : (
+              <dd>{humanize(summary.mode)}</dd>
+            )}
           </div>
           <div>
             <dt>{m.match.duration}</dt>

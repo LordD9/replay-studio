@@ -9,6 +9,7 @@ import { isDesktop } from "../desktop/api";
 import { formatSavedAt } from "../format";
 import { useI18n } from "../i18n";
 import {
+  Badge,
   Button,
   Card,
   EmptyState,
@@ -55,7 +56,7 @@ function NewToken({ created, onDone }: { created: NewDevice; onDone: () => void 
       <h2 ref={heading} tabIndex={-1}>
         {m.devices.token.title(created.device.name)}
       </h2>
-      <Message tone="critical" role="alert">
+      <Message tone="warn" role="alert">
         {m.devices.token.warning}
       </Message>
       <Input
@@ -66,14 +67,12 @@ function NewToken({ created, onDone }: { created: NewDevice; onDone: () => void 
         onFocus={(event) => {
           event.target.select();
         }}
-        action={
-          <Button variant="secondary" onClick={() => void copy()}>
-            {m.devices.token.copy}
-          </Button>
-        }
+        action={<Button onClick={() => void copy()}>{m.devices.token.copy}</Button>}
       />
       <div className="actions">
-        <Button onClick={onDone}>{m.devices.token.done}</Button>
+        <Button variant="secondary" onClick={onDone}>
+          {m.devices.token.done}
+        </Button>
       </div>
     </Card>
   );
@@ -88,6 +87,7 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
   async function submit(event: SubmitEvent<HTMLElement>) {
     event.preventDefault();
     if (name.trim() === "") {
+      setError(m.devices.nameMissing);
       return;
     }
     setBusy(true);
@@ -113,9 +113,10 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
         value={name}
         onChange={(event) => {
           setName(event.target.value);
+          setError(null);
         }}
         action={
-          <Button type="submit" disabled={busy || name.trim() === ""}>
+          <Button type="submit" disabled={busy}>
             {busy ? m.devices.adding : m.devices.add}
           </Button>
         }
@@ -246,7 +247,9 @@ function DeviceList({ devices }: { devices: Device[] }) {
             {revoked.map(({ device, at }) => (
               <li key={device.id} className="card device is-revoked">
                 <div className="device-text">
-                  <span className="device-name">{device.name}</span>
+                  <span className="device-name">
+                    {device.name} <Badge kind="revoked" />
+                  </span>
                   <span className="device-meta">
                     <Num>{m.devices.revokedOn(formatSavedAt(at, locale))}</Num>
                   </span>

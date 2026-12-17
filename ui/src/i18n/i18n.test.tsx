@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { json, renderApp, stubApi } from "../test/api";
+import { json, renderApp, sharedPreferences, stubApi } from "../test/api";
 import { WIN } from "../test/fixtures";
 import { fr } from "./fr";
 
@@ -40,17 +40,18 @@ describe("language", () => {
     const first = renderApp("/");
     await screen.findByText("Tarsis Ultra");
 
-    await userEvent.click(screen.getByRole("button", { name: "Account taurine" }));
+    await userEvent.click(screen.getByRole("button", { name: "taurine (account)" }));
     await userEvent.selectOptions(screen.getByLabelText("Language"), "fr");
 
     expect(screen.getByRole("heading", { name: "Parties" })).toBeVisible();
     expect(screen.getByText("Victoire")).toBeVisible();
     expect(localStorage.getItem("replay-studio-locale")).toBe("fr");
+    expect(sharedPreferences).toEqual(['{"language":"en"}', '{"language":"fr"}']);
 
     first.unmount();
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Parties" })).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Compte taurine" }));
+    await userEvent.click(screen.getByRole("button", { name: "taurine (compte)" }));
     expect(screen.getByLabelText("Langue")).toHaveValue("fr");
   });
 

@@ -53,6 +53,17 @@ curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
 ```
 
+## Preferences
+
+TypeScript types: `Preferences` and `Language` in `ui/src/api/generated/`.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/v1/preferences` | | `{"language": "en"}`. `en` until a language is set |
+| `PUT /api/v1/preferences` | `{"language": "fr"}` | The stored preferences. `422` for a language other than `en` or `fr` |
+
+The preferences belong to the server, not to an account. The web UI sets the language and MCP agents read it, see [MCP](#mcp).
+
 ## Recordings
 
 Uploads resume after any interruption.
@@ -101,5 +112,5 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 
 - `list_matches`: recent matches, optionally for one game.
 - `get_match`: one match with its full detail and past reviews.
-- `get_knowledge`: coaching notes for a match's matchup, with the patch they follow.
-- `save_coaching`: store a review with timed chapters, drawings over the video and diagrams.
+- `get_knowledge`: coaching notes for a match's matchup, with the patch they follow. The answer has a `language` field, `en` or `fr`, the player's language from the preferences.
+- `save_coaching`: store a review with timed chapters, drawings over the video and diagrams. Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.

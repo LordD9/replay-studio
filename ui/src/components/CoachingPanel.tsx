@@ -1,9 +1,11 @@
 import type { Chapter } from "../api/generated/Chapter";
+import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { StoredCoaching } from "../api/generated/StoredCoaching";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 import { formatDuration, formatSavedAt } from "../format";
+import { gameLabel } from "../games";
 import { useI18n } from "../i18n";
-import { Badge, Card, EmptyState, Num, Tabs } from "../primitives";
+import { Badge, Button, Card, Disclosure, EmptyState, Num, Tabs, useToast } from "../primitives";
 import { DiagramImage } from "./DiagramImage";
 import type { Playback } from "./Timeline";
 
@@ -85,6 +87,47 @@ function Diagrams({ review }: { review: StoredCoaching }) {
   );
 }
 
+function NoReview({ summary }: { summary: MatchSummary }) {
+  const { m } = useI18n();
+  const toast = useToast();
+  const request = m.coaching.request(gameLabel(summary.game), summary.id);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(request);
+      toast(m.coaching.copied);
+    } catch {
+      toast(m.coaching.copyFailed, "critical");
+    }
+  };
+  return (
+    <EmptyState
+      icon="list"
+      headingLevel={3}
+      title={m.coaching.noneTitle}
+      action={
+        <Button
+          onClick={() => {
+            void copy();
+          }}
+        >
+          {m.coaching.copyRequest}
+        </Button>
+      }
+    >
+      <p>{m.coaching.none}</p>
+      <blockquote className="coaching-request">{request}</blockquote>
+      <Disclosure summary={m.coaching.developers}>
+        <p>
+          {m.coaching.api(
+            <code>{"save_coaching"}</code>,
+            <code>{`POST /api/v1/matches/${summary.game}/${summary.id}/coaching`}</code>,
+          )}
+        </p>
+      </Disclosure>
+    </EmptyState>
+  );
+}
+
 /** The newest review with its chapters, its diagrams and the older reviews, in tabs. */
 export function CoachingPanel({ match, playback }: { match: StoredMatch; playback?: Playback }) {
   const { m } = useI18n();
@@ -97,14 +140,7 @@ export function CoachingPanel({ match, playback }: { match: StoredMatch; playbac
         {m.coaching.title}
       </h2>
       {newest === undefined ? (
-        <EmptyState icon="list" headingLevel={3} title={m.coaching.noneTitle}>
-          <p>
-            {m.coaching.none(
-              <code>{"save_coaching"}</code>,
-              <code>{`POST /api/v1/matches/${summary.game}/${summary.id}/coaching`}</code>,
-            )}
-          </p>
-        </EmptyState>
+        <NoReview summary={summary} />
       ) : (
         <Tabs
           label={m.coaching.tabs}

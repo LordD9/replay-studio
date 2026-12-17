@@ -3,8 +3,10 @@ import type { AuthState } from "./generated/AuthState";
 import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
+import type { Language } from "./generated/Language";
 import type { MatchSummary } from "./generated/MatchSummary";
 import type { NewDevice } from "./generated/NewDevice";
+import type { Preferences } from "./generated/Preferences";
 import type { StoredMatch } from "./generated/StoredMatch";
 
 const LIST_LIMIT = 200;
@@ -19,6 +21,14 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.retryAfterS = retryAfterS;
+  }
+}
+
+/** No answer at all: the server is off, asleep, or the network is down. */
+export class Unreachable extends Error {
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = "Unreachable";
   }
 }
 
@@ -57,7 +67,9 @@ export async function send(
     headers.set("Content-Type", "application/json");
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(path, init);
+  const response = await fetch(path, init).catch((cause: unknown) => {
+    throw new Unreachable(cause);
+  });
   if (!response.ok) {
     throw await errorFrom(response);
   }
@@ -116,4 +128,10 @@ export async function createDevice(name: string): Promise<NewDevice> {
 
 export async function revokeDevice(id: DeviceId): Promise<void> {
   await send("DELETE", `/api/v1/auth/devices/${String(id)}`);
+}
+
+/** Coaching agents read it and write their reviews in this language. */
+export async function shareLanguage(language: Language): Promise<void> {
+  const preferences: Preferences = { language };
+  await send("PUT", "/api/v1/preferences", { body: preferences });
 }

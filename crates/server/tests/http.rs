@@ -136,3 +136,61 @@ async fn a_token_guards_api_and_mcp_but_not_healthz() -> Result {
     assert_eq!(call(&app, Method::GET, "/api/v1/matches", Some(TOKEN), Vec::new()).await?, (StatusCode::OK, json!([])));
     Ok(())
 }
+
+async fn preferences(app: &Router, method: Method, token: Option<&str>, body: &str) -> Result<(StatusCode, Value)> {
+    let mut req =
+        Request::builder().method(method).uri("/api/v1/preferences").header(header::CONTENT_TYPE, "application/json");
+    if let Some(token) = token {
+        req = req.header(header::AUTHORIZATION, format!("Bearer {token}"));
+    }
+    let res = app.clone().oneshot(req.body(Body::from(body.to_owned()))?).await?;
+    let status = res.status();
+    let bytes = res.into_body().collect().await?.to_bytes();
+    Ok((status, serde_json::from_slice(&bytes).unwrap_or(Value::Null)))
+}
+
+#[tokio::test]
+async fn the_language_is_english_until_set() -> Result {
+    let (app, _dir) = app(None)?;
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, json!({ "language": "en" })));
+    Ok(())
+}
+
+#[tokio::test]
+async fn putting_the_language_stores_it() -> Result {
+    let (app, _dir) = app(None)?;
+    let french = (StatusCode::OK, json!({ "language": "fr" }));
+
+    assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, french);
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, french);
+    assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, french);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
+    let (app, _dir) = app(None)?;
+    let french = (StatusCode::OK, json!({ "language": "fr" }));
+    preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?;
+
+    let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"de"}"#).await?;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = preferences(&app, Method::PUT, None, "{}").await?;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, french);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_preferences_need_the_token_like_the_rest_of_the_api() -> Result {
+    let (app, _dir) = app(Some(TOKEN))?;
+    let unauthorized = (StatusCode::UNAUTHORIZED, json!({ "error": "log in, or send a valid bearer token" }));
+
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, unauthorized);
+    assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, unauthorized);
+    assert_eq!(
+        preferences(&app, Method::PUT, Some(TOKEN), r#"{"language":"fr"}"#).await?,
+        (StatusCode::OK, json!({ "language": "fr" }))
+    );
+    Ok(())
+}

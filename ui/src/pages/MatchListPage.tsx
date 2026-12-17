@@ -1,7 +1,8 @@
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { MatchSummary } from "../api/generated/MatchSummary";
-import { useMatches } from "../api/queries";
+import type { Outcome } from "../api/generated/Outcome";
+import { useAuthState, useMatches } from "../api/queries";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
 import {
@@ -14,24 +15,73 @@ import {
 } from "../format";
 import { factionOf, GAMES, gameLabel, isGame } from "../games";
 import { useI18n } from "../i18n";
-import { Badge, Card, EmptyState, Loading, Num, Select, Skeleton, Stat } from "../primitives";
+import {
+  type ListView,
+  OUTCOMES,
+  shown,
+  type SortKey,
+  sortedBy,
+  viewFrom,
+  withView,
+} from "../listing";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Loading,
+  Num,
+  Select,
+  Skeleton,
+  Stat,
+} from "../primitives";
 import { matchStats } from "../stats";
 
+/** Says how matches arrive here, with the button that starts it. */
 function NoMatches() {
   const { m } = useI18n();
+  const auth = useAuthState();
   if (isDesktop()) {
     return (
-      <EmptyState icon="film" title={m.list.empty.title}>
+      <EmptyState
+        icon="film"
+        title={m.list.empty.title}
+        action={
+          <ButtonLink variant="primary" to="/settings">
+            {m.list.empty.checkSettings}
+          </ButtonLink>
+        }
+      >
         <p>{m.list.empty.desktop}</p>
       </EmptyState>
     );
   }
   const url = `${window.location.origin}/api/v1/logs/dow4`;
+  const withAccount = auth.data?.state === "logged_in";
   return (
-    <EmptyState icon="film" title={m.list.empty.title}>
-      <p>{m.list.empty.server(<code>{"Player.log"}</code>)}</p>
+    <EmptyState
+      icon="film"
+      title={m.list.empty.title}
+      {...(withAccount
+        ? {
+            action: (
+              <ButtonLink variant="primary" to="/account/devices">
+                {m.devices.add}
+              </ButtonLink>
+            ),
+          }
+        : {})}
+    >
+      <p>
+        {withAccount
+          ? m.list.empty.withToken(<code>{"Player.log"}</code>)
+          : m.list.empty.server(<code>{"Player.log"}</code>)}
+      </p>
       <pre>
-        {`curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \\\n  ${url}`}
+        {withAccount
+          ? `curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \\\n  ${url}`
+          : `curl --data-binary @Player.log ${url}`}
       </pre>
       <p className="muted">
         {m.list.empty.where(
@@ -103,7 +153,7 @@ function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
   );
 }
 
-function MatchRow({ match }: { match: MatchSummary }) {
+function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean }) {
   const { m, locale } = useI18n();
   const navigate = useNavigate();
   const href = `/matches/${match.game}/${encodeURIComponent(match.id)}`;
@@ -128,11 +178,19 @@ function MatchRow({ match }: { match: MatchSummary }) {
           </Link>
         )}
       </td>
-      <td>{gameLabel(match.game)}</td>
-      <td className="row-map">{match.map ?? m.common.unknown}</td>
-      <td>{match.mode === null ? m.common.unknown : humanize(match.mode)}</td>
-      <td>
-        <div className="teams-inline">
+      {showGame && <td>{gameLabel(match.game)}</td>}
+      <td className="row-map">
+        <div className="map-cell">
+          {match.map === null ? (
+            <span className="row-unknown">{m.match.unknownMap}</span>
+          ) : (
+            <strong>{match.map}</strong>
+          )}
+          {match.mode !== null && <span className="row-mode">{humanize(match.mode)}</span>}
+        </div>
+      </td>
+      <td className="row-players">
+        <div className="teams">
           {groupByTeam(match.players).map((team, index) => (
             <span key={team.team} className="team-inline">
               {index > 0 && <span className="versus">{m.common.vs}</span>}
@@ -156,37 +214,79 @@ function MatchRow({ match }: { match: MatchSummary }) {
         <Num>{formatDuration(match.duration_s)}</Num>
       </td>
       <td className="cell-num">
-        <Num>{match.markers.length}</Num>
+        {match.outcome === "incomplete" ? (
+          <span className="row-unknown">{m.common.none}</span>
+        ) : (
+          <Num>{match.markers.length}</Num>
+        )}
       </td>
     </tr>
   );
 }
 
-function MatchTable({ matches }: { matches: readonly MatchSummary[] }) {
+function SortHeader({
+  column,
+  label,
+  view,
+  onView,
+}: {
+  column: SortKey;
+  label: string;
+  view: ListView;
+  onView: (view: ListView) => void;
+}) {
+  const sorted = view.sort === column;
+  return (
+    <th
+      scope="col"
+      className={column === "date" ? undefined : "cell-num"}
+      aria-sort={sorted ? (view.order === "desc" ? "descending" : "ascending") : undefined}
+    >
+      <button
+        type="button"
+        className={sorted ? "sort-button is-sorted" : "sort-button"}
+        onClick={() => {
+          onView(sortedBy(view, column));
+        }}
+      >
+        {label}
+        <span className="sort-arrow" aria-hidden="true">
+          {sorted && view.order === "asc" ? "▲" : "▼"}
+        </span>
+      </button>
+    </th>
+  );
+}
+
+function MatchTable({
+  matches,
+  view,
+  onView,
+}: {
+  matches: readonly MatchSummary[];
+  view: ListView;
+  onView: (view: ListView) => void;
+}) {
   const { m } = useI18n();
   const c = m.list.columns;
+  const showGame = new Set(matches.map((match) => match.game)).size > 1;
   return (
     <div className="table-wrap">
       <table className="match-table">
         <thead>
           <tr>
-            <th scope="col">{c.date}</th>
-            <th scope="col">{c.game}</th>
+            <SortHeader column="date" label={c.date} view={view} onView={onView} />
+            {showGame && <th scope="col">{c.game}</th>}
             <th scope="col">{c.map}</th>
-            <th scope="col">{c.mode}</th>
             <th scope="col">{c.players}</th>
             <th scope="col">{c.outcome}</th>
-            <th scope="col" className="cell-num">
-              {c.duration}
-            </th>
-            <th scope="col" className="cell-num">
-              {c.fights}
-            </th>
+            <SortHeader column="duration" label={c.duration} view={view} onView={onView} />
+            <SortHeader column="fights" label={c.fights} view={view} onView={onView} />
           </tr>
         </thead>
         <tbody>
           {matches.map((match) => (
-            <MatchRow key={`${match.game}/${match.id}`} match={match} />
+            <MatchRow key={`${match.game}/${match.id}`} match={match} showGame={showGame} />
           ))}
         </tbody>
       </table>
@@ -214,39 +314,100 @@ function ListSkeleton() {
   );
 }
 
+function Matches({
+  matches,
+  view,
+  onView,
+}: {
+  matches: readonly MatchSummary[];
+  view: ListView;
+  onView: (view: ListView) => void;
+}) {
+  const { m } = useI18n();
+  const rows = shown(matches, view);
+  return (
+    <>
+      <StatsStrip matches={matches} />
+      {rows.length === 0 ? (
+        <EmptyState
+          icon="list"
+          title={m.list.filteredEmpty}
+          action={
+            <Button
+              onClick={() => {
+                onView({ ...view, outcome: null });
+              }}
+            >
+              {m.list.showAll}
+            </Button>
+          }
+        />
+      ) : (
+        <MatchTable matches={rows} view={view} onView={onView} />
+      )}
+    </>
+  );
+}
+
 export function MatchListPage() {
   const { m } = useI18n();
   const [params, setParams] = useSearchParams();
   const requested = params.get("game");
   const game: Game | undefined = requested !== null && isGame(requested) ? requested : undefined;
+  const view = viewFrom(params);
   const query = useMatches(game);
+  const showView = (next: ListView) => {
+    setParams(withView(params, next));
+  };
+  const hasMatches = (query.data?.length ?? 0) > 0 || game !== undefined;
 
   return (
     <div className="match-list" {...(game === undefined ? {} : { "data-game": game })}>
       <div className="page-head">
         <h1>{m.list.title}</h1>
-        <Select
-          label={m.list.game}
-          size="sm"
-          value={game ?? ""}
-          options={[
-            { value: "", label: m.list.allGames },
-            ...GAMES.map((g) => ({ value: g, label: gameLabel(g) })),
-          ]}
-          onChange={(value) => {
-            setParams(value === "" ? {} : { game: value });
-          }}
-        />
+        {hasMatches && (
+          <div className="filters">
+            {GAMES.length > 1 && (
+              <Select<Game | "">
+                label={m.list.game}
+                size="sm"
+                value={game ?? ""}
+                options={[
+                  { value: "", label: m.list.allGames },
+                  ...GAMES.map((g) => ({ value: g, label: gameLabel(g) })),
+                ]}
+                onChange={(value) => {
+                  const next = new URLSearchParams(params);
+                  if (value === "") {
+                    next.delete("game");
+                  } else {
+                    next.set("game", value);
+                  }
+                  setParams(next);
+                }}
+              />
+            )}
+            <Select<Outcome | "">
+              label={m.list.result}
+              size="sm"
+              value={view.outcome ?? ""}
+              options={[
+                { value: "", label: m.list.allResults },
+                ...OUTCOMES.map((o) => ({ value: o, label: m.list.results[o] })),
+              ]}
+              onChange={(value) => {
+                showView({ ...view, outcome: value === "" ? null : value });
+              }}
+            />
+          </div>
+        )}
       </div>
       <QueryView query={query} loading={<ListSkeleton />}>
         {(matches) =>
           matches.length === 0 ? (
             <NoMatches />
           ) : (
-            <>
-              <StatsStrip matches={matches} />
-              <MatchTable matches={matches} />
-            </>
+            <Matches matches={matches} view={view} onView={showView} />
           )
         }
       </QueryView>

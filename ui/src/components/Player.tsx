@@ -12,7 +12,7 @@ import {
   toMatchS,
   toVideoS,
 } from "../media";
-import { Button, Card, Message } from "../primitives";
+import { Button, Disclosure, EmptyState, Message } from "../primitives";
 import { AnnotationOverlay } from "./AnnotationOverlay";
 import { CoachingPanel } from "./CoachingPanel";
 import { type Playback, Timeline } from "./Timeline";
@@ -28,23 +28,60 @@ function ProcessingState({ media }: { media: MediaInfo }) {
       return null;
     case "raw":
       return (
-        <Message tone="muted" role="status">
+        <Message tone="info" role="status">
           {m.recording.raw}
         </Message>
       );
     case "cut":
       return (
-        <Message tone="muted" role="status">
+        <Message tone="info" role="status">
           {m.recording.cut}
         </Message>
       );
     case "failed":
       return (
-        <Message tone="muted" role="status">
+        <Message tone="info" role="status">
           {m.recording.failed(m.recording.stage[media.state.kept], media.state.reason)}
         </Message>
       );
   }
+}
+
+function Shortcuts() {
+  const { m } = useI18n();
+  return (
+    <Disclosure className="player-keys" summary={m.recording.keys.title}>
+      <dl>
+        {m.recording.keys.list.map(([keys, action]) => (
+          <div key={keys}>
+            <dt>
+              <kbd>{keys}</kbd>
+            </dt>
+            <dd>{action}</dd>
+          </div>
+        ))}
+      </dl>
+    </Disclosure>
+  );
+}
+
+function Unplayable({ onRetry }: { onRetry: () => void }) {
+  const { m } = useI18n();
+  return (
+    <div className="video-placeholder">
+      <EmptyState
+        icon="film"
+        title={m.recording.unplayableTitle}
+        action={
+          <Button variant="secondary" onClick={onRetry}>
+            {m.common.retry}
+          </Button>
+        }
+      >
+        <p>{m.recording.unplayable}</p>
+      </EmptyState>
+    </div>
+  );
 }
 
 function sizeOf(video: HTMLVideoElement) {
@@ -79,6 +116,8 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoS, setVideoS] = useState(0);
   const [size, setSize] = useState({ elementW: 0, elementH: 0, videoW: 0, videoH: 0 });
+  const [unplayable, setUnplayable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const chapters = newestChapters(match.coaching);
   const matchS = toMatchS(videoS, media);
@@ -160,35 +199,50 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
       main={
         <>
           <section className="player" aria-label={m.recording.region}>
-            <div className="player-stage" ref={stageRef}>
-              <video
-                ref={videoRef}
-                src={mediaUrl(media)}
-                controls
-                controlsList="nofullscreen"
-                disablePictureInPicture
-                preload="metadata"
-                onLoadedMetadata={(event) => {
-                  setSize(sizeOf(event.currentTarget));
-                }}
-                onTimeUpdate={(event) => {
-                  setVideoS(event.currentTarget.currentTime);
-                }}
-                onSeeked={(event) => {
-                  setVideoS(event.currentTarget.currentTime);
+            <ProcessingState media={media} />
+            {unplayable ? (
+              <Unplayable
+                onRetry={() => {
+                  setUnplayable(false);
+                  setAttempt((n) => n + 1);
                 }}
               />
-              <AnnotationOverlay
-                chapters={playing}
-                box={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
-                aspect={aspect}
-              />
-            </div>
+            ) : (
+              <div className="player-stage" ref={stageRef}>
+                <video
+                  key={attempt}
+                  ref={videoRef}
+                  onError={() => {
+                    setUnplayable(true);
+                  }}
+                  src={mediaUrl(media)}
+                  controls
+                  controlsList="nofullscreen"
+                  disablePictureInPicture
+                  preload="metadata"
+                  onLoadedMetadata={(event) => {
+                    setSize(sizeOf(event.currentTarget));
+                  }}
+                  onTimeUpdate={(event) => {
+                    setVideoS(event.currentTarget.currentTime);
+                  }}
+                  onSeeked={(event) => {
+                    setVideoS(event.currentTarget.currentTime);
+                  }}
+                />
+                <AnnotationOverlay
+                  chapters={playing}
+                  box={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
+                  aspect={aspect}
+                />
+              </div>
+            )}
             <div className="player-bar">
-              <p className="player-keys">{m.recording.keys}</p>
+              <Shortcuts />
               <Button
                 variant="secondary"
                 size="sm"
+                disabled={unplayable}
                 onClick={() => {
                   void stageRef.current?.requestFullscreen();
                 }}
@@ -196,19 +250,6 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
                 {m.recording.fullscreen}
               </Button>
             </div>
-            <ProcessingState media={media} />
-            {playing.map((chapter) => (
-              <Card
-                as="aside"
-                key={`${String(chapter.start_s)}-${chapter.title}`}
-                tone={chapter.tone}
-                className="chapter-now"
-                aria-label={m.recording.chapterPlaying}
-              >
-                <h3>{chapter.title}</h3>
-                <p>{chapter.note}</p>
-              </Card>
-            ))}
           </section>
           <Timeline
             durationS={match.summary.duration_s}

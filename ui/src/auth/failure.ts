@@ -1,4 +1,4 @@
-import { ApiError } from "../api/client";
+import { ApiError, Unreachable } from "../api/client";
 import type { Locale } from "../i18n";
 import type { Messages } from "../i18n/en";
 import { formatWait } from "./rules";
@@ -13,6 +13,9 @@ export function failureText(
   locale: Locale,
   byStatus: Partial<Record<number, string>> = {},
 ): string {
+  if (error instanceof Unreachable) {
+    return m.errors.unreachable;
+  }
   if (!(error instanceof ApiError)) {
     return error instanceof Error ? error.message : String(error);
   }

@@ -37,7 +37,7 @@ describe("Player", () => {
 
     expect(video(container)).toHaveAttribute("src", "/api/v1/media/cc/content");
     expect(video(container)).toHaveAttribute("controls");
-    expect(screen.queryByText("No recording yet.")).toBeNull();
+    expect(screen.queryByText("No recording yet")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
   });
 
@@ -88,13 +88,17 @@ describe("Player", () => {
     expect(
       screen.getByRole("img", { name: "Drawings: Overextended on the relic" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Chapter playing" })).toHaveTextContent(
-      "Overextended on the relicPull back after the first trade.",
-    );
+    const coaching = screen.getByRole("region", { name: "Coaching" });
+    const playing = () =>
+      within(coaching)
+        .getAllByRole("listitem")
+        .filter((item) => item.getAttribute("aria-current") === "true")
+        .map((item) => item.querySelector(".chapter-title")?.textContent);
+    expect(playing()).toEqual(["Overextended on the relic"]);
 
     playAt(element, 165);
     expect(screen.queryByRole("img", { name: /Drawings/ })).toBeNull();
-    expect(screen.queryByRole("complementary", { name: "Chapter playing" })).toBeNull();
+    expect(playing()).toEqual([]);
   });
 
   it("renders each shape in frame percent, text as text", async () => {
@@ -144,6 +148,24 @@ describe("Player", () => {
     await userEvent.keyboard("p");
     expect(element.currentTime).toBe(125);
     play.mockRestore();
+  });
+
+  it("says when the video file cannot be played, and loads it again on demand", async () => {
+    const { container } = await openWith([COMPRESSED]);
+    fireEvent.error(video(container));
+
+    expect(screen.getByRole("heading", { name: "The video does not play" })).toBeInTheDocument();
+    expect(container.querySelector("video")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(video(container)).toHaveAttribute("src", "/api/v1/media/cc/content");
+  });
+
+  it("keeps the keyboard shortcuts behind a disclosure", async () => {
+    await openWith([COMPRESSED]);
+    const summary = screen.getByText("Keyboard shortcuts");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    expect(summary.closest("details")).toHaveTextContent("SpacePlay or pause");
   });
 
   it("lists the newest review's chapters on the timeline", async () => {

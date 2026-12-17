@@ -67,6 +67,7 @@ describe("desktop first run", () => {
     expect(await screen.findByRole("heading", { name: "Welcome to Replay Studio" })).toBeVisible();
     expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
     expect(screen.getByRole("radio", { name: /On this PC/ })).toBeChecked();
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
   it("walks through the four steps and saves the answers", async () => {
@@ -182,7 +183,8 @@ describe("desktop first run", () => {
     expect(
       await screen.findByText("Connected. This PC is “Gaming PC” on the server."),
     ).toBeVisible();
-    expect(screen.getByLabelText("Password")).toHaveValue("");
+    expect(screen.queryByLabelText("Password")).toBeNull();
+    expect(screen.getByRole("button", { name: "Connect again" })).toBeVisible();
     const sent = calls.find((c) => c.url === "/desktop/pair");
     expect(sent?.method).toBe("POST");
     expect(JSON.parse(sent?.body ?? "null")).toEqual({
@@ -298,7 +300,11 @@ describe("desktop settings", () => {
       "placeholder",
       "Saved. Type to replace it.",
     );
+    expect(screen.getByText("This PC is connected to the server.")).toBeVisible();
+    expect(screen.queryByLabelText("Password")).toBeNull();
     expect(screen.getByRole("switch", { name: "Record my PvP matches" })).not.toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Connect again" }));
+    expect(screen.getByLabelText("Password")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Saved.")).toBeVisible();
@@ -314,9 +320,9 @@ describe("desktop settings", () => {
     );
     renderApp("/");
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The server refused the token of this PC. Connect again in the settings.",
+      "The server refused the token of this PC: it was revoked, or the server was reset. Connect this PC again in the settings.",
     );
-    expect(screen.getByRole("link", { name: "Connect again in the settings." })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Connect again" })).toHaveAttribute(
       "href",
       "/settings",
     );
@@ -351,7 +357,7 @@ describe("desktop account", () => {
     );
     renderApp("/");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Account taurine" }));
+    await userEvent.click(await screen.findByRole("button", { name: "taurine (account)" }));
     expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
     await userEvent.click(screen.getByRole("link", { name: "Devices" }));
 

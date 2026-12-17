@@ -1,0 +1,578 @@
+[
+ {
+  "screen": "en-06-list-zero",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-06-list-zero",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-07-list-one",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-07-list-one",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-08-list-six",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-08-list-six",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-09-list-fifty",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-09-list-fifty",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-10-list-loading",
+  "id": "aria-prohibited-attr",
+  "impact": "serious",
+  "nodes": [
+   ".loading"
+  ],
+  "help": "Elements must only use permitted ARIA attributes"
+ },
+ {
+  "screen": "en-10-list-loading",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-10-list-loading",
+  "id": "aria-prohibited-attr",
+  "impact": "serious",
+  "nodes": [
+   ".loading"
+  ],
+  "help": "Elements must only use permitted ARIA attributes"
+ },
+ {
+  "screen": "fr-10-list-loading",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-11-list-filter",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-11-list-filter",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-12-match",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-12-match",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-13-match-chapter",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-13-match-chapter",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-14-match-diagrams",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-14-match-diagrams",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-15-match-raw",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-15-match-raw",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-16-match-cut",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-16-match-cut",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-17-match-video-missing",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-17-match-video-missing",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-18-match-no-recording",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-18-match-no-recording",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-19-match-incomplete",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-19-match-incomplete",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-20-match-error",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-20-match-error",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-21-match-not-found",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-21-match-not-found",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-22-page-not-found",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-22-page-not-found",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-23-account-menu",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-23-account-menu",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-24-password",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-24-password",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-25-password-mismatch",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-25-password-mismatch",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-26-password-done",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".account-toggle"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-26-password-done",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".account-toggle"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-27-devices",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-27-devices",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-28-devices-revoke",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".account-toggle"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-28-devices-revoke",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".account-toggle"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-29-devices-new-token",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-29-devices-new-token",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-30-devices-empty",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-30-devices-empty",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-31-devices-error",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-31-devices-error",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-49-d-settings",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-49-d-settings",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-50-d-settings-no-nvidia",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-50-d-settings-no-nvidia",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-51-d-token-revoked",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-51-d-token-revoked",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-53-d-devices",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-53-d-devices",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   ".btn-ghost"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "en-54-d-account-menu",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ },
+ {
+  "screen": "fr-54-d-account-menu",
+  "id": "label-content-name-mismatch",
+  "impact": "serious",
+  "nodes": [
+   "button"
+  ],
+  "help": "Elements must have their visible text as part of their accessible name"
+ }
+]

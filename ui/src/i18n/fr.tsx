@@ -26,6 +26,13 @@ export const fr: Messages = {
     notifications: "Notifications",
     errorTitle: "Un problème est survenu",
     retry: "Réessayer",
+    retrying: "Nouvel essai",
+  },
+  errors: {
+    unreachableTitle: "Le serveur ne répond pas",
+    unreachable:
+      "Vérifiez qu’il est allumé et que ce PC peut le joindre, puis réessayez. Un serveur en veille peut mettre jusqu’à 2 minutes à se réveiller.",
+    server: `Le serveur n’a pas pu répondre. Son message${NBSP}:`,
   },
   notFound: {
     title: "Page introuvable",
@@ -34,8 +41,8 @@ export const fr: Messages = {
   },
   auth: {
     desktopTitle: "Accès refusé",
-    desktopRefused: "Le serveur a refusé le jeton de ce PC.",
-    desktopFix: "Reconnectez-le dans les réglages.",
+    desktopRefused: `Le serveur a refusé le jeton de ce PC${NBSP}: il a été révoqué, ou le serveur a été réinitialisé. Reconnectez ce PC dans les réglages.`,
+    desktopFix: "Reconnecter",
     username: "Nom d’utilisateur",
     password: "Mot de passe",
     newPassword: "Nouveau mot de passe",
@@ -60,11 +67,15 @@ export const fr: Messages = {
     submit: "Se connecter",
     submitting: "Connexion",
     wrong: "Nom d’utilisateur ou mot de passe incorrect.",
-    forgot: (command: ReactNode) => (
+    sessionEnded: "Votre session a pris fin. Reconnectez-vous pour reprendre où vous en étiez.",
+    help: `Besoin d’aide${NNBSP}?`,
+    forgot: (docker: ReactNode, plain: ReactNode) => (
       <>
-        {`Mot de passe oublié${NNBSP}? Sur le serveur, lancez `}
-        {command}
-        {"."}
+        {`Mot de passe oublié${NNBSP}? Demandez à la personne qui gère le serveur. Avec Docker, elle lance `}
+        {docker}
+        {". Sans Docker, "}
+        {plain}
+        {". La commande affiche un nouveau mot de passe."}
       </>
     ),
   },
@@ -88,7 +99,7 @@ export const fr: Messages = {
     toLogin: "Se connecter",
   },
   account: {
-    menu: (username: string) => `Compte ${username}`,
+    menu: "(compte)",
     signedInAs: "Connecté en tant que",
     password: "Changer le mot de passe",
     devices: "Appareils",
@@ -112,6 +123,7 @@ export const fr: Messages = {
     addFromBrowser: "Pour ajouter un appareil, connectez-vous au serveur depuis un navigateur.",
     name: "Nom de l’appareil",
     nameExample: "PC de jeu",
+    nameMissing: "Donnez un nom à l’appareil.",
     adding: "Ajout",
     created: (date: string) => `Créé le ${date}`,
     lastUsed: (date: string) => `Utilisé le ${date}`,
@@ -119,12 +131,13 @@ export const fr: Messages = {
     revoke: "Révoquer",
     revokeNamed: (name: string) => `Révoquer ${name}`,
     revokeConfirm: (name: string) =>
-      `Révoquer ${name}${NNBSP}? Son jeton cesse de marcher aussitôt.`,
+      `Révoquer ${name}${NNBSP}? Son jeton cesse de marcher aussitôt${NBSP}: il ne peut plus envoyer de partie tant que vous ne l’ajoutez pas à nouveau. Les parties déjà envoyées restent.`,
     cancel: "Annuler",
     revokeYes: "Révoquer le jeton",
     revoking: "Révocation",
     revokedToast: (name: string) => `${name} révoqué.`,
     revokedTitle: "Révoqués",
+    revokedBadge: "Révoqué",
     revokedOn: (date: string) => `Révoqué le ${date}`,
     emptyTitle: "Aucun appareil",
     empty: "L’app Windows s’ajoute ici quand vous la connectez à ce serveur.",
@@ -155,11 +168,15 @@ export const fr: Messages = {
     title: "Parties",
     game: "Jeu",
     allGames: "Tous les jeux",
+    result: "Résultat",
+    allResults: "Tous les résultats",
+    results: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
+    filteredEmpty: "Aucune partie avec ce résultat",
+    showAll: "Afficher tous les résultats",
     columns: {
       date: "Date",
       game: "Jeu",
       map: "Carte",
-      mode: "Mode",
       players: "Joueurs",
       outcome: "Résultat",
       duration: "Durée",
@@ -178,6 +195,16 @@ export const fr: Messages = {
       title: "Aucune partie pour l’instant",
       desktop:
         "Lancez une partie multijoueur de Dawn of War IV. Replay Studio l’envoie dès qu’elle se termine, puis son enregistrement une fois le jeu fermé.",
+      checkSettings: "Vérifier les réglages",
+      withToken: (file: ReactNode) => (
+        <>
+          {"Envoyez le "}
+          {file}
+          {
+            " de Dawn of War IV au serveur avec un jeton d’appareil. Il l’analyse et les parties apparaissent ici."
+          }
+        </>
+      ),
       server: (file: ReactNode) => (
         <>
           {"Envoyez le "}
@@ -197,7 +224,9 @@ export const fr: Messages = {
   match: {
     back: "Toutes les parties",
     unknownMap: "Carte inconnue",
-    unknown: "Jeu ou partie inconnus.",
+    notFoundTitle: "Partie introuvable",
+    notFound:
+      "Cette partie n’est pas sur le serveur. Elle a peut-être été supprimée, ou le lien est faux.",
     game: "Jeu",
     mode: "Mode",
     date: "Date",
@@ -207,21 +236,31 @@ export const fr: Messages = {
   },
   recording: {
     region: "Enregistrement",
-    none: "Pas encore d’enregistrement.",
+    none: "Pas encore d’enregistrement",
     noneHint: "La vidéo de cette partie s’affichera ici une fois l’enregistrement envoyé.",
+    unplayableTitle: "La vidéo ne se lit pas",
+    unplayable:
+      "Le serveur connaît cet enregistrement mais n’a pas pu envoyer son fichier. Il a peut-être été déplacé ou supprimé sur le serveur.",
     stage: { raw: "d’origine", cut: "découpé", compressed: "compressé", copied: "copié" },
     raw: `Traitement de l’enregistrement${NBSP}: conversion en MP4. En attendant, il se lit tel quel si votre navigateur prend ce format en charge.`,
     cut: `Traitement de l’enregistrement${NBSP}: compression. Il se lit déjà.`,
     failed: (kept: string, reason: string) =>
       `Traitement interrompu, lecture du fichier ${kept}${NBSP}: ${reason}`,
     fullscreen: "Plein écran",
-    keys: `Espace${NBSP}: lecture ou pause. Flèches${NBSP}: 5 s en arrière ou en avant. N et P${NBSP}: chapitre suivant ou précédent.`,
-    chapterPlaying: "Chapitre en cours",
+    keys: {
+      title: "Raccourcis clavier",
+      list: [
+        ["Espace", "Lecture ou pause"],
+        ["← →", `5${NBSP}s en arrière ou en avant`],
+        ["N P", "Chapitre suivant ou précédent"],
+      ],
+    },
     drawings: (titles: string) => `Annotations${NBSP}: ${titles}`,
   },
   timeline: {
     label: "Chronologie de la partie",
     chapters: "Chapitres du coaching",
+    chaptersRow: "Chapitres",
     fights: "Combats",
     play: (label: string, from: string) => `Lire «${NBSP}${label}${NBSP}» à partir de ${from}`,
   },
@@ -229,11 +268,18 @@ export const fr: Messages = {
     title: "Coaching",
     saved: (date: string) => `Analyse enregistrée le ${date}`,
     noneTitle: "Pas encore d’analyse",
-    none: (tool: ReactNode, route: ReactNode) => (
+    none: `Demandez-en une à votre agent de coaching. Il lit cette partie dans Replay Studio et y enregistre son analyse. Copiez cette demande et collez-la à l’agent${NBSP}:`,
+    request: (game: string, id: string) =>
+      `Analyse la partie ${id} de ${game} dans Replay Studio et enregistre ton coaching.`,
+    copyRequest: "Copier la demande",
+    copied: "Demande copiée. Collez-la à votre agent.",
+    copyFailed: "La copie a échoué. Sélectionnez la demande et copiez-la à la main.",
+    developers: "Pour les développeurs",
+    api: (tool: ReactNode, route: ReactNode) => (
       <>
-        {"Un agent en enregistre une par MCP avec "}
+        {"Un agent enregistre une analyse par MCP avec "}
         {tool}
-        {", ou avec "}
+        {". Un script peut l’envoyer avec "}
         {route}
         {"."}
       </>
@@ -287,6 +333,7 @@ export const fr: Messages = {
     deviceExample: "PC de jeu",
     deviceHint: "Le nom de ce PC dans la liste des appareils du serveur.",
     connect: "Connecter",
+    connected: "Ce PC est connecté au serveur.",
     connecting: "Connexion",
     advanced: "Avancé",
     advancedHint: "Collez un jeton d’appareil au lieu de vous connecter.",

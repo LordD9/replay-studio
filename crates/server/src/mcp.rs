@@ -4,7 +4,7 @@ use rmcp::model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig
 use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
-use studio::{Coaching, Game};
+use studio::{Coaching, Game, Knowledge, Language};
 
 use crate::api::{ApiError, AppState, Limit};
 
@@ -12,7 +12,8 @@ const INSTRUCTIONS: &str = "Match history of a competitive game player, read onl
 Call list_matches to see recent matches, then get_match for one match in depth. \
 Before coaching a match, call get_knowledge with its game and id and ground your advice in those notes. \
 Compare the notes' game_version with the match's version: if the match is newer, or the notes are more \
-than 14 days older than the match, tell the player the notes may be out of date before any patch-sensitive advice.";
+than 14 days older than the match, tell the player the notes may be out of date before any patch-sensitive advice. \
+Write what you save in the `language` that get_knowledge returns.";
 
 #[derive(Clone)]
 pub(crate) struct StudioMcp {
@@ -62,6 +63,13 @@ pub(crate) struct SaveCoachingParams {
     coaching: Coaching,
 }
 
+#[derive(Serialize)]
+struct KnowledgeAnswer {
+    language: Language,
+    #[serde(flatten)]
+    knowledge: Knowledge,
+}
+
 #[tool_router]
 impl StudioMcp {
     #[tool(description = "List the player's recent matches, newest first. Each entry is a summary: game, id, \
@@ -90,6 +98,8 @@ impl StudioMcp {
         match seconds, as in the fight markers of get_match. Annotations draw over the video in percent of the \
         frame (0 to 100, origin top left). Diagrams are self-contained SVG documents (viewBox 0 0 800 460) with a transparent \
         background: the Studio draws them on its own dark surface. \
+        Write the summary, chapter titles, notes, annotation labels and diagram titles in the `language` that \
+        get_knowledge returns. \
         Every review is kept; get_match returns them under `coaching`, oldest first. Returns the new review id.")]
     async fn save_coaching(&self, Parameters(p): Parameters<SaveCoachingParams>) -> Result<CallToolResult, ErrorData> {
         let saved = async {
@@ -101,8 +111,8 @@ impl StudioMcp {
 
     #[tool(description = "Get the coaching notes for a game: patch notes, core mechanics, a replay review \
         rubric, and the playbooks of the factions involved. Pass match_id to get the notes for that match's \
-        matchup. The answer carries game_version, build and updated_at of the notes, and `docs`, a list of \
-        markdown documents. Returns a JSON object.")]
+        matchup. The answer carries game_version, build and updated_at of the notes, `language`, the player's \
+        language (en or fr), and `docs`, a list of markdown documents. Returns a JSON object.")]
     async fn get_knowledge(&self, Parameters(p): Parameters<GetKnowledgeParams>) -> Result<CallToolResult, ErrorData> {
         let found = async {
             let game: Game = p.game.parse()?;
@@ -111,7 +121,8 @@ impl StudioMcp {
                 None => p.roles.unwrap_or_default(),
             };
             let roles: Vec<&str> = roles.iter().map(String::as_str).collect();
-            Ok::<_, ApiError>(game.knowledge().select(&roles))
+            let language = self.state.preferences().await?.language;
+            Ok::<_, ApiError>(KnowledgeAnswer { language, knowledge: game.knowledge().select(&roles) })
         };
         reply(found.await)
     }

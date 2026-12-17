@@ -1,0 +1,155 @@
+import { screen, waitFor } from "@testing-library/react";
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AuthState } from "./api/generated/AuthState";
+import type { DesktopState } from "./api/generated/DesktopState";
+import { type Call, json, renderApp, stubApi } from "./test/api";
+import { LOSS, REVIEWED, WIN } from "./test/fixtures";
+
+type Locale = "en" | "fr";
+
+interface Page {
+  name: string;
+  route: string;
+  auth?: AuthState;
+  desktop?: DesktopState;
+  answer: (call: Call) => Response;
+}
+
+const DESKTOP: DesktopState = {
+  settings: {
+    mode: { kind: "remote", url: "http://homeserver:17420" },
+    gallery: "D:\\Clips",
+    player_log: "C:\\Player.log",
+    launch_at_login: true,
+    recording: true,
+  },
+  settings_error: null,
+  token: "credential_store",
+  detected: { gallery: null, player_log: null, player_log_exists: false },
+  error: null,
+  version: "0.3.0",
+};
+
+const DEVICES = [
+  {
+    id: 3,
+    name: "Gaming PC",
+    created_at: "2026-12-01 09:00:00",
+    last_used_at: null,
+    revoked_at: null,
+  },
+  {
+    id: 4,
+    name: "Old laptop",
+    created_at: "2026-11-01 09:00:00",
+    last_used_at: null,
+    revoked_at: "2026-11-20 12:00:00",
+  },
+];
+
+const noReview = { ...REVIEWED, coaching: [] };
+
+const PAGES: Page[] = [
+  { name: "match list", route: "/", answer: () => json([WIN, LOSS]) },
+  { name: "empty match list", route: "/", answer: () => json([]) },
+  { name: "match", route: "/matches/dow4/S1", answer: () => json(REVIEWED) },
+  { name: "match without review", route: "/matches/dow4/S1", answer: () => json(noReview) },
+  {
+    name: "unknown match",
+    route: "/matches/dow4/S9",
+    answer: () => json({ error: "no such match" }, 404),
+  },
+  { name: "change password", route: "/account/password", answer: () => json(null) },
+  { name: "devices", route: "/account/devices", answer: () => json(DEVICES) },
+  {
+    name: "login",
+    route: "/login",
+    auth: { state: "logged_out" },
+    answer: () => json(null),
+  },
+  {
+    name: "first account",
+    route: "/setup",
+    auth: { state: "setup_required" },
+    answer: () => json(null),
+  },
+  { name: "missing page", route: "/nowhere", answer: () => json([]) },
+  {
+    name: "Windows first run",
+    route: "/setup",
+    desktop: { ...DESKTOP, settings: null, token: "none" },
+    answer: () => json([]),
+  },
+  { name: "Windows settings", route: "/settings", desktop: DESKTOP, answer: () => json([]) },
+];
+
+function open(page: Page, locale: Locale) {
+  localStorage.setItem("replay-studio-locale", locale);
+  if (page.desktop !== undefined) {
+    vi.stubGlobal("__TAURI_INTERNALS__", {});
+  }
+  const desktop = page.desktop;
+  stubApi(
+    (call) =>
+      desktop !== undefined && call.url === "/desktop/state" ? json(desktop) : page.answer(call),
+    page.auth,
+  );
+  return renderApp(page.route);
+}
+
+async function settled() {
+  await screen.findByRole("heading", { level: 1 });
+  await waitFor(() => {
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+}
+
+/** Text the reader sees, without commands, keyboard keys and numbers. */
+function visibleText(root: HTMLElement): string {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node.parentElement?.closest("code, pre, kbd, .num") === null) {
+      parts.push(node.textContent ?? "");
+    }
+  }
+  return parts.join("\n");
+}
+
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+describe.each<Locale>(["en", "fr"])("every page in %s", (locale) => {
+  it.each(PAGES.map((page) => [page.name, page] as const))(
+    "%s has one primary action at most and no serious axe violation",
+    async (_, page) => {
+      const { container } = open(page, locale);
+      await settled();
+
+      expect(container.querySelectorAll(".btn-primary").length).toBeLessThanOrEqual(1);
+      const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+      const serious = results.violations
+        .filter((v) => v.impact === "serious" || v.impact === "critical")
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+      expect(serious).toEqual([]);
+    },
+  );
+});
+
+describe("French pages", () => {
+  it.each(PAGES.map((page) => [page.name, page] as const))(
+    "%s puts a non-breaking space before : ; ! ? and uses typographic quotes",
+    async (_, page) => {
+      const { container } = open(page, "fr");
+      await settled();
+
+      const text = visibleText(container);
+      expect(text.match(/[^\s\u00a0\u202f][;!?]|[^\s\u00a0](?::(?![/\d]))|['"]/gu) ?? []).toEqual(
+        [],
+      );
+    },
+  );
+});

@@ -81,7 +81,7 @@ export function SetupPage({ state }: { state: DesktopState }) {
           </li>
         ))}
       </ol>
-      <p className="setup-progress">
+      <p className="sr-only">
         {m.desktop.stepOf(step + 1, STEPS.length, m.desktop.steps[current])}
       </p>
       {state.settings_error !== null && (

@@ -42,7 +42,7 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("Password"), "correct horse{Enter}");
 
     expect(await screen.findByRole("heading", { name: "Tarsis Ultra" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Account taurine" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "taurine (account)" })).toBeVisible();
     expect(body(calls, "/api/v1/auth/login")).toEqual({
       username: "taurine",
       password: "correct horse",
@@ -153,7 +153,7 @@ describe("first run", () => {
       username: "taurine",
       password: "Abcdefgh12!",
     });
-    expect(screen.getByRole("button", { name: "Account taurine" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "taurine (account)" })).toBeVisible();
   });
 
   it("rates the password as it is typed", async () => {
@@ -211,7 +211,7 @@ describe("account menu", () => {
   it("opens from the keyboard, closes on Escape and leads to the account pages", async () => {
     stubApi(() => json([WIN]));
     renderApp("/");
-    const toggle = await screen.findByRole("button", { name: "Account taurine" });
+    const toggle = await screen.findByRole("button", { name: "taurine (account)" });
 
     toggle.focus();
     await userEvent.keyboard("{Enter}");
@@ -233,12 +233,34 @@ describe("account menu", () => {
     );
     renderApp("/");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Account taurine" }));
+    await userEvent.click(await screen.findByRole("button", { name: "taurine (account)" }));
     await userEvent.click(screen.getByRole("button", { name: "Log out" }));
 
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeVisible();
     expect(calls.find((c) => c.url === "/api/v1/auth/logout")?.method).toBe("POST");
     expect(screen.queryByText("Tarsis Ultra")).toBeNull();
+    expect(screen.queryByText(/Your session ended/)).toBeNull();
+  });
+
+  it("says why when the server ends the session while browsing", async () => {
+    stubApi(() => json({ error: "not logged in" }, 401));
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Your session ended. Log in again to pick up where you were.",
+    );
+  });
+
+  it("keeps the reset command behind Need help", async () => {
+    stubApi(() => json(null), LOGGED_OUT);
+    renderApp("/login");
+
+    const help = await screen.findByText("Need help?");
+    expect(help.closest("details")).not.toHaveAttribute("open");
+    expect(help.closest("details")).toHaveTextContent(
+      "docker compose exec replay-studio replay-studio reset-password --data-dir /data <username>",
+    );
   });
 });
 
@@ -339,7 +361,7 @@ describe("devices", () => {
       expect.stringContaining("Upload scriptCreated Dec 2, 2026, 10:00 AMNever used"),
     ]);
     expect(screen.getByRole("heading", { name: "Revoked" })).toBeVisible();
-    expect(revoked).toHaveTextContent("Old laptopRevoked Nov 20, 2026, 12:00 PM");
+    expect(revoked).toHaveTextContent("Old laptop RevokedRevoked Nov 20, 2026, 12:00 PM");
     expect(within(revoked ?? document.body).queryByRole("button")).toBeNull();
   });
 
@@ -348,7 +370,11 @@ describe("devices", () => {
     renderApp("/account/devices");
 
     await userEvent.click(await screen.findByRole("button", { name: "Revoke Gaming PC" }));
-    expect(screen.getByText("Revoke Gaming PC? Its token stops working at once.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Revoke Gaming PC? Its token stops working at once: it can no longer send matches until you add it again. Matches it already sent stay.",
+      ),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     expect(screen.getByRole("button", { name: "Revoke Gaming PC" })).toHaveFocus();
@@ -368,6 +394,9 @@ describe("devices", () => {
     renderApp("/account/devices");
 
     expect(await screen.findByRole("heading", { name: "No device yet" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Add a device" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name for the device.");
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
     await user.type(screen.getByLabelText("Device name"), "Upload script{Enter}");
 
     expect(await screen.findByRole("heading", { name: "Token for Upload script" })).toHaveFocus();

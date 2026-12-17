@@ -53,14 +53,13 @@ export function ButtonLink({
 }
 
 type CardElement = "section" | "article" | "div" | "aside" | "header" | "form";
-export type CardTone = Tone | "accent";
-
+/** `tone` adds the coloured left stripe: only a status (good, info, warn, critical) has one. */
 export function Card({
   as = "section",
   tone,
   className,
   ...rest
-}: HTMLAttributes<HTMLElement> & { as?: CardElement; tone?: CardTone }) {
+}: HTMLAttributes<HTMLElement> & { as?: CardElement; tone?: Tone }) {
   return createElement(as, {
     className: cx("card", tone !== undefined && `card-tone tone-${tone}`, className),
     ...rest,
@@ -70,6 +69,7 @@ export function Card({
 export type BadgeProps =
   | { kind: "result"; outcome: Outcome; large?: boolean }
   | { kind: "tier"; tone: Tone }
+  | { kind: "revoked" }
   | { kind: "faction"; faction: Faction; you?: boolean; ai?: boolean };
 
 export function FactionIcon({ faction, size = "md" }: { faction: Faction; size?: Size | "lg" }) {
@@ -102,6 +102,8 @@ export function Badge(props: BadgeProps) {
       );
     case "tier":
       return <span className={`badge badge-tier tone-${props.tone}`}>{m.tone[props.tone]}</span>;
+    case "revoked":
+      return <span className="badge badge-tier badge-muted">{m.devices.revokedBadge}</span>;
     case "faction":
       return (
         <span
@@ -283,7 +285,12 @@ export function Skeleton({ shape = "line", width }: { shape?: SkeletonShape; wid
 export function Loading({ children, className }: { children: ReactNode; className?: string }) {
   const { m } = useI18n();
   return (
-    <div className={cx("loading", className)} aria-busy="true" aria-label={m.common.loading}>
+    <div
+      className={cx("loading", className)}
+      role="status"
+      aria-busy="true"
+      aria-label={m.common.loading}
+    >
       {children}
     </div>
   );
@@ -308,6 +315,8 @@ export function Icon({ name, className }: { name: IconName; className?: string }
   );
 }
 
+const HEADINGS = { 1: "h1", 2: "h2", 3: "h3" } as const;
+
 export function EmptyState({
   icon = "list",
   title,
@@ -319,9 +328,9 @@ export function EmptyState({
   title: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
 }) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const Heading = HEADINGS[headingLevel];
   return (
     <Card as="div" className="state">
       <Icon name={icon} className="state-icon" />
@@ -352,7 +361,25 @@ export function ErrorState({
   );
 }
 
-export type MessageTone = "good" | "critical" | "info" | "muted";
+/** Secondary detail the reader opens on demand: advanced options, help, developer notes. */
+export function Disclosure({
+  summary,
+  children,
+  className,
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <details className={cx("disclosure", className)}>
+      <summary>{summary}</summary>
+      <div className="disclosure-body">{children}</div>
+    </details>
+  );
+}
+
+export type MessageTone = "good" | "critical" | "warn" | "info" | "muted";
 
 /** A one-line outcome under a form or a step. */
 export function Message({

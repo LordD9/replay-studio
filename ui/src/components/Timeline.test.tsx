@@ -26,13 +26,33 @@ describe("Timeline", () => {
   });
 
   it("labels the axis every minute on a short match", () => {
-    render(<Timeline durationS={180} markers={[]} />);
+    render(
+      <Timeline
+        durationS={180}
+        markers={[{ start_s: 0, end_s: 10, kind: "fight", importance: "high", label: "Rush" }]}
+      />,
+    );
     expect(screen.getByText("03:00")).toBeInTheDocument();
     expect(screen.getByText("01:00")).toBeInTheDocument();
   });
 
-  it("copes with an empty match", () => {
-    render(<Timeline durationS={0} markers={[]} />);
-    expect(screen.getByRole("list", { name: "Fights" })).toBeEmptyDOMElement();
+  it("labels each row it shows", () => {
+    render(
+      <Timeline
+        durationS={600}
+        markers={[{ start_s: 0, end_s: 10, kind: "fight", importance: "high", label: "Rush" }]}
+        chapters={[
+          { start_s: 0, end_s: 60, tone: "good", title: "Opening", note: "", annotations: [] },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Chapters")).toBeInTheDocument();
+    expect(screen.getByText("Fights")).toBeInTheDocument();
+    expect(screen.getByText("Major fight")).toBeInTheDocument();
+  });
+
+  it("shows nothing for a match without fights or chapters", () => {
+    const { container } = render(<Timeline durationS={0} markers={[]} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

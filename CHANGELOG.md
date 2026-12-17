@@ -16,6 +16,11 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Match page: a scoreboard with both teams face to face, and the coaching in a side panel next to the video from 1200 px wide.
 - Match list: a strip with wins and losses, win rate, average duration and most played faction.
 - Every view has a loading skeleton, an empty state and an error state.
+- The server keeps the player's UI language (`GET`/`PUT /api/v1/preferences`), and coaching agents get it from `get_knowledge` so they write their review in it.
+- Match list: sort by date, duration or fights, filter by result. Both stay in the link.
+- Match page: a match with no review gives a request to copy for the coaching agent. A video that cannot play says so, with *Try again*. Keyboard shortcuts sit in a disclosure under the video.
+- The login page says when the session ended, and keeps the password reset command, with its Docker form, behind *Need help?*.
+- UI tests render every page in English and French and check one primary button, no serious or critical axe violation, and French typography on the rendered text.
 - Releases ship the Windows app: the installer `replay-studio-setup-<version>-x64.exe` with a detached ed25519 signature, and `replay-studio-desktop-<version>-x86_64-pc-windows-msvc.zip` that the installed app updates itself from, without admin rights.
 
 ### Changed
@@ -29,6 +34,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Licensed under PolyForm Noncommercial 1.0.0: free for noncommercial use, commercial use needs an agreement.
 - The original Node version (`legacy/`) is removed; it stays in the git history.
 - CI checks pull requests and `main` on Linux and Windows. macOS is only built for numbered releases.
+- UX pass over every screen, listed in [docs/design/ux-audit.md](docs/design/ux-audit.md): a coloured card stripe marks a status only, disabled buttons look disabled, empty and error states have a button, the timeline labels its rows and keeps colour for chapters, teams mirror each other, a revoked device carries a badge, and the Windows app shows a connected PC as connected.
 - The updater installs the latest full release only. Before, a pre-release newer than it could be installed in its place.
 
 ## [0.3.0] - 2026-12-16

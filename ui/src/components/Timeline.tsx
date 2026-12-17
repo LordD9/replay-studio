@@ -68,8 +68,16 @@ export function Timeline({
       />
     );
 
+  if (chapters.length === 0 && markers.length === 0) {
+    return null;
+  }
+
   return (
     <section className={playback ? "timeline seekable" : "timeline"} aria-label={m.timeline.label}>
+      <div className="timeline-labels" aria-hidden="true">
+        {chapters.length > 0 && <span className="chapter-label">{m.timeline.chaptersRow}</span>}
+        {markers.length > 0 && <span className="fight-label">{m.timeline.fights}</span>}
+      </div>
       <div className="timeline-tracks" onClick={seekAtClick}>
         {chapters.length > 0 && (
           <ol className="timeline-track chapter-track" aria-label={m.timeline.chapters}>
@@ -99,36 +107,38 @@ export function Timeline({
             ))}
           </ol>
         )}
-        <ol className="timeline-track" aria-label={m.timeline.fights}>
-          {markers.map((marker) => (
-            <li
-              key={`${String(marker.start_s)}-${String(marker.end_s)}`}
-              className={`marker importance-${marker.importance}`}
-              data-importance={marker.importance}
-              style={span(marker.start_s, marker.end_s)}
-            >
-              <Tooltip
-                content={
-                  <>
-                    <strong>{marker.label}</strong>
-                    <span className="num">{range(marker.start_s, marker.end_s)}</span>
-                  </>
-                }
+        {markers.length > 0 && (
+          <ol className="timeline-track fight-track" aria-label={m.timeline.fights}>
+            {markers.map((marker) => (
+              <li
+                key={`${String(marker.start_s)}-${String(marker.end_s)}`}
+                className={`marker importance-${marker.importance}`}
+                data-importance={marker.importance}
+                style={span(marker.start_s, marker.end_s)}
               >
-                <span className="span-hit">
-                  <span className="sr-only">
-                    {m.importance.described(
-                      marker.label,
-                      range(marker.start_s, marker.end_s),
-                      m.importance.spoken[marker.importance],
-                    )}
+                <Tooltip
+                  content={
+                    <>
+                      <strong>{marker.label}</strong>
+                      <span className="num">{range(marker.start_s, marker.end_s)}</span>
+                    </>
+                  }
+                >
+                  <span className="span-hit">
+                    <span className="sr-only">
+                      {m.importance.described(
+                        marker.label,
+                        range(marker.start_s, marker.end_s),
+                        m.importance.spoken[marker.importance],
+                      )}
+                    </span>
+                    {seekButton(marker.start_s, marker.label)}
                   </span>
-                  {seekButton(marker.start_s, marker.label)}
-                </span>
-              </Tooltip>
-            </li>
-          ))}
-        </ol>
+                </Tooltip>
+              </li>
+            ))}
+          </ol>
+        )}
         {playback && (
           <div
             className="playhead"
@@ -144,13 +154,15 @@ export function Timeline({
           </span>
         ))}
       </div>
-      <ul className="legend">
-        {IMPORTANCES.map((importance) => (
-          <li key={importance} className={`importance-${importance}`}>
-            {m.importance[importance]}
-          </li>
-        ))}
-      </ul>
+      {markers.length > 0 && (
+        <ul className="legend">
+          {IMPORTANCES.map((importance) => (
+            <li key={importance} className={`importance-${importance}`}>
+              {m.importance[importance]}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

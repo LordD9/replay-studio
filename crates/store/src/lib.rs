@@ -9,7 +9,7 @@ use std::path::Path;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{Coaching, Game, MatchSummary};
+use studio::{Coaching, Game, MatchSummary, Preferences};
 use ts_rs::TS;
 
 use layout::Layout;
@@ -140,6 +140,9 @@ const MIGRATIONS: &[&str] = &[
         revoked_at TEXT
     );
     CREATE INDEX device_tokens_account ON device_tokens (account_id);
+",
+    "
+    CREATE TABLE preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ",
 ];
 
@@ -281,6 +284,22 @@ impl Store {
         Ok(self.db.last_insert_rowid())
     }
 
+    /// Each setting is a row holding its JSON, so a setting added later needs no migration.
+    pub fn preferences(&self) -> Result<Preferences> {
+        let language: Option<String> =
+            self.db.query_row("SELECT value FROM preferences WHERE key = 'language'", [], |r| r.get(0)).optional()?;
+        Ok(Preferences { language: language.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default() })
+    }
+
+    pub fn set_preferences(&mut self, preferences: &Preferences) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO preferences (key, value) VALUES ('language', ?1)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [serde_json::to_string(&preferences.language)?],
+        )?;
+        Ok(())
+    }
+
     fn coaching(&self, game: Game, id: &str) -> Result<Vec<StoredCoaching>> {
         let mut stmt = self
             .db
@@ -362,7 +381,8 @@ mod tests {
                 "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5",
                 "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301",
                 "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de",
-                "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851"
+                "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851",
+                "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227"
             ],
             "append a new migration instead of editing a shipped one"
         );

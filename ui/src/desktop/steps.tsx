@@ -5,7 +5,7 @@ import type { TokenSource } from "../api/generated/TokenSource";
 import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
 import { useI18n } from "../i18n";
-import { Button, Card, Choice, Input, Message, Toggle } from "../primitives";
+import { Button, Card, Choice, Disclosure, Input, Message, Toggle } from "../primitives";
 import { checkNvidia, DESKTOP_STATE, pair, pickPath, testConnection } from "./api";
 import { connectionVerdict, pairingVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
@@ -13,6 +13,37 @@ import { type Draft, isServerUrl } from "./draft";
 export interface StepProps {
   draft: Draft;
   change: (patch: Partial<Draft>) => void;
+}
+
+type Check = "connect" | "test";
+type Answer = Verdict & { kind: Check };
+
+/** The answer to Connect or Test, under the button that asked. */
+function Feedback({
+  kind,
+  busy,
+  verdict,
+}: {
+  kind: Check;
+  busy: Check | null;
+  verdict: Answer | null;
+}) {
+  const { m } = useI18n();
+  if (busy === kind) {
+    return (
+      <Message tone="muted" role="status">
+        {m.mode.waiting}
+      </Message>
+    );
+  }
+  if (verdict?.kind !== kind) {
+    return null;
+  }
+  return (
+    <Message tone={verdict.ok ? "good" : "critical"} role="status">
+      {verdict.text}
+    </Message>
+  );
 }
 
 /** Remote mode signs in once: the app gets a device token and keeps it, never the password. */
@@ -23,19 +54,21 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [device, setDevice] = useState("");
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [busy, setBusy] = useState<"connect" | "test" | null>(null);
+  const [verdict, setVerdict] = useState<Answer | null>(null);
+  const [busy, setBusy] = useState<Check | null>(null);
+  const [editing, setEditing] = useState(false);
+  const connected = draft.hasToken && !editing;
   const url = draft.url.trim();
   const canConnect =
     isServerUrl(url) && username.trim() !== "" && password !== "" && device.trim() !== "";
 
-  async function run(kind: "connect" | "test", action: () => Promise<Verdict>) {
+  async function run(kind: Check, action: () => Promise<Verdict>) {
     setBusy(kind);
     setVerdict(null);
     try {
-      setVerdict(await action());
+      setVerdict({ kind, ...(await action()) });
     } catch (error) {
-      setVerdict({ ok: false, text: error instanceof Error ? error.message : String(error) });
+      setVerdict({ kind, ok: false, text: error instanceof Error ? error.message : String(error) });
     } finally {
       setBusy(null);
     }
@@ -55,6 +88,7 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
       });
       if (pairing.result === "paired") {
         setPassword("");
+        setEditing(false);
         change({ hasToken: true, token: "" });
         await queryClient.invalidateQueries({ queryKey: DESKTOP_STATE });
         await queryClient.invalidateQueries({ queryKey: AUTH_STATE });
@@ -106,51 +140,71 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
             onChange={(event) => {
               change({ url: event.target.value });
               setVerdict(null);
+              setEditing(true);
             }}
           />
-          <form className="fields sign-in" aria-labelledby={signInId} onSubmit={connect}>
-            <div className="sign-in-head">
-              <h3 id={signInId}>{m.mode.signIn}</h3>
-              <p className="muted">{m.mode.signInHint}</p>
+          {connected ? (
+            <div className="fields">
+              <Message tone="good" role="status">
+                {verdict?.kind === "connect" && verdict.ok ? verdict.text : m.mode.connected}
+              </Message>
+              <div className="actions actions-start">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setEditing(true);
+                    setVerdict(null);
+                  }}
+                >
+                  {m.auth.desktopFix}
+                </Button>
+              </div>
             </div>
-            <Input
-              label={m.auth.username}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={USERNAME_MAX}
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-              }}
-            />
-            <Input
-              label={m.auth.password}
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-            />
-            <Input
-              label={m.mode.device}
-              placeholder={m.mode.deviceExample}
-              hint={m.mode.deviceHint}
-              maxLength={USERNAME_MAX}
-              value={device}
-              onChange={(event) => {
-                setDevice(event.target.value);
-              }}
-            />
-            <div className="actions actions-start">
-              <Button type="submit" disabled={busy !== null || !canConnect}>
-                {busy === "connect" ? m.mode.connecting : m.mode.connect}
-              </Button>
-            </div>
-          </form>
-          <details className="advanced">
-            <summary>{m.mode.advanced}</summary>
+          ) : (
+            <form className="fields sign-in" aria-labelledby={signInId} onSubmit={connect}>
+              <div className="sign-in-head">
+                <h3 id={signInId}>{m.mode.signIn}</h3>
+                <p className="muted">{m.mode.signInHint}</p>
+              </div>
+              <Input
+                label={m.auth.username}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={USERNAME_MAX}
+                value={username}
+                onChange={(event) => {
+                  setUsername(event.target.value);
+                }}
+              />
+              <Input
+                label={m.auth.password}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+              />
+              <Input
+                label={m.mode.device}
+                placeholder={m.mode.deviceExample}
+                hint={m.mode.deviceHint}
+                maxLength={USERNAME_MAX}
+                value={device}
+                onChange={(event) => {
+                  setDevice(event.target.value);
+                }}
+              />
+              <div className="actions actions-start">
+                <Button type="submit" variant="secondary" disabled={busy !== null || !canConnect}>
+                  {busy === "connect" ? m.mode.connecting : m.mode.connect}
+                </Button>
+              </div>
+              <Feedback kind="connect" busy={busy} verdict={verdict} />
+            </form>
+          )}
+          <Disclosure className="advanced" summary={m.mode.advanced}>
             <div className="fields">
               <p className="muted">{m.mode.advancedHint}</p>
               <Input
@@ -178,18 +232,9 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
                   {busy === "test" ? m.mode.testing : m.mode.test}
                 </Button>
               </div>
+              <Feedback kind="test" busy={busy} verdict={verdict} />
             </div>
-          </details>
-          {busy !== null && (
-            <Message tone="muted" role="status">
-              {m.mode.waiting}
-            </Message>
-          )}
-          {verdict !== null && (
-            <Message tone={verdict.ok ? "good" : "critical"} role="status">
-              {verdict.text}
-            </Message>
-          )}
+          </Disclosure>
         </div>
       )}
     </Card>

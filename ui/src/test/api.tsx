@@ -30,9 +30,16 @@ export const ADMIN: Account = {
 
 export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
 
-/** `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded. */
+/** The bodies of `PUT /api/v1/preferences` since the last `stubApi`, kept out of its calls. */
+export const sharedPreferences: string[] = [];
+
+/**
+ * `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded.
+ * `PUT /api/v1/preferences` answers `204` and goes to `sharedPreferences`.
+ */
 export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOGGED_IN): Call[] {
   const calls: Call[] = [];
+  sharedPreferences.length = 0;
   const answer = (call: Call) => (call.url === "/api/v1/auth/state" ? json(auth) : handler(call));
   vi.stubGlobal(
     "fetch",
@@ -43,6 +50,10 @@ export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOG
         body: typeof init?.body === "string" ? init.body : null,
         authorization: new Headers(init?.headers).get("Authorization"),
       };
+      if (call.url === "/api/v1/preferences" && call.method === "PUT") {
+        sharedPreferences.push(call.body ?? "");
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
       calls.push(call);
       return Promise.resolve(answer(call));
     }),

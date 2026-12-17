@@ -34,17 +34,28 @@ export function useAuthState() {
  * Both forget what was loaded under the old credentials: a cached `401` would otherwise show
  * again, and log the new session out.
  */
-function switchTo(queryClient: QueryClient, state: AuthState): void {
+function switchTo(queryClient: QueryClient, state: AuthState, ended: boolean): void {
   queryClient.setQueryData<AuthState>(AUTH_STATE, state);
+  queryClient.setQueryData<boolean>(SESSION_ENDED, ended);
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== AUTH_STATE[0] });
 }
 
+const SESSION_ENDED = ["auth", "ended"] as const;
+
+/** The player logged out from the menu, or the server stopped knowing the session. */
+export type SignOut = "chosen" | "ended";
+
 export function signedIn(queryClient: QueryClient, account: Account): void {
-  switchTo(queryClient, { state: "logged_in", account });
+  switchTo(queryClient, { state: "logged_in", account }, false);
 }
 
-export function signedOut(queryClient: QueryClient): void {
-  switchTo(queryClient, { state: "logged_out" });
+export function signedOut(queryClient: QueryClient, why: SignOut): void {
+  switchTo(queryClient, { state: "logged_out" }, why === "ended");
+}
+
+/** True when the last sign out was not the player's choice, so the login page says why. */
+export function sessionEnded(queryClient: QueryClient): boolean {
+  return queryClient.getQueryData<boolean>(SESSION_ENDED) === true;
 }
 
 export const DEVICES = ["devices"] as const;

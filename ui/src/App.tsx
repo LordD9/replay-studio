@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router";
+import { shareLanguage } from "./api/client";
 import type { AuthState } from "./api/generated/AuthState";
 import { useAuthState } from "./api/queries";
 import { AccountMenu } from "./auth/AccountMenu";
@@ -22,6 +24,7 @@ function NotFound() {
   return (
     <EmptyState
       icon="compass"
+      headingLevel={1}
       title={m.notFound.title}
       action={<ButtonLink to="/">{m.notFound.action}</ButtonLink>}
     >
@@ -98,6 +101,16 @@ function BrowserRoutes({ auth }: { auth: AuthState }) {
   );
 }
 
+/** Best effort: a server that refuses or does not answer keeps the language it had. */
+function useShareLanguage(allowed: boolean) {
+  const { locale } = useI18n();
+  useEffect(() => {
+    if (allowed) {
+      shareLanguage(locale).catch(() => undefined);
+    }
+  }, [allowed, locale]);
+}
+
 function Shell() {
   const { m } = useI18n();
   const { pathname } = useLocation();
@@ -105,6 +118,7 @@ function Shell() {
   const auth = useAuthState();
   const account = auth.data?.state === "logged_in" ? auth.data.account : null;
   const loggedOut = auth.data?.state === "logged_out";
+  useShareLanguage(desktop || account !== null);
   return (
     <>
       <header className="topbar">
@@ -112,7 +126,7 @@ function Shell() {
           <span className="brand-mark" aria-hidden="true" />
           {m.app.name}
         </Link>
-        {!loggedOut && (
+        {!loggedOut && pathname !== "/setup" && pathname !== "/login" && (
           <nav className="topbar-nav" aria-label={m.app.nav}>
             <NavLink
               to="/"

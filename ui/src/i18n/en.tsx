@@ -21,6 +21,13 @@ export const en = {
     notifications: "Notifications",
     errorTitle: "Something went wrong",
     retry: "Try again",
+    retrying: "Trying again",
+  },
+  errors: {
+    unreachableTitle: "The server does not answer",
+    unreachable:
+      "Check that it is on and that this PC can reach it, then try again. A server that sleeps can take up to 2 minutes to wake.",
+    server: "The server could not answer. It said:",
   },
   notFound: {
     title: "Page not found",
@@ -29,8 +36,9 @@ export const en = {
   },
   auth: {
     desktopTitle: "Access refused",
-    desktopRefused: "The server refused the token of this PC.",
-    desktopFix: "Connect again in the settings.",
+    desktopRefused:
+      "The server refused the token of this PC: it was revoked, or the server was reset. Connect this PC again in the settings.",
+    desktopFix: "Connect again",
     username: "Username",
     password: "Password",
     newPassword: "New password",
@@ -55,7 +63,14 @@ export const en = {
     submit: "Log in",
     submitting: "Logging in",
     wrong: "Wrong username or password.",
-    forgot: (command: ReactNode) => <>Forgot your password? On the server, run {command}.</>,
+    sessionEnded: "Your session ended. Log in again to pick up where you were.",
+    help: "Need help?",
+    forgot: (docker: ReactNode, plain: ReactNode) => (
+      <>
+        Forgot your password? Ask whoever runs the server. With Docker, they run {docker}. Without
+        Docker, {plain}. The command prints a new password.
+      </>
+    ),
   },
   setup: {
     title: "Create the admin account",
@@ -73,7 +88,7 @@ export const en = {
     toLogin: "Log in instead",
   },
   account: {
-    menu: (username: string) => `Account ${username}`,
+    menu: "(account)",
     signedInAs: "Signed in as",
     password: "Change password",
     devices: "Devices",
@@ -97,18 +112,21 @@ export const en = {
     addFromBrowser: "To add a device, log in to the server from a browser.",
     name: "Device name",
     nameExample: "Gaming PC",
+    nameMissing: "Enter a name for the device.",
     adding: "Adding",
     created: (date: string) => `Created ${date}`,
     lastUsed: (date: string) => `Last used ${date}`,
     neverUsed: "Never used",
     revoke: "Revoke",
     revokeNamed: (name: string) => `Revoke ${name}`,
-    revokeConfirm: (name: string) => `Revoke ${name}? Its token stops working at once.`,
+    revokeConfirm: (name: string) =>
+      `Revoke ${name}? Its token stops working at once: it can no longer send matches until you add it again. Matches it already sent stay.`,
     cancel: "Cancel",
     revokeYes: "Revoke the token",
     revoking: "Revoking",
     revokedToast: (name: string) => `${name} revoked.`,
     revokedTitle: "Revoked",
+    revokedBadge: "Revoked",
     revokedOn: (date: string) => `Revoked ${date}`,
     emptyTitle: "No device yet",
     empty: "The Windows app adds itself here when you connect it to this server.",
@@ -139,11 +157,15 @@ export const en = {
     title: "Matches",
     game: "Game",
     allGames: "All games",
+    result: "Result",
+    allResults: "All results",
+    results: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },
+    filteredEmpty: "No match with this result",
+    showAll: "Show every result",
     columns: {
       date: "Date",
       game: "Game",
       map: "Map",
-      mode: "Mode",
       players: "Players",
       outcome: "Result",
       duration: "Duration",
@@ -162,6 +184,13 @@ export const en = {
       title: "No matches yet",
       desktop:
         "Play a multiplayer match of Dawn of War IV. Replay Studio uploads it when it ends, and its recording once the game is closed.",
+      checkSettings: "Check the settings",
+      withToken: (file: ReactNode) => (
+        <>
+          Send the {file} of Dawn of War IV to the server with a device token. The server parses it
+          and the matches show up here.
+        </>
+      ),
       server: (file: ReactNode) => (
         <>
           Send the {file} of Dawn of War IV to the server. The server parses it and the matches show
@@ -179,7 +208,8 @@ export const en = {
   match: {
     back: "All matches",
     unknownMap: "Unknown map",
-    unknown: "Unknown game or match.",
+    notFoundTitle: "Match not found",
+    notFound: "This match is not on the server. It may have been removed, or the link is wrong.",
     game: "Game",
     mode: "Mode",
     date: "Date",
@@ -189,21 +219,31 @@ export const en = {
   },
   recording: {
     region: "Recording",
-    none: "No recording yet.",
+    none: "No recording yet",
     noneHint: "The video of this match will play here once a recording is uploaded.",
+    unplayableTitle: "The video does not play",
+    unplayable:
+      "The server knows this recording but could not send its file. It may have been moved or deleted on the server.",
     stage: { raw: "raw", cut: "cut", compressed: "compressed", copied: "copied" },
     raw: "Processing the recording: converting to MP4. It plays as uploaded meanwhile, if your browser reads that format.",
     cut: "Processing the recording: compressing. It already plays.",
     failed: (kept: string, reason: string) =>
       `Processing stopped, playing the ${kept} file: ${reason}`,
     fullscreen: "Fullscreen",
-    keys: "Space play or pause, arrows 5 s back or forward, N and P next or previous chapter.",
-    chapterPlaying: "Chapter playing",
+    keys: {
+      title: "Keyboard shortcuts",
+      list: [
+        ["Space", "Play or pause"],
+        ["← →", "5 s back or forward"],
+        ["N P", "Next or previous chapter"],
+      ] as readonly (readonly [string, string])[],
+    },
     drawings: (titles: string) => `Drawings: ${titles}`,
   },
   timeline: {
     label: "Match timeline",
     chapters: "Coaching chapters",
+    chaptersRow: "Chapters",
     fights: "Fights",
     play: (label: string, from: string) => `Play ${label} from ${from}`,
   },
@@ -211,9 +251,16 @@ export const en = {
     title: "Coaching",
     saved: (date: string) => `Review saved ${date}`,
     noneTitle: "No review yet",
-    none: (tool: ReactNode, route: ReactNode) => (
+    none: "Ask your coaching agent for one. It reads this match from Replay Studio and saves its review here. Copy this request and paste it to the agent:",
+    request: (game: string, id: string) =>
+      `Review the ${game} match ${id} in Replay Studio and save your coaching.`,
+    copyRequest: "Copy the request",
+    copied: "Request copied. Paste it to your agent.",
+    copyFailed: "Copy failed. Select the request and copy it by hand.",
+    developers: "For developers",
+    api: (tool: ReactNode, route: ReactNode) => (
       <>
-        An agent saves one over MCP with {tool}, or with {route}.
+        An agent saves a review over MCP with {tool}. A script can send it with {route}.
       </>
     ),
     tabs: "Review parts",
@@ -253,15 +300,16 @@ export const en = {
     remoteHint: "This PC records and uploads. The Replay Studio server keeps the matches.",
     address: "Server address",
     addressExample: "http://homeserver:17420",
-    signIn: "Sign in to the server",
+    signIn: "Log in to the server",
     signInHint: "Replay Studio asks the server for a token for this PC. Your password is not kept.",
     device: "Name of this PC",
     deviceExample: "Gaming PC",
     deviceHint: "How this PC shows in the device list of the server.",
     connect: "Connect",
+    connected: "This PC is connected to the server.",
     connecting: "Connecting",
     advanced: "Advanced",
-    advancedHint: "Paste a device token instead of signing in.",
+    advancedHint: "Paste a device token instead of logging in.",
     token: "Device token",
     tokenNone: "rs_…",
     tokenSaved: "Saved. Type to replace it.",

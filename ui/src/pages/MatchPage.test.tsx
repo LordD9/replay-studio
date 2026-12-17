@@ -21,9 +21,7 @@ describe("MatchPage", () => {
     expect(
       within(screen.getByRole("region", { name: "Team 2" })).getByText("Orks"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Recording" })).toHaveTextContent(
-      "No recording yet.",
-    );
+    expect(screen.getByRole("region", { name: "Recording" })).toHaveTextContent("No recording yet");
     expect(screen.getAllByText(/Decisive clash/)).not.toHaveLength(0);
   });
 
@@ -32,6 +30,12 @@ describe("MatchPage", () => {
     renderApp("/matches/dow4/S1");
     const coaching = await screen.findByRole("region", { name: "Coaching" });
     expect(within(coaching).getByRole("heading", { name: "No review yet" })).toBeVisible();
+    const user = userEvent.setup();
+    await user.click(within(coaching).getByRole("button", { name: "Copy the request" }));
+    expect(await navigator.clipboard.readText()).toBe(
+      "Review the Dawn of War IV match S1 in Replay Studio and save your coaching.",
+    );
+    expect(await screen.findByText("Request copied. Paste it to your agent.")).toBeInTheDocument();
     expect(coaching).toHaveTextContent("save_coaching");
     expect(coaching).toHaveTextContent("POST /api/v1/matches/dow4/S1/coaching");
   });
@@ -92,13 +96,15 @@ describe("MatchPage", () => {
   it("reports a match the server does not know", async () => {
     stubApi(() => json({ error: "no dow4 match `nope`" }, 404));
     renderApp("/matches/dow4/nope");
-    expect(await screen.findByRole("alert")).toHaveTextContent("no dow4 match `nope`");
+    expect(await screen.findByRole("heading", { name: "Match not found" })).toBeVisible();
+    expect(screen.queryByText(/no dow4 match/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
   it("rejects an unknown game without calling the server", async () => {
     const calls = stubApi(() => json(WIN));
     renderApp("/matches/chess/1");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Unknown game or match.");
+    expect(await screen.findByRole("heading", { name: "Match not found" })).toBeVisible();
     expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state"]);
   });
 });

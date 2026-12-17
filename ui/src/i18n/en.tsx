@@ -63,7 +63,14 @@ export const en = {
     submit: "Log in",
     submitting: "Logging in",
     wrong: "Wrong username or password.",
-    forgot: (command: ReactNode) => <>Forgot your password? On the server, run {command}.</>,
+    sessionEnded: "Your session ended. Log in again to pick up where you were.",
+    help: "Need help?",
+    forgot: (docker: ReactNode, plain: ReactNode) => (
+      <>
+        Forgot your password? Ask whoever runs the server. With Docker, they run {docker}. Without
+        Docker, {plain}. The command prints a new password.
+      </>
+    ),
   },
   setup: {
     title: "Create the admin account",
@@ -81,7 +88,7 @@ export const en = {
     toLogin: "Log in instead",
   },
   account: {
-    menu: (username: string) => `Account ${username}`,
+    menu: "(account)",
     signedInAs: "Signed in as",
     password: "Change password",
     devices: "Devices",

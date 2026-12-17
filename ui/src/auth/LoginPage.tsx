@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { logIn } from "../api/client";
-import { signedIn } from "../api/queries";
+import { sessionEnded, signedIn } from "../api/queries";
 import { useI18n } from "../i18n";
-import { Button, Card, Input, Message } from "../primitives";
+import { Button, Card, Disclosure, Input, Message } from "../primitives";
 import { failureText } from "./failure";
 import { safeNext, USERNAME_MAX } from "./rules";
 
@@ -17,6 +17,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ended] = useState(() => sessionEnded(queryClient));
 
   async function submit(event: SubmitEvent<HTMLElement>) {
     event.preventDefault();
@@ -43,6 +44,11 @@ export function LoginPage() {
         <h1>{m.login.title}</h1>
         <p className="muted">{m.login.hint}</p>
       </div>
+      {ended && error === null && (
+        <Message tone="info" role="status">
+          {m.login.sessionEnded}
+        </Message>
+      )}
       <Input
         label={m.auth.username}
         autoComplete="username"
@@ -73,7 +79,18 @@ export function LoginPage() {
           {busy ? m.login.submitting : m.login.submit}
         </Button>
       </div>
-      <p className="auth-foot">{m.login.forgot(<code>{"replay-studio reset-password"}</code>)}</p>
+      <Disclosure className="auth-foot" summary={m.login.help}>
+        <p>
+          {m.login.forgot(
+            <code>
+              {
+                "docker compose exec replay-studio replay-studio reset-password --data-dir /data <username>"
+              }
+            </code>,
+            <code>{"replay-studio reset-password --data-dir <dir> <username>"}</code>,
+          )}
+        </p>
+      </Disclosure>
     </Card>
   );
 }

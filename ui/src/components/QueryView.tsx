@@ -25,7 +25,7 @@ function SignedOut() {
     if (queryClient.getQueryData<AuthState>(AUTH_STATE)?.state === "setup_required") {
       void navigate("/setup", { replace: true });
     } else {
-      signedOut(queryClient);
+      signedOut(queryClient, "ended");
     }
   }, [queryClient, navigate]);
   return null;

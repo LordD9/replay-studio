@@ -67,11 +67,15 @@ export const fr: Messages = {
     submit: "Se connecter",
     submitting: "Connexion",
     wrong: "Nom d’utilisateur ou mot de passe incorrect.",
-    forgot: (command: ReactNode) => (
+    sessionEnded: "Votre session a pris fin. Reconnectez-vous pour reprendre où vous en étiez.",
+    help: `Besoin d’aide${NNBSP}?`,
+    forgot: (docker: ReactNode, plain: ReactNode) => (
       <>
-        {`Mot de passe oublié${NNBSP}? Sur le serveur, lancez `}
-        {command}
-        {"."}
+        {`Mot de passe oublié${NNBSP}? Demandez à la personne qui gère le serveur. Avec Docker, elle lance `}
+        {docker}
+        {". Sans Docker, "}
+        {plain}
+        {". La commande affiche un nouveau mot de passe."}
       </>
     ),
   },
@@ -95,7 +99,7 @@ export const fr: Messages = {
     toLogin: "Se connecter",
   },
   account: {
-    menu: (username: string) => `Compte ${username}`,
+    menu: "(compte)",
     signedInAs: "Connecté en tant que",
     password: "Changer le mot de passe",
     devices: "Appareils",

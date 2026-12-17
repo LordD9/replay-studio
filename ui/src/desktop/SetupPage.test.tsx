@@ -351,7 +351,7 @@ describe("desktop account", () => {
     );
     renderApp("/");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Account taurine" }));
+    await userEvent.click(await screen.findByRole("button", { name: "taurine (account)" }));
     expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
     await userEvent.click(screen.getByRole("link", { name: "Devices" }));
 

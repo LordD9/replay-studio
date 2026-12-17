@@ -53,7 +53,7 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
   async function leave() {
     try {
       await logOut();
-      signedOut(queryClient);
+      signedOut(queryClient, "chosen");
       await navigate("/login", { replace: true });
     } catch (failure) {
       toast(failureText(failure, m, locale), "critical");
@@ -77,7 +77,6 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
         className="account-toggle"
         aria-expanded={open}
         aria-controls={panel}
-        aria-label={m.account.menu(account.username)}
         onClick={() => {
           setOpen(!open);
         }}
@@ -85,7 +84,8 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
         <span className="account-avatar" aria-hidden="true">
           {account.username.charAt(0).toUpperCase()}
         </span>
-        <span className="account-name">{account.username}</span>
+        <span className="account-name">{account.username}</span>{" "}
+        <span className="sr-only">{m.account.menu}</span>
       </Button>
       {open && (
         <div id={panel} className="account-panel">

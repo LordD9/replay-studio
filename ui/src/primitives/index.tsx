@@ -285,7 +285,12 @@ export function Skeleton({ shape = "line", width }: { shape?: SkeletonShape; wid
 export function Loading({ children, className }: { children: ReactNode; className?: string }) {
   const { m } = useI18n();
   return (
-    <div className={cx("loading", className)} aria-busy="true" aria-label={m.common.loading}>
+    <div
+      className={cx("loading", className)}
+      role="status"
+      aria-busy="true"
+      aria-label={m.common.loading}
+    >
       {children}
     </div>
   );

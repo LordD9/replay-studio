@@ -6,7 +6,7 @@ use super::RecorderError;
 /// Where and how long to look for the video a recorder just finished.
 #[derive(Debug, Clone)]
 pub struct Pickup {
-    /// Searched with its direct subfolders, since NVIDIA App files each game under `<gallery>\<game name>\`.
+    /// Searched with its subfolders, three levels down.
     pub gallery: PathBuf,
     pub poll: Duration,
     /// How long the size must stay the same before the file counts as finished.
@@ -62,15 +62,22 @@ fn newest(videos: Vec<Video>, since: SystemTime) -> Option<Video> {
     videos.into_iter().filter(|v| v.modified >= since).max_by_key(|v| v.modified)
 }
 
-/// The `.mp4` files in `gallery` and its direct subfolders.
+/// Folder levels searched below a gallery. NVIDIA App files each game under `<gallery>\<game>\`, and a
+/// gallery set to `Videos` holds NVIDIA's own folder above it: `Videos\NVIDIA\<game>\`.
+const MAX_DEPTH: usize = 3;
+
+/// The `.mp4` files in `gallery` and its subfolders, down to [`MAX_DEPTH`] levels.
 pub(crate) fn videos(gallery: &Path) -> Vec<Video> {
     let mut found = Vec::new();
-    for entry in std::fs::read_dir(gallery).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            found.extend(std::fs::read_dir(&path).into_iter().flatten().flatten().filter_map(|e| video(e.path())));
-        } else {
-            found.extend(video(path));
+    let mut folders = vec![(gallery.to_owned(), 0)];
+    while let Some((folder, depth)) = folders.pop() {
+        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                found.extend(video(path));
+            } else if depth < MAX_DEPTH {
+                folders.push((path, depth + 1));
+            }
         }
     }
     found

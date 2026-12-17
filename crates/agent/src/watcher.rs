@@ -115,6 +115,26 @@ impl Activity {
     }
 }
 
+/// Why a PvP match of the log is over. A match left without a result, a rematch or a crash logs no
+/// outcome, so the next match in the log ends it too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum End<'a> {
+    Outcome,
+    NextMatch(&'a str),
+    GameClosed,
+}
+
+impl<'a> End<'a> {
+    fn of(over: bool, next: Option<&'a str>, running: bool) -> Option<Self> {
+        match (over, next, running) {
+            (true, _, _) => Some(End::Outcome),
+            (false, Some(next), _) => Some(End::NextMatch(next)),
+            (false, None, false) => Some(End::GameClosed),
+            (false, None, true) => None,
+        }
+    }
+}
+
 #[derive(Debug)]
 struct Live {
     match_id: String,
@@ -176,7 +196,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     }
 
     /// When the recorder finds no video, notes the folder it searched and looks for a video covering the
-    /// match in `search` and their direct subfolders. A video found is only suggested, never uploaded.
+    /// match in `search` and their subfolders. A video found is only suggested, never uploaded.
     pub fn with_recovery(mut self, recovery: Recovery, search: Vec<PathBuf>) -> Self {
         self.recovery = Some((recovery, search));
         self
@@ -227,10 +247,19 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     async fn observe(&mut self, log: &[u8], running: bool) {
         let matches = self.profile.scan(&String::from_utf8_lossy(log));
         let mut ended = false;
-        for PvpMatch { id, over, .. } in &matches {
-            if (*over || !running) && self.done.insert(id.clone()) {
-                info!(match_id = %id, "match over");
-                ended = true;
+        for (n, PvpMatch { id, over, .. }) in matches.iter().enumerate() {
+            let next = matches.get(n + 1).map(|m| m.id.as_str());
+            let Some(end) = End::of(*over, next, running).filter(|_| self.done.insert(id.clone())) else { continue };
+            ended = true;
+            match end {
+                End::Outcome => info!(match_id = %id, "match over"),
+                End::NextMatch(next) => info!(match_id = %id, next, "a later match started, this one is over"),
+                End::GameClosed => info!(match_id = %id, "the game closed, the match is over"),
+            }
+            if end == End::Outcome
+                && let Some(live) = self.live.as_ref().filter(|l| l.recording && l.match_id != *id)
+            {
+                warn!(match_id = %id, recording = %live.match_id, "a match that was never started is over");
             }
         }
         if ended {

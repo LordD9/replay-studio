@@ -155,6 +155,10 @@ impl Setup {
     fn queued(&self) -> Result<usize> {
         Ok(Queue::open(&self.pc.path().join("queue"))?.jobs()?.len())
     }
+
+    fn queued_ids(&self) -> Result<Vec<String>> {
+        Ok(Queue::open(&self.pc.path().join("queue"))?.jobs()?.into_iter().map(|j| j.match_id).collect())
+    }
 }
 
 async fn server(dir: &Path) -> Result<SocketAddr> {
@@ -221,6 +225,47 @@ async fn a_new_log_ends_the_unfinished_match_and_follows_the_next_one() -> Resul
     s.agent.tick().await;
     assert!(s.videos("A")? == [video(2)]);
     assert!(s.videos("B")? == [video(4)]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_match_that_never_ends_stops_its_recording_when_the_next_one_starts() -> Result<()> {
+    let mut s = Setup::new(false).await?;
+    s.append(&started("A", false))?;
+    s.agent.tick().await;
+    s.append(&started("B", false))?;
+    s.agent.tick().await;
+    assert_eq!(s.calls.get(), ["start", "stop", "start"]);
+
+    s.append(&started("C", false))?;
+    s.agent.tick().await;
+    assert_eq!(s.calls.get(), ["start", "stop", "start", "stop", "start"]);
+    assert_eq!(s.outcome("B")?, Some(Outcome::Incomplete));
+
+    s.append(&result("C", "Win"))?;
+    s.agent.tick().await;
+    assert_eq!(s.calls.get(), ["start", "stop", "start", "stop", "start", "stop"]);
+    assert_eq!(s.queued_ids()?, ["A", "B", "C"]);
+
+    s.game.set(false);
+    s.agent.tick().await;
+    assert!(s.videos("A")? == [video(2)]);
+    assert!(s.videos("B")? == [video(4)]);
+    assert!(s.videos("C")? == [video(6)]);
+    assert_eq!(s.outcome("C")?, Some(Outcome::Win));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_match_over_before_it_was_seen_is_not_recorded_and_ends_the_live_one() -> Result<()> {
+    let mut s = Setup::new(false).await?;
+    s.append(&started("A", false))?;
+    s.agent.tick().await;
+    s.append(&(started("B", false) + &result("B", "Loss")))?;
+    s.agent.tick().await;
+    assert_eq!(s.calls.get(), ["start", "stop"]);
+    assert_eq!(s.queued_ids()?, ["A"]);
+    assert_eq!(s.outcome("B")?, Some(Outcome::Loss));
     Ok(())
 }
 

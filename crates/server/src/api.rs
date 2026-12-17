@@ -1,5 +1,6 @@
 use std::io::Read;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Json;
@@ -7,7 +8,7 @@ use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
-use axum::middleware::{self, Next};
+use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use rmcp::transport::streamable_http_server::{
@@ -17,11 +18,11 @@ use serde::Deserialize;
 use serde_json::json;
 use store::{Ingested, InvalidSha256, MediaRequest, MediaStatus, Sha256Hex, Store, StoredMatch};
 use studio::{Coaching, Game, MatchSummary, UnknownGame};
-use subtle::ConstantTimeEq;
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
+use crate::auth::{self, Attempts, SecretError};
 use crate::mcp::StudioMcp;
 use crate::ui;
 
@@ -53,8 +54,13 @@ pub(crate) enum ApiError {
     UnknownGame(UnknownGame),
     BadRequest(String),
     NotFound { game: Game, id: String },
+    Missing(&'static str),
     Unauthorized,
+    WrongCredentials,
+    TooManyAttempts { retry_after_s: u64 },
+    Forbidden(&'static str),
     Store(store::Error),
+    Secret(SecretError),
     Worker,
 }
 
@@ -64,19 +70,30 @@ impl ApiError {
             ApiError::UnknownGame(e) => e.to_string(),
             ApiError::BadRequest(m) => m.clone(),
             ApiError::NotFound { game, id } => format!("no {game} match `{id}`"),
-            ApiError::Unauthorized => "missing or wrong bearer token".to_owned(),
+            ApiError::Missing(m) | ApiError::Forbidden(m) => (*m).to_owned(),
+            ApiError::Unauthorized => "log in, or send a valid bearer token".to_owned(),
+            ApiError::WrongCredentials => "wrong username or password".to_owned(),
+            ApiError::TooManyAttempts { retry_after_s } => {
+                format!("too many failed attempts, try again in {retry_after_s} s")
+            }
             ApiError::Store(e) if self.status() != StatusCode::INTERNAL_SERVER_ERROR => e.to_string(),
             ApiError::Store(_) | ApiError::Worker => "storage error".to_owned(),
+            ApiError::Secret(_) => "server error".to_owned(),
         }
     }
 
     pub(crate) fn status(&self) -> StatusCode {
         match self {
             ApiError::UnknownGame(_) | ApiError::BadRequest(_) => StatusCode::BAD_REQUEST,
-            ApiError::NotFound { .. } => StatusCode::NOT_FOUND,
-            ApiError::Unauthorized => StatusCode::UNAUTHORIZED,
+            ApiError::NotFound { .. } | ApiError::Missing(_) => StatusCode::NOT_FOUND,
+            ApiError::Unauthorized | ApiError::WrongCredentials => StatusCode::UNAUTHORIZED,
+            ApiError::TooManyAttempts { .. } => StatusCode::TOO_MANY_REQUESTS,
+            ApiError::Forbidden(_) => StatusCode::FORBIDDEN,
+            ApiError::Secret(_) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Store(e) => match e {
                 store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
+                store::Error::AlreadySetUp => StatusCode::CONFLICT,
+                store::Error::UnknownAccount => StatusCode::NOT_FOUND,
                 store::Error::UnknownMedia | store::Error::UnknownMatch { .. } => StatusCode::NOT_FOUND,
                 store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
                 store::Error::MediaSizeConflict { .. } | store::Error::OffsetMismatch { .. } => StatusCode::CONFLICT,
@@ -104,18 +121,24 @@ impl From<InvalidSha256> for ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let status = self.status();
-        if let ApiError::Store(e) = &self
-            && status == StatusCode::INTERNAL_SERVER_ERROR
-        {
-            eprintln!("store error: {e}");
+        match &self {
+            ApiError::Store(e) if status == StatusCode::INTERNAL_SERVER_ERROR => tracing::error!("store error: {e}"),
+            ApiError::Secret(e) => tracing::error!("{e}"),
+            _ => {}
         }
         let mut body = json!({ "error": self.message() });
         if let ApiError::Store(store::Error::OffsetMismatch { expected }) = &self {
             body["expected_offset"] = json!(expected);
         }
         let mut response = (status, Json(body)).into_response();
-        if matches!(self, ApiError::Unauthorized) {
-            response.headers_mut().insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+        match self {
+            ApiError::Unauthorized => {
+                response.headers_mut().insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+            }
+            ApiError::TooManyAttempts { retry_after_s } => {
+                response.headers_mut().insert(header::RETRY_AFTER, HeaderValue::from(retry_after_s));
+            }
+            _ => {}
         }
         response
     }
@@ -124,13 +147,53 @@ impl IntoResponse for ApiError {
 #[derive(Clone)]
 pub struct AppState {
     store: Arc<Mutex<Store>>,
-    token: Option<Arc<str>>,
+    bootstrap: Option<Arc<str>>,
+    /// An account exists. Accounts are never deleted, so this only goes from false to true.
+    set_up: Arc<AtomicBool>,
+    attempts: Arc<Attempts>,
     media_ready: Arc<Notify>,
 }
 
 impl AppState {
-    pub fn new(store: Store, token: Option<String>) -> Self {
-        Self { store: Arc::new(Mutex::new(store)), token: token.map(Arc::from), media_ready: Arc::default() }
+    /// `bootstrap` is `REPLAY_STUDIO_TOKEN`: it guards `/api` and `/mcp` until the first account exists, and
+    /// creating that account needs it.
+    pub fn new(store: Store, bootstrap: Option<String>) -> store::Result<Self> {
+        let set_up = store.has_accounts()?;
+        let state = Self {
+            store: Arc::new(Mutex::new(store)),
+            bootstrap: bootstrap.filter(|t| !t.is_empty()).map(Arc::from),
+            set_up: Arc::new(AtomicBool::new(set_up)),
+            attempts: Arc::default(),
+            media_ready: Arc::default(),
+        };
+        if set_up {
+            state.warn_bootstrap_unused();
+        }
+        Ok(state)
+    }
+
+    pub(crate) fn bootstrap(&self) -> Option<&str> {
+        self.bootstrap.as_deref()
+    }
+
+    /// An account exists, so sessions and device tokens guard the API instead of the bootstrap token.
+    pub fn set_up(&self) -> bool {
+        self.set_up.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn mark_set_up(&self) {
+        self.set_up.store(true, Ordering::Release);
+        self.warn_bootstrap_unused();
+    }
+
+    fn warn_bootstrap_unused(&self) {
+        if self.bootstrap.is_some() {
+            tracing::warn!("an account exists: REPLAY_STUDIO_TOKEN no longer opens /api and /mcp, use a device token");
+        }
+    }
+
+    pub(crate) fn attempts(&self) -> &Attempts {
+        &self.attempts
     }
 
     /// Woken when an upload completes, so the media worker picks it up.
@@ -201,34 +264,11 @@ pub fn router(state: AppState) -> Router {
         )
         .route(MEDIA_CONTENT_ROUTE, get(media_content))
         .route_service("/mcp", mcp)
+        .merge(auth::routes())
         .fallback(ui::serve)
-        .layer(middleware::from_fn_with_state(state.clone(), require_token))
+        .layer(middleware::from_fn_with_state(state.clone(), auth::authenticate))
         .route("/healthz", get(|| async { "ok" }))
         .with_state(state)
-}
-
-async fn require_token(State(state): State<AppState>, request: Request, next: Next) -> Response {
-    let Some(expected) = state.token.as_ref().filter(|_| ui::is_guarded(request.uri().path())) else {
-        return next.run(request).await;
-    };
-    let from_header = request
-        .headers()
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-        .map(str::to_owned);
-    let from_query = || {
-        is_media_content(request.uri().path())
-            .then(|| Query::<TokenQuery>::try_from_uri(request.uri()).ok())
-            .flatten()
-            .and_then(|Query(q)| q.token)
-    };
-    let presented = from_header.or_else(from_query).unwrap_or_default();
-    if bool::from(presented.as_bytes().ct_eq(expected.as_bytes())) {
-        next.run(request).await
-    } else {
-        ApiError::Unauthorized.into_response()
-    }
 }
 
 async fn ingest(
@@ -298,12 +338,12 @@ async fn append_media(
 }
 
 #[derive(Deserialize)]
-struct TokenQuery {
-    token: Option<String>,
+pub(crate) struct TokenQuery {
+    pub(crate) token: Option<String>,
 }
 
 /// The one route that also takes the token as `?token=`, since a `<video src>` cannot send a header.
-fn is_media_content(path: &str) -> bool {
+pub(crate) fn is_media_content(path: &str) -> bool {
     path.strip_prefix(MEDIA_CONTENT_PREFIX)
         .and_then(|rest| rest.strip_suffix(MEDIA_CONTENT_SUFFIX))
         .is_some_and(|sha| sha.parse::<Sha256Hex>().is_ok())

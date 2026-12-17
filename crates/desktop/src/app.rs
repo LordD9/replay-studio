@@ -17,9 +17,9 @@ use ts_rs::TS;
 use updater::AutoUpdate;
 
 use crate::services::{OnUpdate, Plan, Report, Services};
-use crate::settings::{ServerUrl, Settings, SettingsError};
+use crate::settings::{Mode, ServerUrl, Settings, SettingsError};
 use crate::token::{TokenSource, Tokens};
-use crate::upstream::{self, ProxyError, Upstream, json_response};
+use crate::upstream::{self, Pairing, ProxyError, Upstream, json_response};
 
 /// Where the all-in-one server listens, the port of `replay-studio run`.
 pub const LOCAL_LISTEN: SocketAddr = SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 17420);
@@ -96,6 +96,18 @@ pub struct ConnectionTestRequest {
     /// Absent tests the stored token.
     #[ts(optional)]
     pub token: Option<String>,
+}
+
+/// Body of `POST /desktop/pair`: signs in to a server and keeps a new device token for this PC. No `Debug`,
+/// so the password cannot end up in a log line.
+#[derive(Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct PairRequest {
+    pub url: String,
+    pub username: String,
+    pub password: String,
+    /// How the device shows in the server's list, for example "PC de Taurine".
+    pub device_name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -241,6 +253,25 @@ impl App {
         self.apply(&save.settings).await
     }
 
+    /// Gets a device token from the server at `url` and stores it in place of the current token. The services
+    /// restart with it when they already run against a remote server.
+    pub async fn pair(&self, url: &ServerUrl, request: &PairRequest) -> Result<Pairing, AppError> {
+        let paired =
+            match upstream::pair(url, &request.username, &request.password, &request.device_name, upstream::TIMEOUT)
+                .await
+            {
+                Ok(paired) => paired,
+                Err(refused) => return Ok(refused),
+            };
+        self.tokens.save(&paired.token)?;
+        if let Some(settings) = self.settings()?
+            && matches!(settings.mode, Mode::Remote { .. })
+        {
+            self.apply(&settings).await?;
+        }
+        Ok(Pairing::Paired { device: paired.device })
+    }
+
     /// The tray's pause and resume.
     pub async fn set_recording(&self, on: bool) -> Result<(), AppError> {
         let settings = self.settings()?.ok_or(AppError::NotSetUp)?;
@@ -298,6 +329,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/desktop/state", get(state))
         .route("/desktop/settings", put(save))
         .route("/desktop/connection-test", post(connection_test))
+        .route("/desktop/pair", post(pair))
         .route("/desktop/nvidia", get(nvidia))
         .route("/desktop/pick", post(pick))
         .fallback(fallback)
@@ -331,6 +363,17 @@ async fn connection_test(State(app): AppState, axum::Json(body): axum::Json<Conn
         None => app.tokens.token().ok().flatten(),
     };
     axum::Json(upstream::test_connection(&url, token, upstream::TIMEOUT).await).into_response()
+}
+
+async fn pair(State(app): AppState, axum::Json(body): axum::Json<PairRequest>) -> Response {
+    let url = match body.url.parse::<ServerUrl>() {
+        Ok(url) => url,
+        Err(e) => return failure(StatusCode::BAD_REQUEST, e),
+    };
+    match app.pair(&url, &body).await {
+        Ok(pairing) => axum::Json(pairing).into_response(),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
 }
 
 async fn nvidia() -> axum::Json<NvidiaCheck> {

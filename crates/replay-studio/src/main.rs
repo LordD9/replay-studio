@@ -31,7 +31,8 @@ struct Cli {
 enum Command {
     /// Parse a Dawn of War IV Player.log and print its matches as JSON.
     Parse { log: PathBuf },
-    /// Serve the ingest API, the read API and MCP over HTTP. Set REPLAY_STUDIO_TOKEN to require a bearer token.
+    /// Serve the ingest API, the read API and MCP over HTTP. REPLAY_STUDIO_TOKEN guards it until the admin
+    /// account is created with it, then accounts and device tokens do.
     Serve {
         #[arg(long)]
         data_dir: PathBuf,
@@ -58,9 +59,16 @@ enum Command {
         log: PathBuf,
         #[arg(long)]
         server: String,
-        /// Bearer token of the server. Defaults to REPLAY_STUDIO_TOKEN.
+        /// Device token from the server's UI. Defaults to REPLAY_STUDIO_TOKEN.
         #[arg(long)]
         token: Option<String>,
+    },
+    /// Give an account of the server a new random password and end its sessions. Prints the password once.
+    ResetPassword {
+        /// The data folder of `serve`.
+        #[arg(long)]
+        data_dir: PathBuf,
+        username: String,
     },
     /// Install the newest release now if it is newer and correctly signed.
     Update,
@@ -68,7 +76,7 @@ enum Command {
 
 #[derive(Args)]
 struct PcArgs {
-    /// Bearer token of the server. Defaults to REPLAY_STUDIO_TOKEN.
+    /// Device token from the server's UI. Defaults to REPLAY_STUDIO_TOKEN.
     #[arg(long)]
     token: Option<String>,
     /// Game log to watch. Defaults to where the game writes it on this OS.
@@ -101,6 +109,7 @@ fn main() -> ExitCode {
         Command::Agent { server, pc } => run_agent(&server, &pc),
         Command::Run { listen, pc } => run_all_in_one(listen, &pc),
         Command::Send { log, server, token: flag } => send(&log, &server, flag).map(|()| Exit::Done),
+        Command::ResetPassword { data_dir, username } => reset_password(&data_dir, &username).map(|()| Exit::Done),
         Command::Update => update().map(|()| Exit::Done),
     };
     match result {
@@ -128,8 +137,21 @@ fn parse(log: &Path) -> Result<(), String> {
 }
 
 fn serve(data_dir: PathBuf, listen: SocketAddr) -> Result<(), String> {
+    tracing_subscriber::fmt()
+        .with_ansi(false)
+        .with_max_level(tracing::Level::INFO)
+        .with_writer(std::io::stderr)
+        .try_init()
+        .map_err(|e| e.to_string())?;
     let config = server::Config { data_dir, listen, token: token(None)?, ffmpeg: ffmpeg() };
     runtime()?.block_on(server::serve(config)).map_err(|e| e.to_string())
+}
+
+fn reset_password(data_dir: &Path, username: &str) -> Result<(), String> {
+    let password = server::reset_password(data_dir, username).map_err(|e| e.to_string())?;
+    println!("New password for {username}: {password}");
+    println!("Log in with it, then change it. Every browser session of this account is logged out.");
+    Ok(())
 }
 
 fn run_agent(server: &str, pc: &PcArgs) -> Result<Exit, String> {

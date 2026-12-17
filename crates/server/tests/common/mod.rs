@@ -31,7 +31,7 @@ pub fn log_a_b() -> Vec<u8> {
 pub fn state(token: Option<&str>) -> Result<(AppState, TempDir), Box<dyn std::error::Error>> {
     let dir = tempfile::tempdir()?;
     let store = Store::open(dir.path())?;
-    Ok((AppState::new(store, token.map(str::to_owned)), dir))
+    Ok((AppState::new(store, token.map(str::to_owned))?, dir))
 }
 
 pub fn app(token: Option<&str>) -> Result<(Router, TempDir), Box<dyn std::error::Error>> {

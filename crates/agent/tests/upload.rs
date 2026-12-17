@@ -26,7 +26,8 @@ async fn server(dir: &Path) -> Result<SocketAddr> {
     let store = Store::open(dir)?;
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let addr = listener.local_addr()?;
-    tokio::spawn(async move { axum::serve(listener, router(AppState::new(store, Some("t".into())))).await });
+    let app = router(AppState::new(store, Some("t".into()))?);
+    tokio::spawn(async move { axum::serve(listener, app).await });
     Ok(addr)
 }
 

@@ -1,6 +1,40 @@
 # HTTP and MCP API
 
-Every `/api` route and `/mcp` need `Authorization: Bearer <REPLAY_STUDIO_TOKEN>` when a token is set. The playback route also takes it as `?token=`, see [Playback](#playback). `/healthz` never needs it. Without a token the server only starts on a loopback address.
+`/healthz`, the UI pages and their assets need no credentials. Every other `/api` route and `/mcp` take one of:
+
+- a session cookie `rs_session`, set by setup and login, for the web UI;
+- `Authorization: Bearer rs_...`, a device token, for machines;
+- before the first account exists, `Authorization: Bearer <REPLAY_STUDIO_TOKEN>`, the bootstrap token.
+
+The playback route also takes a bearer token as `?token=`, see [Playback](#playback). A server with no account and no bootstrap token asks for nothing, and only starts on a loopback address. Missing or wrong credentials get `401` with `{"error": "log in, or send a valid bearer token"}`.
+
+## Accounts and devices
+
+TypeScript types: `AuthState`, `Account`, `Device` and `NewDevice` in `ui/src/api/generated/`.
+
+| Route | Credentials | Body | Answer |
+|---|---|---|---|
+| `GET /api/v1/auth/state` | none | | `{"state": "setup_required"}`, `{"state": "logged_out"}` or `{"state": "logged_in", "account": {...}}` |
+| `POST /api/v1/auth/setup` | bootstrap token | `{"username", "password"}` | `201`, the admin account, and the session cookie. `409` once an account exists. `403` when the server has no `REPLAY_STUDIO_TOKEN` |
+| `POST /api/v1/auth/login` | none | `{"username", "password"}` | The account and the session cookie |
+| `POST /api/v1/auth/logout` | session | | `204`, the session ends and the cookie is cleared |
+| `POST /api/v1/auth/password` | session or device | `{"current_password", "new_password"}` | `204`. Every other session of the account ends |
+| `GET /api/v1/auth/devices` | session or device | | The account's device tokens, oldest first, revoked ones with `revoked_at` |
+| `POST /api/v1/auth/devices` | session, or none | `{"name"}` from a session. `{"name", "username", "password"}` without one | `201`, `{"device", "token"}`. The token shows only here |
+| `DELETE /api/v1/auth/devices/{id}` | session or device | | `204`. The token is refused from the next request. `404` if it is not yours or already revoked |
+
+- Usernames are 1 to 64 characters and compare case-insensitively (ASCII). Passwords are 8 to 1024 characters, hashed with argon2id.
+- A wrong password and an unknown username get the same `401`, `{"error": "wrong username or password"}`, after the same work.
+- 5 failed attempts for a username, or from an IP, within 15 minutes give `429` with `Retry-After` in seconds, for login, pairing and password change. Behind a reverse proxy on the same host, the IP comes from `X-Forwarded-For`.
+- The cookie is `HttpOnly`, `SameSite=Lax`, 30 days, renewed while used. It is `Secure` when a reverse proxy on the same host sends `X-Forwarded-Proto: https`. Only the SHA-256 of a session id or of a device token is stored.
+- A request that changes state without a bearer token, and carries a cookie or an `Origin`, must send an `Origin` that matches `Host`, or it gets `403`. Bearer tokens skip this check.
+- After setup the bootstrap token opens nothing, and the server logs one line saying so.
+- `replay-studio reset-password --data-dir <dir> <username>` prints a new password and ends every session of the account.
+
+```sh
+curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "...", "name": "PC de Taurine"}' \
+  http://localhost:17420/api/v1/auth/devices
+```
 
 ## Logs and matches
 
@@ -11,10 +45,12 @@ Every `/api` route and `/mcp` need `Authorization: Bearer <REPLAY_STUDIO_TOKEN>`
 | `GET /api/v1/matches/{game}/{id}` | | `{"summary", "detail", "coaching", "media"}`. `media` lists the fully uploaded recordings, see below. |
 | `POST /api/v1/matches/{game}/{id}/coaching` | A review, see `crates/studio/src/coaching.rs` | `{"id"}` |
 
+With `TOKEN` a device token:
+
 ```sh
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" --data-binary @Player.log \
+curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \
   http://localhost:17420/api/v1/logs/dow4
-curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
 ```
 
 ## Recordings
@@ -53,15 +89,15 @@ Every state is playable. `failed` serves the `kept` file and says why the next s
 - `Content-Type` is `video/mp4` once cut or compressed. A raw file is `video/mp4`, `video/x-matroska` or `application/octet-stream`, read from its first bytes.
 - `Cache-Control: no-cache`, since the file changes when a step completes.
 
-A `<video src>` cannot send an `Authorization` header, so this route also takes the token as a query parameter: `/api/v1/media/{sha256}/content?token=<REPLAY_STUDIO_TOKEN>`. It is compared in constant time, like the header. No other route accepts it. The token then shows in the URL, so it can end up in browser history and in the logs of a reverse proxy.
+A logged-in browser plays it with its session cookie. A `<video src>` cannot send an `Authorization` header, so this route also takes a bearer token as a query parameter: `/api/v1/media/{sha256}/content?token=<token>`. It is checked like the header. No other route accepts it. The token then shows in the URL, so it can end up in browser history and in the logs of a reverse proxy.
 
 ```sh
-curl -H "Range: bytes=0-1023" "http://localhost:17420/api/v1/media/$SHA/content?token=$REPLAY_STUDIO_TOKEN" -o head.bin
+curl -H "Range: bytes=0-1023" "http://localhost:17420/api/v1/media/$SHA/content?token=$TOKEN" -o head.bin
 ```
 
 ## MCP
 
-Streamable HTTP at `/mcp`, same token. Tools:
+Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 
 - `list_matches`: recent matches, optionally for one game.
 - `get_match`: one match with its full detail and past reviews.

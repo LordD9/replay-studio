@@ -1,3 +1,4 @@
+mod auth;
 mod layout;
 mod media;
 
@@ -13,6 +14,7 @@ use ts_rs::TS;
 
 use layout::Layout;
 
+pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
     Sha256Hex, StepOutput, hash_file,
@@ -46,6 +48,10 @@ pub enum Error {
     UnknownMatch { game: Game, id: String },
     #[error(transparent)]
     InvalidCoaching(#[from] studio::InvalidCoaching),
+    #[error("the server is already set up")]
+    AlreadySetUp,
+    #[error("no such account")]
+    UnknownAccount,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -108,6 +114,32 @@ const MIGRATIONS: &[&str] = &[
     ALTER TABLE media ADD COLUMN video_bitrate_bps INTEGER CHECK (video_bitrate_bps >= 0);
     ALTER TABLE media ADD COLUMN video_width INTEGER CHECK (video_width >= 0);
     ALTER TABLE media ADD COLUMN video_height INTEGER CHECK (video_height >= 0);
+",
+    "
+    CREATE TABLE accounts (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('admin', 'member')),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE sessions (
+        id_sha256 TEXT PRIMARY KEY,
+        account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        expires_at INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX sessions_account ON sessions (account_id);
+    CREATE TABLE device_tokens (
+        id INTEGER PRIMARY KEY,
+        account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        token_sha256 TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_used_at TEXT,
+        revoked_at TEXT
+    );
+    CREATE INDEX device_tokens_account ON device_tokens (account_id);
 ",
 ];
 
@@ -329,7 +361,8 @@ mod tests {
                 "e7a2b7bf5941689bf95368d824987e1fefb1a82eeb4ee7fe6d6bf3a3bfbd3695",
                 "74fa9b8bfcdc67c4d560362c3a8677d0d6a7f120864f3e5ac3417b6b1684a5f5",
                 "9f63f8b121986dbb225170c6d51af7800f73f36a5f254be34a0ed4e2e715b301",
-                "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de"
+                "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de",
+                "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851"
             ],
             "append a new migration instead of editing a shipped one"
         );

@@ -125,7 +125,7 @@ async fn a_log_over_64_mib_is_413() -> Result {
 #[tokio::test]
 async fn a_token_guards_api_and_mcp_but_not_healthz() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
-    let unauthorized = (StatusCode::UNAUTHORIZED, json!({ "error": "missing or wrong bearer token" }));
+    let unauthorized = (StatusCode::UNAUTHORIZED, json!({ "error": "log in, or send a valid bearer token" }));
 
     assert_eq!(get(&app, "/healthz").await?, (StatusCode::OK, json!("ok")));
     assert_eq!(get(&app, "/api/v1/matches").await?, unauthorized);

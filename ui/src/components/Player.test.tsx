@@ -2,7 +2,6 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { MediaInfo } from "../api/generated/MediaInfo";
-import { setToken } from "../api/token";
 import { json, renderApp, stubApi } from "../test/api";
 import { REVIEWED, recording } from "../test/fixtures";
 
@@ -29,15 +28,14 @@ function playAt(element: HTMLVideoElement, seconds: number) {
 const COMPRESSED = recording("cc", { stage: "compressed" });
 
 describe("Player", () => {
-  it("plays the most processed recording with the stored token", async () => {
-    setToken("s3cret");
+  it("plays the most processed recording", async () => {
     const { container } = await openWith([
       recording("aa", { stage: "raw" }),
       COMPRESSED,
       recording("bb", { stage: "cut" }),
     ]);
 
-    expect(video(container)).toHaveAttribute("src", "/api/v1/media/cc/content?token=s3cret");
+    expect(video(container)).toHaveAttribute("src", "/api/v1/media/cc/content");
     expect(video(container)).toHaveAttribute("controls");
     expect(screen.queryByText("No recording yet.")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();

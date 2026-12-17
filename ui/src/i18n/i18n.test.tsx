@@ -40,6 +40,7 @@ describe("language", () => {
     const first = renderApp("/");
     await screen.findByText("Tarsis Ultra");
 
+    await userEvent.click(screen.getByRole("button", { name: "Account taurine" }));
     await userEvent.selectOptions(screen.getByLabelText("Language"), "fr");
 
     expect(screen.getByRole("heading", { name: "Parties" })).toBeVisible();
@@ -49,6 +50,7 @@ describe("language", () => {
     first.unmount();
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Parties" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Compte taurine" }));
     expect(screen.getByLabelText("Langue")).toHaveValue("fr");
   });
 

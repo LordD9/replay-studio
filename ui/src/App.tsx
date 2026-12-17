@@ -1,4 +1,12 @@
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router";
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router";
+import type { AuthState } from "./api/generated/AuthState";
+import { useAuthState } from "./api/queries";
+import { AccountMenu } from "./auth/AccountMenu";
+import { DevicesPage } from "./auth/DevicesPage";
+import { LoginPage } from "./auth/LoginPage";
+import { PasswordPage } from "./auth/PasswordPage";
+import { loginPath, safeNext } from "./auth/rules";
+import { SetupAccountPage } from "./auth/SetupAccountPage";
 import { LanguageSelect } from "./components/LanguageSelect";
 import { QueryView } from "./components/QueryView";
 import { isDesktop, useDesktopState } from "./desktop/api";
@@ -25,10 +33,12 @@ function NotFound() {
 const studioRoutes = [
   <Route key="list" path="/" element={<MatchListPage />} />,
   <Route key="match" path="/matches/:game/:id" element={<MatchPage />} />,
+  <Route key="password" path="/account/password" element={<PasswordPage />} />,
+  <Route key="devices" path="/account/devices" element={<DevicesPage />} />,
   <Route key="missing" path="*" element={<NotFound />} />,
 ];
 
-function DesktopLoading() {
+function FormLoading() {
   return (
     <Loading className="page-form">
       <Skeleton shape="title" width={50} />
@@ -45,7 +55,7 @@ function DesktopRoutes() {
   const state = useDesktopState(true);
   const location = useLocation();
   return (
-    <QueryView query={state} loading={<DesktopLoading />}>
+    <QueryView query={state} loading={<FormLoading />}>
       {(data) =>
         data.settings === null && location.pathname !== "/setup" ? (
           <Navigate to="/setup" replace />
@@ -61,10 +71,40 @@ function DesktopRoutes() {
   );
 }
 
+/**
+ * A browser logs in before anything else. A server with no account yet may also be an all-in-one
+ * PC that set no token and asks for nothing, so `setup_required` leads to the setup only once a
+ * call is refused (see `QueryView`).
+ */
+function BrowserRoutes({ auth }: { auth: AuthState }) {
+  const location = useLocation();
+  const [search] = useSearchParams();
+  const at = location.pathname;
+  if (auth.state === "logged_in" && (at === "/login" || at === "/setup")) {
+    return <Navigate to={safeNext(search.get("next"))} replace />;
+  }
+  if (auth.state === "logged_out" && at !== "/login") {
+    return <Navigate to={at === "/setup" ? "/login" : loginPath(location)} replace />;
+  }
+  if (auth.state === "setup_required" && at === "/login") {
+    return <Navigate to="/setup" replace />;
+  }
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/setup" element={<SetupAccountPage />} />
+      {studioRoutes}
+    </Routes>
+  );
+}
+
 function Shell() {
   const { m } = useI18n();
   const { pathname } = useLocation();
   const desktop = isDesktop();
+  const auth = useAuthState();
+  const account = auth.data?.state === "logged_in" ? auth.data.account : null;
+  const loggedOut = auth.data?.state === "logged_out";
   return (
     <>
       <header className="topbar">
@@ -72,27 +112,41 @@ function Shell() {
           <span className="brand-mark" aria-hidden="true" />
           {m.app.name}
         </Link>
-        <nav className="topbar-nav" aria-label={m.app.nav}>
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              isActive || pathname.startsWith("/matches/") ? "nav-link active" : "nav-link"
-            }
-            end
-          >
-            {m.app.matches}
-          </NavLink>
-          {desktop && (
-            <NavLink to="/settings" className="nav-link">
-              {m.app.settings}
+        {!loggedOut && (
+          <nav className="topbar-nav" aria-label={m.app.nav}>
+            <NavLink
+              to="/"
+              className={({ isActive }) =>
+                isActive || pathname.startsWith("/matches/") ? "nav-link active" : "nav-link"
+              }
+              end
+            >
+              {m.app.matches}
             </NavLink>
-          )}
-        </nav>
+            {desktop && (
+              <NavLink to="/settings" className="nav-link">
+                {m.app.settings}
+              </NavLink>
+            )}
+          </nav>
+        )}
         <div className="topbar-end">
-          <LanguageSelect compact />
+          {account === null ? (
+            <LanguageSelect place="header" />
+          ) : (
+            <AccountMenu account={account} canLogOut={!desktop} />
+          )}
         </div>
       </header>
-      <main className="page">{desktop ? <DesktopRoutes /> : <Routes>{studioRoutes}</Routes>}</main>
+      <main className="page">
+        {desktop ? (
+          <DesktopRoutes />
+        ) : (
+          <QueryView query={auth} loading={<FormLoading />}>
+            {(state) => <BrowserRoutes auth={state} />}
+          </QueryView>
+        )}
+      </main>
     </>
   );
 }

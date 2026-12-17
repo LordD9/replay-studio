@@ -19,7 +19,7 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
 
 1. Run `Replay Studio_<version>_x64-setup.exe`. It installs for your user in `%LOCALAPPDATA%`, without admin rights, and installs WebView2 if Windows lacks it. Until releases ship it, the installer is the `replay-studio-desktop-windows` artifact of the `desktop` CI job.
 2. The first launch opens a short setup:
-   - **Where your matches live.** *On this PC* runs everything here. *On my home server* sends them to a Replay Studio server in Docker: enter its address and token, then press *Test connection*. A server that sleeps can take up to 2 minutes to answer the first time.
+   - **Where your matches live.** *On this PC* runs everything here. *On my home server* sends them to a Replay Studio server in Docker: enter its address, your username and password and a name for this PC, then press *Connect*. The app keeps a device token for this PC, never the password. A token can be pasted under *Advanced* instead. A server that sleeps can take up to 2 minutes to answer the first time.
    - **Recording.** Replay Studio checks that NVIDIA App answers. If it does not, open NVIDIA App's settings and turn on the In-Game Overlay and *MCP server access*. Pick the folder where NVIDIA App saves recordings if it is not your Videos folder.
    - **Game log.** Found on its own once the game has run once.
    - **Start with Windows.** On by default.
@@ -107,14 +107,14 @@ Then create the admin account with that token, see below. Data lives in the `/da
 
 The web UI logs in with a username and password. Machines (the agent, MCP clients, the Windows app in home server mode) each use their own device token, created and revoked from the UI.
 
-1. On a fresh server, `REPLAY_STUDIO_TOKEN` guards `/api` and `/mcp`. Create the admin with it, once:
+1. On a fresh server, `REPLAY_STUDIO_TOKEN` guards `/api` and `/mcp`. Open `http://<host>:17420/`: the first page asks for it, a username and a password, and creates the admin account. Or with `curl`, once:
 
    ```sh
    curl -H "Authorization: Bearer $REPLAY_STUDIO_TOKEN" -H "Content-Type: application/json" \
      -d '{"username": "admin", "password": "a long password"}' http://localhost:17420/api/v1/auth/setup
    ```
 
-2. From then on `REPLAY_STUDIO_TOKEN` opens nothing, and the server logs it once. Create a device token per PC or MCP client. It starts with `rs_` and shows only once. Until the UI has its screen, ask the API:
+2. From then on `REPLAY_STUDIO_TOKEN` opens nothing, and the server logs it once. Create a device token per PC or MCP client, in the account menu, *Devices*, *Add a device*. It starts with `rs_` and shows only once. Or ask the API:
 
    ```sh
    curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "a long password", "name": "Hermes MCP"}' \
@@ -152,7 +152,7 @@ cargo run -- run --log path/to/Player.log     # all in one, watching a given log
 
 ## Open the UI
 
-The server serves the web UI at `http://localhost:17420/`. The page loads without a token. If the server has one, the UI asks for it and keeps it in the browser. Once the admin account exists, paste a device token there until the login screen ships.
+The server serves the web UI at `http://localhost:17420/`. It asks to log in, or to create the admin account on a fresh server, and sends back to the page asked for. The account menu in the header changes the password, lists and revokes device tokens, logs out and switches the language. A server with no account and no token, on loopback, opens the UI with no login.
 
 A match with a recording plays it with the coach's chapters on the timeline and the drawings over the video. Keys: space plays or pauses, the arrows step 5 s, N and P jump to the next or previous chapter.
 

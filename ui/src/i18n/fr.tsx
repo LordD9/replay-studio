@@ -33,20 +33,110 @@ export const fr: Messages = {
     action: "Toutes les parties",
   },
   auth: {
-    title: "Jeton d’accès requis",
-    body: (variable: ReactNode) => (
+    desktopTitle: "Accès refusé",
+    desktopRefused: "Le serveur a refusé le jeton de ce PC.",
+    desktopFix: "Reconnectez-le dans les réglages.",
+    username: "Nom d’utilisateur",
+    password: "Mot de passe",
+    newPassword: "Nouveau mot de passe",
+    confirmPassword: "Confirmez le mot de passe",
+    strength: {
+      too_short: "8 caractères au moins.",
+      weak: "Faible. Allongez-le, ou mélangez majuscules, chiffres et symboles.",
+      fair: "Moyen. Quelques caractères de plus le rendent solide.",
+      strong: "Solide.",
+    },
+    problem: {
+      username: "Saisissez un nom d’utilisateur.",
+      too_short: "Le mot de passe demande 8 caractères au moins.",
+      mismatch: "Les deux mots de passe diffèrent.",
+    },
+    tooMany: (wait: string) => `Trop d’essais manqués. Réessayez dans ${wait}.`,
+    tooManyLater: "Trop d’essais manqués. Réessayez plus tard.",
+  },
+  login: {
+    title: "Connexion",
+    hint: "Connectez-vous pour voir vos parties.",
+    submit: "Se connecter",
+    submitting: "Connexion",
+    wrong: "Nom d’utilisateur ou mot de passe incorrect.",
+    forgot: (command: ReactNode) => (
       <>
-        {"Ce serveur demande un jeton. C’est la valeur de "}
-        {variable}
-        {" sur le serveur. Il reste dans ce navigateur."}
+        {`Mot de passe oublié${NNBSP}? Sur le serveur, lancez `}
+        {command}
+        {"."}
       </>
     ),
-    refused: "Le serveur a refusé le jeton enregistré. Saisissez-le à nouveau.",
-    token: "Jeton",
-    save: "Enregistrer le jeton",
-    desktopTitle: "Accès refusé",
-    desktopRefused: "Le serveur a refusé le jeton.",
-    desktopFix: "Changez-le dans les réglages.",
+  },
+  setup: {
+    title: "Créer le compte administrateur",
+    hint: "Premier lancement. Ce compte possède les parties et ajoute les autres appareils.",
+    bootstrap: "Jeton du serveur",
+    bootstrapHint: (variable: ReactNode) => (
+      <>
+        {"La valeur de "}
+        {variable}
+        {" sur le serveur. Il ne sert que jusqu’à la création de ce compte."}
+      </>
+    ),
+    submit: "Créer le compte",
+    submitting: "Création",
+    refused: "Le serveur a refusé ce jeton. Recopiez REPLAY_STUDIO_TOKEN depuis le serveur.",
+    noBootstrap:
+      "Ce serveur n’a pas de REPLAY_STUDIO_TOKEN. Définissez-le, redémarrez le serveur, puis revenez ici.",
+    taken: "Un compte existe déjà sur ce serveur.",
+    toLogin: "Se connecter",
+  },
+  account: {
+    menu: (username: string) => `Compte ${username}`,
+    signedInAs: "Connecté en tant que",
+    password: "Changer le mot de passe",
+    devices: "Appareils",
+    logOut: "Se déconnecter",
+  },
+  password: {
+    title: "Changer le mot de passe",
+    hint: "Les autres navigateurs connectés à ce compte sont déconnectés. Les jetons des appareils restent valables.",
+    current: "Mot de passe actuel",
+    submit: "Changer le mot de passe",
+    submitting: "Changement",
+    wrong: "Le mot de passe actuel est incorrect.",
+    done: "Mot de passe changé.",
+  },
+  devices: {
+    title: "Appareils",
+    hint: "Chaque PC ou script qui envoie des parties a son propre jeton. Un jeton révoqué cesse de marcher aussitôt.",
+    add: "Ajouter un appareil",
+    addHint:
+      "Pour un script ou l’agent en ligne de commande. L’app Windows reçoit son jeton quand vous la connectez.",
+    addFromBrowser: "Pour ajouter un appareil, connectez-vous au serveur depuis un navigateur.",
+    name: "Nom de l’appareil",
+    nameExample: "PC de jeu",
+    adding: "Ajout",
+    created: (date: string) => `Créé le ${date}`,
+    lastUsed: (date: string) => `Utilisé le ${date}`,
+    neverUsed: "Jamais utilisé",
+    revoke: "Révoquer",
+    revokeNamed: (name: string) => `Révoquer ${name}`,
+    revokeConfirm: (name: string) =>
+      `Révoquer ${name}${NNBSP}? Son jeton cesse de marcher aussitôt.`,
+    cancel: "Annuler",
+    revokeYes: "Révoquer le jeton",
+    revoking: "Révocation",
+    revokedToast: (name: string) => `${name} révoqué.`,
+    revokedTitle: "Révoqués",
+    revokedOn: (date: string) => `Révoqué le ${date}`,
+    emptyTitle: "Aucun appareil",
+    empty: "L’app Windows s’ajoute ici quand vous la connectez à ce serveur.",
+    token: {
+      title: (name: string) => `Jeton pour ${name}`,
+      warning: "Copiez-le maintenant. Il ne sera plus jamais affiché.",
+      label: "Jeton de l’appareil",
+      copy: "Copier",
+      copied: "Jeton copié.",
+      copyFailed: "La copie a échoué. Sélectionnez le jeton et copiez-le à la main.",
+      done: "Terminé",
+    },
   },
   outcome: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
   tone: { good: "Bien joué", info: "Note", warn: "Attention", critical: "Critique" },
@@ -190,8 +280,18 @@ export const fr: Messages = {
     remoteHint: "Ce PC enregistre et envoie. Le serveur Replay Studio conserve les parties.",
     address: "Adresse du serveur",
     addressExample: "http://homeserver:17420",
-    token: "Jeton",
-    tokenNone: "REPLAY_STUDIO_TOKEN du serveur",
+    signIn: "Se connecter au serveur",
+    signInHint:
+      "Replay Studio demande au serveur un jeton pour ce PC. Votre mot de passe n’est pas conservé.",
+    device: "Nom de ce PC",
+    deviceExample: "PC de jeu",
+    deviceHint: "Le nom de ce PC dans la liste des appareils du serveur.",
+    connect: "Connecter",
+    connecting: "Connexion",
+    advanced: "Avancé",
+    advancedHint: "Collez un jeton d’appareil au lieu de vous connecter.",
+    token: "Jeton d’appareil",
+    tokenNone: "rs_…",
     tokenSaved: "Enregistré. Tapez-en un autre pour le remplacer.",
     tokenHint:
       "Le jeton est conservé dans le Gestionnaire d’identification Windows, jamais dans un fichier.",
@@ -201,9 +301,16 @@ export const fr: Messages = {
     waiting:
       "En attente du serveur. Un serveur en veille peut mettre jusqu’à 2 minutes à se réveiller.",
   },
+  pairing: {
+    paired: (device: string) =>
+      `Connecté. Ce PC s’appelle «${NBSP}${device}${NBSP}» sur le serveur.`,
+    wrong: "Nom d’utilisateur ou mot de passe incorrect.",
+    refused: (error: string) => `Le serveur a refusé${NBSP}: ${error}`,
+  },
   verdict: {
     ok: "Connecté. Le serveur accepte le jeton.",
-    unauthorized: "Le serveur a refusé le jeton. Recopiez REPLAY_STUDIO_TOKEN depuis le serveur.",
+    unauthorized:
+      "Le serveur a refusé le jeton. Reconnectez-vous avec votre nom d’utilisateur et votre mot de passe.",
     unreachable: (reason: string) =>
       `Rien ne répond à cette adresse. Vérifiez l’adresse et que le serveur est allumé. (${reason})`,
     timeout: (seconds: number) =>
@@ -242,6 +349,7 @@ export const fr: Messages = {
   },
   problem: {
     server_url: "Saisissez l’adresse du serveur, par exemple http://homeserver:17420.",
+    sign_in: "Connectez-vous d’abord au serveur, ou collez un jeton d’appareil sous Avancé.",
     gallery: "Choisissez le dossier où NVIDIA App enregistre les vidéos.",
     player_log: "Choisissez le Player.log de Dawn of War IV.",
   },

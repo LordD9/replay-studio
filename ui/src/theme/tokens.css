@@ -108,6 +108,8 @@
   --size-page: 1360px;
   --size-form: 760px;
   --size-prompt: 440px;
+  --size-account-panel: 280px;
+  --size-avatar: 26px;
   /* The match page goes to two columns from a 1200px wide window: 1200 - 2 x 24 padding - 24 gap - 400 panel. */
   --size-side-panel: 400px;
   --size-main-min: 728px;
@@ -150,6 +152,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --z-topbar: 10;
+  --z-menu: 20;
   --z-tooltip: 30;
   --z-toast: 40;
 

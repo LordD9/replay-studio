@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { ApiError } from "../api/client";
+import { send } from "../api/client";
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
 import type { ConnectionTestRequest } from "../api/generated/ConnectionTestRequest";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { NvidiaCheck } from "../api/generated/NvidiaCheck";
+import type { Pairing } from "../api/generated/Pairing";
+import type { PairRequest } from "../api/generated/PairRequest";
 import type { Pick } from "../api/generated/Pick";
 import type { Picked } from "../api/generated/Picked";
 import type { SaveSettings } from "../api/generated/SaveSettings";
@@ -13,43 +15,30 @@ export function isDesktop(): boolean {
   return "__TAURI_INTERNALS__" in window;
 }
 
-async function call(method: string, path: string, body?: unknown): Promise<unknown> {
-  const init: RequestInit = { method, headers: { Accept: "application/json" } };
-  if (body !== undefined) {
-    init.headers = { Accept: "application/json", "Content-Type": "application/json" };
-    init.body = JSON.stringify(body);
-  }
-  const response = await fetch(path, init);
-  const answer: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message =
-      typeof answer === "object" && answer !== null && "error" in answer
-        ? String(answer.error)
-        : `${String(response.status)} ${response.statusText}`.trim();
-    throw new ApiError(response.status, message);
-  }
-  return answer;
-}
-
 export async function fetchDesktopState(): Promise<DesktopState> {
-  return (await call("GET", "/desktop/state")) as DesktopState;
+  return (await send("GET", "/desktop/state")) as DesktopState;
 }
 
 export async function saveSettings(save: SaveSettings): Promise<DesktopState> {
-  return (await call("PUT", "/desktop/settings", save)) as DesktopState;
+  return (await send("PUT", "/desktop/settings", { body: save })) as DesktopState;
 }
 
 export async function testConnection(request: ConnectionTestRequest): Promise<ConnectionTest> {
-  return (await call("POST", "/desktop/connection-test", request)) as ConnectionTest;
+  return (await send("POST", "/desktop/connection-test", { body: request })) as ConnectionTest;
+}
+
+/** Signs in to the server and keeps a new device token for this PC. The token stays in Rust. */
+export async function pair(request: PairRequest): Promise<Pairing> {
+  return (await send("POST", "/desktop/pair", { body: request })) as Pairing;
 }
 
 export async function checkNvidia(): Promise<NvidiaCheck> {
-  return (await call("GET", "/desktop/nvidia")) as NvidiaCheck;
+  return (await send("GET", "/desktop/nvidia")) as NvidiaCheck;
 }
 
 /** Opens the OS file dialog. `null` when the user cancels. */
 export async function pickPath(what: Pick): Promise<string | null> {
-  return ((await call("POST", "/desktop/pick", { what })) as Picked).path;
+  return ((await send("POST", "/desktop/pick", { body: { what } })) as Picked).path;
 }
 
 export const DESKTOP_STATE = ["desktop", "state"] as const;

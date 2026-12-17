@@ -3,6 +3,8 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { App } from "../App";
+import type { Account } from "../api/generated/Account";
+import type { AuthState } from "../api/generated/AuthState";
 import { createQueryClient } from "../api/queries";
 
 export interface Call {
@@ -19,8 +21,19 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
-export function stubApi(handler: (call: Call) => Response): Call[] {
+export const ADMIN: Account = {
+  id: 1,
+  username: "taurine",
+  role: "admin",
+  created_at: "2026-12-01 09:00:00",
+};
+
+export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
+
+/** `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded. */
+export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOGGED_IN): Call[] {
   const calls: Call[] = [];
+  const answer = (call: Call) => (call.url === "/api/v1/auth/state" ? json(auth) : handler(call));
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
@@ -31,7 +44,7 @@ export function stubApi(handler: (call: Call) => Response): Call[] {
         authorization: new Headers(init?.headers).get("Authorization"),
       };
       calls.push(call);
-      return Promise.resolve(handler(call));
+      return Promise.resolve(answer(call));
     }),
   );
   return calls;

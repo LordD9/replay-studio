@@ -1,11 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type SubmitEvent, useId, useState } from "react";
 import type { Pick } from "../api/generated/Pick";
 import type { TokenSource } from "../api/generated/TokenSource";
+import { AUTH_STATE } from "../api/queries";
+import { USERNAME_MAX } from "../auth/rules";
 import { useI18n } from "../i18n";
 import { Button, Card, Choice, Input, Message, Toggle } from "../primitives";
-import { checkNvidia, pickPath, testConnection } from "./api";
-import { connectionVerdict, type Verdict } from "./connection";
+import { checkNvidia, DESKTOP_STATE, pair, pickPath, testConnection } from "./api";
+import { connectionVerdict, pairingVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
 
 export interface StepProps {
@@ -13,25 +15,62 @@ export interface StepProps {
   change: (patch: Partial<Draft>) => void;
 }
 
+/** Remote mode signs in once: the app gets a device token and keeps it, never the password. */
 export function ModeStep({ draft, change, token }: StepProps & { token: TokenSource }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const queryClient = useQueryClient();
+  const signInId = useId();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [device, setDevice] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [testing, setTesting] = useState(false);
+  const [busy, setBusy] = useState<"connect" | "test" | null>(null);
+  const url = draft.url.trim();
+  const canConnect =
+    isServerUrl(url) && username.trim() !== "" && password !== "" && device.trim() !== "";
 
-  async function test() {
-    setTesting(true);
+  async function run(kind: "connect" | "test", action: () => Promise<Verdict>) {
+    setBusy(kind);
     setVerdict(null);
     try {
-      const typed = draft.token.trim();
-      const result = await testConnection(
-        typed === "" ? { url: draft.url.trim() } : { url: draft.url.trim(), token: typed },
-      );
-      setVerdict(connectionVerdict(result, m));
+      setVerdict(await action());
     } catch (error) {
       setVerdict({ ok: false, text: error instanceof Error ? error.message : String(error) });
     } finally {
-      setTesting(false);
+      setBusy(null);
     }
+  }
+
+  function connect(event: SubmitEvent<HTMLElement>) {
+    event.preventDefault();
+    if (!canConnect) {
+      return;
+    }
+    void run("connect", async () => {
+      const pairing = await pair({
+        url,
+        username: username.trim(),
+        password,
+        device_name: device.trim(),
+      });
+      if (pairing.result === "paired") {
+        setPassword("");
+        change({ hasToken: true, token: "" });
+        await queryClient.invalidateQueries({ queryKey: DESKTOP_STATE });
+        await queryClient.invalidateQueries({ queryKey: AUTH_STATE });
+      }
+      return pairingVerdict(pairing, m, locale);
+    });
+  }
+
+  function test() {
+    void run("test", async () => {
+      const typed = draft.token.trim();
+      return connectionVerdict(
+        await testConnection(typed === "" ? { url } : { url, token: typed }),
+        m,
+      );
+    });
   }
 
   return (
@@ -69,32 +108,79 @@ export function ModeStep({ draft, change, token }: StepProps & { token: TokenSou
               setVerdict(null);
             }}
           />
-          <Input
-            label={m.mode.token}
-            type="password"
-            autoComplete="off"
-            placeholder={token === "none" ? m.mode.tokenNone : m.mode.tokenSaved}
-            hint={
-              token === "environment"
-                ? `${m.mode.tokenHint} ${m.mode.tokenEnvironment}`
-                : m.mode.tokenHint
-            }
-            value={draft.token}
-            onChange={(event) => {
-              change({ token: event.target.value });
-              setVerdict(null);
-            }}
-          />
-          <div className="actions actions-start">
-            <Button
-              variant="secondary"
-              disabled={testing || !isServerUrl(draft.url)}
-              onClick={() => void test()}
-            >
-              {testing ? m.mode.testing : m.mode.test}
-            </Button>
-          </div>
-          {testing && (
+          <form className="fields sign-in" aria-labelledby={signInId} onSubmit={connect}>
+            <div className="sign-in-head">
+              <h3 id={signInId}>{m.mode.signIn}</h3>
+              <p className="muted">{m.mode.signInHint}</p>
+            </div>
+            <Input
+              label={m.auth.username}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={USERNAME_MAX}
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+              }}
+            />
+            <Input
+              label={m.auth.password}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+              }}
+            />
+            <Input
+              label={m.mode.device}
+              placeholder={m.mode.deviceExample}
+              hint={m.mode.deviceHint}
+              maxLength={USERNAME_MAX}
+              value={device}
+              onChange={(event) => {
+                setDevice(event.target.value);
+              }}
+            />
+            <div className="actions actions-start">
+              <Button type="submit" disabled={busy !== null || !canConnect}>
+                {busy === "connect" ? m.mode.connecting : m.mode.connect}
+              </Button>
+            </div>
+          </form>
+          <details className="advanced">
+            <summary>{m.mode.advanced}</summary>
+            <div className="fields">
+              <p className="muted">{m.mode.advancedHint}</p>
+              <Input
+                label={m.mode.token}
+                type="password"
+                autoComplete="off"
+                placeholder={token === "none" ? m.mode.tokenNone : m.mode.tokenSaved}
+                hint={
+                  token === "environment"
+                    ? `${m.mode.tokenHint} ${m.mode.tokenEnvironment}`
+                    : m.mode.tokenHint
+                }
+                value={draft.token}
+                onChange={(event) => {
+                  change({ token: event.target.value });
+                  setVerdict(null);
+                }}
+              />
+              <div className="actions actions-start">
+                <Button
+                  variant="secondary"
+                  disabled={busy !== null || !isServerUrl(url)}
+                  onClick={test}
+                >
+                  {busy === "test" ? m.mode.testing : m.mode.test}
+                </Button>
+              </div>
+            </div>
+          </details>
+          {busy !== null && (
             <Message tone="muted" role="status">
               {m.mode.waiting}
             </Message>

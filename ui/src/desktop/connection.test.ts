@@ -11,7 +11,7 @@ describe("connectionVerdict", () => {
     });
     expect(connectionVerdict({ result: "unauthorized" }, en)).toEqual({
       ok: false,
-      text: "The server refused the token. Copy REPLAY_STUDIO_TOKEN from the server again.",
+      text: "The server refused the token. Connect again with your username and password.",
     });
     expect(connectionVerdict({ result: "unreachable", reason: "connection refused" }, en)).toEqual({
       ok: false,

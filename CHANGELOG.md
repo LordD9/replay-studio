@@ -10,7 +10,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - Accounts on the server: the web UI logs in with a username and password, machines use one device token each (`rs_...`), created and revoked through the API. Sessions last 30 days while used. Failed logins are limited to 5 per username and per IP in 15 minutes. See [docs/api.md](docs/api.md#accounts-and-devices).
 - `replay-studio reset-password --data-dir <dir> <username>` prints a new password, for example through `docker compose exec`.
-- The Windows app can pair with a home server from a username, a password and a device name (`/desktop/pair`), and keeps the device token in Windows Credential Manager. The wizard screen comes with the UI redesign; the token field stays as a fallback.
+- The Windows app can pair with a home server from a username, a password and a device name (`/desktop/pair`), and keeps the device token in Windows Credential Manager. The wizard and the settings ask for them and press *Connect*; the token field moved under *Advanced*.
+- Web UI screens for accounts: first-run setup of the admin with the server token and a password strength hint, login that says how long to wait after too many attempts and sends back to the page asked for, change password, and a device list to add a token (shown once, with a copy button) or revoke one. The header has an account menu with these pages, the language and log out.
 - The UI speaks English and French. It follows the browser or OS language on first launch; the header and the desktop settings switch it.
 - Match page: a scoreboard with both teams face to face, and the coaching in a side panel next to the video from 1200 px wide.
 - Match list: a strip with wins and losses, win rate, average duration and most played faction.
@@ -18,6 +19,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
+- The web UI no longer asks for a token nor keeps one in the browser: it logs in, and videos play with the session cookie, without `?token=` in their URL.
 - `REPLAY_STUDIO_TOKEN` is now a bootstrap token: it guards `/api` and `/mcp` until the admin account is created with it, then opens nothing. Upgrading an existing server: create the admin once with the old token (`POST /api/v1/auth/setup`), then give each agent and MCP client a device token with `--token`.
 - The server starts on a network address once an account exists, even without `REPLAY_STUDIO_TOKEN`.
 - `serve` logs to stderr through `tracing`.

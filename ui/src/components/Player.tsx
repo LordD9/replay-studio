@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { MediaInfo } from "../api/generated/MediaInfo";
 import type { StoredMatch } from "../api/generated/StoredMatch";
-import { getToken } from "../api/token";
 import { useI18n } from "../i18n";
 import {
   chaptersAt,
@@ -164,7 +163,7 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
             <div className="player-stage" ref={stageRef}>
               <video
                 ref={videoRef}
-                src={mediaUrl(media, getToken())}
+                src={mediaUrl(media)}
                 controls
                 controlsList="nofullscreen"
                 disablePictureInPicture

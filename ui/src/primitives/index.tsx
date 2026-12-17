@@ -1,5 +1,5 @@
 import {
-  type ButtonHTMLAttributes,
+  type ComponentPropsWithRef,
   type CSSProperties,
   createElement,
   type HTMLAttributes,
@@ -39,7 +39,7 @@ export function Button({
   className,
   type = "button",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: Size }) {
+}: ComponentPropsWithRef<"button"> & { variant?: ButtonVariant; size?: Size }) {
   return <button type={type} className={buttonClass(variant, size, className)} {...rest} />;
 }
 

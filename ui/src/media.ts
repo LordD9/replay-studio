@@ -23,9 +23,9 @@ export function bestMedia(media: readonly MediaInfo[]): MediaInfo | undefined {
   );
 }
 
-export function mediaUrl(media: MediaInfo, token: string | null): string {
-  const path = `/api/v1/media/${encodeURIComponent(media.sha256)}/content`;
-  return token === null ? path : `${path}?${new URLSearchParams({ token }).toString()}`;
+/** The session cookie, or the Windows app's proxy, authorises it: no `?token=`. */
+export function mediaUrl(media: MediaInfo): string {
+  return `/api/v1/media/${encodeURIComponent(media.sha256)}/content`;
 }
 
 export function toVideoS(matchS: number, media: MediaInfo): number {

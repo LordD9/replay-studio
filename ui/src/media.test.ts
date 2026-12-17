@@ -44,9 +44,8 @@ describe("bestMedia", () => {
 });
 
 describe("mediaUrl", () => {
-  it("passes the token as a query parameter", () => {
-    expect(mediaUrl(compressed, "a b&c")).toBe("/api/v1/media/cc/content?token=a+b%26c");
-    expect(mediaUrl(compressed, null)).toBe("/api/v1/media/cc/content");
+  it("carries no token, the cookie or the app's proxy authorises it", () => {
+    expect(mediaUrl(compressed)).toBe("/api/v1/media/cc/content");
   });
 });
 

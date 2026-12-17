@@ -85,6 +85,7 @@ pub enum Annotation {
 pub struct Diagram {
     pub title: String,
     /// A self-contained `<svg viewBox="0 0 800 460">` document. Shown as an image, so scripts never run.
+    /// Its background should be transparent: the Studio draws it on a dark surface.
     pub svg: String,
 }
 

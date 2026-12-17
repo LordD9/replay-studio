@@ -88,7 +88,8 @@ impl StudioMcp {
     #[tool(description = "Save your review of a match so the player sees it in the Studio, played over the \
         video. Give a short verdict, then chapters on the moments that decided the match: start_s and end_s are \
         match seconds, as in the fight markers of get_match. Annotations draw over the video in percent of the \
-        frame (0 to 100, origin top left). Diagrams are self-contained SVG documents (viewBox 0 0 800 460). \
+        frame (0 to 100, origin top left). Diagrams are self-contained SVG documents (viewBox 0 0 800 460) with a transparent \
+        background: the Studio draws them on its own dark surface. \
         Every review is kept; get_match returns them under `coaching`, oldest first. Returns the new review id.")]
     async fn save_coaching(&self, Parameters(p): Parameters<SaveCoachingParams>) -> Result<CallToolResult, ErrorData> {
         let saved = async {

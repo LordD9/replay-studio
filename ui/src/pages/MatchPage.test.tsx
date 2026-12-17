@@ -25,6 +25,31 @@ describe("MatchPage", () => {
     expect(screen.getAllByText(/Decisive clash/)).not.toHaveLength(0);
   });
 
+  it("shows build milestones in build order, not tiers, for a faction without tiers", async () => {
+    stubApi(() => json({ ...REVIEWED, coaching: [] }));
+    renderApp("/matches/dow4/S1");
+    const milestones = await screen.findByRole("region", { name: "Build milestones" });
+    expect(
+      within(milestones)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["00:58 Production 1", "05:06 Research center", "06:55 Production 3"]);
+    expect(screen.queryByText(/Tier/)).not.toBeInTheDocument();
+  });
+
+  it("shows the tiers reached for a faction with tiers, in French too", async () => {
+    const necrons = {
+      ...WIN,
+      progression: { kind: "tiers", reached: [{ tier: 2, t_s: 200 }] },
+    };
+    stubApi(() => json({ ...REVIEWED, summary: necrons, coaching: [] }));
+    localStorage.setItem("replay-studio-locale", "fr");
+    renderApp("/matches/dow4/S1");
+    const tiers = await screen.findByRole("region", { name: "Tiers" });
+    expect(within(tiers).getByRole("listitem")).toHaveTextContent("03:20 Tier 2");
+    expect(screen.queryByText("Étapes de build")).not.toBeInTheDocument();
+  });
+
   it("explains how a review gets here when there is none", async () => {
     stubApi(() => json({ ...REVIEWED, coaching: [] }));
     renderApp("/matches/dow4/S1");

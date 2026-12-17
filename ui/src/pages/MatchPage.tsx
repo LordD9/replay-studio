@@ -5,6 +5,7 @@ import { useMatch } from "../api/queries";
 import { CoachingPanel } from "../components/CoachingPanel";
 import { PinMatchButton, PinnedMoments } from "../components/Pins";
 import { MatchLayout, Player } from "../components/Player";
+import { Progression } from "../components/Progression";
 import { QueryView } from "../components/QueryView";
 import { Scoreboard } from "../components/Scoreboard";
 import { Shots } from "../components/Shots";
@@ -98,6 +99,7 @@ function MatchView({ game, id }: { game: Game; id: string }) {
       {(match) => (
         <div className="match" data-game={match.summary.game}>
           <Scoreboard summary={match.summary} action={<PinMatchButton match={match} />} />
+          <Progression progression={match.summary.progression} />
           <Recording match={match} />
         </div>
       )}

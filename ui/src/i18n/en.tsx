@@ -225,6 +225,15 @@ export const en = {
     team: (team: string) => `Team ${team}`,
     scoreboard: "Scoreboard",
   },
+  progression: {
+    tiers: "Tiers",
+    tier: (tier: string) => `Tier ${tier}`,
+    noTier: "No tier reached.",
+    milestones: "Build milestones",
+    noMilestone: "No production or research building finished.",
+    production: (n: string) => `Production ${n}`,
+    researchcenter: "Research center",
+  },
   recording: {
     region: "Recording",
     none: "No recording yet",

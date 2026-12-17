@@ -49,7 +49,7 @@ The TypeScript types in `ui/src/api/generated/` are written by `cargo test` from
 
 The server stores the raw log and parses it itself, so the agent never needs updating for a parser fix and old games benefit from it.
 
-A game crate owns its rich model. `studio` only holds what every screen needs (game, date, players, result, duration, timeline markers). A WoW adapter adds a crate next to `dow4`, without touching the others.
+A game crate owns its rich model. `studio` only holds what every screen needs (game, date, players, result, duration, timeline markers, the local player's tiers or build milestones). A WoW adapter adds a crate next to `dow4`, without touching the others.
 
 ## UI
 

@@ -18,6 +18,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - Windows app: with `REPLAY_STUDIO_TOKEN` set on the PC, *Connect* created a device token the app never sent, and the server kept refusing it. The settings and the refused-token message now say the variable is in use and how to remove it. *Connect* creates nothing while it is set.
 - Connecting a PC again replaces its device token on the server instead of adding a device. `POST /api/v1/auth/devices` takes `replaces`, the previous token.
+- DoW4: tier timings only for Necrons, the faction that has tiers. Space Marines, Orks and Adeptus Mechanicus get their build milestones instead: the first production or research building of each kind, in build order. A Space Marine `production3` built before `production2` no longer reads as tier 3. The match page shows *Tiers* or *Build milestones* (*Étapes de build*), and the MCP summary carries the same `progression`. Orks and Adeptus Mechanicus tiers wait on [#84](https://github.com/LordD9/replay-studio/issues/84).
 
 ## [0.3.1] - 2026-12-17
 

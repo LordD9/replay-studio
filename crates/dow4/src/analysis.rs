@@ -112,20 +112,46 @@ pub fn fights(events: &[Event]) -> Vec<Fight> {
         .collect()
 }
 
-/// Marks reaching tier 2 or 3: the Necron Citadel upgrade, else a tier production building or HQ upgrade.
-/// Ids carry a variant suffix in real logs, such as `bdg_spm_production3_s1`.
-fn marks_tier(e: &Event, tier: u8) -> bool {
-    let level = tier - 1;
-    match &e.kind {
-        EventKind::UpgradeFinished(x) => {
-            x.id.starts_with(&format!("upg_nec_hq_upgrade{level}"))
-                || ["spm", "ork", "adm"].iter().any(|f| x.id.starts_with(&format!("upg_{f}_hq_upgrade{level}")))
-        }
-        EventKind::StructureBuilt(x) => {
-            ["spm", "ork", "adm"].iter().any(|f| x.id.starts_with(&format!("bdg_{f}_production{tier}_")))
-        }
-        _ => false,
+/// Necron Citadel upgrades, by the tier they reach.
+const NECRON_TIERS: [(&str, u8); 2] = [("upg_nec_hq_upgrade1", 2), ("upg_nec_hq_upgrade2", 3)];
+
+/// Real logs suffix blueprint ids with a variant, such as `bdg_spm_production3_s1`.
+fn without_variant(id: &str) -> &str {
+    match id.rsplit_once("_s") {
+        Some((base, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => base,
+        _ => id,
     }
+}
+
+/// `bdg_<faction>_production<n>` and `bdg_<faction>_researchcenter` are the steps of a build.
+fn milestone_building(id: &str) -> Option<&str> {
+    let base = without_variant(id);
+    let (_, stem) = base.strip_prefix("bdg_")?.split_once('_')?;
+    (stem.starts_with("production") || stem == "researchcenter").then_some(base)
+}
+
+fn progression(events: &[Event], local: Option<&Faction>) -> Progression {
+    if local.is_some_and(Faction::has_tiers) {
+        let reached = NECRON_TIERS
+            .iter()
+            .filter_map(|&(upgrade, tier)| {
+                events.iter().find_map(|e| match &e.kind {
+                    EventKind::UpgradeFinished(x) if x.id.starts_with(upgrade) => Some(TierReached { tier, t: e.t }),
+                    _ => None,
+                })
+            })
+            .collect();
+        return Progression::Tiers { reached };
+    }
+    let mut built: Vec<Milestone> = Vec::new();
+    for e in events {
+        let EventKind::StructureBuilt(x) = &e.kind else { continue };
+        let Some(building) = milestone_building(&x.id) else { continue };
+        if built.iter().all(|m| m.building != building) {
+            built.push(Milestone { t: e.t, building: building.to_owned() });
+        }
+    }
+    Progression::Milestones { built }
 }
 
 fn banking(resources: &[ResourceSample], local: Option<&Faction>) -> (f64, Vec<Window>) {
@@ -160,7 +186,6 @@ fn banking(resources: &[ResourceSample], local: Option<&Faction>) -> (f64, Vec<W
 
 pub fn kpis(events: &[Event], resources: &[ResourceSample], local: Option<&Faction>) -> Kpis {
     let count = |pred: fn(&EventKind) -> bool| events.iter().filter(|e| pred(&e.kind)).count() as u32;
-    let tier_s = |tier| events.iter().find(|e| marks_tier(e, tier)).map(|e| e.t);
     let (banking_seconds, banking_windows) = banking(resources, local);
 
     Kpis {
@@ -176,8 +201,7 @@ pub fn kpis(events: &[Event], resources: &[ResourceSample], local: Option<&Facti
         max_bank_req: resources.iter().map(|r| r.current.req).fold(0.0, f64::max),
         banking_seconds,
         banking_windows,
-        t2_s: tier_s(2),
-        t3_s: tier_s(3),
+        progression: progression(events, local),
         total_req_earned: None,
         total_power_earned: None,
     }

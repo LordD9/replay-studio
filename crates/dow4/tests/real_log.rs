@@ -47,9 +47,18 @@ fn kpis_agree_with_the_game_own_match_result() {
 }
 
 #[test]
-fn tier_buildings_count_with_their_variant_suffix() {
+fn space_marine_buildings_are_milestones_with_their_variant_suffix() {
     let k = the_match().kpis;
-    assert_eq!(k.t3_s, Some(679.75));
+    assert_eq!(
+        k.progression,
+        Progression::Milestones {
+            built: vec![
+                Milestone { t: 56.0, building: "bdg_spm_production1".into() },
+                Milestone { t: 240.9375, building: "bdg_spm_researchcenter".into() },
+                Milestone { t: 679.75, building: "bdg_spm_production3".into() },
+            ]
+        }
+    );
 }
 
 #[test]

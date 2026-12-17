@@ -112,6 +112,7 @@ export const fr: Messages = {
     addFromBrowser: "Pour ajouter un appareil, connectez-vous au serveur depuis un navigateur.",
     name: "Nom de l’appareil",
     nameExample: "PC de jeu",
+    nameMissing: "Donnez un nom à l’appareil.",
     adding: "Ajout",
     created: (date: string) => `Créé le ${date}`,
     lastUsed: (date: string) => `Utilisé le ${date}`,

@@ -88,6 +88,7 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
   async function submit(event: SubmitEvent<HTMLElement>) {
     event.preventDefault();
     if (name.trim() === "") {
+      setError(m.devices.nameMissing);
       return;
     }
     setBusy(true);
@@ -113,9 +114,10 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
         value={name}
         onChange={(event) => {
           setName(event.target.value);
+          setError(null);
         }}
         action={
-          <Button type="submit" disabled={busy || name.trim() === ""}>
+          <Button type="submit" disabled={busy}>
             {busy ? m.devices.adding : m.devices.add}
           </Button>
         }

@@ -368,6 +368,9 @@ describe("devices", () => {
     renderApp("/account/devices");
 
     expect(await screen.findByRole("heading", { name: "No device yet" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Add a device" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name for the device.");
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
     await user.type(screen.getByLabelText("Device name"), "Upload script{Enter}");
 
     expect(await screen.findByRole("heading", { name: "Token for Upload script" })).toHaveFocus();

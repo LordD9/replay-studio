@@ -97,6 +97,7 @@ export const en = {
     addFromBrowser: "To add a device, log in to the server from a browser.",
     name: "Device name",
     nameExample: "Gaming PC",
+    nameMissing: "Enter a name for the device.",
     adding: "Adding",
     created: (date: string) => `Created ${date}`,
     lastUsed: (date: string) => `Last used ${date}`,

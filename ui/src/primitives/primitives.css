@@ -20,10 +20,6 @@
   --tone: var(--color-text-muted);
 }
 
-.tone-accent {
-  --tone: var(--accent);
-}
-
 .result-win {
   --result: var(--color-win);
   --result-tint: var(--surface-tint-win);
@@ -77,8 +73,13 @@
   text-decoration: none;
 }
 
+/* Every variant looks the same when it cannot be pressed: flat, grey, no glow. */
 .btn:disabled {
-  opacity: 0.5;
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  box-shadow: none;
+  filter: none;
   cursor: not-allowed;
 }
 

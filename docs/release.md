@@ -34,7 +34,7 @@ The Windows app updates the same way as the CLI: it downloads its own zip, check
 
 1. Set `version` in the root `Cargo.toml` and run `cargo build` so `Cargo.lock` follows.
 2. In `CHANGELOG.md`, rename `## [Unreleased] - <version> (beta)` to `## [<version>] - <date>`. The release notes are that section. The workflow stops if it is missing.
-3. Merge to `main`, then tag that commit and push the tag:
+3. Merge to `main`, wait for its CI, then tag that commit and push the tag. Pull requests build the desktop installer in debug. Only `main` builds it in release, as the release does:
 
    ```sh
    git tag v0.3.0 && git push origin v0.3.0

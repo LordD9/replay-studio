@@ -255,3 +255,13 @@ async fn stop_without_start_is_not_recording() -> TestResult {
     assert!(matches!(recorder.stop().await, Err(RecorderError::NotRecording)));
     Ok(())
 }
+
+#[test]
+fn the_gallery_nvidia_app_is_set_to_comes_from_its_registry_value() {
+    let output = "\r\nHKEY_CURRENT_USER\\Software\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS\r\n    DefaultPathW    REG_BINARY    44003A005C0043006C006900700073000000\r\n\r\n";
+    assert_eq!(NvidiaApp::gallery_from_reg_query(output), Some(PathBuf::from("D:\\Clips")));
+    assert_eq!(
+        NvidiaApp::gallery_from_reg_query("ERROR: The system was unable to find the specified registry key"),
+        None
+    );
+}

@@ -4,10 +4,13 @@ use std::path::PathBuf;
 use studio::Game;
 
 /// A PvP match as the log shows it so far.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct PvpMatch {
     pub id: String,
     pub over: bool,
+    /// Local time of this PC, `YYYY-MM-DDTHH:mm:ss`.
+    pub started_at: Option<String>,
+    pub duration_s: f64,
 }
 
 /// Everything the agent knows about one game: how to see it run, where its log is, and how to read matches from it.
@@ -60,6 +63,11 @@ fn dow4_scan(log: &str) -> Vec<PvpMatch> {
     dow4::parse(log)
         .into_iter()
         .filter(|m| m.players.iter().filter(|p| !p.is_ai).count() >= 2)
-        .map(|m| PvpMatch { over: m.outcome != dow4::Outcome::Incomplete, id: m.session_id })
+        .map(|m| PvpMatch {
+            over: m.outcome != dow4::Outcome::Incomplete,
+            id: m.session_id,
+            started_at: m.started_at,
+            duration_s: m.duration_s,
+        })
         .collect()
 }

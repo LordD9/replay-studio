@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use agent::Pickup;
+use agent::{Origin, Pickup, PickupMiss, Queue, Recovery, Suggestion, VideoSpan};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::{Request, State};
@@ -34,6 +34,7 @@ const MAX_REQUEST: usize = 1024 * 1024;
 pub enum Pick {
     Gallery,
     PlayerLog,
+    Video,
 }
 
 /// The parts of the app only the window system can do. Tests use a fake.
@@ -76,6 +77,40 @@ pub struct DesktopState {
     /// The agent or the all-in-one server stopped on this error.
     pub error: Option<String>,
     pub version: String,
+    /// The last recording the agent did not find, while no later one was found.
+    pub pickup_miss: Option<PickupMiss>,
+    /// Videos on this PC that cover a match without one, waiting for the user.
+    pub suggestions: Vec<Suggestion>,
+}
+
+/// Body of `POST /desktop/attach`: queues a video for a match already on the server. It uploads once the
+/// game is closed, like a recording.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct AttachVideo {
+    pub game: studio::Game,
+    pub match_id: String,
+    /// From the match summary, local time of this PC. Without it the video plays from match second 0.
+    pub started_at: Option<String>,
+    /// Absent opens the file dialog.
+    #[ts(optional)]
+    pub file: Option<PathBuf>,
+    /// Deletes the match's current video once this one is uploaded.
+    pub replace: bool,
+}
+
+/// `file` is `None` when the user closed the dialog.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+pub struct Attached {
+    pub file: Option<PathBuf>,
+}
+
+/// Body of `POST /desktop/suggestions/dismiss`.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct DismissSuggestion {
+    pub match_id: String,
 }
 
 /// Body of `PUT /desktop/settings`.
@@ -170,6 +205,14 @@ pub enum AppError {
     Autostart(String),
     #[error("finish the first-run setup first")]
     NotSetUp,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum AttachError {
+    #[error(transparent)]
+    Video(agent::VideoError),
+    #[error("cannot queue the video: {0}")]
+    Queue(String),
 }
 
 impl App {
@@ -305,6 +348,9 @@ impl App {
             Ok(settings) => (settings, None),
             Err(e) => (None, Some(e.to_string())),
         };
+        let recovery = self.recovery();
+        let miss = recovery.as_ref().ok().map(Recovery::last_miss);
+        let suggestions = recovery.as_ref().ok().map(Recovery::suggestions);
         DesktopState {
             settings,
             settings_error,
@@ -312,7 +358,45 @@ impl App {
             detected: self.detected.clone(),
             error: self.report.borrow().error.clone(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
+            pickup_miss: miss.and_then(Result::ok).flatten(),
+            suggestions: suggestions.and_then(Result::ok).unwrap_or_default(),
         }
+    }
+
+    fn recovery(&self) -> std::io::Result<Recovery> {
+        Recovery::open(&crate::services::recovery_dir(&self.paths.data_dir))
+    }
+
+    /// Queues `file`, or the file the user picks, for the match. The offset comes from the file's times and
+    /// the match start, as for a recording.
+    pub async fn attach(&self, request: AttachVideo) -> Result<Attached, AttachError> {
+        let file = match request.file {
+            Some(file) => file,
+            None => {
+                let start = self.settings().ok().flatten().map(|s| s.gallery).or_else(|| self.detected.gallery.clone());
+                match self.shell.pick(Pick::Video, start.as_deref()).await.ok().flatten() {
+                    Some(file) => file,
+                    None => return Ok(Attached { file: None }),
+                }
+            }
+        };
+        let queue_dir = crate::services::queue_dir(&self.paths.data_dir);
+        let recovery = self.recovery().map_err(|e| AttachError::Queue(e.to_string()))?;
+        let job = file.clone();
+        tokio::task::spawn_blocking(move || {
+            let span = VideoSpan::read(&job).map_err(AttachError::Video)?;
+            let offset =
+                request.started_at.as_deref().and_then(agent::local_time).map(|s| span.match_start_offset_s(s));
+            let queue = Queue::open(&queue_dir).map_err(|e| AttachError::Queue(e.to_string()))?;
+            let origin = Origin::Picked { replace: request.replace };
+            queue
+                .push(request.game, &request.match_id, &job, offset, origin)
+                .map_err(|e| AttachError::Queue(e.to_string()))?;
+            recovery.dismiss(&request.match_id).map_err(|e| AttachError::Queue(e.to_string()))
+        })
+        .await
+        .map_err(|e| AttachError::Queue(e.to_string()))??;
+        Ok(Attached { file: Some(file) })
     }
 
     /// Answers a request of the window: the desktop endpoints, the API through the current server, and the
@@ -346,6 +430,8 @@ fn router(app: Arc<App>) -> Router {
         .route("/desktop/pair", post(pair))
         .route("/desktop/nvidia", get(nvidia))
         .route("/desktop/pick", post(pick))
+        .route("/desktop/attach", post(attach))
+        .route("/desktop/suggestions/dismiss", post(dismiss))
         .fallback(fallback)
         .with_state(app)
 }
@@ -401,9 +487,25 @@ async fn pick(State(app): AppState, axum::Json(body): axum::Json<PickRequest>) -
     let start = match body.what {
         Pick::Gallery => app.detected.gallery.clone(),
         Pick::PlayerLog => app.detected.player_log.as_deref().and_then(Path::parent).map(Path::to_owned),
+        Pick::Video => None,
     };
     let path = app.shell.pick(body.what, start.as_deref()).await.ok().flatten();
     axum::Json(Picked { path })
+}
+
+async fn attach(State(app): AppState, axum::Json(body): axum::Json<AttachVideo>) -> Response {
+    match app.attach(body).await {
+        Ok(attached) => axum::Json(attached).into_response(),
+        Err(e @ AttachError::Video(_)) => failure(StatusCode::UNPROCESSABLE_ENTITY, e),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
+}
+
+async fn dismiss(State(app): AppState, axum::Json(body): axum::Json<DismissSuggestion>) -> Response {
+    match app.recovery().and_then(|r| r.dismiss(&body.match_id)) {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
 }
 
 async fn fallback(State(app): AppState, request: Request) -> Response {

@@ -577,3 +577,56 @@ fn the_tray_icon_gets_a_dot_except_when_idle() {
     assert_eq!(pixel(&recording, 23, 23), [0xef, 0x44, 0x44, 0xff]);
     assert_eq!(pixel(&recording, 2, 2), [0, 0, 0, 0]);
 }
+
+/// A minimal MP4 of `length_s`: an `ftyp`, then a `moov` holding only its `mvhd`.
+fn mp4(path: &Path, length_s: u32, ended: std::time::SystemTime) -> Result<()> {
+    let sized = |kind: &[u8; 4], payload: &[u8]| {
+        let mut b = u32::try_from(payload.len() + 8).unwrap_or(0).to_be_bytes().to_vec();
+        b.extend_from_slice(kind);
+        b.extend_from_slice(payload);
+        b
+    };
+    let mut mvhd = vec![0; 12];
+    mvhd.extend(1u32.to_be_bytes());
+    mvhd.extend(length_s.to_be_bytes());
+    let mut bytes = sized(b"ftyp", b"isom");
+    bytes.extend(sized(b"moov", &sized(b"mvhd", &mvhd)));
+    std::fs::write(path, bytes)?;
+    std::fs::File::options().write(true).open(path)?.set_modified(ended)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn attach_queues_the_video_with_its_offset_and_clears_the_suggestion() -> Result<()> {
+    let desk = desk()?;
+    let data = desk._dir.path().join("data");
+    let recovery = agent::Recovery::open(&desktop::services::recovery_dir(&data))?;
+    let miss = agent::PickupMiss { match_id: "A".into(), gallery: "D:/elsewhere".into(), at: 1_797_000_000 };
+    recovery.record_miss(&miss)?;
+    let video = desk._dir.path().join("match.mp4");
+    let suggestion = agent::Suggestion { game: studio::Game::Dow4, match_id: "A".into(), file: video.clone() };
+    recovery.suggest(&suggestion)?;
+    let state = body_json(&desk.call(get("/desktop/state")).await)?;
+    assert_eq!(
+        state["pickup_miss"],
+        serde_json::json!({ "match_id": "A", "gallery": "D:/elsewhere", "at": 1_797_000_000 })
+    );
+    assert_eq!(state["suggestions"][0]["match_id"], "A");
+
+    let start = agent::local_time("2026-12-14T19:44:00").ok_or("no local time")?;
+    mp4(&video, 640, start + Duration::from_secs(620))?;
+    let attach = |file: &Path| serde_json::json!({ "game": "dow4", "match_id": "A", "started_at": "2026-12-14T19:44:00", "file": file, "replace": false });
+    let response = desk.call(json("POST", "/desktop/attach", &attach(&video))).await;
+    assert_eq!(response.status(), StatusCode::OK, "{}", String::from_utf8_lossy(response.body()));
+    let jobs = agent::Queue::open(&desktop::services::queue_dir(&data))?.jobs()?;
+    let queued: Vec<_> = jobs.iter().map(|j| (j.match_id.as_str(), j.match_start_offset_s, j.origin)).collect();
+    assert_eq!(queued, [("A", Some(20.0), agent::Origin::Picked { replace: false })]);
+    let state = body_json(&desk.call(get("/desktop/state")).await)?;
+    assert_eq!(state["suggestions"], serde_json::json!([]));
+
+    let text = desk._dir.path().join("notes.mp4");
+    std::fs::write(&text, "not a video")?;
+    let response = desk.call(json("POST", "/desktop/attach", &attach(&text))).await;
+    assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    Ok(())
+}

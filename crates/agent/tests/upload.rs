@@ -1,9 +1,9 @@
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
-use agent::{Client, GameWatch, Queue, UploadOutcome};
+use agent::{Client, GameWatch, Origin, Queue, UploadOutcome};
 use server::{AppState, router};
-use store::{MediaKind, Store};
+use store::Store;
 use studio::Game;
 use tokio::net::TcpListener;
 
@@ -46,8 +46,8 @@ async fn pauses_for_the_game_then_resumes_and_cleans_up() {
     let queue = Queue::open(&pc.path().join("queue")).unwrap();
     let file = recording(pc.path(), 20 * 1024 * 1024 + 7).unwrap();
     let original = std::fs::read(&file).unwrap();
-    let job = queue.push(Game::Dow4, "A", MediaKind::Recording, &file).unwrap();
-    assert_eq!(queue.push(Game::Dow4, "A", MediaKind::Recording, &file).unwrap(), job);
+    let job = queue.push(Game::Dow4, "A", &file, None, Origin::Recorder).unwrap();
+    assert_eq!(queue.push(Game::Dow4, "A", &file, None, Origin::Recorder).unwrap(), job);
     assert_eq!(queue.jobs().unwrap().len(), 1);
 
     let mut game_starts = GameStartsAt { calls: 0, at: Some(3) };
@@ -74,7 +74,7 @@ async fn never_starts_while_the_game_runs() {
     let pc = tempfile::tempdir().unwrap();
     let client = Client::new(&format!("http://{}", server(server_dir.path()).await.unwrap()), Some("t".into()));
     let queue = Queue::open(&pc.path().join("queue")).unwrap();
-    let job = queue.push(Game::Dow4, "A", MediaKind::Recording, &recording(pc.path(), 10).unwrap()).unwrap();
+    let job = queue.push(Game::Dow4, "A", &recording(pc.path(), 10).unwrap(), None, Origin::Recorder).unwrap();
 
     let mut running = GameStartsAt { calls: 0, at: Some(1) };
     assert_eq!(queue.upload_all(&client, &mut running).await.unwrap(), UploadOutcome::PausedForGame);

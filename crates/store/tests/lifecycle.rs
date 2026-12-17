@@ -22,6 +22,7 @@ fn uploaded(bytes: &[u8]) -> Result<(Store, TempDir, Sha256Hex)> {
         kind: MediaKind::Recording,
         sha256: sha(bytes)?,
         size: bytes.len() as u64,
+        match_start_offset_s: None,
     };
     store.begin_media(&req)?;
     store.append_media(&req.sha256, 0, bytes)?;
@@ -53,6 +54,7 @@ fn partial_uploads_are_not_listed_nor_processed() -> Result {
         kind: MediaKind::Recording,
         sha256: sha(RAW)?,
         size: RAW.len() as u64,
+        match_start_offset_s: None,
     };
     store.begin_media(&req)?;
     store.append_media(&req.sha256, 0, &RAW[..4])?;

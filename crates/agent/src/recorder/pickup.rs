@@ -52,17 +52,18 @@ impl Pickup {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-struct Video {
-    path: PathBuf,
+pub(crate) struct Video {
+    pub(crate) path: PathBuf,
     size: u64,
-    modified: SystemTime,
+    pub(crate) modified: SystemTime,
 }
 
 fn newest(videos: Vec<Video>, since: SystemTime) -> Option<Video> {
     videos.into_iter().filter(|v| v.modified >= since).max_by_key(|v| v.modified)
 }
 
-fn videos(gallery: &Path) -> Vec<Video> {
+/// The `.mp4` files in `gallery` and its direct subfolders.
+pub(crate) fn videos(gallery: &Path) -> Vec<Video> {
     let mut found = Vec::new();
     for entry in std::fs::read_dir(gallery).into_iter().flatten().flatten() {
         let path = entry.path();

@@ -212,6 +212,7 @@ impl Shell for TauriShell {
             Pick::PlayerLog => {
                 dialog.set_title("Dawn of War IV Player.log").add_filter("Game log", &["log"]).pick_file(reply)
             }
+            Pick::Video => dialog.set_title("Video of the match").add_filter("MP4 video", &["mp4"]).pick_file(reply),
         }
         picked
     }

@@ -18,7 +18,7 @@ use layout::Layout;
 pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
-    Sha256Hex, StepOutput, Thumbnail, hash_file,
+    OnExisting, Sha256Hex, StepOutput, Thumbnail, hash_file,
 };
 pub use retention::{
     Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
@@ -57,6 +57,8 @@ pub enum Error {
     AlreadySetUp,
     #[error("no such account")]
     UnknownAccount,
+    #[error("the {game} match `{id}` already has a video, replace it explicitly")]
+    MatchHasVideo { game: Game, id: String },
     #[error("no such pin on this match")]
     UnknownPin,
     #[error("the pin ends at {end_s} s, after the match ({duration_s} s)")]
@@ -171,6 +173,9 @@ const MIGRATIONS: &[&str] = &[
         file_sha256 TEXT NOT NULL,
         PRIMARY KEY (media_sha256, match_s)
     );
+",
+    "
+    ALTER TABLE media ADD COLUMN replaces_others INTEGER NOT NULL DEFAULT 0;
 ",
 ];
 
@@ -420,7 +425,8 @@ mod tests {
                 "a0fb1b3e67feac2ec721079550b5cf3ec32e9cea3939a705c9fd011de50ec9de",
                 "b8f00ec7fe18f0f0169e473580caf0e2454d531ef0ecffd6e2df66ab03b5c851",
                 "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227",
-                "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2"
+                "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2",
+                "1bcce6aa346568ee221d236ca9a19dbeeef9ab3f608629bf1fbdb2e33a2055de"
             ],
             "append a new migration instead of editing a shipped one"
         );

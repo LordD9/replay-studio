@@ -489,7 +489,7 @@ impl Store {
         Ok(file.metadata()?.len())
     }
 
-    fn file_in_use(&self, file: &Sha256Hex) -> Result<bool> {
+    pub(crate) fn file_in_use(&self, file: &Sha256Hex) -> Result<bool> {
         let n: i64 = self.db.query_row(
             "SELECT (SELECT COUNT(*) FROM media WHERE file_sha256 = ?1 AND (kept_spans IS NULL OR kept_spans != '[]'))
                   + (SELECT COUNT(*) FROM thumbnails WHERE file_sha256 = ?1)",

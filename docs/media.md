@@ -28,7 +28,8 @@ Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins
 
 - A worker in the server runs one step at a time, oldest recording first. It starts on the next step as soon as an upload completes, and resumes pending work when the server starts.
 - Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
-- **Cut** remuxes the whole recording to MP4 (`ffmpeg -c copy`, `+faststart`). Nothing yet ties a video second to a match second reliably, so it keeps the whole file and records `match_start_offset_s = 0`. A trim to the match window needs that sync first.
+- **Cut** remuxes the whole recording to MP4 (`ffmpeg -c copy`, `+faststart`) and keeps the whole file. A trim to the match window is not built.
+- `match_start_offset_s` comes from the agent. A recorder writes the file until it stops, so the file's last write is its end, and the `mvhd` box of the MP4 gives its length. The match start is the log's local time on the gaming PC. The offset is the match start minus the video start, negative when the match started first. A file without a length, or a match without a start time, gets 0.
 - **Compressed** re-encodes with the game's profile (`Game::encode_profile` in `crates/studio`).
 - A recording that already meets the game's recording target (`Game::recording_target`) is not re-encoded. Its Cut is final, and its state is `copied`.
 - The check: `ffprobe` reads the output, and its duration is within 1 s of the input's. There is no full decode yet. Only then does the output replace the input.
@@ -116,6 +117,10 @@ Disk quotas come on top of the ages: one optional quota per game, plus an option
 - Uploads go in chunks and resume from the last chunk the server acknowledged. The server checks the SHA-256 of the whole file. Only then does the agent delete its local copy.
 - An optional bandwidth cap applies on top.
 - **All-in-one**: the same worker runs on the gaming PC. It starts only after the game process exits and stops as soon as it starts again.
+
+### A video attached by hand
+
+When the recorder missed a match, the Windows app attaches a video to it afterwards: the user picks an MP4, or accepts the one the agent found. It joins the same queue, uploads once the game is closed and goes through the same steps. Its offset follows the same rule. The user's file stays where it is, while a recording made by the agent is deleted once uploaded. The server refuses a second video for a match unless the user replaces the first, see [api.md](api.md#recordings).
 
 ## Proof
 

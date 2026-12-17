@@ -42,3 +42,4 @@ export function groupByTeam(players: readonly PlayerSummary[]): Team[] {
     .map(([team, members]) => ({ team, players: members }))
     .sort((a, b) => hasLocal(b) - hasLocal(a));
 }
+export const ciProbe = 1;

@@ -41,7 +41,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). English and French, see [UI](#ui). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |
 | `updater` | Self-update from signed GitHub releases (`self_update`, zipsign): version comparison, signature check, install, restart. Each program takes only its own archive | Done |
-| `desktop` | Windows app (Tauri 2): window over the bundled UI, API proxy that adds the token, tray, first-run wizard, settings, token in the OS credential store | Done, installer built by CI, not released yet |
+| `desktop` | Windows app (Tauri 2): window over the bundled UI, API proxy that adds the token, tray, first-run wizard, settings, token in the OS credential store | Done, installer and update archive in each release |
 
 The UI is embedded in the binary (`rust-embed`, from `ui/dist`). Both the all-in-one client (`replay-studio` on the gaming PC) and the Docker server (`serve`) serve it at `/`, and the Windows app shows it in its window. The split-mode CLI agent on the PC has no UI. The static files need no credentials, the API calls need a session cookie or a device token. See [docs/api.md](docs/api.md).
 
@@ -94,7 +94,7 @@ Everything game specific (process names, log path, which matches count and when 
 
 ## Updates
 
-`run`, `agent` and the Windows app check the latest release of the public `LordD9/replay-studio-releases` at start-up and every 6 hours, between two ticks of the agent loop. No upload runs between ticks. They install only when `Agent::activity()` is idle: game closed, no live match, no match log waiting in memory. Queued recordings do not block it, since the queue is on disk. The archive must carry a zipsign signature from the key in `crates/replay-studio/release-key.pub`, and its version must be newer. Each program takes only its own archive, `<binary>-<version>-<target>`, so the CLI never installs the Windows app and the reverse. Then the runtime stops and the process restarts into the new binary with the same arguments. The Docker server is replaced by Watchtower from GHCR instead. See [docs/release.md](docs/release.md).
+`run`, `agent` and the Windows app check the latest release of the public `LordD9/replay-studio-releases` at start-up and every 6 hours, between two ticks of the agent loop. No upload runs between ticks. They install only when `Agent::activity()` is idle: game closed, no live match, no match log waiting in memory. Queued recordings do not block it, since the queue is on disk. The archive must carry a zipsign signature from the key in `crates/replay-studio/release-key.pub`, and its version must be newer. Only the latest full release is installed, never a pre-release. Each program takes only its own archive, `<binary>-<version>-<target>`, so the CLI never installs the Windows app and the reverse. Then the runtime stops and the process restarts into the new binary with the same arguments. The Docker server is replaced by Watchtower from GHCR instead. See [docs/release.md](docs/release.md).
 
 ## Knowledge base
 

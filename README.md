@@ -17,7 +17,7 @@ The Studio runs no AI itself and holds no API key. The coach is whichever agent 
 
 ## Install on a Windows gaming PC
 
-1. Run `Replay Studio_<version>_x64-setup.exe`. It installs for your user in `%LOCALAPPDATA%`, without admin rights, and installs WebView2 if Windows lacks it. Until releases ship it, the installer is the `replay-studio-desktop-windows` artifact of the `desktop` CI job.
+1. Download `replay-studio-setup-<version>-x64.exe` from the [latest release](https://github.com/LordD9/replay-studio-releases/releases/latest) and run it. It installs for your user in `%LOCALAPPDATA%`, without admin rights, and installs WebView2 if Windows lacks it. Later versions install themselves, see [Updates](#updates).
 2. The first launch opens a short setup:
    - **Where your matches live.** *On this PC* runs everything here. *On my home server* sends them to a Replay Studio server in Docker: enter its address, your username and password and a name for this PC, then press *Connect*. The app keeps a device token for this PC, never the password. A token can be pasted under *Advanced* instead. A server that sleeps can take up to 2 minutes to answer the first time.
    - **Recording.** Replay Studio checks that NVIDIA App answers. If it does not, open NVIDIA App's settings and turn on the In-Game Overlay and *MCP server access*. Pick the folder where NVIDIA App saves recordings if it is not your Videos folder.
@@ -30,7 +30,7 @@ The token stays in Windows Credential Manager. Against a server with accounts, i
 
 ## Command line: home server, Linux, macOS
 
-The same features without a window, in the `replay-studio` binary. It is what the Docker image runs.
+The same features without a window, in the `replay-studio` binary. It is what the Docker image runs. Each [release](https://github.com/LordD9/replay-studio-releases/releases/latest) has it as `replay-studio-<version>-<target>`: a zip for Windows, a tar.gz for Linux and macOS.
 
 **All in one.** One program does everything: watches the log, records, stores, serves the UI and the MCP tools.
 
@@ -82,7 +82,8 @@ The Windows app, `run` and `agent` look for a new release at start-up and every 
 
 - `replay-studio update` checks and installs now. A running `run` or `agent` picks it up at its next restart.
 - `replay-studio --version` prints the running version.
-- An archive whose signature does not match the key built into the binary is refused, and so is an older version.
+- Only the latest full release is installed, never a pre-release. An archive whose signature does not match the key built into the binary is refused, and so is an older version.
+- The Windows app replaces its own `.exe` in the folder the installer chose. It needs no admin rights and does not run the installer again.
 - Releases come from the public repository [`LordD9/replay-studio-releases`](https://github.com/LordD9/replay-studio-releases), so no token is needed. `REPLAY_STUDIO_UPDATE_REPO=owner/repo` points elsewhere.
 - `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0` turns it off.
 

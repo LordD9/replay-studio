@@ -4,7 +4,11 @@ This repository is private. Players download from, and binaries update from, the
 
 ## Flow
 
-1. A tag `v<version>` here runs `.github/workflows/release.yml`. It builds `replay-studio` with the UI for Windows (`x86_64-pc-windows-msvc`, zip), Linux (`x86_64-unknown-linux-gnu`, tar.gz, built on Ubuntu 22.04 so the Debian 12 Docker image can run it) and macOS (`aarch64-apple-darwin`, tar.gz). It signs each archive, checks the signatures against `crates/replay-studio/release-key.pub` and writes `SHA256SUMS`.
+1. A tag `v<version>` here runs `.github/workflows/release.yml`. It builds:
+   - `replay-studio`, the CLI for the server and the headless agent, with the UI for Windows (`x86_64-pc-windows-msvc`, zip), Linux (`x86_64-unknown-linux-gnu`, tar.gz, built on Ubuntu 22.04 so the Debian 12 Docker image can run it) and macOS (`aarch64-apple-darwin`, tar.gz);
+   - the Windows app, with `tauri build`: its NSIS installer `replay-studio-setup-<version>-x64.exe` for a first install, and `replay-studio-desktop-<version>-x86_64-pc-windows-msvc.zip` holding `replay-studio-desktop.exe`, which installed apps update from. There is no desktop build for Linux or macOS.
+
+   It signs each archive with zipsign and the installer with a detached signature, checks them all against `crates/replay-studio/release-key.pub` and writes `SHA256SUMS`.
 2. With the deploy key, it pushes to the feed:
    - on `main`: `CHANGELOG.md` and the feed's workflows from `feed/.github/`. The feed README is never touched;
    - an orphan commit tagged `incoming-v<version>`, holding `dist/` (the signed archives and `SHA256SUMS`), `image/` (the Linux binary and this `Dockerfile`), `notes.md` (the CHANGELOG section of the version and the checksums) and `publish.yml`.
@@ -14,7 +18,9 @@ This repository is private. Players download from, and binaries update from, the
    - it creates the GitHub Release `v<version>` on the feed's `main`, with the files of `dist/` and `notes.md` as notes;
    - it deletes the `incoming-v<version>` tag. The commit is then unreferenced and leaves the clones; GitHub may still serve it by its hash until it collects it.
 
-A version with a hyphen (`0.4.0-rc.1`) becomes a GitHub pre-release and gets no `:latest`. The updater only follows the latest full release, so no installed binary picks it up.
+A version with a hyphen (`0.4.0-rc.1`) becomes a GitHub pre-release and gets no `:latest`. The updater installs only the release GitHub marks as latest, which is never a pre-release, so no installed binary picks it up.
+
+The Windows app updates the same way as the CLI: it downloads its own zip, checks the zipsign signature and replaces its `.exe` in place. The installer puts it in `%LOCALAPPDATA%\Replay Studio` for the current user, a folder the user can write, so the update needs no admin rights and never runs the installer again. If the user picked a folder they cannot write, such as `Program Files`, the check fails before the download and the log says which folder. The *Apps* list of Windows keeps showing the version first installed.
 
 `BIN=prebuilt` is the only difference between the published image and `docker build .`: the same `Dockerfile` takes the binary from the build context instead of compiling it.
 
@@ -40,7 +46,7 @@ The tag must match the Cargo version, or the workflow stops.
 
 | Secret here | What it is | Used by |
 |-------------|------------|---------|
-| `RELEASE_SIGNING_KEY` | zipsign ed25519 private key, base64 | `release.yml`, to sign the archives |
+| `RELEASE_SIGNING_KEY` | zipsign ed25519 private key, raw 64 bytes, base64 | `release.yml`, to sign the archives and the installer |
 | `RELEASES_DEPLOY_KEY` | SSH private key of a write deploy key on the feed | `release.yml`, to push to the feed |
 
 Without either, `release.yml` stops at its first step. The feed needs no secret.
@@ -48,6 +54,16 @@ Without either, `release.yml` stops at its first step. The feed needs no secret.
 ### Signing key
 
 Archives are signed with [zipsign](https://github.com/Kijewski/zipsign) (ed25519), the format `self_update` verifies. The public key is `crates/replay-studio/release-key.pub` (32 raw bytes, base64 `A2AS8XXYv3cOyKb6syZBXDZ+cydDtRjwdaVqvRjBT4U=`) and is compiled into the binary. A binary only installs an archive signed by the private half of the key it was built with. The owner keeps a backup of the private key outside GitHub.
+
+zipsign signs only archives, so the installer gets a detached ed25519 signature from the same key, `replay-studio-setup-<version>-x64.exe.sig`. To check one by hand with OpenSSL 3:
+
+```sh
+{ printf '\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00'; cat crates/replay-studio/release-key.pub; } > release-key.der
+openssl pkeyutl -verify -pubin -keyform DER -inkey release-key.der -rawin \
+  -in replay-studio-setup-0.4.0-x64.exe -sigfile replay-studio-setup-0.4.0-x64.exe.sig
+```
+
+On Windows, `Get-FileHash replay-studio-setup-<version>-x64.exe` must match its line in `SHA256SUMS`.
 
 To rotate it while the old key is still safe, ship one bridge release:
 

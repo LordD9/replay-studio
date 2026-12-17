@@ -1,5 +1,6 @@
 # The release workflow of LordD9/replay-studio pushes a tag incoming-v<version> on an orphan commit holding
-# dist/ (signed archives and SHA256SUMS), image/ (Linux binary and Dockerfile), notes.md and this file.
+# dist/ (signed archives, the Windows installer and its signature, SHA256SUMS), image/ (Linux binary and
+# Dockerfile), notes.md and this file.
 # Source of truth: feed/ in LordD9/replay-studio, see docs/release.md there.
 name: Publish
 

@@ -20,6 +20,14 @@ export const WIN: MatchSummary = {
     { start_s: 300, end_s: 360, kind: "fight", importance: "low", label: "Skirmish at the relic" },
     { start_s: 900, end_s: 1010, kind: "fight", importance: "high", label: "Decisive clash" },
   ],
+  progression: {
+    kind: "milestones",
+    built: [
+      { t_s: 57.75, building: "production1" },
+      { t_s: 306.1875, building: "researchcenter" },
+      { t_s: 414.9375, building: "production3" },
+    ],
+  },
 };
 
 export const LOSS: MatchSummary = {
@@ -32,6 +40,7 @@ export const LOSS: MatchSummary = {
   map: null,
   players: [{ id: "u-local", team: "1", role: "orks", is_local: true, is_ai: false }],
   markers: [],
+  progression: null,
 };
 
 export const SVG_WITH_SCRIPT =

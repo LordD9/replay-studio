@@ -42,6 +42,40 @@ pub enum Faction {
     Unknown(String),
 }
 
+impl Faction {
+    /// Necrons reach tier 2 and 3 through Citadel upgrades. Space Marines build more buildings instead.
+    /// Orks and Adeptus Mechanicus are unconfirmed: https://github.com/LordD9/replay-studio/issues/84
+    pub fn has_tiers(&self) -> bool {
+        match self {
+            Faction::Necrons => true,
+            Faction::SpaceMarines | Faction::Orks | Faction::AdeptusMechanicus | Faction::Unknown(_) => false,
+        }
+    }
+}
+
+/// How the local player moved up the tech, by the rule of their faction.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Progression {
+    /// Tiers reached, in order. A tier never reached is absent.
+    Tiers { reached: Vec<TierReached> },
+    /// First completion of each production or research building, in build order.
+    Milestones { built: Vec<Milestone> },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct TierReached {
+    pub tier: u8,
+    pub t: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Milestone {
+    pub t: f64,
+    /// Blueprint id without its variant suffix, e.g. `bdg_spm_production3`.
+    pub building: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Outcome {
@@ -147,8 +181,7 @@ pub struct Kpis {
     pub max_bank_req: f64,
     pub banking_seconds: f64,
     pub banking_windows: Vec<Window>,
-    pub t2_s: Option<f64>,
-    pub t3_s: Option<f64>,
+    pub progression: Progression,
     pub total_req_earned: Option<f64>,
     pub total_power_earned: Option<f64>,
 }

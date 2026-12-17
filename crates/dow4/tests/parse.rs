@@ -74,8 +74,7 @@ fn clusters_losses_into_fights_ignoring_neutral_structures() {
 #[test]
 fn computes_kpis_with_match_result_overrides() {
     let k = &parse(&sample())[0].kpis;
-    assert_eq!(k.t2_s, Some(200.0));
-    assert_eq!(k.t3_s, None);
+    assert_eq!(k.progression, Progression::Tiers { reached: vec![TierReached { tier: 2, t: 200.0 }] });
     assert_eq!((k.units_lost, k.units_killed), (5, Some(7)));
     assert_eq!(k.structures_lost, 0);
     assert_eq!(k.max_bank_dom, 90.0);

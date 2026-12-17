@@ -1,4 +1,4 @@
-use studio::{Game, Importance, MarkerKind, Outcome, VideoStream};
+use studio::{Game, Importance, MarkerKind, Milestone, Outcome, Progression, TierReached, VideoStream};
 
 #[test]
 fn every_game_round_trips_through_its_id() {
@@ -87,4 +87,37 @@ x Telemetry Event sent: match_result
     assert_eq!(m.markers.len(), 1);
     assert_eq!((m.markers[0].kind, m.markers[0].importance), (MarkerKind::Fight, Importance::Medium));
     assert_eq!(parsed[0].detail["session_id"], "S1");
+}
+
+fn dow4_progression(faction: u8, built: &str, upgraded: &str) -> serde_json::Result<Vec<Option<Progression>>> {
+    let s = r#""GameSessionId":"S1","PlayerId":"me""#;
+    let log = format!(
+        r#"x Telemetry Event sent: multiplayer_game_started
+{{{s},"Players":[{{"UserId":"me","Properties":{{"Team":1,"Faction":{faction}}}}}]}}
+x Telemetry Event sent: multiplayer_structure_built
+{{{s},"MissionGameTime":60,"Identifier":"{built}"}}
+x Telemetry Event sent: multiplayer_upgrade_finished
+{{{s},"MissionGameTime":300,"Identifier":"{upgraded}"}}
+"#
+    );
+    Ok(Game::Dow4.parse_log(&log)?.into_iter().map(|p| p.summary.progression).collect())
+}
+
+#[test]
+fn a_summary_stored_before_progression_reads_without_one() {
+    let stored = r#"{"game":"dow4","id":"S1","started_at":null,"duration_s":10.0,"outcome":"win","mode":null,"map":null,"players":[],"markers":[]}"#;
+    let summary: studio::MatchSummary = serde_json::from_str(stored).unwrap();
+    assert_eq!(summary.progression, None);
+}
+
+#[test]
+fn dow4_space_marines_get_build_milestones_and_necrons_get_tiers() {
+    assert_eq!(
+        dow4_progression(1, "bdg_spm_production3_s1", "upg_spm_production2_upgrade1").unwrap(),
+        [Some(Progression::Milestones { built: vec![Milestone { t_s: 60.0, building: "production3".into() }] })]
+    );
+    assert_eq!(
+        dow4_progression(3, "bdg_nec_production1_s1", "upg_nec_hq_upgrade1").unwrap(),
+        [Some(Progression::Tiers { reached: vec![TierReached { tier: 2, t_s: 300.0 }] })]
+    );
 }

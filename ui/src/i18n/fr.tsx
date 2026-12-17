@@ -243,6 +243,15 @@ export const fr: Messages = {
     team: (team: string) => `Équipe ${team}`,
     scoreboard: "Tableau des scores",
   },
+  progression: {
+    tiers: "Tiers",
+    tier: (tier: string) => `Tier ${tier}`,
+    noTier: "Aucun tier atteint.",
+    milestones: "Étapes de build",
+    noMilestone: "Aucun bâtiment de production ni de recherche terminé.",
+    production: (n: string) => `Production ${n}`,
+    researchcenter: "Centre de recherche",
+  },
   recording: {
     region: "Enregistrement",
     none: "Pas encore d’enregistrement",

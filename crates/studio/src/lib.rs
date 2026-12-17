@@ -116,6 +116,35 @@ pub struct MatchSummary {
     pub map: Option<String>,
     pub players: Vec<PlayerSummary>,
     pub markers: Vec<Marker>,
+    /// The local player's tech progression. None when the game has none or the match was stored before it existed.
+    #[serde(default)]
+    pub progression: Option<Progression>,
+}
+
+/// How the local player moved up the tech. Only factions with tiers report tiers.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(export)]
+pub enum Progression {
+    /// Tiers reached, in order. A tier never reached is absent.
+    Tiers { reached: Vec<TierReached> },
+    /// First completion of each production or research building, in build order.
+    Milestones { built: Vec<Milestone> },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TierReached {
+    pub tier: u8,
+    pub t_s: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Milestone {
+    pub t_s: f64,
+    /// The building, as the game data names it: `production3`, `researchcenter`.
+    pub building: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

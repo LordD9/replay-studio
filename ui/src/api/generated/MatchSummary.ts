@@ -3,6 +3,7 @@ import type { Game } from "./Game";
 import type { Marker } from "./Marker";
 import type { Outcome } from "./Outcome";
 import type { PlayerSummary } from "./PlayerSummary";
+import type { Progression } from "./Progression";
 
 /**
  * One match, as every screen, the store and the MCP tools see it.
@@ -15,4 +16,8 @@ id: string,
 /**
  * `YYYY-MM-DDTHH:mm:ss`, local time of the player.
  */
-started_at: string | null, duration_s: number, outcome: Outcome, mode: string | null, map: string | null, players: Array<PlayerSummary>, markers: Array<Marker>, };
+started_at: string | null, duration_s: number, outcome: Outcome, mode: string | null, map: string | null, players: Array<PlayerSummary>, markers: Array<Marker>, 
+/**
+ * The local player's tech progression. None when the game has none or the match was stored before it existed.
+ */
+progression: Progression | null, };

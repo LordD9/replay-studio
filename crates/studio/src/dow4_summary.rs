@@ -1,6 +1,9 @@
 use dow4::{Faction, Fight, GameMode, Match, Severity};
 
-use crate::{Game, Importance, Marker, MarkerKind, MatchSummary, Outcome, ParsedMatch, PlayerSummary};
+use crate::{
+    Game, Importance, Marker, MarkerKind, MatchSummary, Milestone, Outcome, ParsedMatch, PlayerSummary, Progression,
+    TierReached,
+};
 
 pub fn parsed(m: &Match) -> serde_json::Result<ParsedMatch> {
     Ok(ParsedMatch { summary: summary(m), detail: serde_json::to_value(m)? })
@@ -31,7 +34,27 @@ fn summary(m: &Match) -> MatchSummary {
             })
             .collect(),
         markers: m.fights.iter().map(marker).collect(),
+        progression: Some(progression(&m.kpis.progression)),
     }
+}
+
+fn progression(p: &dow4::Progression) -> Progression {
+    match p {
+        dow4::Progression::Tiers { reached } => {
+            Progression::Tiers { reached: reached.iter().map(|r| TierReached { tier: r.tier, t_s: r.t }).collect() }
+        }
+        dow4::Progression::Milestones { built } => Progression::Milestones {
+            built: built
+                .iter()
+                .map(|b| Milestone { t_s: b.t, building: building_name(&b.building).to_owned() })
+                .collect(),
+        },
+    }
+}
+
+/// `bdg_spm_production3` to `production3`.
+fn building_name(id: &str) -> &str {
+    id.strip_prefix("bdg_").and_then(|rest| rest.split_once('_')).map_or(id, |(_, name)| name)
 }
 
 fn mode(mode: GameMode) -> String {

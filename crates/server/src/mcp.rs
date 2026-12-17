@@ -74,8 +74,11 @@ struct KnowledgeAnswer {
 impl StudioMcp {
     #[tool(description = "List the player's recent matches, newest first. Each entry is a summary: game, id, \
         start time, duration in seconds, outcome (win, loss or incomplete), mode, map, the players with their \
-        team and faction, and markers, which are the fights worth a closer look with their start and end in \
-        game seconds. Use it to find a match to coach, or to spot trends across matches. \
+        team and faction, markers, which are the fights worth a closer look with their start and end in \
+        game seconds, and the local player's progression: `tiers` with the time each tier was reached, only for \
+        factions that have tiers, else `milestones`, the first completion of each production or research \
+        building in build order. Never speak of tiers for a faction whose progression is milestones. \
+        Use it to find a match to coach, or to spot trends across matches. \
         Returns a JSON array.")]
     async fn list_matches(&self, Parameters(p): Parameters<ListMatchesParams>) -> Result<CallToolResult, ErrorData> {
         let listed = async {

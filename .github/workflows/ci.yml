@@ -113,6 +113,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --run
       - run: npm run build
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: ui/test-results
 
   docker:
     needs: changes

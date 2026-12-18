@@ -43,6 +43,15 @@ export function Button({
   return <button type={type} className={buttonClass(variant, size, className)} {...rest} />;
 }
 
+/** A button with no look of its own: a whole card, a table header or a timeline span that acts. */
+export function Pressable({
+  className,
+  type = "button",
+  ...rest
+}: ComponentPropsWithRef<"button">) {
+  return <button type={type} className={cx("pressable", className)} {...rest} />;
+}
+
 export function ButtonLink({
   variant = "secondary",
   size = "md",

@@ -1,4 +1,5 @@
 import type { Locale } from "../i18n";
+import { paths } from "../paths";
 
 /** The server's limits, in characters. */
 export const USERNAME_MAX = 64;
@@ -39,7 +40,9 @@ export function safeNext(next: string | null): string {
 
 export function loginPath(asked: { pathname: string; search: string }): string {
   const target = `${asked.pathname}${asked.search}`;
-  return target === "/" ? "/login" : `/login?${new URLSearchParams({ next: target }).toString()}`;
+  return target === paths.matches
+    ? paths.login
+    : `${paths.login}?${new URLSearchParams({ next: target }).toString()}`;
 }
 
 /** `Retry-After` as the player reads it: seconds under a minute, whole minutes above. */

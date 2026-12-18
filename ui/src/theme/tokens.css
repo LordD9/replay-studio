@@ -135,6 +135,10 @@
   --size-video-max: 70vh;
   --size-diagram-max: 800px;
   --size-empty-icon: 44px;
+  --size-field-min: 180px;
+  --page-gutter: var(--space-6);
+  /* Centres a full-bleed bar's content on the page column. */
+  --page-inset: max(var(--page-gutter), calc((100% - var(--size-page)) / 2 + var(--page-gutter)));
 
   --annotation-stroke: 0.45;
   --annotation-halo: 0.35;
@@ -178,6 +182,20 @@
   --glow-accent:
     0 0 0 1px var(--accent), 0 0 var(--glow-md) color-mix(in srgb, var(--accent) 55%, transparent);
   --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+@media (width < 40rem) {
+  :root {
+    --page-gutter: var(--space-4);
+  }
+}
+
+/* WCAG 2.5.5: a fingertip needs a 44 px target. */
+@media (pointer: coarse) {
+  :root {
+    --size-control-sm: 44px;
+    --size-control: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

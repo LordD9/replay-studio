@@ -7,6 +7,7 @@ import { AUTH_STATE, signedOut } from "../api/queries";
 import { isDesktop, UNSET_TOKEN_COMMAND, useDesktopState } from "../desktop/api";
 import { useI18n } from "../i18n";
 import { Button, ButtonLink, ErrorState } from "../primitives";
+import { paths } from "../paths";
 
 interface Props<T> {
   query: UseQueryResult<T>;
@@ -23,7 +24,7 @@ function SignedOut() {
   const navigate = useNavigate();
   useEffect(() => {
     if (queryClient.getQueryData<AuthState>(AUTH_STATE)?.state === "setup_required") {
-      void navigate("/setup", { replace: true });
+      void navigate(paths.setup, { replace: true });
     } else {
       signedOut(queryClient, "ended");
     }
@@ -39,7 +40,7 @@ function DesktopRefused() {
     <ErrorState
       title={m.auth.desktopTitle}
       action={
-        <ButtonLink variant="primary" to="/settings">
+        <ButtonLink variant="primary" to={paths.settings}>
           {m.auth.desktopFix}
         </ButtonLink>
       }

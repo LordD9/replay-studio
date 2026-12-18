@@ -23,6 +23,7 @@ import {
   Stat,
   useToast,
 } from "../primitives";
+import { paths } from "../paths";
 
 /** From the least kept to the most. */
 const IMPORTANCES: readonly Importance[] = ["high", "medium", "low"];
@@ -92,7 +93,7 @@ function NextPass({ report }: { report: StorageReport }) {
         <ol className="storage-steps">
           {report.next_pass.map((step) => (
             <li key={`${step.sha256}-${step.reason.rule}`} className="storage-step">
-              <Link to={`/matches/${report.game}/${encodeURIComponent(step.match_id)}`}>
+              <Link to={paths.match(report.game, step.match_id)}>
                 {m.storage.match(step.match_id)}
               </Link>
               <span>{m.storage.action[step.action]}</span>

@@ -8,6 +8,7 @@ import { LanguageSelect } from "../components/LanguageSelect";
 import { useI18n } from "../i18n";
 import { Button, useToast } from "../primitives";
 import { failureText } from "./failure";
+import { paths } from "../paths";
 
 /**
  * A disclosure, not an ARIA menu: Tab walks through it, Escape or a click outside closes it.
@@ -54,7 +55,7 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
     try {
       await logOut();
       signedOut(queryClient, "chosen");
-      await navigate("/login", { replace: true });
+      await navigate(paths.login, { replace: true });
     } catch (failure) {
       toast(failureText(failure, m, locale), "critical");
     }
@@ -84,7 +85,7 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
         <span className="account-avatar" aria-hidden="true">
           {account.username.charAt(0).toUpperCase()}
         </span>
-        <span className="account-name">{account.username}</span>{" "}
+        <span className="account-name sr-only-phone">{account.username}</span>{" "}
         <span className="sr-only">{m.account.menu}</span>
       </Button>
       {open && (
@@ -93,10 +94,10 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
             <span>{m.account.signedInAs}</span>
             <strong>{account.username}</strong>
           </p>
-          <Link className="account-item" to="/account/password" onClick={close}>
+          <Link className="account-item" to={paths.password} onClick={close}>
             {m.account.password}
           </Link>
-          <Link className="account-item" to="/account/devices" onClick={close}>
+          <Link className="account-item" to={paths.devices} onClick={close}>
             {m.account.devices}
           </Link>
           <LanguageSelect place="menu" />

@@ -6,6 +6,12 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- The web UI fits a phone. Under 40rem the top bar keeps the logo, the pages and the account avatar; the match list turns into one card per match, sortable by date, duration and fights; the match header stacks the teams under the map; forms take the full width. On a touch screen every control is at least 44 px.
+- CI opens every page in Chromium at 360, 768 and 1440 px, in English and French, and fails when a page scrolls sideways, a control is smaller than a fingertip on a touch screen, or two controls on one screen share a name or a destination.
+- Lint and tests refuse a hand-drawn button or input outside the primitives, an inline style other than a position, an address outside `ui/src/paths.ts`, a media query other than the phone width, a touch screen or reduced motion, a spacing value off the spacing scale, a fixed size wider than a phone, and a stylesheet with an unbalanced brace.
+
 ## [0.3.2] - 2026-12-18
 
 ### Added

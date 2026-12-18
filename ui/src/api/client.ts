@@ -1,4 +1,7 @@
 import type { Account } from "./generated/Account";
+import type { AgentConfig } from "./generated/AgentConfig";
+import type { AgentConfigUpdate } from "./generated/AgentConfigUpdate";
+import type { AnalysisStatus } from "./generated/AnalysisStatus";
 import type { AuthState } from "./generated/AuthState";
 import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
@@ -11,6 +14,7 @@ import type { PinId } from "./generated/PinId";
 import type { Preferences } from "./generated/Preferences";
 import type { Processing } from "./generated/Processing";
 import type { Reception } from "./generated/Reception";
+import type { RecordBaseline } from "./generated/RecordBaseline";
 import type { RetentionPolicy } from "./generated/RetentionPolicy";
 import type { Span } from "./generated/Span";
 import type { StorageReport } from "./generated/StorageReport";
@@ -170,4 +174,44 @@ export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<
 export async function shareLanguage(language: Language): Promise<void> {
   const preferences: Preferences = { language };
   await send("PUT", "/api/v1/preferences", { body: preferences });
+}
+
+/** `null` until the player sets an agent up. */
+export async function fetchAgent(): Promise<AgentConfig | null> {
+  return (await send("GET", "/api/v1/agent")) as AgentConfig | null;
+}
+
+export async function saveAgent(update: AgentConfigUpdate): Promise<AgentConfig> {
+  return (await send("PUT", "/api/v1/agent", { body: update })) as AgentConfig;
+}
+
+export async function removeAgent(): Promise<void> {
+  await send("DELETE", "/api/v1/agent");
+}
+
+/** Asks the agent to review the match. A run already going is not started twice. */
+export async function startAnalysis(game: Game, id: string): Promise<AnalysisStatus> {
+  return (await send("POST", `${matchPath(game, id)}/analysis`)) as AnalysisStatus;
+}
+
+export async function fetchAnalysis(game: Game, id: string): Promise<AnalysisStatus> {
+  return (await send("GET", `${matchPath(game, id)}/analysis`)) as AnalysisStatus;
+}
+
+/** Keyed by `all` or a game id. A scope without a baseline is absent. */
+export async function fetchRecordBaselines(): Promise<Record<string, RecordBaseline>> {
+  return (await send("GET", "/api/v1/record-baselines")) as Record<string, RecordBaseline>;
+}
+
+export async function saveRecordBaseline(
+  scope: Game | "all",
+  baseline: RecordBaseline,
+): Promise<RecordBaseline> {
+  return (await send("PUT", `/api/v1/record-baselines/${scope}`, {
+    body: baseline,
+  })) as RecordBaseline;
+}
+
+export async function removeRecordBaseline(scope: Game | "all"): Promise<void> {
+  await send("DELETE", `/api/v1/record-baselines/${scope}`);
 }

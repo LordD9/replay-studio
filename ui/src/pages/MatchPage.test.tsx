@@ -1,9 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AgentConfig } from "../api/generated/AgentConfig";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { StoredMatch } from "../api/generated/StoredMatch";
-import { ADMIN, json, renderApp, stubApi } from "../test/api";
+import { ADMIN, json, LOGGED_IN, renderApp, stubApi } from "../test/api";
 import { REVIEWED, recording, SVG_WITH_SCRIPT, WIN } from "../test/fixtures";
 
 describe("MatchPage", () => {
@@ -12,7 +13,11 @@ describe("MatchPage", () => {
     renderApp("/matches/dow4/S1");
 
     expect(await screen.findByRole("heading", { name: "Tarsis Ultra" })).toBeInTheDocument();
-    expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state", "/api/v1/matches/dow4/S1"]);
+    expect(calls.map((c) => c.url)).toEqual([
+      "/api/v1/auth/state",
+      "/api/v1/matches/dow4/S1",
+      "/api/v1/agent",
+    ]);
     expect(screen.getByText("Win")).toBeInTheDocument();
     expect(screen.getByText("Annihilation")).toBeInTheDocument();
     expect(screen.getByText("Dec 1, 2026, 10:05 AM")).toBeInTheDocument();
@@ -248,5 +253,128 @@ describe("Attaching a video in the Windows app", () => {
     expect(await screen.findByText("No recording yet")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Attach a video" })).toBeNull();
     expect(calls.some((c) => c.url.startsWith("/desktop"))).toBe(false);
+  });
+});
+
+describe("MatchPage analysis", () => {
+  const AGENT: AgentConfig = {
+    url: "http://friday:8642/v1",
+    model: "hermes-agent",
+    token_set: true,
+  };
+  const ANALYSIS = "/api/v1/matches/dow4/S1/analysis";
+  const BUTTON = { name: "Analyse with the agent" };
+  const match = { ...REVIEWED, coaching: [] };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("offers no analysis while no agent is set up", async () => {
+    const calls = stubApi(() => json(match));
+    renderApp("/matches/dow4/S1");
+
+    expect(await screen.findByText("No recording yet")).toBeVisible();
+    expect(screen.queryByRole("button", BUTTON)).toBeNull();
+    expect(calls.some((c) => c.url === ANALYSIS)).toBe(false);
+  });
+
+  it("follows the analysis every 5 s, then loads the new review", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let asked = false;
+    const calls = stubApi(
+      ({ url, method }) => {
+        if (url !== ANALYSIS) {
+          return json(match);
+        }
+        if (method === "POST") {
+          asked = true;
+          return json({ state: "running", started_at: 1_000 }, 202);
+        }
+        return json(asked ? { state: "done", finished_at: 1_030 } : { state: "idle" });
+      },
+      LOGGED_IN,
+      AGENT,
+    );
+    renderApp("/matches/dow4/S1");
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+
+    await user.click(await screen.findByRole("button", BUTTON));
+
+    const busy = await screen.findByRole("button", { name: "Analysis in progress…" });
+    expect(busy).toBeDisabled();
+    const matchCalls = () => calls.filter((c) => c.url === "/api/v1/matches/dow4/S1").length;
+    expect(matchCalls()).toBe(1);
+    expect(calls.filter((c) => c.url === ANALYSIS && c.method === "GET")).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(await screen.findByText("The agent saved its review.")).toBeVisible();
+    expect(screen.getByRole("button", BUTTON)).toBeEnabled();
+    await waitFor(() => {
+      expect(matchCalls()).toBe(2);
+    });
+  });
+
+  it("shows why the agent failed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stubApi(
+      ({ url, method }) =>
+        url !== ANALYSIS
+          ? json(match)
+          : method === "POST"
+            ? json({ state: "running", started_at: 1_000 }, 202)
+            : json({ state: "failed", finished_at: 1_030, reason: "HTTP 500: model exploded" }),
+      LOGGED_IN,
+      AGENT,
+    );
+    renderApp("/matches/dow4/S1");
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+
+    await user.click(await screen.findByRole("button", BUTTON));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The agent could not analyse this match: HTTP 500: model exploded",
+    );
+  });
+
+  it("says when the server has no agent after all", async () => {
+    stubApi(
+      ({ url, method }) =>
+        url === ANALYSIS && method === "POST"
+          ? json({ error: "no analysis agent is configured" }, 409)
+          : url === ANALYSIS
+            ? json({ state: "idle" })
+            : json(match),
+      LOGGED_IN,
+      AGENT,
+    );
+    renderApp("/matches/dow4/S1");
+
+    await userEvent.click(await screen.findByRole("button", BUTTON));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No analysis agent is set up. Add one on the AI assistant page.",
+    );
+  });
+
+  it("is in French too, and absent from the Windows app", async () => {
+    localStorage.setItem("replay-studio-locale", "fr");
+    stubApi(() => json(match), LOGGED_IN, AGENT);
+    const browser = renderApp("/matches/dow4/S1");
+    expect(await screen.findByRole("button", { name: "Analyser avec l’agent" })).toBeVisible();
+    browser.unmount();
+
+    vi.stubGlobal("__TAURI_INTERNALS__", {});
+    const calls = stubApi(
+      ({ url }) => (url === "/desktop/state" ? json(WINDOWS) : json(match)),
+      LOGGED_IN,
+      AGENT,
+    );
+    renderApp("/matches/dow4/S1");
+    expect(await screen.findByText("Pas encore d’enregistrement")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Analyser avec l’agent" })).toBeNull();
+    expect(calls.some((c) => c.url === ANALYSIS)).toBe(false);
   });
 });

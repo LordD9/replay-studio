@@ -47,7 +47,7 @@ describe("login", () => {
       username: "taurine",
       password: "correct horse",
     });
-    expect(calls.at(-1)?.url).toBe("/api/v1/matches/dow4/S1");
+    expect(calls.map((c) => c.url)).toContain("/api/v1/matches/dow4/S1");
   });
 
   it("says when the username or password is wrong, and empties the password", async () => {

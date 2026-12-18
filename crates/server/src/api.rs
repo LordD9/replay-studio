@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -21,11 +22,14 @@ use store::{
     DeviceId, Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Reception,
     Sha256Hex, StorageReport, Store, StoredMatch,
 };
-use studio::{Coaching, Game, MatchSummary, Preferences, RetentionPolicy, Span, UnknownGame};
+use studio::{
+    BaselineScope, Coaching, Game, MatchSummary, Preferences, RecordBaseline, RetentionPolicy, Span, UnknownGame,
+};
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
+use crate::analysis::{self, Analyses};
 use crate::auth::{self, Attempts, Caller, SecretError};
 use crate::mcp::StudioMcp;
 use crate::ui;
@@ -64,6 +68,8 @@ pub(crate) enum ApiError {
     WrongCredentials,
     TooManyAttempts { retry_after_s: u64 },
     Forbidden(&'static str),
+    Conflict(&'static str),
+    Invalid(String),
     Store(store::Error),
     Secret(SecretError),
     Worker,
@@ -73,9 +79,9 @@ impl ApiError {
     pub(crate) fn message(&self) -> String {
         match self {
             ApiError::UnknownGame(e) => e.to_string(),
-            ApiError::BadRequest(m) => m.clone(),
+            ApiError::BadRequest(m) | ApiError::Invalid(m) => m.clone(),
             ApiError::NotFound { game, id } => format!("no {game} match `{id}`"),
-            ApiError::Missing(m) | ApiError::Forbidden(m) => (*m).to_owned(),
+            ApiError::Missing(m) | ApiError::Forbidden(m) | ApiError::Conflict(m) => (*m).to_owned(),
             ApiError::Unauthorized => "log in, or send a valid bearer token".to_owned(),
             ApiError::WrongCredentials => "wrong username or password".to_owned(),
             ApiError::TooManyAttempts { retry_after_s } => {
@@ -94,6 +100,8 @@ impl ApiError {
             ApiError::Unauthorized | ApiError::WrongCredentials => StatusCode::UNAUTHORIZED,
             ApiError::TooManyAttempts { .. } => StatusCode::TOO_MANY_REQUESTS,
             ApiError::Forbidden(_) => StatusCode::FORBIDDEN,
+            ApiError::Conflict(_) => StatusCode::CONFLICT,
+            ApiError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
             ApiError::Secret(_) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Store(e) => match e {
                 store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
@@ -164,6 +172,7 @@ pub struct AppState {
     attempts: Arc<Attempts>,
     media_ready: Arc<Notify>,
     worker: WorkerStatus,
+    analyses: Analyses,
 }
 
 impl AppState {
@@ -178,6 +187,7 @@ impl AppState {
             attempts: Arc::default(),
             media_ready: Arc::default(),
             worker: WorkerStatus::default(),
+            analyses: Analyses::default(),
         };
         if set_up {
             state.warn_bootstrap_unused();
@@ -212,6 +222,10 @@ impl AppState {
     /// Woken when an upload completes, so the media worker picks it up.
     pub(crate) fn media_ready(&self) -> &Notify {
         &self.media_ready
+    }
+
+    pub(crate) fn analyses(&self) -> &Analyses {
+        &self.analyses
     }
 
     pub(crate) fn worker(&self) -> &WorkerStatus {
@@ -281,7 +295,11 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches/{game}/{id}/pins", post(add_pin))
         .route("/api/v1/matches/{game}/{id}/pins/{pin}", delete(remove_pin))
         .route("/api/v1/matches/{game}/{id}/media", post(attach_media))
+        .route("/api/v1/matches/{game}/{id}/analysis", get(analysis::status).post(analysis::start))
+        .route("/api/v1/agent", get(analysis::get_agent).put(analysis::put_agent).delete(analysis::delete_agent))
         .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
+        .route("/api/v1/record-baselines", get(get_record_baselines))
+        .route("/api/v1/record-baselines/{scope}", put(put_record_baseline).delete(delete_record_baseline))
         .route("/api/v1/storage", get(storage))
         .route("/api/v1/storage/{game}", put(set_storage))
         .route("/api/v1/media/receptions", get(receptions))
@@ -414,6 +432,33 @@ async fn put_preferences(
 ) -> Result<Json<Preferences>, ApiError> {
     state.with_store(move |s| s.set_preferences(&preferences)).await?;
     Ok(Json(preferences))
+}
+
+async fn get_record_baselines(
+    State(state): State<AppState>,
+) -> Result<Json<BTreeMap<String, RecordBaseline>>, ApiError> {
+    let baselines = state.with_store(|s| s.record_baselines()).await?;
+    Ok(Json(baselines.into_iter().map(|(scope, baseline)| (scope.to_string(), baseline)).collect()))
+}
+
+async fn put_record_baseline(
+    State(state): State<AppState>,
+    Path(scope): Path<String>,
+    Json(baseline): Json<RecordBaseline>,
+) -> Result<Json<RecordBaseline>, ApiError> {
+    let scope: BaselineScope = scope.parse()?;
+    let stored = baseline.clone();
+    state.with_store(move |s| s.set_record_baseline(scope, &baseline)).await?;
+    Ok(Json(stored))
+}
+
+async fn delete_record_baseline(
+    State(state): State<AppState>,
+    Path(scope): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    let scope: BaselineScope = scope.parse()?;
+    state.with_store(move |s| s.remove_record_baseline(scope)).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// The device token that announced an upload names it on the media page.

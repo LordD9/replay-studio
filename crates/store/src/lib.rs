@@ -1,3 +1,4 @@
+mod agent;
 mod auth;
 mod layout;
 mod media;
@@ -12,11 +13,12 @@ use std::path::Path;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{Coaching, Game, MatchSummary, Preferences, Throughput};
+use studio::{BaselineScope, Coaching, Game, MatchSummary, Preferences, RecordBaseline, Throughput};
 use ts_rs::TS;
 
 use layout::Layout;
 
+pub use agent::Agent;
 pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
@@ -71,6 +73,9 @@ pub enum Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// Key prefix, in `preferences`, of the record baselines.
+const BASELINE_PREFIX: &str = "baseline:";
 
 /// Applied in order, one `user_version` each. `shipped_migrations_are_frozen` pins their content.
 const MIGRATIONS: &[&str] = &[
@@ -364,6 +369,37 @@ impl Store {
              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
             [serde_json::to_string(&preferences.language)?],
         )?;
+        Ok(())
+    }
+
+    /// One row per scope, `baseline:<scope>`, so a baseline needs no migration. A row whose scope is no
+    /// longer a game, after a game is removed, is left alone and not listed.
+    pub fn record_baselines(&self) -> Result<Vec<(BaselineScope, RecordBaseline)>> {
+        let mut stmt =
+            self.db.prepare("SELECT key, value FROM preferences WHERE key LIKE 'baseline:%' ORDER BY key")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        let mut baselines = Vec::new();
+        for row in rows {
+            let (key, json) = row?;
+            if let Some(scope) = key.strip_prefix(BASELINE_PREFIX).and_then(|s| s.parse().ok()) {
+                baselines.push((scope, serde_json::from_str(&json)?));
+            }
+        }
+        Ok(baselines)
+    }
+
+    pub fn set_record_baseline(&mut self, scope: BaselineScope, baseline: &RecordBaseline) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO preferences (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [format!("{BASELINE_PREFIX}{scope}"), serde_json::to_string(baseline)?],
+        )?;
+        Ok(())
+    }
+
+    /// Nothing happens when the scope has no baseline.
+    pub fn remove_record_baseline(&mut self, scope: BaselineScope) -> Result<()> {
+        self.db.execute("DELETE FROM preferences WHERE key = ?1", [format!("{BASELINE_PREFIX}{scope}")])?;
         Ok(())
     }
 

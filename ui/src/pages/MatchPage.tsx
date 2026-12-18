@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { StoredMatch } from "../api/generated/StoredMatch";
 import { useMatch } from "../api/queries";
+import { AnalyseButton } from "../components/AnalyseButton";
 import { CoachingPanel } from "../components/CoachingPanel";
 import { PinMatchButton, PinnedMoments } from "../components/Pins";
 import { MatchLayout, Player } from "../components/Player";
@@ -109,6 +110,7 @@ function MatchView({ game, id }: { game: Game; id: string }) {
             action={
               <>
                 <PinMatchButton match={match} />
+                <AnalyseButton game={match.summary.game} id={match.summary.id} />
                 <ReplaceVideo match={match} />
               </>
             }

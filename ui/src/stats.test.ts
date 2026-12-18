@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MatchSummary } from "./api/generated/MatchSummary";
-import { matchStats } from "./stats";
+import { latestFinishedAt, matchStats } from "./stats";
 import { LOSS, WIN } from "./test/fixtures";
 
 const INCOMPLETE: MatchSummary = { ...LOSS, id: "S3", outcome: "incomplete", duration_s: 40 };
@@ -38,6 +38,34 @@ describe("matchStats", () => {
       winRate: null,
       averageDurationS: null,
       topFaction: { game: "dow4", role: "orks", count: 1 },
+    });
+  });
+
+  it("adds only matches finished after the starting record without double-counting", () => {
+    const olderWin: MatchSummary = { ...WIN, id: "O1", started_at: "2026-12-10T10:00:00" };
+    const cutoffLoss: MatchSummary = { ...LOSS, id: "O2", started_at: "2026-12-14T18:00:00" };
+    const newerWin: MatchSummary = { ...WIN, id: "N1", started_at: "2026-12-18T12:00:00" };
+    const newerLoss: MatchSummary = { ...LOSS, id: "N2", started_at: "2026-12-18T13:00:00" };
+    const newerIncomplete: MatchSummary = {
+      ...INCOMPLETE,
+      id: "N3",
+      started_at: "2026-12-18T14:00:00",
+    };
+
+    expect(latestFinishedAt([newerIncomplete, newerLoss, newerWin, cutoffLoss, olderWin])).toBe(
+      "2026-12-18T13:00:00",
+    );
+
+    expect(
+      matchStats([newerIncomplete, newerLoss, newerWin, cutoffLoss, olderWin], {
+        wins: 10,
+        losses: 15,
+        since: "2026-12-14T18:00:00",
+      }),
+    ).toMatchObject({
+      wins: 11,
+      losses: 16,
+      winRate: 11 / 27,
     });
   });
 });

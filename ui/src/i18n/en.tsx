@@ -172,6 +172,8 @@ export const en = {
     claudeIntro: "Run this command in a terminal:",
     hermes: "Hermes",
     hermesIntro: "Add this to ~/.hermes/config.yaml:",
+    antigravity: "Antigravity",
+    antigravityIntro: "Add this to ~/.gemini/config/mcp_config.json:",
     other: "Cursor and others",
     otherIntro: "Add this to the MCP settings of your client, for example .cursor/mcp.json:",
     tokenPlaceholder: "<token>",

@@ -68,6 +68,7 @@ function ClientTabs({ url, bearer }: { url: string; bearer: string | null }) {
       tabs={[
         tab("claude", m.mcp.claude, m.mcp.claudeIntro),
         tab("hermes", m.mcp.hermes, m.mcp.hermesIntro),
+        tab("antigravity", m.mcp.antigravity, m.mcp.antigravityIntro),
         tab("other", m.mcp.other, m.mcp.otherIntro),
       ]}
     />

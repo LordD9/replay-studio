@@ -11,6 +11,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - Starting career record (*Starting record* / *Bilan de départ*) in the match list stats card to set in-game wins and losses, automatically updated as new matches arrive. The record is stored on the server, so every browser and the Windows app share it.
 - Antigravity setup tab in the *AI assistant* MCP page (`~/.gemini/config/mcp_config.json`).
 
+### Fixed
+
+- Windows app: `ffmpeg` and `ffprobe` no longer flash console windows while cutting or compressing recordings (`CREATE_NO_WINDOW`).
+
 ## [0.3.3] - 2026-12-18
 
 ### Added

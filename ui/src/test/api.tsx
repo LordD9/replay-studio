@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import { App } from "../App";
 import type { Account } from "../api/generated/Account";
 import type { AuthState } from "../api/generated/AuthState";
+import type { RecordBaseline } from "../api/generated/RecordBaseline";
 import { createQueryClient } from "../api/queries";
 
 export interface Call {
@@ -36,13 +37,37 @@ export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
  */
 export const sharedPreferences: string[] = [];
 
+const RECORD_BASELINES = "/api/v1/record-baselines";
+
+/**
+ * `GET`, `PUT` and `DELETE` on `/api/v1/record-baselines` keep the baselines in memory like the
+ * server does, starting empty at each `stubApi`, and stay out of its calls.
+ */
+export const recordBaselines = new Map<string, RecordBaseline>();
+
+function answerRecordBaselines(call: Call): Response {
+  const scope = call.url.slice(RECORD_BASELINES.length + 1);
+  if (call.method === "PUT" && call.body !== null) {
+    const baseline = JSON.parse(call.body) as RecordBaseline;
+    recordBaselines.set(scope, baseline);
+    return json(baseline);
+  }
+  if (call.method === "DELETE") {
+    recordBaselines.delete(scope);
+    return new Response(null, { status: 204 });
+  }
+  return json(Object.fromEntries(recordBaselines));
+}
+
 /**
  * `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded.
  * `PUT /api/v1/preferences` and `PUT /desktop/language` answer `204` and go to `sharedPreferences`.
+ * The record baseline routes answer from `recordBaselines`.
  */
 export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOGGED_IN): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
+  recordBaselines.clear();
   const answer = (call: Call) => (call.url === "/api/v1/auth/state" ? json(auth) : handler(call));
   vi.stubGlobal(
     "fetch",
@@ -59,6 +84,9 @@ export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOG
       ) {
         sharedPreferences.push(call.body ?? "");
         return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      if (call.url === RECORD_BASELINES || call.url.startsWith(`${RECORD_BASELINES}/`)) {
+        return Promise.resolve(answerRecordBaselines(call));
       }
       calls.push(call);
       return Promise.resolve(answer(call));

@@ -4,6 +4,7 @@ mod dow4_summary;
 mod encode;
 mod knowledge;
 mod preferences;
+mod record;
 mod retention;
 mod throughput;
 
@@ -11,6 +12,7 @@ pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Poin
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 pub use preferences::{Language, Preferences};
+pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
 

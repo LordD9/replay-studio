@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { MatchSummary } from "../api/generated/MatchSummary";
-import { json, renderApp, stubApi } from "../test/api";
+import { json, recordBaselines, renderApp, stubApi } from "../test/api";
 import { LOSS, WIN } from "../test/fixtures";
 
 const UNFINISHED: MatchSummary = {
@@ -152,4 +152,45 @@ describe("MatchListPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Tarsis Ultra")).toBeVisible();
   }, 10_000);
+});
+
+describe("MatchListPage starting record", () => {
+  it("saves a starting in-game record, adds newer matches, and resets back to tracked matches", async () => {
+    stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
+    const user = userEvent.setup();
+    renderApp("/");
+
+    const stats = await screen.findByRole("region", { name: "Your record" });
+    expect(within(stats).getByText("50%")).toBeVisible();
+
+    await user.click(within(stats).getByText("Starting record"));
+
+    const winsInput = within(stats).getByLabelText("In-game wins");
+    const lossesInput = within(stats).getByLabelText("In-game losses");
+    await user.clear(winsInput);
+    await user.type(winsInput, "10");
+    await user.clear(lossesInput);
+    await user.type(lossesInput, "15");
+    await user.click(within(stats).getByRole("button", { name: "Save" }));
+
+    expect(await within(stats).findByText("40%")).toBeVisible();
+    expect(within(stats).getByText("Over 25 matches")).toBeVisible();
+    expect(Object.fromEntries(recordBaselines)).toEqual({
+      dow4: { wins: 10, losses: 15, since: "2026-12-02T21:30:00" },
+    });
+
+    await user.click(within(stats).getByRole("button", { name: "Reset" }));
+    expect(await within(stats).findByText("50%")).toBeVisible();
+    expect(within(stats).getAllByText("Over 2 matches")).toHaveLength(2);
+    expect(recordBaselines.size).toBe(0);
+  });
+
+  it("shows the starting record the server holds", async () => {
+    stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
+    recordBaselines.set("dow4", { wins: 10, losses: 15, since: null });
+    renderApp("/");
+
+    const stats = await screen.findByRole("region", { name: "Your record" });
+    expect(await within(stats).findByText("Over 27 matches")).toBeVisible();
+  });
 });

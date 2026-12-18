@@ -68,6 +68,18 @@ TypeScript types: `Preferences` and `Language` in `ui/src/api/generated/`.
 
 The preferences belong to the server, not to an account. The web UI sets the language and MCP agents read it, see [MCP](#mcp).
 
+## Record baselines
+
+The starting win/loss record a player enters from the in-game profile, for matches played before Replay Studio tracked them. The server stores it, so every browser and the Windows app, in all-in-one and remote mode, show the same one. TypeScript type: `RecordBaseline` in `ui/src/api/generated/`. A scope is `all` or a game id.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/v1/record-baselines` | | An object from scope to baseline, `{"dow4": {"wins": 120, "losses": 80, "since": "2026-12-02T21:30:00"}}`. `{}` until one is set |
+| `PUT /api/v1/record-baselines/{scope}` | `{"wins", "losses", "since"}`, two non-negative integers and a string or `null` | The stored baseline, replacing the scope's previous one. `400` for an unknown scope, `422` for a body that does not fit |
+| `DELETE /api/v1/record-baselines/{scope}` | | `204`, also when the scope has none. `400` for an unknown scope |
+
+`since` is the `started_at` of the latest finished match when the baseline was set, or `null` when there was none. The UI adds the finished matches that started after it to `wins` and `losses`.
+
 ## Storage
 
 What each game keeps of its recordings as they age, and how much disk they may take. TypeScript types: `StorageReport`, `RetentionPolicy` and `PlannedStep` in `ui/src/api/generated/`.

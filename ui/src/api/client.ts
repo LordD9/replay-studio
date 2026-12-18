@@ -11,6 +11,7 @@ import type { PinId } from "./generated/PinId";
 import type { Preferences } from "./generated/Preferences";
 import type { Processing } from "./generated/Processing";
 import type { Reception } from "./generated/Reception";
+import type { RecordBaseline } from "./generated/RecordBaseline";
 import type { RetentionPolicy } from "./generated/RetentionPolicy";
 import type { Span } from "./generated/Span";
 import type { StorageReport } from "./generated/StorageReport";
@@ -170,4 +171,22 @@ export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<
 export async function shareLanguage(language: Language): Promise<void> {
   const preferences: Preferences = { language };
   await send("PUT", "/api/v1/preferences", { body: preferences });
+}
+
+/** Keyed by `all` or a game id. A scope without a baseline is absent. */
+export async function fetchRecordBaselines(): Promise<Record<string, RecordBaseline>> {
+  return (await send("GET", "/api/v1/record-baselines")) as Record<string, RecordBaseline>;
+}
+
+export async function saveRecordBaseline(
+  scope: Game | "all",
+  baseline: RecordBaseline,
+): Promise<RecordBaseline> {
+  return (await send("PUT", `/api/v1/record-baselines/${scope}`, {
+    body: baseline,
+  })) as RecordBaseline;
+}
+
+export async function removeRecordBaseline(scope: Game | "all"): Promise<void> {
+  await send("DELETE", `/api/v1/record-baselines/${scope}`);
 }

@@ -196,6 +196,23 @@
   }
 }
 
+.stats-baseline {
+  padding-top: var(--space-3);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+
+.stats-baseline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.stats-baseline-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
 .stats-sep {
   margin: 0 var(--space-1);
   color: var(--color-text-muted);

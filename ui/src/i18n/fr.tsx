@@ -233,6 +233,16 @@ export const fr: Messages = {
       topFaction: "Faction favorite",
       over: (count: number) => (count === 1 ? "Sur 1 partie" : `Sur ${String(count)} parties`),
       played: (count: number) => (count === 1 ? "1 partie" : `${String(count)} parties`),
+      baseline: {
+        toggle: "Bilan de départ",
+        hint: "Indiquez vos victoires et défaites affichées en jeu. Les parties jouées ensuite s’y ajoutent automatiquement.",
+        wins: "Victoires en jeu",
+        losses: "Défaites en jeu",
+        save: "Enregistrer",
+        reset: "Réinitialiser",
+        saved: "Bilan de départ enregistré.",
+        cleared: "Bilan de départ effacé.",
+      },
     },
     empty: {
       title: "Aucune partie pour l’instant",

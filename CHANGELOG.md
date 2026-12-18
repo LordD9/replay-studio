@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows app, all-in-one mode: saving anything from the window (starting record, settings, pins) no longer fails with *cross-site request refused*. The window's requests now reach the built-in server without the WebView's `Origin`, which never matched the server's address.
+
 ## [0.3.4] - 2026-12-18
 
 ### Added

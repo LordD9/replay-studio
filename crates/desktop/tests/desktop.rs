@@ -154,6 +154,20 @@ async fn the_proxy_adds_the_token_and_drops_one_from_the_window() -> Result<()> 
     Ok(())
 }
 
+/// The all-in-one server runs with no token, and the window's WebView sends its own `Origin`.
+#[tokio::test]
+async fn the_proxy_lets_the_window_write_to_a_server_without_token() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let studio = serve(server::router(server::AppState::new(store::Store::open(dir.path())?, None)?)).await?;
+    let upstream = Upstream::new(&format!("http://{studio}"), None, Duration::from_secs(5));
+    let mut request = json("PUT", "/api/v1/preferences", &serde_json::json!({ "language": "fr" }));
+    request.headers_mut().insert("origin", http::HeaderValue::from_static("http://tauri.localhost"));
+    let response = upstream.forward(request).await?;
+    assert_eq!(response.status(), StatusCode::OK, "{:?}", body_json(&response));
+    assert_eq!(body_json(&response)?, serde_json::json!({ "language": "fr" }));
+    Ok(())
+}
+
 #[tokio::test]
 async fn the_proxy_bounds_open_video_ranges() -> Result<()> {
     let (addr, seen) = recording_server().await?;

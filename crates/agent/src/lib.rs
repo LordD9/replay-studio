@@ -1,6 +1,7 @@
 mod client;
 mod game_watch;
 mod games;
+mod monitor;
 mod queue;
 mod recorder;
 mod recovery;
@@ -10,6 +11,7 @@ mod watcher;
 pub use client::{Client, ClientError};
 pub use game_watch::{GameWatch, ProcessWatch};
 pub use games::{GameProfile, PvpMatch};
+pub use monitor::{UploadJob, UploadMonitor, UploadState, Uploads};
 pub use queue::{Job, Origin, Queue, QueueError, UploadOutcome};
 pub use recorder::{NvidiaApp, NvidiaEndpoint, Pickup, Recorder, RecorderError};
 pub use recovery::{PickupMiss, Recovery, Suggestion, find_covering};

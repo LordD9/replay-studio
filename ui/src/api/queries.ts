@@ -5,6 +5,8 @@ import {
   fetchDevices,
   fetchMatch,
   fetchMatches,
+  fetchProcessing,
+  fetchReceptions,
   fetchStorage,
 } from "./client";
 import type { Account } from "./generated/Account";
@@ -38,6 +40,29 @@ export const STORAGE = ["storage"] as const;
 
 export function useStorage() {
   return useQuery({ queryKey: STORAGE, queryFn: fetchStorage });
+}
+
+/** While a transfer or a step runs, the page follows it every 2 s. */
+const BUSY_POLL_MS = 2000;
+const IDLE_POLL_MS = 10_000;
+
+export function useReceptions() {
+  return useQuery({
+    queryKey: ["media", "receptions"],
+    queryFn: fetchReceptions,
+    refetchInterval: (query) =>
+      query.state.data?.some((r) => r.state.state === "receiving") === true
+        ? BUSY_POLL_MS
+        : IDLE_POLL_MS,
+  });
+}
+
+export function useProcessing() {
+  return useQuery({
+    queryKey: ["media", "processing"],
+    queryFn: fetchProcessing,
+    refetchInterval: (query) => (query.state.data?.running != null ? BUSY_POLL_MS : IDLE_POLL_MS),
+  });
 }
 
 export const AUTH_STATE = ["auth", "state"] as const;

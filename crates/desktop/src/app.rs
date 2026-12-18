@@ -3,14 +3,18 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use agent::{Failure, Origin, Pickup, PickupMiss, Queue, Recovery, Suggestion, VideoSpan};
+use agent::{
+    Failure, Origin, Pickup, PickupMiss, Queue, QueueError, Recovery, Suggestion, UploadMonitor, Uploads, VideoSpan,
+};
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::extract::{Request, State};
+use axum::extract::{Path as UrlPath, Request, State};
 use axum::http::{self, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post, put};
+use axum::routing::{delete, get, post, put};
 use serde::{Deserialize, Serialize};
+use store::Sha256Hex;
+use studio::{Language, Preferences};
 use tokio::sync::{oneshot, watch};
 use tower::ServiceExt;
 use ts_rs::TS;
@@ -108,6 +112,13 @@ pub struct Attached {
     pub file: Option<PathBuf>,
 }
 
+/// Body of `PUT /desktop/uploads/paused`.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct PauseUploads {
+    pub paused: bool,
+}
+
 /// Body of `POST /desktop/suggestions/dismiss`.
 #[derive(Debug, Clone, Deserialize, TS)]
 #[ts(export)]
@@ -188,6 +199,10 @@ pub struct App {
     /// Read by every proxied request, so kept apart from the slow restart lock. A restart replaces it once
     /// the new services run, so the window never sees a set-up app as not set up.
     upstream: Mutex<Option<Upstream>>,
+    /// Kept across restarts of the services, so the uploads done stay listed.
+    uploads: UploadMonitor,
+    /// The window's language, for the tray.
+    language: Mutex<Language>,
 }
 
 struct Running {
@@ -236,7 +251,47 @@ impl App {
             detected,
             running: tokio::sync::Mutex::new(Running { services: None, updates }),
             upstream: Mutex::new(None),
+            uploads: UploadMonitor::default(),
+            language: Mutex::new(Language::default()),
         })
+    }
+
+    fn queue(&self) -> std::io::Result<Queue> {
+        Queue::open(&crate::services::queue_dir(&self.paths.data_dir))
+    }
+
+    /// Every queued recording, then the ones uploaded since the app started.
+    pub fn uploads(&self) -> Result<Uploads, QueueError> {
+        let queue = self.queue()?;
+        let game_running = self.report.borrow().activity.as_ref().is_some_and(|a| a.game_running);
+        Ok(self.uploads.snapshot(queue.jobs()?, queue.paused(), game_running))
+    }
+
+    /// Pausing lets the chunk in flight finish.
+    pub fn pause_uploads(&self, paused: bool) -> Result<Uploads, QueueError> {
+        self.queue()?.set_paused(paused)?;
+        self.uploads()
+    }
+
+    /// Tries a failed upload at once instead of waiting for the next retry. `false` when it had not failed.
+    pub fn retry_upload(&self, id: &Sha256Hex) -> bool {
+        self.uploads.retry(id)
+    }
+
+    /// Takes a recording out of the queue. Its video stays on disk. `false` when no job has this id.
+    pub fn remove_upload(&self, id: &Sha256Hex) -> std::io::Result<bool> {
+        let removed = self.queue()?.remove(id)?;
+        self.uploads.retry(id);
+        Ok(removed)
+    }
+
+    pub fn language(&self) -> Language {
+        *self.language.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn set_language(&self, language: Language) {
+        *self.language.lock().unwrap_or_else(PoisonError::into_inner) = language;
+        self.report.send_modify(|_| {});
     }
 
     pub fn report(&self) -> watch::Receiver<Report> {
@@ -279,6 +334,7 @@ impl App {
             &self.paths.data_dir,
             running.updates.take(),
             self.report.clone(),
+            self.uploads.clone(),
             self.on_update.clone(),
         )?;
         *self.upstream.lock().unwrap_or_else(PoisonError::into_inner) = Some(services.upstream().clone());
@@ -436,6 +492,11 @@ fn router(app: Arc<App>) -> Router {
         .route("/desktop/pick", post(pick))
         .route("/desktop/attach", post(attach))
         .route("/desktop/suggestions/dismiss", post(dismiss))
+        .route("/desktop/uploads", get(uploads))
+        .route("/desktop/uploads/paused", put(pause_uploads))
+        .route("/desktop/uploads/{id}/retry", post(retry_upload))
+        .route("/desktop/uploads/{id}", delete(remove_upload))
+        .route("/desktop/language", put(set_language))
         .fallback(fallback)
         .with_state(app)
 }
@@ -510,6 +571,52 @@ async fn dismiss(State(app): AppState, axum::Json(body): axum::Json<DismissSugge
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
     }
+}
+
+async fn uploads(State(app): AppState) -> Response {
+    match app.uploads() {
+        Ok(uploads) => axum::Json(uploads).into_response(),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
+}
+
+async fn pause_uploads(State(app): AppState, axum::Json(body): axum::Json<PauseUploads>) -> Response {
+    match app.pause_uploads(body.paused) {
+        Ok(uploads) => axum::Json(uploads).into_response(),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
+}
+
+fn job_id(id: &str) -> Result<Sha256Hex, Response> {
+    id.parse().map_err(|e| failure(StatusCode::BAD_REQUEST, e))
+}
+
+async fn retry_upload(State(app): AppState, UrlPath(id): UrlPath<String>) -> Response {
+    let id = match job_id(&id) {
+        Ok(id) => id,
+        Err(refused) => return refused,
+    };
+    if !app.retry_upload(&id) {
+        return failure(StatusCode::NOT_FOUND, "this upload has not failed");
+    }
+    uploads(State(app)).await
+}
+
+async fn remove_upload(State(app): AppState, UrlPath(id): UrlPath<String>) -> Response {
+    let id = match job_id(&id) {
+        Ok(id) => id,
+        Err(refused) => return refused,
+    };
+    match app.remove_upload(&id) {
+        Ok(true) => uploads(State(app)).await,
+        Ok(false) => failure(StatusCode::NOT_FOUND, "no such upload"),
+        Err(e) => failure(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
+}
+
+async fn set_language(State(app): AppState, axum::Json(body): axum::Json<Preferences>) -> StatusCode {
+    app.set_language(body.language);
+    StatusCode::NO_CONTENT
 }
 
 async fn fallback(State(app): AppState, request: Request) -> Response {

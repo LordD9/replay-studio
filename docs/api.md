@@ -79,6 +79,24 @@ What each game keeps of its recordings as they age, and how much disk they may t
 
 `next_pass` lists what the next pass does, oldest recording first: `{"sha256", "match_id", "action", "reason", "frees_bytes"}`. `action` is `thin` or `drop`. `reason` is `{"rule": "age", "days"}` or `{"rule": "quota", "quota_bytes"}`. `frees_bytes` is an estimate. `over_quota` is true when the folder stays over its quota after that pass, because what is left is pinned, recent or a match log. See [media.md](media.md#retention).
 
+## Media monitoring
+
+What the server receives and what its media worker does, for the *Media* page. TypeScript types: `Reception`, `ReceptionState`, `Processing`, `RunningStep`, `PendingStep` and `WorkKind` in `ui/src/api/generated/`.
+
+| Route | Answer |
+|---|---|
+| `GET /api/v1/media/receptions` | Uploads in progress, then the ones finished or failed over the last 7 days, newest first |
+| `GET /api/v1/media/processing` | `{"waiting_for_game", "running", "queue"}` |
+
+Each reception is `{"sha256", "game", "match_ids", "device", "size", "received", "rate_bps", "started_at", "last_chunk_at", "finished_at", "state"}`.
+
+- `device` is the name of the device token that announced the upload, `null` for a browser or the bootstrap token.
+- `rate_bps` is in bytes per second, over the chunks of the last 30 s. `null` until two chunks arrived since the server started, and once the upload ends.
+- Times are Unix seconds.
+- `state` is `{"state": "receiving", "idle_s", "stalled"}`, `{"state": "complete"}` or `{"state": "failed", "reason"}`. `idle_s` counts from the last chunk, or from the start before the first one. `stalled` is true from 120 s. `failed` means the finished file did not match its SHA-256 and the server dropped it. The next chunk sets it back to `receiving`.
+
+`running` is the step the worker runs, `null` when idle: `{"sha256", "game", "match_id", "step", "started_at", "progress"}`. `step` is `cut`, `compress`, `thin` or `drop`. `progress` goes from 0 to 1 as FFmpeg reports it, `null` before its first report. `queue` lists the other recordings with a step left or a failed step, oldest first: `{"sha256", "game", "match_id", "step", "failure"}`. `waiting_for_game` is true in all-in-one mode while the game runs.
+
 ## Recordings
 
 Uploads resume after any interruption.

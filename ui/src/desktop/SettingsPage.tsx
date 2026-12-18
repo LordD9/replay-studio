@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 import type { DesktopState } from "../api/generated/DesktopState";
 import { AUTH_STATE } from "../api/queries";
 import { LanguageSelect } from "../components/LanguageSelect";
@@ -60,6 +61,12 @@ export function SettingsPage({ state }: { state: DesktopState }) {
       {state.failures.map((failure) => (
         <Message key={failure.part} tone="warn" role="alert">
           {m.desktop.retrying(m.desktop.failed[failure.part], <code>{failure.error}</code>)}
+          {failure.part === "queue" && (
+            <>
+              {" "}
+              <Link to="/uploads">{m.uploads.see}</Link>
+            </>
+          )}
         </Message>
       ))}
       <Card className="step">

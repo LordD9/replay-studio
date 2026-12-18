@@ -1,6 +1,7 @@
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
@@ -11,10 +12,13 @@ use tokio_util::sync::CancellationToken;
 
 use crate::client::{Append, Client, ClientError};
 use crate::game_watch::GameWatch;
+use crate::monitor::UploadMonitor;
 
 const CHUNK_BYTES: u64 = 8 * 1024 * 1024;
 /// A file that keeps failing its checksum is likely changing on disk. Stop rather than loop.
 const MAX_CORRUPT_RETRIES: u32 = 2;
+/// Present in the queue folder while the user paused the uploads, so a restart keeps them paused.
+const PAUSED: &str = "paused";
 
 /// A recording waiting for upload. Lives as one JSON file in the queue directory until the server has it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -30,6 +34,13 @@ pub struct Job {
     pub match_start_offset_s: Option<f64>,
     #[serde(default)]
     pub origin: Origin,
+}
+
+impl Job {
+    /// Names the job: one per file and match.
+    pub fn id(&self) -> Sha256Hex {
+        Sha256Hex::of(format!("{}\n{}", self.sha256, self.match_id).as_bytes())
+    }
 }
 
 /// Where a recording comes from, which decides how it reaches the server and what happens to its file.
@@ -50,8 +61,18 @@ pub enum UploadOutcome {
     Drained,
     /// A game started. Jobs stay queued and resume from the server's offset next time.
     PausedForGame,
+    /// The user paused the uploads. Jobs stay queued and resume from the server's offset once resumed.
+    Paused,
     /// The stop token was cancelled. Jobs stay queued and resume from the server's offset next time.
     Stopped,
+}
+
+/// How the upload of one job ended.
+enum JobEnd {
+    Uploaded,
+    /// The user removed the job while it uploaded. Its file stays.
+    Removed,
+    GaveWay(UploadOutcome),
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -70,12 +91,23 @@ pub enum QueueError {
 #[derive(Debug)]
 pub struct Queue {
     dir: PathBuf,
+    monitor: UploadMonitor,
 }
 
 impl Queue {
     pub fn open(dir: &Path) -> io::Result<Self> {
         fs::create_dir_all(dir)?;
-        Ok(Self { dir: dir.to_owned() })
+        Ok(Self { dir: dir.to_owned(), monitor: UploadMonitor::default() })
+    }
+
+    /// Reports the progress of uploads to `monitor`, which the window reads.
+    pub fn with_monitor(mut self, monitor: UploadMonitor) -> Self {
+        self.monitor = monitor;
+        self
+    }
+
+    pub fn monitor(&self) -> &UploadMonitor {
+        &self.monitor
     }
 
     /// Hashes the recording and queues it for the match. Queuing the same file twice for one match keeps one
@@ -99,7 +131,7 @@ impl Queue {
             match_start_offset_s,
             origin,
         };
-        let path = self.job_path(&job);
+        let path = self.job_path(&job.id());
         let tmp = path.with_extension("tmp");
         let mut f = File::create(&tmp)?;
         f.write_all(&serde_json::to_vec(&job)?)?;
@@ -111,6 +143,33 @@ impl Queue {
     /// Oldest first, by the time the job was queued.
     pub fn jobs(&self) -> Result<Vec<Job>, QueueError> {
         Ok(self.entries()?.into_iter().map(|(_, job)| job).collect())
+    }
+
+    /// Takes the job out of the queue. The video file stays on disk, whatever its origin. `false` when no
+    /// job has this id.
+    pub fn remove(&self, id: &Sha256Hex) -> io::Result<bool> {
+        match fs::remove_file(self.job_path(id)) {
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn paused(&self) -> bool {
+        self.dir.join(PAUSED).exists()
+    }
+
+    /// Pausing lets the chunk in flight finish. It lasts across restarts until resumed.
+    pub fn set_paused(&self, paused: bool) -> io::Result<()> {
+        let marker = self.dir.join(PAUSED);
+        if paused {
+            File::create(marker)?.sync_all()
+        } else {
+            match fs::remove_file(marker) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+                _ => Ok(()),
+            }
+        }
     }
 
     /// Each job with the file that holds it, oldest first.
@@ -126,8 +185,9 @@ impl Queue {
         entries.into_iter().map(|(_, p)| Ok((p.clone(), serde_json::from_slice(&fs::read(p)?)?))).collect()
     }
 
-    /// Uploads every job, oldest first, unless a game is running. Checks the game between chunks. Cancelling
-    /// `stop` drops the request in flight and returns at once: the server keeps what it acknowledged.
+    /// Uploads every job, oldest first, unless a game is running or the user paused. Checks both between
+    /// chunks. Cancelling `stop` drops the request in flight and returns at once: the server keeps what it
+    /// acknowledged.
     pub async fn upload_all(
         &self,
         client: &Client,
@@ -135,19 +195,34 @@ impl Queue {
         stop: &CancellationToken,
     ) -> Result<UploadOutcome, QueueError> {
         for (path, job) in self.entries()? {
-            match self.upload(client, watch, stop, &job).await {
-                Ok(UploadOutcome::Drained) => {}
-                Ok(gave_way) => return Ok(gave_way),
+            if !path.exists() {
+                continue;
+            }
+            match self.upload(client, watch, stop, &path, &job).await {
+                Ok(JobEnd::Uploaded) => {}
+                Ok(JobEnd::Removed) => {
+                    self.monitor.idle();
+                    continue;
+                }
+                Ok(JobEnd::GaveWay(outcome)) => {
+                    self.monitor.idle();
+                    return Ok(outcome);
+                }
                 Err(QueueError::Client(ClientError::Rejected { status: StatusCode::CONFLICT, message }))
                     if job.origin != Origin::Recorder =>
                 {
                     tracing::warn!(match_id = %job.match_id, file = %job.file.display(), "video not attached: {message}");
-                    fs::remove_file(path)?;
+                    self.monitor.idle();
+                    self.remove(&job.id())?;
                     continue;
                 }
-                Err(e) => return Err(e),
+                Err(e) => {
+                    self.monitor.failed(&job, e.to_string());
+                    return Err(e);
+                }
             }
-            fs::remove_file(path)?;
+            self.monitor.finished(&job);
+            self.remove(&job.id())?;
             if job.origin == Origin::Recorder && !self.jobs()?.iter().any(|other| other.file == job.file) {
                 match fs::remove_file(&job.file) {
                     Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
@@ -158,16 +233,29 @@ impl Queue {
         Ok(UploadOutcome::Drained)
     }
 
-    /// `Drained` once the server holds the whole file.
+    /// The reason to stop between two chunks, if any.
+    fn give_way(&self, watch: &mut impl GameWatch, path: &Path) -> Option<JobEnd> {
+        if watch.game_running() {
+            Some(JobEnd::GaveWay(UploadOutcome::PausedForGame))
+        } else if self.paused() {
+            Some(JobEnd::GaveWay(UploadOutcome::Paused))
+        } else if !path.exists() {
+            Some(JobEnd::Removed)
+        } else {
+            None
+        }
+    }
+
     async fn upload(
         &self,
         client: &Client,
         watch: &mut impl GameWatch,
         stop: &CancellationToken,
+        path: &Path,
         job: &Job,
-    ) -> Result<UploadOutcome, QueueError> {
-        if watch.game_running() {
-            return Ok(UploadOutcome::PausedForGame);
+    ) -> Result<JobEnd, QueueError> {
+        if let Some(end) = self.give_way(watch, path) {
+            return Ok(end);
         }
         let request = MediaRequest {
             game: job.game,
@@ -181,20 +269,21 @@ impl Queue {
             Origin::Recorder => stop.run_until_cancelled(client.begin(&request)).await,
             Origin::Picked { replace } => stop.run_until_cancelled(client.attach(&request, replace)).await,
         };
-        let Some(begun) = begun else { return Ok(UploadOutcome::Stopped) };
+        let Some(begun) = begun else { return Ok(JobEnd::GaveWay(UploadOutcome::Stopped)) };
         let mut remote = begun?;
+        self.monitor.sent(job, remote.offset, Instant::now());
         let mut corrupt = 0;
         let mut file = File::open(&job.file)?;
         while !remote.complete {
-            if watch.game_running() {
-                return Ok(UploadOutcome::PausedForGame);
+            if let Some(end) = self.give_way(watch, path) {
+                return Ok(end);
             }
             let len = CHUNK_BYTES.min(job.size - remote.offset);
             let mut chunk = vec![0; usize::try_from(len).unwrap_or(usize::MAX)];
             file.seek(SeekFrom::Start(remote.offset))?;
             file.read_exact(&mut chunk)?;
             let appended = stop.run_until_cancelled(client.append(&job.sha256, remote.offset, chunk)).await;
-            let Some(appended) = appended else { return Ok(UploadOutcome::Stopped) };
+            let Some(appended) = appended else { return Ok(JobEnd::GaveWay(UploadOutcome::Stopped)) };
             match appended? {
                 Append::Accepted(next) => remote = next,
                 Append::ResumeAt(offset) => remote.offset = offset,
@@ -204,12 +293,13 @@ impl Queue {
                 }
                 Append::Corrupted => return Err(QueueError::Unstable(job.file.clone())),
             }
+            self.monitor.sent(job, remote.offset, Instant::now());
         }
-        Ok(UploadOutcome::Drained)
+        Ok(JobEnd::Uploaded)
     }
 
-    fn job_path(&self, job: &Job) -> PathBuf {
-        self.dir.join(format!("{}.json", Sha256Hex::of(format!("{}\n{}", job.sha256, job.match_id).as_bytes())))
+    fn job_path(&self, id: &Sha256Hex) -> PathBuf {
+        self.dir.join(format!("{id}.json"))
     }
 }
 

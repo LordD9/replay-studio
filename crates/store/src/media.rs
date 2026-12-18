@@ -112,6 +112,11 @@ impl MediaStage {
         Self::ALL.into_iter().find(|k| k.as_str() == s).ok_or(Error::Corrupt("unknown media stage"))
     }
 
+    /// The step left for a media at `stage` with `video` probed, from its columns.
+    pub(crate) fn next_step_of(game: Game, stage: &str, video: VideoColumns) -> Result<Option<MediaStep>> {
+        Ok(Self::from_sql(stage)?.next_step(game, video_from_sql(video)?.as_ref()))
+    }
+
     /// A cut whose video already meets the game's recording target is final.
     fn next_step(self, game: Game, video: Option<&VideoStream>) -> Option<MediaStep> {
         match self {
@@ -301,19 +306,27 @@ impl Store {
     /// Idempotent: announcing a known file for the same match returns where its upload stands. A file
     /// already announced for another match is shared: it uploads once and each match gets its own media.
     pub fn begin_media(&mut self, req: &MediaRequest) -> Result<MediaStatus> {
-        if let Some(status) = self.announced(req)? {
-            return Ok(status);
-        }
-        self.insert_media(req, false)
+        let status = match self.announced(req)? {
+            Some(status) => status,
+            None => self.insert_media(req, false)?,
+        };
+        self.reception_begun(req.game, &status)?;
+        Ok(status)
     }
 
     /// Announces a video for a match the store already has. With [`OnExisting::Refuse`], a match that
     /// already has a video, even one still uploading, gets [`Error::MatchHasVideo`]. Idempotent and shared
     /// like [`Store::begin_media`].
     pub fn attach_media(&mut self, req: &MediaRequest, on_existing: OnExisting) -> Result<MediaStatus> {
-        if let Some(status) = self.announced(req)? {
-            return Ok(status);
-        }
+        let status = match self.announced(req)? {
+            Some(status) => status,
+            None => self.insert_attached(req, on_existing)?,
+        };
+        self.reception_begun(req.game, &status)?;
+        Ok(status)
+    }
+
+    fn insert_attached(&mut self, req: &MediaRequest, on_existing: OnExisting) -> Result<MediaStatus> {
         let known: Option<i64> = self
             .db
             .query_row("SELECT 1 FROM matches WHERE game = ?1 AND id = ?2", [req.game.as_str(), &req.match_id], |r| {
@@ -496,11 +509,13 @@ impl Store {
         file.write_all(chunk)?;
         file.sync_all()?;
         if end < status.size {
+            self.reception_chunk(sha256, end, false)?;
             return Ok(MediaStatus { offset: end, ..status });
         }
 
         if hash_file(&partial)? != *sha256 {
             File::create(&partial)?.sync_all()?;
+            self.reception_failed(sha256, &Error::ChecksumMismatch.to_string())?;
             return Err(Error::ChecksumMismatch);
         }
         let done = self.layout.media(game, sha256);
@@ -516,6 +531,7 @@ impl Store {
         for media in replacing {
             self.remove_others(game, &media.parse().map_err(|_| Error::Corrupt("invalid media hash"))?)?;
         }
+        self.reception_chunk(sha256, end, true)?;
         Ok(MediaStatus { offset: end, complete: true, ..status })
     }
 

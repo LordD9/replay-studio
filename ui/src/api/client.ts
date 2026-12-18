@@ -9,6 +9,8 @@ import type { NewDevice } from "./generated/NewDevice";
 import type { Pin } from "./generated/Pin";
 import type { PinId } from "./generated/PinId";
 import type { Preferences } from "./generated/Preferences";
+import type { Processing } from "./generated/Processing";
+import type { Reception } from "./generated/Reception";
 import type { RetentionPolicy } from "./generated/RetentionPolicy";
 import type { Span } from "./generated/Span";
 import type { StorageReport } from "./generated/StorageReport";
@@ -150,6 +152,14 @@ export async function removePin(game: Game, id: string, pin: PinId): Promise<voi
 
 export async function fetchStorage(): Promise<StorageReport[]> {
   return (await send("GET", "/api/v1/storage")) as StorageReport[];
+}
+
+export async function fetchReceptions(): Promise<Reception[]> {
+  return (await send("GET", "/api/v1/media/receptions")) as Reception[];
+}
+
+export async function fetchProcessing(): Promise<Processing> {
+  return (await send("GET", "/api/v1/media/processing")) as Processing;
 }
 
 export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<StorageReport> {

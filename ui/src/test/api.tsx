@@ -30,12 +30,15 @@ export const ADMIN: Account = {
 
 export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
 
-/** The bodies of `PUT /api/v1/preferences` since the last `stubApi`, kept out of its calls. */
+/**
+ * The bodies of `PUT /api/v1/preferences` and `PUT /desktop/language` since the last `stubApi`,
+ * kept out of its calls.
+ */
 export const sharedPreferences: string[] = [];
 
 /**
  * `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded.
- * `PUT /api/v1/preferences` answers `204` and goes to `sharedPreferences`.
+ * `PUT /api/v1/preferences` and `PUT /desktop/language` answer `204` and go to `sharedPreferences`.
  */
 export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOGGED_IN): Call[] {
   const calls: Call[] = [];
@@ -50,7 +53,10 @@ export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOG
         body: typeof init?.body === "string" ? init.body : null,
         authorization: new Headers(init?.headers).get("Authorization"),
       };
-      if (call.url === "/api/v1/preferences" && call.method === "PUT") {
+      if (
+        (call.url === "/api/v1/preferences" || call.url === "/desktop/language") &&
+        call.method === "PUT"
+      ) {
         sharedPreferences.push(call.body ?? "");
         return Promise.resolve(new Response(null, { status: 204 }));
       }

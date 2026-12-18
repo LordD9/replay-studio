@@ -70,6 +70,7 @@ export type BadgeProps =
   | { kind: "result"; outcome: Outcome; large?: boolean }
   | { kind: "tier"; tone: Tone }
   | { kind: "revoked" }
+  | { kind: "status"; tone: Tone; label: string }
   | { kind: "faction"; faction: Faction; you?: boolean; ai?: boolean };
 
 export function FactionIcon({ faction, size = "md" }: { faction: Faction; size?: Size | "lg" }) {
@@ -104,6 +105,8 @@ export function Badge(props: BadgeProps) {
       return <span className={`badge badge-tier tone-${props.tone}`}>{m.tone[props.tone]}</span>;
     case "revoked":
       return <span className="badge badge-tier badge-muted">{m.devices.revokedBadge}</span>;
+    case "status":
+      return <span className={`badge badge-tier tone-${props.tone}`}>{props.label}</span>;
     case "faction":
       return (
         <span

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use tauri::image::Image;
@@ -14,9 +14,9 @@ use tracing_subscriber::fmt::writer::MakeWriterExt;
 use updater::{AutoUpdate, Program, Repo, Updater};
 
 use crate::app::{App, Detected, LOCAL_LISTEN, Paths, Pick, Shell};
-use crate::services::OnUpdate;
+use crate::services::{OnUpdate, Report};
 use crate::token::{self, Tokens};
-use crate::tray::{self, TrayState};
+use crate::tray::{self, TrayText};
 
 /// The window's origin. Its `/api` calls come back to [`App::handle`], never to the network.
 const SCHEME: &str = "studio";
@@ -28,6 +28,8 @@ const ICON: &[u8] = include_bytes!("../icons/32x32.png");
 const RELEASE_KEY: updater::VerifyingKey = *include_bytes!("../../replay-studio/release-key.pub");
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const SHUTDOWN: Duration = Duration::from_secs(5);
+/// An upload moves between two ticks of the agent, so the tray reads it this often too.
+const TRAY_REFRESH: Duration = Duration::from_secs(2);
 
 pub fn run() -> ExitCode {
     match try_run() {
@@ -133,9 +135,16 @@ fn pause_label(recording: bool) -> &'static str {
     if recording { "Pause recording" } else { "Resume recording" }
 }
 
+fn text_of(app: &App, report: &Report) -> TrayText {
+    tray::tray_text(report, app.uploads().ok().as_ref(), app.language())
+}
+
 fn install_tray(handle: &AppHandle, app: &Arc<App>) -> tauri::Result<()> {
     let settings = app.settings().ok().flatten();
+    let current = app.report().borrow().clone();
+    let first = text_of(app, &current);
     let open = MenuItem::with_id(handle, "open", "Open Studio", true, None::<&str>)?;
+    let uploads = MenuItem::with_id(handle, "uploads", &first.line, true, None::<&str>)?;
     let pause = MenuItem::with_id(
         handle,
         "pause",
@@ -146,18 +155,21 @@ fn install_tray(handle: &AppHandle, app: &Arc<App>) -> tauri::Result<()> {
     let preferences = MenuItem::with_id(handle, "settings", "Settings", true, None::<&str>)?;
     let quit = MenuItem::with_id(handle, "quit", "Quit Replay Studio", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(handle)?;
-    let menu = Menu::with_items(handle, &[&open, &pause, &preferences, &separator, &quit])?;
+    let menu = Menu::with_items(handle, &[&open, &uploads, &pause, &preferences, &separator, &quit])?;
     let base = Image::from_bytes(ICON)?;
     let (rgba, size) = (base.rgba().to_vec(), base.width());
     let icon = move |state| Image::new_owned(tray::with_dot(&rgba, size, state), size, size);
     let toggle = Arc::clone(app);
+    let opens = Arc::new(Mutex::new(first.opens));
+    let line_opens = Arc::clone(&opens);
     let tray_icon = TrayIconBuilder::with_id(MAIN)
-        .icon(icon(TrayState::Idle))
-        .tooltip(TrayState::Idle.tooltip())
+        .icon(icon(first.state))
+        .tooltip(&first.tooltip)
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |handle, event| match event.id().as_ref() {
             "open" => show(handle, None),
+            "uploads" => show(handle, Some(*line_opens.lock().unwrap_or_else(PoisonError::into_inner))),
             "settings" => show(handle, Some("/settings")),
             "quit" => handle.exit(0),
             "pause" => {
@@ -180,15 +192,28 @@ fn install_tray(handle: &AppHandle, app: &Arc<App>) -> tauri::Result<()> {
     let app = Arc::clone(app);
     let mut report = app.report();
     tauri::async_runtime::spawn(async move {
+        let mut shown = first;
+        let mut refresh = tokio::time::interval(TRAY_REFRESH);
         loop {
-            let state = TrayState::of(&report.borrow_and_update());
-            tray_icon.set_icon(Some(icon(state))).ok();
-            tray_icon.set_tooltip(Some(state.tooltip())).ok();
+            let current = report.borrow_and_update().clone();
+            let text = text_of(&app, &current);
+            if text.state != shown.state {
+                tray_icon.set_icon(Some(icon(text.state))).ok();
+            }
+            if text.tooltip != shown.tooltip {
+                tray_icon.set_tooltip(Some(&text.tooltip)).ok();
+            }
+            if text.line != shown.line {
+                uploads.set_text(&text.line).ok();
+            }
+            *opens.lock().unwrap_or_else(PoisonError::into_inner) = text.opens;
+            shown = text;
             let settings = app.settings().ok().flatten();
             pause.set_enabled(settings.is_some()).ok();
             pause.set_text(pause_label(settings.is_none_or(|s| s.recording))).ok();
-            if report.changed().await.is_err() {
-                return;
+            tokio::select! {
+                changed = report.changed() => if changed.is_err() { return },
+                _ = refresh.tick() => {}
             }
         }
     });

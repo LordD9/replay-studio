@@ -248,14 +248,12 @@ function StorageLoading() {
   );
 }
 
-export function StoragePage() {
+/** The storage tab of the media page: usage, quota and retention per game. */
+export function StoragePanel() {
   const { m } = useI18n();
   const storage = useStorage();
   return (
-    <section className="page-form">
-      <div className="page-head">
-        <h1>{m.storage.title}</h1>
-      </div>
+    <div className="media-panel">
       <p className="muted">{m.storage.hint}</p>
       <QueryView query={storage} loading={<StorageLoading />}>
         {(reports) => (
@@ -266,6 +264,6 @@ export function StoragePage() {
           </>
         )}
       </QueryView>
-    </section>
+    </div>
   );
 }

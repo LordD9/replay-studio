@@ -5,12 +5,14 @@ mod encode;
 mod knowledge;
 mod preferences;
 mod retention;
+mod throughput;
 
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 pub use preferences::{Language, Preferences};
 pub use retention::{InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
+pub use throughput::Throughput;
 
 use std::fmt;
 use std::str::FromStr;

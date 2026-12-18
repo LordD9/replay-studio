@@ -38,7 +38,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("StoragePage", () => {
+describe("StoragePanel", () => {
   it("shows the usage, the defaults and what the next pass frees", async () => {
     const calls = stubApi(() => json([REPORT]));
     renderApp("/storage");
@@ -152,7 +152,8 @@ describe("StoragePage", () => {
     );
     renderApp("/storage");
     const game = await screen.findByRole("form", { name: "Dawn of War IV" });
-    expect(screen.getByRole("heading", { level: 1, name: "Stockage" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Médias" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Stockage" })).toHaveAttribute("aria-selected", "true");
     expect(within(game).getByText("10 Go")).toBeVisible();
     expect(within(game).getByRole("status")).toHaveTextContent(
       "Au-delà du quota même après le prochain passage.",

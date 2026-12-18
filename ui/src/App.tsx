@@ -11,13 +11,14 @@ import { loginPath, safeNext } from "./auth/rules";
 import { SetupAccountPage } from "./auth/SetupAccountPage";
 import { LanguageSelect } from "./components/LanguageSelect";
 import { QueryView } from "./components/QueryView";
-import { isDesktop, useDesktopState } from "./desktop/api";
+import { isDesktop, shareTrayLanguage, useDesktopState } from "./desktop/api";
 import { SettingsPage } from "./desktop/SettingsPage";
 import { SetupPage } from "./desktop/SetupPage";
+import { UploadsPage } from "./desktop/UploadsPage";
 import { LocaleProvider, useI18n } from "./i18n";
 import { MatchListPage } from "./pages/MatchListPage";
 import { MatchPage } from "./pages/MatchPage";
-import { StoragePage } from "./pages/StoragePage";
+import { MediaPage } from "./pages/MediaPage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
 
 function NotFound() {
@@ -37,7 +38,8 @@ function NotFound() {
 const studioRoutes = [
   <Route key="list" path="/" element={<MatchListPage />} />,
   <Route key="match" path="/matches/:game/:id" element={<MatchPage />} />,
-  <Route key="storage" path="/storage" element={<StoragePage />} />,
+  <Route key="media" path="/media" element={<MediaPage />} />,
+  <Route key="storage" path="/storage" element={<Navigate to="/media?tab=storage" replace />} />,
   <Route key="password" path="/account/password" element={<PasswordPage />} />,
   <Route key="devices" path="/account/devices" element={<DevicesPage />} />,
   <Route key="missing" path="*" element={<NotFound />} />,
@@ -68,6 +70,7 @@ function DesktopRoutes() {
           <Routes>
             <Route path="/setup" element={<SetupPage state={data} />} />
             <Route path="/settings" element={<SettingsPage state={data} />} />
+            <Route path="/uploads" element={<UploadsPage />} />
             {studioRoutes}
           </Routes>
         )
@@ -113,6 +116,16 @@ function useShareLanguage(allowed: boolean) {
   }, [allowed, locale]);
 }
 
+/** The Windows app's tray writes in the window's language. */
+function useShareTrayLanguage(desktop: boolean) {
+  const { locale } = useI18n();
+  useEffect(() => {
+    if (desktop) {
+      shareTrayLanguage(locale).catch(() => undefined);
+    }
+  }, [desktop, locale]);
+}
+
 function Shell() {
   const { m } = useI18n();
   const { pathname } = useLocation();
@@ -121,6 +134,7 @@ function Shell() {
   const account = auth.data?.state === "logged_in" ? auth.data.account : null;
   const loggedOut = auth.data?.state === "logged_out";
   useShareLanguage(desktop || account !== null);
+  useShareTrayLanguage(desktop);
   return (
     <>
       <header className="topbar">
@@ -139,9 +153,14 @@ function Shell() {
             >
               {m.app.matches}
             </NavLink>
-            <NavLink to="/storage" className="nav-link">
-              {m.app.storage}
+            <NavLink to="/media" className="nav-link">
+              {m.app.media}
             </NavLink>
+            {desktop && (
+              <NavLink to="/uploads" className="nav-link">
+                {m.app.uploads}
+              </NavLink>
+            )}
             {desktop && (
               <NavLink to="/settings" className="nav-link">
                 {m.app.settings}

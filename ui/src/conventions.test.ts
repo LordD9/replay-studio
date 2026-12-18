@@ -37,8 +37,8 @@ const MEDIA_QUERIES = new Set([
   "@media (pointer: coarse)",
   "@media (prefers-reduced-motion: reduce)",
 ]);
-/** The narrowest phone still sold. A size above it must give way on a phone. */
-const SMALLEST_PHONE_PX = 320;
+/** iPhone 18 Pro, the narrower reference phone. A size above it must give way on a phone. */
+const SMALLEST_PHONE_PX = 402;
 const SPACING_PROPERTY = /^(?:gap|row-gap|column-gap|margin|padding)(?:-[a-z-]+)?$/;
 const SPACING_TOKEN = /^--(?:space-\d+|page-gutter|page-inset)$/;
 

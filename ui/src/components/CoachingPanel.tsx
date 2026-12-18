@@ -5,7 +5,17 @@ import type { StoredMatch } from "../api/generated/StoredMatch";
 import { formatDuration, formatSavedAt } from "../format";
 import { gameLabel } from "../games";
 import { useI18n } from "../i18n";
-import { Badge, Button, Card, Disclosure, EmptyState, Num, Tabs, useToast } from "../primitives";
+import {
+  Badge,
+  Button,
+  Card,
+  Disclosure,
+  EmptyState,
+  Num,
+  Pressable,
+  Tabs,
+  useToast,
+} from "../primitives";
 import { DiagramImage } from "./DiagramImage";
 import type { Playback } from "./Timeline";
 
@@ -27,8 +37,7 @@ function ChapterItem({ chapter, playback }: { chapter: Chapter; playback?: Playb
   return (
     <li className={`chapter tone-${chapter.tone}`} aria-current={current ? "true" : undefined}>
       {playback ? (
-        <button
-          type="button"
+        <Pressable
           className="chapter-seek"
           onClick={() => {
             playback.onSeek(chapter.start_s);
@@ -36,7 +45,7 @@ function ChapterItem({ chapter, playback }: { chapter: Chapter; playback?: Playb
         >
           {head}
           <span className="chapter-note">{chapter.note}</span>
-        </button>
+        </Pressable>
       ) : (
         <div className="chapter-static">
           {head}

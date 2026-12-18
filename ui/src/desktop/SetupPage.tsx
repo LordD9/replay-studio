@@ -8,6 +8,7 @@ import { Button, Icon, Message, Num } from "../primitives";
 import { DESKTOP_STATE, saveSettings } from "./api";
 import { type Draft, draftFrom, draftProblem, type Problem, stepProblem, toSave } from "./draft";
 import { LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
+import { paths } from "../paths";
 
 const STEPS = [
   "server",
@@ -43,7 +44,7 @@ export function SetupPage({ state }: { state: DesktopState }) {
     setSaving(true);
     try {
       queryClient.setQueryData(DESKTOP_STATE, await saveSettings(toSave(draft)));
-      await navigate("/");
+      await navigate(paths.matches);
     } catch (error) {
       setFailure({ message: error instanceof Error ? error.message : String(error) });
     } finally {

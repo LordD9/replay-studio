@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { transform } from "lightningcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -29,6 +30,33 @@ const NAMED_COLOUR =
   /(?:^|[\s:,(])(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey)(?=[\s;,)]|$)/;
 const LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em|pt|cm|mm|in|ch|ex)\b/;
 
+/** The one width at which layouts change. Anything wider is a desktop, a tablet included. */
+const PHONE = "@media (width < 40rem)";
+const MEDIA_QUERIES = new Set([
+  PHONE,
+  "@media (pointer: coarse)",
+  "@media (prefers-reduced-motion: reduce)",
+]);
+/** The narrowest phone still sold. A size above it must give way on a phone. */
+const SMALLEST_PHONE_PX = 320;
+const SPACING_PROPERTY = /^(?:gap|row-gap|column-gap|margin|padding)(?:-[a-z-]+)?$/;
+const SPACING_TOKEN = /^--(?:space-\d+|page-gutter|page-inset)$/;
+
+interface Declaration {
+  where: string;
+  property: string;
+  value: string;
+}
+
+function declarations(path: string): Declaration[] {
+  const css = withoutComments(read(path));
+  return [...css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)].map((m) => ({
+    where: `${path}:${String(css.slice(0, m.index).split("\n").length)}`,
+    property: m[1] ?? "",
+    value: (m[2] ?? "").replace(/\s+/g, " ").trim(),
+  }));
+}
+
 function sourceStrings(path: string): string[] {
   const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, true);
   const found: string[] = [];
@@ -49,6 +77,7 @@ describe("design tokens", () => {
         withoutComments(read(path))
           .split("\n")
           .map((line, i) => ({ where: `${path}:${String(i + 1)}`, line }))
+          .filter(({ line }) => line.trim() !== `${PHONE} {`)
           .filter(({ line }) => COLOUR.test(line) || NAMED_COLOUR.test(line) || LENGTH.test(line))
           .map(({ where, line }) => `${where} ${line.trim()}`),
       ),
@@ -72,6 +101,62 @@ describe("design tokens", () => {
       [...`${css}\n${strings.join("\n")}`.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]),
     );
     expect([...used].filter((name) => !defined.has(name))).toEqual([]);
+  });
+});
+
+describe("stylesheets", () => {
+  it.each(ALL.filter((p) => p.endsWith(".css")))("%s parses with every brace closed", (path) => {
+    const css = withoutComments(read(path));
+    let depth = 0;
+    const stray = css.split("\n").flatMap((line, i) => {
+      depth += (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+      return depth < 0 ? [`${path}:${String(i + 1)}`] : [];
+    });
+    expect(stray).toEqual([]);
+    expect(depth).toBe(0);
+    expect(() =>
+      transform({ filename: path, code: Buffer.from(css), errorRecovery: false }),
+    ).not.toThrow();
+  });
+
+  it("change layout only at the phone width, for a coarse pointer, or for reduced motion", () => {
+    const queries = STYLESHEETS.flatMap((path) =>
+      [...withoutComments(read(path)).matchAll(/@media[^{]*/g)].map((m) => ({
+        path,
+        query: m[0].trim(),
+      })),
+    );
+    expect(queries.filter(({ query }) => !MEDIA_QUERIES.has(query))).toEqual([]);
+  });
+
+  it("space elements with the spacing scale only", () => {
+    const offending = STYLESHEETS.filter((p) => p !== TOKENS)
+      .flatMap(declarations)
+      .filter(({ property }) => SPACING_PROPERTY.test(property))
+      .filter(({ value }) =>
+        [...value.matchAll(/var\((--[\w-]+)/g)].some((m) => !SPACING_TOKEN.test(m[1] ?? "")),
+      )
+      .map(({ where, property, value }) => `${where} ${property}: ${value}`);
+    expect(offending).toEqual([]);
+  });
+
+  it("never force a phone to scroll sideways with a fixed size", () => {
+    const pixels = new Map(
+      [...read(TOKENS).matchAll(/(--size-[\w-]+):\s*(\d+)px;/g)].map((m) => [m[1], Number(m[2])]),
+    );
+    const offending = STYLESHEETS.filter((p) => p !== TOKENS)
+      .flatMap(declarations)
+      .filter(({ property }) =>
+        /^(?:width|min-width|flex|flex-basis|grid-template-columns)$/.test(property),
+      )
+      .filter(({ value }) =>
+        [...value.matchAll(/var\((--size-[\w-]+)\)/g)].some(
+          (m) =>
+            (pixels.get(m[1]) ?? 0) > SMALLEST_PHONE_PX && !value.includes(`min(100%, ${m[0]})`),
+        ),
+      )
+      .map(({ where, property, value }) => `${where} ${property}: ${value}`);
+    expect(offending).toEqual([]);
   });
 });
 

@@ -9,7 +9,7 @@ import { failureText } from "../auth/failure";
 import { formatDuration } from "../format";
 import { useI18n } from "../i18n";
 import { momentAt } from "../media";
-import { Button, Num, useToast } from "../primitives";
+import { Button, Num, Pressable, useToast } from "../primitives";
 import type { Playback } from "./Timeline";
 
 /** Runs one pin change at a time, reloads the match after it and says how it went. */
@@ -92,15 +92,14 @@ export function PinnedMoments({ match, playback }: { match: StoredMatch; playbac
           {moments.map(({ pin, span }) => (
             <li key={pin.id} className="pin">
               {playback ? (
-                <button
-                  type="button"
+                <Pressable
                   className="pin-seek"
                   onClick={() => {
                     playback.onSeek(span.start_s);
                   }}
                 >
                   <Num>{range(span)}</Num>
-                </button>
+                </Pressable>
               ) : (
                 <Num>{range(span)}</Num>
               )}

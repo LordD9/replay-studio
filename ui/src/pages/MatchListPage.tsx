@@ -32,11 +32,13 @@ import {
   EmptyState,
   Loading,
   Num,
+  Pressable,
   Select,
   Skeleton,
   Stat,
 } from "../primitives";
 import { matchStats } from "../stats";
+import { paths } from "../paths";
 
 /** Says how matches arrive here, with the button that starts it. */
 function NoMatches() {
@@ -48,7 +50,7 @@ function NoMatches() {
         icon="film"
         title={m.list.empty.title}
         action={
-          <ButtonLink variant="primary" to="/settings">
+          <ButtonLink variant="primary" to={paths.settings}>
             {m.list.empty.checkSettings}
           </ButtonLink>
         }
@@ -66,7 +68,7 @@ function NoMatches() {
       {...(withAccount
         ? {
             action: (
-              <ButtonLink variant="primary" to="/account/devices">
+              <ButtonLink variant="primary" to={paths.devices}>
                 {m.devices.add}
               </ButtonLink>
             ),
@@ -156,7 +158,7 @@ function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
 function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean }) {
   const { m, locale } = useI18n();
   const navigate = useNavigate();
-  const href = `/matches/${match.game}/${encodeURIComponent(match.id)}`;
+  const href = paths.match(match.game, match.id);
   return (
     <tr
       className={`match-row result-${match.outcome}`}
@@ -166,7 +168,7 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
         }
       }}
     >
-      <td>
+      <td className="row-date">
         {match.started_at === null ? (
           <Link to={href} className="row-link">
             {m.common.unknownDate}
@@ -178,7 +180,7 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
           </Link>
         )}
       </td>
-      {showGame && <td>{gameLabel(match.game)}</td>}
+      {showGame && <td className="row-game">{gameLabel(match.game)}</td>}
       <td className="row-map">
         <div className="map-cell">
           {match.map === null ? (
@@ -207,13 +209,13 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
           ))}
         </div>
       </td>
-      <td>
+      <td className="row-outcome">
         <Badge kind="result" outcome={match.outcome} />
       </td>
-      <td className="cell-num">
+      <td className="cell-num row-duration" data-label={m.list.columns.duration}>
         <Num>{formatDuration(match.duration_s)}</Num>
       </td>
-      <td className="cell-num">
+      <td className="cell-num row-fights" data-label={m.list.columns.fights}>
         {match.outcome === "incomplete" ? (
           <span className="row-unknown">{m.common.none}</span>
         ) : (
@@ -242,8 +244,7 @@ function SortHeader({
       className={column === "date" ? undefined : "cell-num"}
       aria-sort={sorted ? (view.order === "desc" ? "descending" : "ascending") : undefined}
     >
-      <button
-        type="button"
+      <Pressable
         className={sorted ? "sort-button is-sorted" : "sort-button"}
         onClick={() => {
           onView(sortedBy(view, column));
@@ -253,7 +254,7 @@ function SortHeader({
         <span className="sort-arrow" aria-hidden="true">
           {sorted && view.order === "asc" ? "▲" : "▼"}
         </span>
-      </button>
+      </Pressable>
     </th>
   );
 }

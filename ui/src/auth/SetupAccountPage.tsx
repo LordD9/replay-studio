@@ -8,6 +8,7 @@ import { Button, Card, Input, Message } from "../primitives";
 import { failureText } from "./failure";
 import { NewPasswordFields } from "./NewPasswordFields";
 import { newPasswordProblem, USERNAME_MAX } from "./rules";
+import { paths } from "../paths";
 
 /** First run of a server: the bootstrap token creates the admin account and logs it in. */
 export function SetupAccountPage() {
@@ -37,7 +38,7 @@ export function SetupAccountPage() {
     setError(null);
     try {
       signedIn(queryClient, await setUp(bootstrap.trim(), { username: username.trim(), password }));
-      await navigate("/", { replace: true });
+      await navigate(paths.matches, { replace: true });
     } catch (failure) {
       setTaken(failure instanceof ApiError && failure.status === 409);
       setError(

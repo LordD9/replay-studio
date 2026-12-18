@@ -50,6 +50,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  min-width: var(--size-control);
   min-height: var(--size-control);
   padding: 0 var(--space-5);
   border: var(--border-thin) solid transparent;
@@ -69,6 +70,18 @@
     filter var(--motion-fast) var(--ease);
 }
 
+.pressable {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
 .btn:hover {
   text-decoration: none;
 }
@@ -84,6 +97,7 @@
 }
 
 .btn-sm {
+  min-width: var(--size-control-sm);
   min-height: var(--size-control-sm);
   padding: 0 var(--space-3);
   font-size: var(--text-xs);
@@ -255,7 +269,12 @@
 
 .field-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.field-row > .input {
+  flex: 1 1 var(--size-field-min);
 }
 
 .field-hint {
@@ -442,13 +461,17 @@
 .tab-list {
   display: flex;
   gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
   border-bottom: var(--border-thin) solid var(--color-border);
 }
 
 .tab {
   position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
+  min-height: var(--size-control-sm);
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: 0;
@@ -748,7 +771,10 @@
 /* Disclosure */
 
 .disclosure summary {
+  display: flex;
+  align-items: center;
   width: fit-content;
+  min-height: var(--size-control-sm);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);

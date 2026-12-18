@@ -1,5 +1,14 @@
 import { useEffect } from "react";
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  matchPath,
+  useLocation,
+  useSearchParams,
+} from "react-router";
 import { shareLanguage } from "./api/client";
 import type { AuthState } from "./api/generated/AuthState";
 import { useAuthState } from "./api/queries";
@@ -20,6 +29,7 @@ import { MatchListPage } from "./pages/MatchListPage";
 import { MatchPage } from "./pages/MatchPage";
 import { MediaPage } from "./pages/MediaPage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
+import { paths } from "./paths";
 
 function NotFound() {
   const { m } = useI18n();
@@ -28,7 +38,7 @@ function NotFound() {
       icon="compass"
       headingLevel={1}
       title={m.notFound.title}
-      action={<ButtonLink to="/">{m.notFound.action}</ButtonLink>}
+      action={<ButtonLink to={paths.matches}>{m.notFound.action}</ButtonLink>}
     >
       <p>{m.notFound.body}</p>
     </EmptyState>
@@ -36,13 +46,13 @@ function NotFound() {
 }
 
 const studioRoutes = [
-  <Route key="list" path="/" element={<MatchListPage />} />,
-  <Route key="match" path="/matches/:game/:id" element={<MatchPage />} />,
-  <Route key="media" path="/media" element={<MediaPage />} />,
-  <Route key="storage" path="/storage" element={<Navigate to="/media?tab=storage" replace />} />,
-  <Route key="password" path="/account/password" element={<PasswordPage />} />,
-  <Route key="devices" path="/account/devices" element={<DevicesPage />} />,
-  <Route key="missing" path="*" element={<NotFound />} />,
+  <Route key="list" path={paths.matches} element={<MatchListPage />} />,
+  <Route key="match" path={paths.matchRoute} element={<MatchPage />} />,
+  <Route key="media" path={paths.media} element={<MediaPage />} />,
+  <Route key="storage" path={paths.oldStorage} element={<Navigate to={paths.storage} replace />} />,
+  <Route key="password" path={paths.password} element={<PasswordPage />} />,
+  <Route key="devices" path={paths.devices} element={<DevicesPage />} />,
+  <Route key="missing" path={paths.notFound} element={<NotFound />} />,
 ];
 
 function FormLoading() {
@@ -64,13 +74,13 @@ function DesktopRoutes() {
   return (
     <QueryView query={state} loading={<FormLoading />}>
       {(data) =>
-        data.settings === null && location.pathname !== "/setup" ? (
-          <Navigate to="/setup" replace />
+        data.settings === null && location.pathname !== paths.setup ? (
+          <Navigate to={paths.setup} replace />
         ) : (
           <Routes>
-            <Route path="/setup" element={<SetupPage state={data} />} />
-            <Route path="/settings" element={<SettingsPage state={data} />} />
-            <Route path="/uploads" element={<UploadsPage />} />
+            <Route path={paths.setup} element={<SetupPage state={data} />} />
+            <Route path={paths.settings} element={<SettingsPage state={data} />} />
+            <Route path={paths.uploads} element={<UploadsPage />} />
             {studioRoutes}
           </Routes>
         )
@@ -88,19 +98,19 @@ function BrowserRoutes({ auth }: { auth: AuthState }) {
   const location = useLocation();
   const [search] = useSearchParams();
   const at = location.pathname;
-  if (auth.state === "logged_in" && (at === "/login" || at === "/setup")) {
+  if (auth.state === "logged_in" && (at === paths.login || at === paths.setup)) {
     return <Navigate to={safeNext(search.get("next"))} replace />;
   }
-  if (auth.state === "logged_out" && at !== "/login") {
-    return <Navigate to={at === "/setup" ? "/login" : loginPath(location)} replace />;
+  if (auth.state === "logged_out" && at !== paths.login) {
+    return <Navigate to={at === paths.setup ? paths.login : loginPath(location)} replace />;
   }
-  if (auth.state === "setup_required" && at === "/login") {
-    return <Navigate to="/setup" replace />;
+  if (auth.state === "setup_required" && at === paths.login) {
+    return <Navigate to={paths.setup} replace />;
   }
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/setup" element={<SetupAccountPage />} />
+      <Route path={paths.login} element={<LoginPage />} />
+      <Route path={paths.setup} element={<SetupAccountPage />} />
       {studioRoutes}
     </Routes>
   );
@@ -138,31 +148,33 @@ function Shell() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="brand">
+        <Link to={paths.matches} className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          {m.app.name}
+          <span className="brand-name">{m.app.name}</span>
         </Link>
-        {!loggedOut && pathname !== "/setup" && pathname !== "/login" && (
+        {!loggedOut && pathname !== paths.setup && pathname !== paths.login && (
           <nav className="topbar-nav" aria-label={m.app.nav}>
             <NavLink
-              to="/"
+              to={paths.matches}
               className={({ isActive }) =>
-                isActive || pathname.startsWith("/matches/") ? "nav-link active" : "nav-link"
+                isActive || matchPath(paths.matchRoute, pathname) !== null
+                  ? "nav-link active"
+                  : "nav-link"
               }
               end
             >
               {m.app.matches}
             </NavLink>
-            <NavLink to="/media" className="nav-link">
+            <NavLink to={paths.media} className="nav-link">
               {m.app.media}
             </NavLink>
             {desktop && (
-              <NavLink to="/uploads" className="nav-link">
+              <NavLink to={paths.uploads} className="nav-link">
                 {m.app.uploads}
               </NavLink>
             )}
             {desktop && (
-              <NavLink to="/settings" className="nav-link">
+              <NavLink to={paths.settings} className="nav-link">
                 {m.app.settings}
               </NavLink>
             )}

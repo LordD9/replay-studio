@@ -15,6 +15,7 @@ import { isGame } from "../games";
 import { useI18n } from "../i18n";
 import { bestMedia, newestChapters, pinnedSpans } from "../media";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton } from "../primitives";
+import { paths } from "../paths";
 
 function Recording({ match }: { match: StoredMatch }) {
   const { m } = useI18n();
@@ -87,7 +88,7 @@ function MatchNotFound() {
       headingLevel={1}
       title={m.match.notFoundTitle}
       action={
-        <ButtonLink variant="primary" to="/">
+        <ButtonLink variant="primary" to={paths.matches}>
           {m.match.back}
         </ButtonLink>
       }
@@ -126,7 +127,7 @@ export function MatchPage() {
   return (
     <>
       <nav className="breadcrumb">
-        <Link to="/">
+        <Link to={paths.matches}>
           <span aria-hidden="true">‹ </span>
           {m.match.back}
         </Link>

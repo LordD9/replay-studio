@@ -6,6 +6,7 @@ import { formatDateTime } from "../format";
 import { gameLabel } from "../games";
 import { useI18n } from "../i18n";
 import { Num } from "../primitives";
+import { paths } from "../paths";
 
 /** The recent matches by game and id, to name a match by its map and date. */
 export function useMatchSummaries(): (game: Game, id: string) => MatchSummary | undefined {
@@ -29,9 +30,7 @@ export function MatchRef({
   return (
     <span className="media-item-title">
       <span className="muted">{gameLabel(game)}</span>
-      <Link to={`/matches/${game}/${encodeURIComponent(id)}`}>
-        {summary?.map ?? m.storage.match(id)}
-      </Link>
+      <Link to={paths.match(game, id)}>{summary?.map ?? m.storage.match(id)}</Link>
       {startedAt !== null && <Num className="muted">{formatDateTime(startedAt, locale)}</Num>}
     </span>
   );

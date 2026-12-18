@@ -5,7 +5,7 @@ import type { Marker } from "../api/generated/Marker";
 import type { Span } from "../api/generated/Span";
 import { formatDuration } from "../format";
 import { useI18n } from "../i18n";
-import { Tooltip } from "../primitives";
+import { Pressable, Tooltip } from "../primitives";
 
 const TICK_STEPS_S = [60, 120, 300, 600, 1200, 1800];
 const MAX_TICKS = 10;
@@ -60,8 +60,7 @@ export function Timeline({
 
   const seekButton = (startS: number, label: string) =>
     playback && (
-      <button
-        type="button"
+      <Pressable
         className="span-button"
         aria-label={m.timeline.play(label, formatDuration(startS))}
         onClick={(event) => {
@@ -82,7 +81,7 @@ export function Timeline({
         {markers.length > 0 && <span className="fight-label">{m.timeline.fights}</span>}
         {pins.length > 0 && <span className="pin-label">{m.timeline.pinned}</span>}
       </div>
-      <div className="timeline-tracks" onClick={seekAtClick}>
+      <div className="timeline-tracks" onClick={seekAtClick} data-touch-equivalent="tap the track">
         {chapters.length > 0 && (
           <ol className="timeline-track chapter-track" aria-label={m.timeline.chapters}>
             {chapters.map((chapter) => (

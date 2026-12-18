@@ -9,6 +9,7 @@ import { Button, Card, Message, useToast } from "../primitives";
 import { DESKTOP_STATE, saveSettings } from "./api";
 import { type Draft, draftFrom, draftProblem, toSave } from "./draft";
 import { LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
+import { paths } from "../paths";
 
 /** Every wizard question on one page. Saving restarts what changed. */
 export function SettingsPage({ state }: { state: DesktopState }) {
@@ -64,7 +65,7 @@ export function SettingsPage({ state }: { state: DesktopState }) {
           {failure.part === "queue" && (
             <>
               {" "}
-              <Link to="/uploads">{m.uploads.see}</Link>
+              <Link to={paths.uploads}>{m.uploads.see}</Link>
             </>
           )}
         </Message>

@@ -6,6 +6,7 @@ export const paths = {
   match: (game: Game, id: string) => `/matches/${game}/${encodeURIComponent(id)}`,
   matchRoute: "/matches/:game/:id",
   media: "/media",
+  ai: "/ai",
   storage: "/media?tab=storage",
   oldStorage: "/storage",
   password: "/account/password",

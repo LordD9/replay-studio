@@ -27,6 +27,7 @@ import { UploadsPage } from "./desktop/UploadsPage";
 import { LocaleProvider, useI18n } from "./i18n";
 import { MatchListPage } from "./pages/MatchListPage";
 import { MatchPage } from "./pages/MatchPage";
+import { McpPage } from "./pages/McpPage";
 import { MediaPage } from "./pages/MediaPage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
 import { paths } from "./paths";
@@ -49,6 +50,7 @@ const studioRoutes = [
   <Route key="list" path={paths.matches} element={<MatchListPage />} />,
   <Route key="match" path={paths.matchRoute} element={<MatchPage />} />,
   <Route key="media" path={paths.media} element={<MediaPage />} />,
+  <Route key="ai" path={paths.ai} element={<McpPage />} />,
   <Route key="storage" path={paths.oldStorage} element={<Navigate to={paths.storage} replace />} />,
   <Route key="password" path={paths.password} element={<PasswordPage />} />,
   <Route key="devices" path={paths.devices} element={<DevicesPage />} />,
@@ -167,6 +169,9 @@ function Shell() {
             </NavLink>
             <NavLink to={paths.media} className="nav-link">
               {m.app.media}
+            </NavLink>
+            <NavLink to={paths.ai} className="nav-link">
+              {m.app.mcp}
             </NavLink>
             {desktop && (
               <NavLink to={paths.uploads} className="nav-link">

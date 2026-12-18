@@ -34,7 +34,7 @@ function DevicesLoading() {
 }
 
 /** Shown once: the server never gives this token again. */
-function NewToken({ created, onDone }: { created: NewDevice; onDone: () => void }) {
+export function NewToken({ created, onDone }: { created: NewDevice; onDone: () => void }) {
   const { m } = useI18n();
   const toast = useToast();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -78,9 +78,19 @@ function NewToken({ created, onDone }: { created: NewDevice; onDone: () => void 
   );
 }
 
-function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
+export function AddDevice({
+  onCreated,
+  title,
+  hint,
+  initialName = "",
+}: {
+  onCreated: (created: NewDevice) => void;
+  title?: string;
+  hint?: string;
+  initialName?: string;
+}) {
   const { m, locale } = useI18n();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -94,7 +104,7 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
     setError(null);
     try {
       onCreated(await createDevice(name.trim()));
-      setName("");
+      setName(initialName);
     } catch (failure) {
       setError(failureText(failure, m, locale));
     } finally {
@@ -104,11 +114,11 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
 
   return (
     <Card as="form" onSubmit={(e) => void submit(e)}>
-      <h2>{m.devices.add}</h2>
+      <h2>{title ?? m.devices.add}</h2>
       <Input
         label={m.devices.name}
         placeholder={m.devices.nameExample}
-        hint={m.devices.addHint}
+        hint={hint ?? m.devices.addHint}
         maxLength={USERNAME_MAX}
         value={name}
         onChange={(event) => {
@@ -117,7 +127,7 @@ function AddDevice({ onCreated }: { onCreated: (created: NewDevice) => void }) {
         }}
         action={
           <Button type="submit" disabled={busy}>
-            {busy ? m.devices.adding : m.devices.add}
+            {busy ? m.devices.adding : (title ?? m.devices.add)}
           </Button>
         }
       />

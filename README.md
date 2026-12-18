@@ -129,7 +129,7 @@ The web UI logs in with a username and password. Machines (the agent, MCP client
    curl -H "Authorization: Bearer rs_..." --data-binary @Player.log http://localhost:17420/api/v1/logs/dow4
    ```
 
-   Connect an MCP client to `http://<host>:17420/mcp` with a device token as bearer token. Routes and tools: [docs/api.md](docs/api.md).
+   Connect an MCP client to `http://<host>:17420/mcp` with a device token as bearer token. The *MCP* tab of the UI creates that token and shows the setup for Claude Code, Hermes and other clients. Routes and tools: [docs/api.md](docs/api.md).
 
 With no account and no token, the server only starts on `127.0.0.1`.
 

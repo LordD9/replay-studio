@@ -1552,6 +1552,16 @@ kbd {
   box-shadow: none;
 }
 
+.snippet {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+}
+
+.snippet pre {
+  justify-self: stretch;
+}
+
 .input-token {
   font-family: var(--font-mono);
   font-size: var(--text-sm);

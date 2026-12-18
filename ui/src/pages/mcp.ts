@@ -32,7 +32,7 @@ export function localTarget(token: TokenSource, auth: AuthState): McpTarget {
     : remoteTarget(LOCAL_SERVER);
 }
 
-export type Client = "claude" | "hermes" | "other";
+export type Client = "claude" | "hermes" | "antigravity" | "other";
 
 /** The config of `client`; `bearer` is the token it sends, `null` for a server that asks for none. */
 export function snippet(client: Client, url: string, bearer: string | null): string {
@@ -51,6 +51,7 @@ export function snippet(client: Client, url: string, bearer: string | null): str
           ? []
           : ["    headers:", `      Authorization: "${authorization}"`]),
       ].join("\n");
+    case "antigravity":
     case "other":
       return JSON.stringify(
         {

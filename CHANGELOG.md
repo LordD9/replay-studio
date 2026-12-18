@@ -9,6 +9,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Added
 
 - Starting career record (*Starting record* / *Bilan de départ*) in the match list stats card to set in-game wins and losses, automatically updated as new matches arrive.
+- Antigravity setup tab in the *AI assistant* MCP page (`~/.gemini/config/mcp_config.json`).
 
 ## [0.3.3] - 2026-12-18
 

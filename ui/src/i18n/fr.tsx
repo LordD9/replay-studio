@@ -186,6 +186,8 @@ export const fr: Messages = {
     claudeIntro: `Lancez cette commande dans un terminal${NBSP}:`,
     hermes: "Hermes",
     hermesIntro: `Ajoutez ceci à ~/.hermes/config.yaml${NBSP}:`,
+    antigravity: "Antigravity",
+    antigravityIntro: `Ajoutez ceci à ~/.gemini/config/mcp_config.json${NBSP}:`,
     other: "Cursor et autres",
     otherIntro: `Ajoutez ceci aux réglages MCP de votre client, par exemple .cursor/mcp.json${NBSP}:`,
     tokenPlaceholder: "<jeton>",

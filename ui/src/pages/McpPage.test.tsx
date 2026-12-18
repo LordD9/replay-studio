@@ -70,6 +70,16 @@ describe("McpPage in a browser", () => {
     expect(screen.getByText(/^mcp_servers:/)).toHaveTextContent(
       `Authorization: "Bearer rs_0123456789abcdef"`,
     );
+    await user.click(screen.getByRole("tab", { name: "Antigravity" }));
+    expect(screen.getByText(/~\/\.gemini\/config\/mcp_config\.json/)).toBeVisible();
+    expect(JSON.parse(screen.getByText(/^\{/).textContent)).toEqual({
+      mcpServers: {
+        "replay-studio": {
+          url: `${window.location.origin}/mcp`,
+          headers: { Authorization: "Bearer rs_0123456789abcdef" },
+        },
+      },
+    });
     expect(screen.getByRole("link", { name: "Revoke tokens in Devices" })).toHaveAttribute(
       "href",
       "/account/devices",
@@ -90,6 +100,7 @@ describe("McpPage in the Windows app", () => {
   }
 
   it("needs no token for the all-in-one server on this PC", async () => {
+    const user = userEvent.setup();
     desktopApi(desktopState({ kind: "all_in_one" }));
     renderApp("/ai");
 
@@ -100,6 +111,15 @@ describe("McpPage in the Windows app", () => {
     );
     expect(screen.queryByText(/Authorization/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Create a token" })).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "Antigravity" }));
+    expect(JSON.parse(screen.getByText(/^\{/).textContent)).toEqual({
+      mcpServers: {
+        "replay-studio": {
+          url: "http://127.0.0.1:17420/mcp",
+        },
+      },
+    });
   });
 
   it.each([

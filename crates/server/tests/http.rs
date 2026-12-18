@@ -6,6 +6,8 @@ use axum::http::{Method, Request, StatusCode, header};
 use common::{TOKEN, app, log_a_b};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
+use server::{AppState, router};
+use store::Store;
 use tower::ServiceExt;
 
 /// Sha-256 of `log_a_b()`.
@@ -192,5 +194,91 @@ async fn the_preferences_need_the_token_like_the_rest_of_the_api() -> Result {
         preferences(&app, Method::PUT, Some(TOKEN), r#"{"language":"fr"}"#).await?,
         (StatusCode::OK, json!({ "language": "fr" }))
     );
+    Ok(())
+}
+
+async fn baselines(app: &Router, method: Method, scope: &str, body: &str) -> Result<(StatusCode, Value)> {
+    let uri = if scope.is_empty() {
+        "/api/v1/record-baselines".to_owned()
+    } else {
+        format!("/api/v1/record-baselines/{scope}")
+    };
+    let req = Request::builder().method(method).uri(uri).header(header::CONTENT_TYPE, "application/json");
+    let res = app.clone().oneshot(req.body(Body::from(body.to_owned()))?).await?;
+    let status = res.status();
+    let bytes = res.into_body().collect().await?.to_bytes();
+    Ok((status, serde_json::from_slice(&bytes).unwrap_or(Value::Null)))
+}
+
+#[tokio::test]
+async fn there_is_no_record_baseline_until_one_is_put() -> Result {
+    let (app, _dir) = app(None)?;
+    assert_eq!(baselines(&app, Method::GET, "", "").await?, (StatusCode::OK, json!({})));
+    Ok(())
+}
+
+#[tokio::test]
+async fn putting_a_record_baseline_stores_it_and_a_second_put_replaces_it() -> Result {
+    let (app, _dir) = app(None)?;
+    let first = json!({ "wins": 10, "losses": 4, "since": "2026-12-02 10:00:00" });
+    let second = json!({ "wins": 12, "losses": 5, "since": null });
+
+    assert_eq!(baselines(&app, Method::PUT, "dow4", &first.to_string()).await?, (StatusCode::OK, first.clone()));
+    assert_eq!(baselines(&app, Method::PUT, "all", &first.to_string()).await?, (StatusCode::OK, first.clone()));
+    assert_eq!(baselines(&app, Method::PUT, "dow4", &second.to_string()).await?, (StatusCode::OK, second.clone()));
+    assert_eq!(baselines(&app, Method::GET, "", "").await?, (StatusCode::OK, json!({ "all": first, "dow4": second })));
+    Ok(())
+}
+
+#[tokio::test]
+async fn deleting_a_record_baseline_answers_204_even_when_there_is_none() -> Result {
+    let (app, _dir) = app(None)?;
+    let record = json!({ "wins": 10, "losses": 4, "since": null });
+    baselines(&app, Method::PUT, "dow4", &record.to_string()).await?;
+    baselines(&app, Method::PUT, "all", &record.to_string()).await?;
+
+    assert_eq!(baselines(&app, Method::DELETE, "dow4", "").await?.0, StatusCode::NO_CONTENT);
+    assert_eq!(baselines(&app, Method::DELETE, "dow4", "").await?.0, StatusCode::NO_CONTENT);
+    assert_eq!(baselines(&app, Method::GET, "", "").await?, (StatusCode::OK, json!({ "all": record })));
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_unknown_scope_or_a_bad_record_is_refused_and_changes_nothing() -> Result {
+    let (app, _dir) = app(None)?;
+    let record = json!({ "wins": 10, "losses": 4, "since": null }).to_string();
+
+    assert_eq!(baselines(&app, Method::PUT, "wow", &record).await?.0, StatusCode::BAD_REQUEST);
+    assert_eq!(baselines(&app, Method::DELETE, "wow", "").await?.0, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        baselines(&app, Method::PUT, "dow4", r#"{"wins":-1,"losses":0,"since":null}"#).await?.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(baselines(&app, Method::PUT, "dow4", r#"{"wins":1}"#).await?.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(baselines(&app, Method::GET, "", "").await?, (StatusCode::OK, json!({})));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_record_baseline_survives_a_new_server_on_the_same_folder() -> Result {
+    let dir = tempfile::tempdir()?;
+    let record = json!({ "wins": 10, "losses": 4, "since": "2026-12-02 10:00:00" });
+    let first = router(AppState::new(Store::open(dir.path())?, None)?);
+    baselines(&first, Method::PUT, "all", &record.to_string()).await?;
+    drop(first);
+
+    let second = router(AppState::new(Store::open(dir.path())?, None)?);
+    assert_eq!(baselines(&second, Method::GET, "", "").await?, (StatusCode::OK, json!({ "all": record })));
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_record_baselines_need_the_token_like_the_rest_of_the_api() -> Result {
+    let (app, _dir) = app(Some(TOKEN))?;
+    let unauthorized = (StatusCode::UNAUTHORIZED, json!({ "error": "log in, or send a valid bearer token" }));
+
+    assert_eq!(baselines(&app, Method::GET, "", "").await?, unauthorized);
+    assert_eq!(baselines(&app, Method::PUT, "all", r#"{"wins":1,"losses":0,"since":null}"#).await?, unauthorized);
+    assert_eq!(baselines(&app, Method::DELETE, "all", "").await?, unauthorized);
     Ok(())
 }

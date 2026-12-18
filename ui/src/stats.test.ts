@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { MatchSummary } from "./api/generated/MatchSummary";
-import { latestFinishedAt, loadBaseline, matchStats, saveBaseline } from "./stats";
+import { latestFinishedAt, matchStats } from "./stats";
 import { LOSS, WIN } from "./test/fixtures";
 
 const INCOMPLETE: MatchSummary = { ...LOSS, id: "S3", outcome: "incomplete", duration_s: 40 };
@@ -12,10 +12,6 @@ const NECRON_WIN: MatchSummary = {
 };
 
 describe("matchStats", () => {
-  afterEach(() => {
-    localStorage.clear();
-  });
-
   it("counts finished matches only for the record, the rate and the average", () => {
     expect(matchStats([WIN, LOSS, INCOMPLETE, NECRON_WIN])).toEqual({
       wins: 2,
@@ -71,17 +67,5 @@ describe("matchStats", () => {
       losses: 16,
       winRate: 11 / 27,
     });
-  });
-
-  it("persists per-scope baselines and clears them on null", () => {
-    expect(loadBaseline("dow4")).toBeNull();
-    saveBaseline("dow4", { wins: 12, losses: 8, since: "2026-12-17T22:00:00" });
-    saveBaseline("all", { wins: 20, losses: 10, since: null });
-    expect(loadBaseline("dow4")).toEqual({ wins: 12, losses: 8, since: "2026-12-17T22:00:00" });
-    expect(loadBaseline("all")).toEqual({ wins: 20, losses: 10, since: null });
-
-    saveBaseline("dow4", null);
-    expect(loadBaseline("dow4")).toBeNull();
-    expect(loadBaseline("all")).toEqual({ wins: 20, losses: 10, since: null });
   });
 });

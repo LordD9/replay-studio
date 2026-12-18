@@ -7,6 +7,7 @@ import {
   fetchMatches,
   fetchProcessing,
   fetchReceptions,
+  fetchRecordBaselines,
   fetchStorage,
 } from "./client";
 import type { Account } from "./generated/Account";
@@ -104,4 +105,11 @@ export const DEVICES = ["devices"] as const;
 
 export function useDevices() {
   return useQuery({ queryKey: DEVICES, queryFn: fetchDevices });
+}
+
+export const RECORD_BASELINES = ["record-baselines"] as const;
+
+/** One starting record per scope, shared by every browser and the Windows app through the server. */
+export function useRecordBaselines() {
+  return useQuery({ queryKey: RECORD_BASELINES, queryFn: fetchRecordBaselines });
 }

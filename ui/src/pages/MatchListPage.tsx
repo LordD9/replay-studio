@@ -1,9 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { Outcome } from "../api/generated/Outcome";
-import { useAuthState, useMatches } from "../api/queries";
+import { removeRecordBaseline, saveRecordBaseline } from "../api/client";
+import type { RecordBaseline } from "../api/generated/RecordBaseline";
+import { RECORD_BASELINES, useAuthState, useMatches, useRecordBaselines } from "../api/queries";
+import { failureText } from "../auth/failure";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
 import {
@@ -41,13 +45,7 @@ import {
   Stat,
   useToast,
 } from "../primitives";
-import {
-  latestFinishedAt,
-  loadBaseline,
-  matchStats,
-  type RecordBaseline,
-  saveBaseline,
-} from "../stats";
+import { latestFinishedAt, matchStats } from "../stats";
 import { paths } from "../paths";
 
 /** Says how matches arrive here, with the button that starts it. */
@@ -104,16 +102,41 @@ function NoMatches() {
   );
 }
 
-function StatsStrip({ matches, scope }: { matches: readonly MatchSummary[]; scope: Game | "all" }) {
+function StatsStrip({
+  matches,
+  scope,
+  baseline,
+}: {
+  matches: readonly MatchSummary[];
+  scope: Game | "all";
+  baseline: RecordBaseline | null;
+}) {
   const { m, locale } = useI18n();
   const toast = useToast();
-  const [baseline, setBaseline] = useState<RecordBaseline | null>(() => loadBaseline(scope));
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
   const stats = matchStats(matches, baseline);
   const [winsInput, setWinsInput] = useState(() => String(stats.wins));
   const [lossesInput, setLossesInput] = useState(() => String(stats.losses));
   const totalRecord = stats.wins + stats.losses;
   const trackedFinished = matches.filter((x) => x.outcome !== "incomplete").length;
   const top = stats.topFaction;
+
+  /** Changes the baseline on the server, then reloads it and says how it went. */
+  async function change(update: () => Promise<unknown>, done: string, then?: () => void) {
+    setBusy(true);
+    try {
+      await update();
+      await queryClient.invalidateQueries({ queryKey: RECORD_BASELINES });
+      then?.();
+      toast(done);
+    } catch (failure) {
+      toast(failureText(failure, m, locale), "critical");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Card as="section" className="stats" aria-label={m.list.stats.label}>
       <dl className="stats-grid">
@@ -187,9 +210,7 @@ function StatsStrip({ matches, scope }: { matches: readonly MatchSummary[]; scop
               losses: nextLosses,
               since: latestFinishedAt(matches),
             };
-            saveBaseline(scope, next);
-            setBaseline(next);
-            toast(m.list.stats.baseline.saved);
+            void change(() => saveRecordBaseline(scope, next), m.list.stats.baseline.saved);
           }}
         >
           <Input
@@ -215,20 +236,24 @@ function StatsStrip({ matches, scope }: { matches: readonly MatchSummary[]; scop
             }}
           />
           <div className="stats-baseline-actions">
-            <Button type="submit" variant="secondary" size="sm">
+            <Button type="submit" variant="secondary" size="sm" disabled={busy}>
               {m.list.stats.baseline.save}
             </Button>
             {baseline !== null && (
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={busy}
                 onClick={() => {
-                  saveBaseline(scope, null);
-                  setBaseline(null);
-                  const resetStats = matchStats(matches);
-                  setWinsInput(String(resetStats.wins));
-                  setLossesInput(String(resetStats.losses));
-                  toast(m.list.stats.baseline.cleared);
+                  void change(
+                    () => removeRecordBaseline(scope),
+                    m.list.stats.baseline.cleared,
+                    () => {
+                      const resetStats = matchStats(matches);
+                      setWinsInput(String(resetStats.wins));
+                      setLossesInput(String(resetStats.losses));
+                    },
+                  );
                 }}
               >
                 {m.list.stats.baseline.reset}
@@ -381,19 +406,25 @@ function MatchTable({
   );
 }
 
+function StatsSkeleton() {
+  return (
+    <Card className="stats">
+      <div className="stats-grid">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="stat">
+            <Skeleton shape="line" width={50} />
+            <Skeleton shape="title" width={70} />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 function ListSkeleton() {
   return (
     <Loading className="list-loading">
-      <Card className="stats">
-        <div className="stats-grid">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="stat">
-              <Skeleton shape="line" width={50} />
-              <Skeleton shape="title" width={70} />
-            </div>
-          ))}
-        </div>
-      </Card>
+      <StatsSkeleton />
       {[0, 1, 2, 3, 4].map((i) => (
         <Skeleton key={i} shape="row" />
       ))}
@@ -414,9 +445,14 @@ function Matches({
 }) {
   const { m } = useI18n();
   const rows = shown(matches, view);
+  const baselines = useRecordBaselines();
   return (
     <>
-      <StatsStrip key={scope} matches={matches} scope={scope} />
+      <QueryView query={baselines} loading={<StatsSkeleton />}>
+        {(all) => (
+          <StatsStrip key={scope} matches={matches} scope={scope} baseline={all[scope] ?? null} />
+        )}
+      </QueryView>
       {rows.length === 0 ? (
         <EmptyState
           icon="list"

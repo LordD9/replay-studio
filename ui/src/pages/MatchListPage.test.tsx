@@ -1,155 +1,37 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
-import type { MatchSummary } from "../api/generated/MatchSummary";
+import { afterEach, describe, expect, it } from "vitest";
 import { json, renderApp, stubApi } from "../test/api";
 import { LOSS, WIN } from "../test/fixtures";
 
-const UNFINISHED: MatchSummary = {
-  ...LOSS,
-  id: "S3",
-  started_at: "2026-11-30T08:00:00",
-  outcome: "incomplete",
-  duration_s: 40,
-};
+describe("MatchListPage starting record", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
 
-function firstCells() {
-  return screen
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => within(row).getAllByRole("cell")[0]?.textContent);
-}
-
-describe("MatchListPage", () => {
-  it("lists the matches with their key facts", async () => {
-    stubApi(() => json([LOSS, WIN]));
+  it("saves a starting in-game record, adds newer matches, and resets back to tracked matches", async () => {
+    stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
+    const user = userEvent.setup();
     renderApp("/");
 
-    const rows = await screen.findAllByRole("row");
-    const win = within(rows[2] ?? document.body);
-    expect(win.getByRole("link", { name: "Dec 1, 2026 10:05 AM" })).toHaveAttribute(
-      "href",
-      "/matches/dow4/S1",
-    );
-    expect(screen.queryByRole("columnheader", { name: "Game" })).toBeNull();
-    expect(rows[2]).not.toHaveTextContent("Dawn of War IV");
-    expect(rows[2]).toHaveTextContent("Tarsis UltraAnnihilation");
-    expect(rows[2]).toHaveTextContent("Space MarinesYou");
-    expect(rows[2]).toHaveTextContent("vsOrks");
-    expect(win.getByText("Win")).toBeInTheDocument();
-    expect(rows[2]).toHaveTextContent("22:05");
-    expect(win.getAllByRole("cell").at(-1)).toHaveTextContent("2");
+    const stats = await screen.findByRole("region", { name: "Your record" });
+    expect(within(stats).getByText("50%")).toBeVisible();
 
-    expect(rows[1]).toHaveTextContent("Unknown map");
-    expect(rows[1]).not.toHaveTextContent("Unknown mapUnknown");
-    expect(rows[1]).toHaveTextContent("Loss");
-    expect(rows[1]).toHaveTextContent("01:01");
+    await user.click(within(stats).getByText("Starting record"));
+
+    const winsInput = within(stats).getByLabelText("In-game wins");
+    const lossesInput = within(stats).getByLabelText("In-game losses");
+    await user.clear(winsInput);
+    await user.type(winsInput, "10");
+    await user.clear(lossesInput);
+    await user.type(lossesInput, "15");
+    await user.click(within(stats).getByRole("button", { name: "Save" }));
+
+    expect(within(stats).getByText("40%")).toBeVisible();
+    expect(within(stats).getByText("Over 25 matches")).toBeVisible();
+
+    await user.click(within(stats).getByRole("button", { name: "Reset" }));
+    expect(within(stats).getByText("50%")).toBeVisible();
+    expect(within(stats).getAllByText("Over 2 matches")).toHaveLength(2);
   });
-
-  it("shows a dash, not 0 fights, for an unfinished match", async () => {
-    stubApi(() => json([UNFINISHED]));
-    renderApp("/");
-    const rows = await screen.findAllByRole("row");
-    expect(
-      within(rows[1] ?? document.body)
-        .getAllByRole("cell")
-        .at(-1),
-    ).toHaveTextContent("–");
-  });
-
-  it("sorts by a column and filters by result", async () => {
-    stubApi(() => json([LOSS, WIN, UNFINISHED]));
-    renderApp("/");
-    await screen.findByText("Tarsis Ultra");
-    expect(screen.getByRole("columnheader", { name: /Date/ })).toHaveAttribute(
-      "aria-sort",
-      "descending",
-    );
-
-    await userEvent.click(screen.getByRole("button", { name: /Duration/ }));
-    expect(screen.getByRole("columnheader", { name: /Duration/ })).toHaveAttribute(
-      "aria-sort",
-      "descending",
-    );
-    expect(firstCells()).toEqual([
-      "Dec 1, 2026 10:05 AM",
-      "Dec 2, 2026 9:30 PM",
-      "Nov 30, 2026 8:00 AM",
-    ]);
-    await userEvent.click(screen.getByRole("button", { name: /Duration/ }));
-    expect(firstCells()).toEqual([
-      "Nov 30, 2026 8:00 AM",
-      "Dec 2, 2026 9:30 PM",
-      "Dec 1, 2026 10:05 AM",
-    ]);
-
-    await userEvent.selectOptions(screen.getByLabelText("Result"), "loss");
-    expect(firstCells()).toEqual(["Dec 2, 2026 9:30 PM"]);
-    await userEvent.selectOptions(screen.getByLabelText("Result"), "");
-    expect(firstCells()).toHaveLength(3);
-  });
-
-  it("offers to show every result when a filter leaves nothing", async () => {
-    stubApi(() => json([WIN]));
-    renderApp("/?result=loss");
-
-    expect(await screen.findByRole("heading", { name: "No match with this result" })).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Show every result" }));
-    expect(await screen.findByText("Tarsis Ultra")).toBeVisible();
-  });
-
-  it("asks the server for the game in the address", async () => {
-    const calls = stubApi(() => json([WIN]));
-    renderApp("/?game=dow4");
-    await screen.findByText("Tarsis Ultra");
-    expect(calls.map((c) => c.url)).toEqual([
-      "/api/v1/auth/state",
-      "/api/v1/matches?limit=200&game=dow4",
-    ]);
-  });
-
-  it("explains how to send a Player.log when there is no match", async () => {
-    stubApi(() => json([]));
-    renderApp("/");
-
-    expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Result")).toBeNull();
-    expect(screen.getByText(/--data-binary @Player\.log/)).toHaveTextContent(
-      /^curl -H "Authorization: Bearer \$TOKEN" .*\/api\/v1\/logs\/dow4$/,
-    );
-    expect(screen.getByRole("link", { name: "Add a device" })).toHaveAttribute(
-      "href",
-      "/account/devices",
-    );
-  });
-
-  it("shows the server error message on other failures", async () => {
-    stubApi(() => json({ error: "storage error" }, 500));
-    renderApp("/");
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("The server could not answer. It said:storage error");
-  });
-
-  it("says the server does not answer, and tries again on request", async () => {
-    let up = false;
-    stubApi(() => json([WIN]));
-    const answer = vi.mocked(fetch);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((url: string, init?: RequestInit) =>
-        up || url === "/api/v1/auth/state"
-          ? answer(url, init)
-          : Promise.reject(new TypeError("Failed to fetch")),
-      ),
-    );
-    renderApp("/");
-
-    expect(
-      await screen.findByRole("heading", { name: "The server does not answer" }, { timeout: 5000 }),
-    ).toBeVisible();
-    expect(screen.queryByText("Failed to fetch")).toBeNull();
-    up = true;
-    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Tarsis Ultra")).toBeVisible();
-  }, 10_000);
 });

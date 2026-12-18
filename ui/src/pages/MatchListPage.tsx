@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { MatchSummary } from "../api/generated/MatchSummary";
@@ -29,15 +30,24 @@ import {
   Button,
   ButtonLink,
   Card,
+  Disclosure,
   EmptyState,
+  Input,
   Loading,
   Num,
   Pressable,
   Select,
   Skeleton,
   Stat,
+  useToast,
 } from "../primitives";
-import { matchStats } from "../stats";
+import {
+  latestFinishedAt,
+  loadBaseline,
+  matchStats,
+  type RecordBaseline,
+  saveBaseline,
+} from "../stats";
 import { paths } from "../paths";
 
 /** Says how matches arrive here, with the button that starts it. */
@@ -94,10 +104,15 @@ function NoMatches() {
   );
 }
 
-function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
+function StatsStrip({ matches, scope }: { matches: readonly MatchSummary[]; scope: Game | "all" }) {
   const { m, locale } = useI18n();
-  const stats = matchStats(matches);
-  const finished = stats.wins + stats.losses;
+  const toast = useToast();
+  const [baseline, setBaseline] = useState<RecordBaseline | null>(() => loadBaseline(scope));
+  const stats = matchStats(matches, baseline);
+  const [winsInput, setWinsInput] = useState(() => String(stats.wins));
+  const [lossesInput, setLossesInput] = useState(() => String(stats.losses));
+  const totalRecord = stats.wins + stats.losses;
+  const trackedFinished = matches.filter((x) => x.outcome !== "incomplete").length;
   const top = stats.topFaction;
   return (
     <Card as="section" className="stats" aria-label={m.list.stats.label}>
@@ -111,7 +126,7 @@ function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
               <span className="tone-text-loss">{stats.losses}</span>
             </Num>
           }
-          sub={m.list.stats.over(finished)}
+          sub={m.list.stats.over(totalRecord)}
         />
         <Stat
           label={m.list.stats.winRate}
@@ -137,7 +152,7 @@ function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
                 : formatDuration(stats.averageDurationS)}
             </Num>
           }
-          sub={m.list.stats.over(finished)}
+          sub={m.list.stats.over(trackedFinished)}
         />
         <Stat
           label={m.list.stats.topFaction}
@@ -151,6 +166,77 @@ function StatsStrip({ matches }: { matches: readonly MatchSummary[] }) {
           {...(top === null ? {} : { sub: m.list.stats.played(top.count) })}
         />
       </dl>
+      <Disclosure className="stats-baseline" summary={m.list.stats.baseline.toggle}>
+        <p className="muted">{m.list.stats.baseline.hint}</p>
+        <form
+          className="stats-baseline-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const nextWins = Number.parseInt(winsInput, 10);
+            const nextLosses = Number.parseInt(lossesInput, 10);
+            if (
+              !Number.isFinite(nextWins) ||
+              nextWins < 0 ||
+              !Number.isFinite(nextLosses) ||
+              nextLosses < 0
+            ) {
+              return;
+            }
+            const next: RecordBaseline = {
+              wins: nextWins,
+              losses: nextLosses,
+              since: latestFinishedAt(matches),
+            };
+            saveBaseline(scope, next);
+            setBaseline(next);
+            toast(m.list.stats.baseline.saved);
+          }}
+        >
+          <Input
+            label={m.list.stats.baseline.wins}
+            type="number"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            value={winsInput}
+            onChange={(e) => {
+              setWinsInput(e.target.value);
+            }}
+          />
+          <Input
+            label={m.list.stats.baseline.losses}
+            type="number"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            value={lossesInput}
+            onChange={(e) => {
+              setLossesInput(e.target.value);
+            }}
+          />
+          <div className="stats-baseline-actions">
+            <Button type="submit" variant="secondary" size="sm">
+              {m.list.stats.baseline.save}
+            </Button>
+            {baseline !== null && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  saveBaseline(scope, null);
+                  setBaseline(null);
+                  const resetStats = matchStats(matches);
+                  setWinsInput(String(resetStats.wins));
+                  setLossesInput(String(resetStats.losses));
+                  toast(m.list.stats.baseline.cleared);
+                }}
+              >
+                {m.list.stats.baseline.reset}
+              </Button>
+            )}
+          </div>
+        </form>
+      </Disclosure>
     </Card>
   );
 }
@@ -317,10 +403,12 @@ function ListSkeleton() {
 
 function Matches({
   matches,
+  scope,
   view,
   onView,
 }: {
   matches: readonly MatchSummary[];
+  scope: Game | "all";
   view: ListView;
   onView: (view: ListView) => void;
 }) {
@@ -328,7 +416,7 @@ function Matches({
   const rows = shown(matches, view);
   return (
     <>
-      <StatsStrip matches={matches} />
+      <StatsStrip key={scope} matches={matches} scope={scope} />
       {rows.length === 0 ? (
         <EmptyState
           icon="list"
@@ -355,6 +443,8 @@ export function MatchListPage() {
   const [params, setParams] = useSearchParams();
   const requested = params.get("game");
   const game: Game | undefined = requested !== null && isGame(requested) ? requested : undefined;
+  const scope: Game | "all" =
+    game ?? (GAMES.length === 1 && GAMES[0] !== undefined ? GAMES[0] : "all");
   const view = viewFrom(params);
   const query = useMatches(game);
   const showView = (next: ListView) => {
@@ -408,7 +498,7 @@ export function MatchListPage() {
           matches.length === 0 ? (
             <NoMatches />
           ) : (
-            <Matches matches={matches} view={view} onView={showView} />
+            <Matches matches={matches} scope={scope} view={view} onView={showView} />
           )
         }
       </QueryView>

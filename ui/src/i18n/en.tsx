@@ -217,6 +217,16 @@ export const en = {
       topFaction: "Most played",
       over: (count: number) => (count === 1 ? "Over 1 match" : `Over ${String(count)} matches`),
       played: (count: number) => (count === 1 ? "1 match" : `${String(count)} matches`),
+      baseline: {
+        toggle: "Starting record",
+        hint: "Enter your current in-game wins and losses. Matches played afterwards are added automatically.",
+        wins: "In-game wins",
+        losses: "In-game losses",
+        save: "Save",
+        reset: "Reset",
+        saved: "Starting record saved.",
+        cleared: "Starting record cleared.",
+      },
     },
     empty: {
       title: "No matches yet",

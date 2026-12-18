@@ -46,12 +46,11 @@ describe("StoragePanel", () => {
     const game = await screen.findByRole("form", { name: "Dawn of War IV" });
     expect(calls.map((c) => c.url)).toEqual(["/api/v1/auth/state", "/api/v1/storage"]);
     expect(within(game).getByText("12.4 GB")).toBeVisible();
-    expect(within(game).getByText("No quota")).toBeVisible();
-    expect(within(game).getByText("1 GB")).toBeVisible();
-    expect(within(game).getByLabelText("Keep the whole recording for")).toHaveValue("7");
-    expect(within(game).getByLabelText("Then keep only the fights until")).toHaveValue("90");
-    expect(within(game).getByLabelText("Fights kept until then")).toHaveValue("medium");
-    expect(within(game).getByLabelText("After that, keep")).toHaveValue("pins");
+    expect(within(game).getByRole("heading", { name: "Next pass: frees 1 GB" })).toBeVisible();
+    expect(within(game).getByLabelText("Whole video for")).toHaveValue("7");
+    expect(within(game).getByLabelText("Until")).toHaveValue("90");
+    expect(within(game).getByLabelText("Then keep")).toHaveValue("medium");
+    expect(within(game).getByLabelText("After that")).toHaveValue("pins");
     expect(within(game).getByLabelText("Disk quota in GB")).toHaveValue("");
 
     const steps = within(within(game).getByRole("region", { name: "Next pass" })).getAllByRole(
@@ -86,9 +85,9 @@ describe("StoragePanel", () => {
     const game = await screen.findByRole("form", { name: "Dawn of War IV" });
     const user = userEvent.setup();
 
-    await user.clear(within(game).getByLabelText("Keep the whole recording for"));
-    await user.type(within(game).getByLabelText("Keep the whole recording for"), "3");
-    await user.selectOptions(within(game).getByLabelText("After that, keep"), "high");
+    await user.clear(within(game).getByLabelText("Whole video for"));
+    await user.type(within(game).getByLabelText("Whole video for"), "3");
+    await user.selectOptions(within(game).getByLabelText("After that"), "high");
     await user.type(within(game).getByLabelText("Disk quota in GB"), "50");
     await user.click(within(game).getByRole("button", { name: "Save" }));
 
@@ -102,7 +101,7 @@ describe("StoragePanel", () => {
       late_importance: "high",
       quota_bytes: 50_000_000_000,
     });
-    expect(within(game).getByText("The next pass frees nothing.")).toBeVisible();
+    expect(within(game).getByText("Nothing to free.")).toBeVisible();
     expect(within(game).getByText("50 GB")).toBeVisible();
   });
 
@@ -112,8 +111,8 @@ describe("StoragePanel", () => {
     const game = await screen.findByRole("form", { name: "Dawn of War IV" });
     const user = userEvent.setup();
 
-    await user.clear(within(game).getByLabelText("Then keep only the fights until"));
-    await user.type(within(game).getByLabelText("Then keep only the fights until"), "5");
+    await user.clear(within(game).getByLabelText("Until"));
+    await user.type(within(game).getByLabelText("Until"), "5");
     await user.click(within(game).getByRole("button", { name: "Save" }));
 
     expect(within(game).getByRole("alert")).toHaveTextContent(
@@ -126,14 +125,14 @@ describe("StoragePanel", () => {
     stubApi(() => json([{ ...REPORT, policy: { ...REPORT.policy, late_importance: "medium" } }]));
     renderApp("/storage");
     const game = await screen.findByRole("form", { name: "Dawn of War IV" });
-    const late = within(game).getByLabelText("After that, keep");
+    const late = within(game).getByLabelText("After that");
     const offered = () =>
       within(late)
         .getAllByRole("option")
         .map((o) => o.getAttribute("value"));
     expect(offered()).toEqual(["pins", "high", "medium"]);
 
-    await userEvent.selectOptions(within(game).getByLabelText("Fights kept until then"), "high");
+    await userEvent.selectOptions(within(game).getByLabelText("Then keep"), "high");
     expect(offered()).toEqual(["pins", "high"]);
     expect(late).toHaveValue("pins");
   });

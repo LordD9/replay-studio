@@ -86,7 +86,11 @@ function NextPass({ report }: { report: StorageReport }) {
   const { m, locale } = useI18n();
   return (
     <section className="storage-next" aria-label={m.storage.next}>
-      <h3>{m.storage.next}</h3>
+      <h3>
+        {report.frees_bytes > 0
+          ? m.storage.nextFrees(<Num>{formatBytes(report.frees_bytes, locale)}</Num>)
+          : m.storage.next}
+      </h3>
       {report.next_pass.length === 0 ? (
         <p className="muted">{m.storage.nothing}</p>
       ) : (
@@ -159,20 +163,11 @@ function GameStorage({ report }: { report: StorageReport }) {
         <Stat
           label={m.storage.usage}
           value={<Num>{formatBytes(report.usage_bytes, locale)}</Num>}
-        />
-        <Stat
-          label={m.storage.quota}
-          value={
-            report.policy.quota_bytes === null ? (
-              m.storage.noQuota
-            ) : (
-              <Num>{formatBytes(report.policy.quota_bytes, locale)}</Num>
-            )
-          }
-        />
-        <Stat
-          label={m.storage.frees}
-          value={<Num>{formatBytes(report.frees_bytes, locale)}</Num>}
+          {...(report.policy.quota_bytes === null
+            ? {}
+            : {
+                sub: m.storage.ofQuota(<Num>{formatBytes(report.policy.quota_bytes, locale)}</Num>),
+              })}
         />
       </dl>
       <h3>{m.storage.retention}</h3>
@@ -186,15 +181,6 @@ function GameStorage({ report }: { report: StorageReport }) {
             edit({ fullDays: event.target.value });
           }}
         />
-        <Input
-          label={m.storage.spansDays}
-          hint={m.storage.spansDaysHint}
-          inputMode="numeric"
-          value={draft.spansDays}
-          onChange={(event) => {
-            edit({ spansDays: event.target.value });
-          }}
-        />
         <Select
           label={m.storage.spansImportance}
           value={draft.spansImportance}
@@ -202,6 +188,15 @@ function GameStorage({ report }: { report: StorageReport }) {
           onChange={(spansImportance) => {
             const allowed = lateChoices(spansImportance);
             edit({ spansImportance, late: allowed.includes(draft.late) ? draft.late : "pins" });
+          }}
+        />
+        <Input
+          label={m.storage.spansDays}
+          hint={m.storage.spansDaysHint}
+          inputMode="numeric"
+          value={draft.spansDays}
+          onChange={(event) => {
+            edit({ spansDays: event.target.value });
           }}
         />
         <Select

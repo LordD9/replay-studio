@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- DoW4 coaching notes rebuilt from 120 traced sources. Each claim states its evidence level, confidence, sources (with video timestamps) and whether it predates Patch 2; a test rejects untraced claims. Adds unit tables per faction, the map pool and a review method for the coach.
+
 ## [0.3.5] - 2026-12-18
 
 ### Changed

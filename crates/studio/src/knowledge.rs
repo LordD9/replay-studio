@@ -23,6 +23,25 @@ pub enum Scope {
     Always,
     /// A `PlayerSummary::role` of the same game.
     Role(&'static str),
+    /// Both roles are in the match. A mirror needs the role twice.
+    /// Teams are not read, so a 2v2 also gets the docs of each allied pair.
+    Matchup(&'static str, &'static str),
+    /// More than two players.
+    Team,
+}
+
+impl Scope {
+    fn applies(&self, roles: &[&str]) -> bool {
+        let count = |r: &str| roles.iter().filter(|x| **x == r).count();
+        roles.is_empty()
+            || match *self {
+                Scope::Always => true,
+                Scope::Role(r) => count(r) > 0,
+                Scope::Matchup(a, b) if a == b => count(a) > 1,
+                Scope::Matchup(a, b) => count(a) > 0 && count(b) > 0,
+                Scope::Team => roles.len() > 2,
+            }
+    }
 }
 
 /// What an agent gets: the base's version, to compare with the match's, and the docs that apply.
@@ -47,10 +66,7 @@ impl KnowledgeBase {
         let docs = self
             .docs
             .iter()
-            .filter(|d| match &d.scope {
-                Scope::Always => true,
-                Scope::Role(r) => roles.is_empty() || roles.contains(r),
-            })
+            .filter(|d| d.scope.applies(roles))
             .map(|d| KnowledgeDoc { file: d.file, text: d.text })
             .collect();
         Knowledge {

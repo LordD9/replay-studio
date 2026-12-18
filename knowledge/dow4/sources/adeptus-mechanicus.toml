@@ -1,0 +1,186 @@
+[[source]]
+id = "admech-dow4guides-faction"
+kind = "datamine"
+title = "Adeptus Mechanicus: economy, buildings and units"
+url = "https://dow4guides.com/factions/adeptus-mechanicus/"
+author = "dow4guides.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan site, claims game files at Steam build 27447005. Page undated; published = report date on the site home page. Network points, research, buildings, stratagems."
+
+[[source]]
+id = "admech-dow4guides-patches"
+kind = "datamine"
+title = "Patch notes with game-file diffs (Patch 2, Patch 1, hotfixes 1.0.5 and 1.0.3)"
+url = "https://dow4guides.com/patch-notes/"
+author = "dow4guides.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Its own comparison of game files before and after each build; lists exact before/after values for the Ruststalker nerf, Dominus Forgeshrine HP, Kataphron Destroyer flamer range (16 to 20) and the Skitarii Marshal and Litany changes of hotfix 1.0.5. Page undated."
+
+[[source]]
+id = "admech-dow4guides-units"
+kind = "datamine"
+title = "Per-unit pages (Skitarii Rangers, Vanguard, Datasmith, Marshal, Magos, Ruststalker, Electro-Priests, Kataphron Breachers and Destroyers, Kastelan, Ironstrider, Onager, Skorpius, Knight Castellan)"
+url = "https://dow4guides.com/units/"
+author = "dow4guides.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Same site as the faction page. The text extractor dropped the stat labels, so cost, build time, HP, models, armour, invulnerable save and speed were matched by position against the labelled pages of dawnofwar4db and dow4stats. Calls the Technoarcheologist 'Magos'. Does not list population."
+
+[[source]]
+id = "admech-dow4stats"
+kind = "datamine"
+title = "Dawn of War 4 Stats, Armour Curve and Matchups (Adeptus Mechanicus unit pages)"
+url = "https://dow4stats.com/units/"
+author = "dow4stats.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Pages say Patch 2; the header cites a 'WikiTactics / Patch 1' community extraction, and the Kataphron Destroyers page cites Patch 2 build 27447005. Sets all infantry to 5 population. Page undated."
+
+[[source]]
+id = "admech-dawnofwar4db"
+kind = "datamine"
+title = "Dawn of War 4 units database (Adeptus Mechanicus unit pages)"
+url = "https://www.dawnofwar4db.com/units/"
+author = "dawnofwar4db.com"
+published = "2026-12-18"
+patch = 0
+accessed = "2026-12-18"
+note = "Pages say 'values of hotfix 1.0.3'. Sicarian Ruststalkers still shows launch values (240 Req / 18 Power). Lists Skitarii Rangers and Vanguards at 2 population and the Datasmith at 1, where dow4stats says 5. Page undated."
+
+[[source]]
+id = "admech-dow4codex-datasheets"
+kind = "datamine"
+title = "Adeptus Mechanicus unit datasheets (Patch 2)"
+url = "https://dow4codex.com/factions/adeptus-mechanicus/units/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Weapon tables per model, veterancy, patch history. Site says it cross-checks game-data extractions at build 27447005. Page undated."
+
+[[source]]
+id = "admech-dow4codex-guide"
+kind = "guide"
+title = "Adeptus Mechanicus faction page, beginner guide, Network opening and matchup pages"
+url = "https://dow4codex.com/guides/adeptus-mechanicus-beginner-guide/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Written guide that paraphrases videos by Anthonyontv (Rank 1 AdMech streamer), uThermal and WintergamingTV. Those videos could not be read (YouTube transcript API blocked from this host), so their advice is second-hand here. Its build orders predate Patch 1 where it says so. Page undated."
+
+[[source]]
+id = "admech-dow4tactics-builds"
+kind = "guide"
+title = "Dawn of War 4 Adeptus Mechanicus Build Order: Noosphere Tempo Openers"
+url = "https://dow4tactics.wiki/builds/adeptus-mechanicus-build-order"
+author = "dow4tactics.wiki"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Simulated build ledgers (its own 1-second simulator), not recorded player games. Mentions Patch 1 and Patch 2 changes. Its Noosphere point thresholds differ from dow4guides. Page undated."
+
+[[source]]
+id = "admech-salty-necron-vs-admech"
+kind = "match"
+title = "Dawn of War 4 TOP 20 NECRON Ranked PVP! Necrons vs AdMech"
+url = "https://www.youtube.com/watch?v=VZRQtk0zEok"
+author = "The Salty Scarab"
+published = "2026-12-08"
+patch = 0
+accessed = "2026-12-18"
+note = "Necrons (Salty Scarab, says he is a top 20 Necron; caster of his own match) vs an unnamed AdMech on the map Sector Mechanicus, 1v1 ranked, before Patch 1. Result: Necrons won (GG at about 10:30)."
+
+[[source]]
+id = "admech-salty-vs-inakura"
+kind = "match"
+title = "I Fought Dawn of War 4's Undefeated #1 Player"
+url = "https://www.youtube.com/watch?v=c_nmmO8KP5Y"
+author = "The Salty Scarab"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Necrons (Salty Scarab) vs Inakura (spelled Inekura in the description), introduced as top of the global leaderboard at 77 wins and 4 losses with Adeptus Mechanicus. Game 1 transcript: Inakura on AdMech (Technoarcheologist, Ruststalkers, shield generators), Necrons win at about 8:34 of a seven-minute game. Game 2 is against Orks. Published the day Patch 1 landed, so the game may predate it."
+
+[[source]]
+id = "admech-rektbyprotoss-ork-guide"
+kind = "pro"
+title = "Dawn of War 4 - Rank 1 Ork Guide & Gameplay"
+url = "https://www.youtube.com/watch?v=yjOE9rNjaD4"
+author = "RektbyProtoss"
+published = "2026-12-05"
+patch = 0
+accessed = "2026-12-18"
+note = "Title claims rank 1 Ork. Says AdMech is his hardest matchup (about 20-30% win rate before he learned it). Pre-Patch 1, so Ruststalker advice is stale."
+
+[[source]]
+id = "admech-nogioski-ork-guide"
+kind = "pro"
+title = "#1 Ork player teaches you about Orks"
+url = "https://www.youtube.com/watch?v=RA0IrD0ytTw"
+author = "nogioski - DoW4"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Title claims #1 Ork player. Ork build advice by matchup, including AdMech."
+
+[[source]]
+id = "admech-papercut-sm-meta"
+kind = "guide"
+title = "Every Space Marine Build in Dawn of War 4 and How to Beat It (Space Marines Meta Report/Guide)"
+url = "https://www.youtube.com/watch?v=-bL3Y_0KYGA"
+author = "RTS_Papercut"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Says he plays Adeptus Mechanicus against Space Marines (nine recent games). Rank not stated in the transcript, so treated as a guide."
+
+[[source]]
+id = "admech-papercut-counter-system"
+kind = "guide"
+title = "Patch 2 Fixed Orks the Right Way. Now Fix Every Faction (Dawn Of War IV Counter System Breakdown)"
+url = "https://www.youtube.com/watch?v=VSqzpG1ezSw"
+author = "RTS_Papercut"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Post-Patch 2 analysis from an AdMech player: AdMech players funnel into Electro-Priests and Kataphron Breachers. Rank not stated."
+
+[[source]]
+id = "admech-faraam-patch2"
+kind = "guide"
+title = "HUGE BALANCE PATCH 2 - Walkers BUFFS, Ork and Necron Nerfs | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=97puSg0pf5Y"
+author = "Faraam"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Patch 2 walkthrough. Faraam's rank is not stated in the transcript."
+
+[[source]]
+id = "admech-bikerush-patch2-review"
+kind = "guide"
+title = "I Found the Hidden Stats of the New Patch Notes - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=rZgZR2GzE8I"
+author = "Bikerushownz"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Patch 2 reaction video (published under a different title in this host's search cache). Bikerushownz plays Necrons in his 1v1s; rank not stated."
+
+[[source]]
+id = "admech-axelottol-sm-builds"
+kind = "guide"
+title = "3 Fundamental Space Marine Builds for Beating the Ladder"
+url = "https://www.youtube.com/watch?v=z9plcYYlCpg"
+author = "Axelottol69"
+published = "2026-12-07"
+patch = 0
+accessed = "2026-12-18"
+note = "Space Marine builds for 2v2/3v3 and 1v1; mentions how they fare against AdMech. Rank not stated."

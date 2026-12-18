@@ -14,5 +14,8 @@ schemars.workspace = true
 thiserror.workspace = true
 ts-rs.workspace = true
 
+[dev-dependencies]
+toml = "1"
+
 [lints]
 workspace = true

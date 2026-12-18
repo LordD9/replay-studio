@@ -1,90 +1,94 @@
-# 01 — Mécaniques Fondamentales, Maths de Combat & Économie
+# Core mechanics
 
-> *Source de vérité unique sur les règles du moteur de jeu (consolidé : `dawnofcalc.com`, `dow4codex.com`, `dow4tactics.wiki`, `metabot.gg`, datamines Reddit, Zerkovich, ItalianSpartacus, N7 SHARK, Dawn Of War Central).*
+Faction-independent rules, Patch 2 (build 27447005). The Field Manual is qualitative; numbers come from datamine sites. Faction mechanics (Waaagh!, Dominion, Noosphere, Armour of Contempt, Reserves) are in the faction docs.
 
----
+## Resources and income
 
-## 1. Maths de Combat Exactes
+- Requisition is the basic resource, Power the advanced one (the Field Manual UI text says Energy). Every unit and building costs Requisition; advanced ones also cost Power. [L1 high P1 | field-manual]
+- The HQ gives a base income. Capturing and upgrading Requisition Points and Power Nodes raises it; generators on Power Nodes raise Power. [L1 high P1 | field-manual]
+- Orks add Waaagh!. Necrons use only Dominion. [L1 high P1 | field-manual]
+- Base income at Medium: 310 Requisition and 15 Power per minute before any point. Start stock at Medium: 400 Requisition, 30 Power (lobby table). [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy]
+- Ranked starts at 400 Requisition, 0 Power, 20 Dominion for Necrons. dow4guides measured 409 Requisition and 0 Power for Space Marines and Orks, 408 and 0 for Adeptus Mechanicus. [L4 med | core-dow4tactics-home, core-dow4guides-about]
+- Requisition Point: +65 per minute. Upgrade tiers I, II, III replace that with 130, 195, 260 (Auspex Shrine, Listenin' Shack, Sensorium). Power Node +15, generator +10. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy, core-dow4codex-tips]
+- An upgraded point can no longer be captured by the enemy. [L4 med P1 | core-dow4codex-tips]
+- Capture takes 15 s at radius 20. Extra squads do not capture faster (only the fastest counts); a teammate's squad counts as yours; an enemy unit in the fight stops all progress. [L4 med | core-dow4guides-multiplayer, core-wikitactics-economy]
 
-### A. Formule `Armor` vs `Armor Penetration (AP)` — « La Règle des 8 % »
-- L'armure est plafonnée à **10**. Il n'y a **pas d'armure directionnelle**.
-- Si `AP >= Armor` → **100 % des dégâts** (la sur-pénétration `AP > Armor` ne donne **aucun** bonus).
-- Si `Armor > AP` → **-8 % de dégâts par point d'écart** (plafond de réduction à `-80 %` / plancher `10–20 %`) :
-  $$\text{Réduction} = \min(10,\ \max(0,\ \text{Armor} - \text{AP})) \times 8\%$$
-  - Écart de 3 pts (ex. `AP 3` vs `Armor 6`) = **-24 % dégâts**.
-  - **Impact du shred d'armure** : retirer 2 à 6 points d'armure (ex. `Electro-Priests` `-5` + `Vanguards` `-1`, ou `Skorpekh Lord` `-2`) multiplie massivement le DPS de l'infanterie bas-AP.
-- **Pièges de catégorie (`Armor Type`)** : la valeur d'armure ne définit **pas** la catégorie !
-  - `Lychguard` (*Factionnaires*) = **`Light`** malgré une grosse armure.
-  - `Outriders` et `Squig Hog Boyz` = **`Heavy Infantry`** (PAS `Vehicle` !).
-  - `Deffkoptas` = **`Flying Infantry`** (**immunes à la mêlée**).
-  - `Canoptek Doomstalker` (*Maraudeur*) = **`Vehicle`**.
+### Efficiency loss (Resource Decay)
 
-### B. Pénalités de Mouvement, Mêlée & `Melee Lock`
-- **Tir en mouvement** : **-30 % dégâts** (70 % d'efficacité) pour les unités autorisées à tirer en bougeant.
-- **Tir dans un corps-à-corps actif** : **-30 % dégâts** (70 % d'efficacité).
-- **Spécialistes mêlée** : ne subissent que **70 %** des dégâts de mêlée entrants.
-- **`Melee Lock` (Tarpitting)** : engager un tireur ennemi au CàC l'empêche de tirer + effet aimant (seule la `Retreat` (`R`) libère proprement).
-- **DPS affiché** = DPS total des modèles vivants (perdre 2/5 modèles = -40 % DPS instantané). Le soin hors combat ne régénère que les modèles vivants.
-- **`Invulnerable Save`** : % de chance d'annuler totalement une attaque (ex. `Bladeguard Veterans` **50 %**, `Chronomancer` **40 %** base, `Terminators` **15 %**, `Kataphrons` **10 %**). Certaines armes (`Aeonstave` du Chronomancien) **ignorent** les invuln saves.
-- **Chantiers vulnérables** : les bâtiments **en cours de construction** subissent des **dégâts bonus** → toujours focus les chantiers et snipe le bâtisseur.
+- Official: each extra point gives less than the last; hover the resource figure to see Efficiency Loss and Upkeep. [L1 high P1 | field-manual]
+- The tooltip reads Income (gross), Resource Decay (tax), Supply Cost (upkeep), Effective Income (net). [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy]
+- Requisition decay is marginal, like tax brackets, on point and generator income only; base income is never decayed. 0-300 per minute 0%, 300-500 10%, 500-800 33%, above 800 66%. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy, core-fextralife-resources]
+- Power decay: 0-90 per minute 0%, 90-105 10%, 105-120 30%, above 120 50%. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy, core-fextralife-resources]
+- Worked: 600 Requisition per minute from points keeps 547; 900 keeps 715. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy]
 
-### C. Couvert (`Cover`), Garnison & `Sync Kills`
-- **Couvert directionnel (barricades/ruines)** : partage **50 %** des dégâts à distance entrants entre l'unité et l'obstacle, **avant** le calcul Armor/AP. Annulé par le flanc ou la mêlée.
-- **Unité furtive à couvert** : **-80 %** dégâts à distance avant Armor/AP.
-- **Garnison (bâtiments)** : couvert 360°.
-- **Contres au couvert** : **Flamers** et **Grenades** ignorent le couvert (**100 % dégâts** dans un bâtiment) ; **`Solar Pulse`** (Nécrons) annule le couvert ennemi.
-- **Exception Nécrons** : **les Nécrons n'utilisent PAS le couvert du tout.**
-- **Piège des `Sync Kills`** : une unité ou un héros en animation de *Sync Kill* est **figé et incapable de bouger ou `Retreat`** → reculer manuellement un héros *low HP* juste avant le coup fatal !
+### Upkeep and population
 
-### D. Retraite (`Retreat`), Vétérance & Remboursement 50 %
-- **Retraite (`R`)** : réduit les dégâts subis de **-30 %**, fuit vers le bâtiment de prod éligible le plus proche.
-  - **Annulation** : flèche **rouge** = verrouillée ; dès qu'elle passe **jaune**, on peut **annuler la retraite** pour arrêter l'escouade en sécurité.
-- **Vétérance (10 rangs max)** : conservée au renfort, perdue au wipe complet.
-  - **Général (Orks, AdMech, Nécrons)** : **+10 % PV max / rang** (jusqu'à **×2 PV** au rang 10).
-  - **Space Marines** : **+10 % PV** + **+5 % dégâts / rang** (jusqu'à +50 %) + meilleur `Armor of Contempt`.
-  - **Orks bonus** : aux rangs **3 et 6**, les escouades de mobs gagnent aussi des **modèles supplémentaires** !
-- **Remboursement 50 % à la mort (`Unit Loss Refund`)** : mécanique **globale par défaut en Ranked/MP** (réglage *High* = **50 % du coût de base** de l'escouade détruite remboursé ; les upgrades de wargear ne sont PAS remboursés). Poursuivre un fuyard pour forcer le wipe reste rentable, mais le perdant récupère la moitié du coût brut.
-- **`Auto-Reinforce`** (clic droit sur Reinforce) : **toujours le couper** dans un combat perdu (sinon ça vide la Requisition en boucle) et sur les unités gratuites Max Waaagh!.
+- Official: stronger units cost more upkeep; it cuts income as the army grows and acts as a soft population cap. [L1 high P1 | field-manual]
+- Upkeep ("Supply Cost") is charged per unit per minute after decay. Net income never falls below 50 Requisition and 5 Power per minute (Necrons: 5 Dominion). [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy]
+- Examples: Intercessors 32 Requisition per minute, Gorkanaut 120, Necron Warriors 1 Dominion. Nine Intercessor squads take 288 of the 310 base income. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy, core-dow4codex-tips]
+- Heroes take no population but cost upkeep. Population cap 200 at Medium (180 in 6-player online games); squads use 5 to 17. [L1 high | core-dow4guides-multiplayer, core-wikitactics-economy]
 
----
+## Command Points and Stratagems
 
-## 2. Économie, Break-Even, Upkeep & 2v2/3v3
+- Official: Stratagems are strong with long cooldowns and cost Command Points, earned by killing enemies, growing the base, completing research and holding points. Each Commander brings its own Stratagems. [L1 high P1 | field-manual]
+- Orks use no Command Points: their Stratagems unlock through Waaagh!, cooldowns still apply. [L1 high P1 | field-manual]
+- Command Points (Space Marines / Necrons / Adeptus Mechanicus): capture a point 0.06 each; every 1,000 damage dealt 0.06; kill an enemy unit 0.03 / 0.042 / 0.042; produce a unit 0.048 / 0.03 / 0.03; construct 0.03 / 0.048 / 0.042; upgrade 0.03 / 0.06 / 0.054; destroy an enemy building 0.054; veterancy gain 0.03; reinforce a model 0.018 / 0.0006 / 0.012. [L4 high | core-dow4guides-mechanics, core-fextralife-resources]
+- Holding one point earns 0.0252 / 0.036 / 0.036 per minute, so five held points alone give 1 point per 7:56 (Space Marines) or 5:33 (the others). Fighting and building earn far more. [L4 med | core-dow4guides-mechanics]
+- Anticipation timer (the warning before a strike lands): Patch 1 shortened it for all Stratagems (official). Files, dow4guides only: Bombing Run, Rok Drop, Bomb Squig 3 s; Orbital Beam, Radiation Bombardment, Gravity Pulse 4.5 s. Impact time did not change. [L4 med | patch-1-notes, core-dow4guides-patch-notes]
+- Since Patch 1: Precognition costs 0 Command Points, Gravity Pulse cooldown 360 s, Translocation Science needs a friendly Power Matrix destination. [L1 high | patch-1-notes, core-dow4guides-patch-notes, core-dow4codex-patch-1]
 
-### A. Revenus de Départ & Break-Even des Points de Réquisition
-- **Départ & HQ** :
-  - **SM / Orks / AdMech** : départ `400 Req / 0 Power` ; revenu HQ non taxé = **`310 Req/min` & `15 Power/min`**.
-  - **Nécrons** : départ `20–30 Dominion` ; revenu HQ = **`~24.6 Dominion/min`**.
-- **Requisition Points** (`+65 Req/min` par niveau, jusqu'à `260/min` au T3 — **1 point T3 = 4 points nus**) :
-  - **SM `Auspex Shrine`** : T1 `50 Req` (**46 s**, meilleur break-even du jeu) ; T2 `70/30` (tourelle Gatling, ~65 s) ; T3 `100/40` (Las Talon AT, 92 s).
-  - **Orks `Listening Shack`** : T1 `100 Req / 10 Pow` (**armé dès T1**, **92 s**) ; T2 `200/10` (~3 min) ; T3 `300/30` (~4m40, défensif).
-  - **AdMech `Sensorium`** : T1 `150 Req / 10 Pow` (**138 s** — uniquement sur points sûrs !), renforce la Noosphère.
-  - **Nécrons `Protocol Relay`** : point nu `+4 Dom/min`, upgrades `+2/min` (**break-even 7m30s → NE JAMAIS upgrader pour l'éco !** Uniquement T2 pour la tourelle Tesla défensive / verrouiller un point clé).
-- **Asymétrie défensive critique** :
-  - Un bâtiment sur **Requisition** empêche la capture tant qu'il tient (mais le perdre ruine l'investissement → **zéro *panic build*** sous pression).
-  - Un **Power Node** (`+15 Pow/min` base + 3 générateurs `150 Req` = `+45 Pow/min` max) **n'a AUCUNE protection anti-capture** et **transfère ses générateurs GRATUITEMENT** à l'ennemi s'il le capture → toujours le garder (tourelles 0 upkeep / `War Banners`).
+## Damage, armour and saves
 
-### B. Upkeep, Resource Decay & Recherches Gratuites
-- **Upkeep payé par escouade, PAS par modèle** : une escouade à 1/5 en base coûte le même upkeep (`24–32 Req/min`) qu'à 5/5. Les unités en **Réserve** paient toujours leur upkeep ; les **fortifications = 0 upkeep**.
-- **Seuil Upkeep & Resource Decay (Requisition)** :
-  - Au-delà de **`300 Req/min`**, l'excédent subit des tranches de taxe marginale progressives (**`10 %`**, **`33 %`**, **`66 %`**).
-  - Dépasser **`70 %` de la capacité de Supply** déclenche des pénalités d'upkeep croissantes (plancher dur à **`50 Req/min`**).
-- **Recherches gratuites (`0 Req / 0 Power / 0 Dom`)** : coûtent uniquement du temps, **ne bloquent pas la prod** et tournent **en parallèle** dans chaque bâtiment → viser **100 % uptime**.
-- **Règle d'efficacité par coût** : l'infanterie de base peu chère (`Beast Snaggas`, `Skitarii Vanguards`, `Necron Warriors`) offre plus de PV + DPS cumulé par ressource dépensée que les élites brutes — d'où la puissance du tempo early/mid.
+- Armour and Armour Penetration (AP) run 0 to 10. Each armour point above the weapon's AP removes 8% of damage; at or below AP, full damage. Incoming damage never falls below 10% of the hit. AP 1 against armour 4 deals 76%; AP 2 against armour 10 deals 36%. [L1 high | core-dow4guides-mechanics, core-dow4codex-tips]
+- Damage = weapon damage x target-type multiplier x armour reduction, then other modifiers. Target types: Infantry, Heavy infantry, Vehicle, Structure (C'tan Shard: Monster). No multiplier means x1. [L4 high | core-dow4guides-mechanics]
+- Invulnerable save: against damage-per-second weapons and splash it cuts every tick; against single shots it is a roll per hit. Effective save = save x (1 - save penetration). Average effect: health x 1/(1 - save). [L4 med | core-dow4guides-mechanics]
+- How armour and invulnerable save combine is not settled. dow4guides states no combined formula. dow4codex.wiki claims sustained weapons never stack them (the better one applies). Unverified. [L4 low | core-dow4codex-wiki-home]
+- Damage x0.7: infantry firing while moving; continuous-fire guns shooting into a melee fight (snipers, plasma, melta, cannons, grenades and Shoota Boyz' guns are exempt); any melee damage against melee specialists. [L1 high | core-dow4guides-mechanics, core-dow4codex-tips]
+- 338 of 430 weapons never miss; the rest roll a fixed chance by target size. A squad shares one HP pool and overkill carries to the next model. Percentage buffs add. [L4 med | core-dow4guides-mechanics]
+- Use anti-armour weapons against vehicles and structures. Cheap fast melee (Scarabs, Choppa Boyz) that binds ranged units (Flash Gitz, Eliminators) cuts their damage. [L1 high P1 | field-manual]
 
-### C. Règles Spéciales 2v2 / 3v3 (Team Games)
-- **Partage forcé du revenu des nœuds (« Taxe d'équipe »)** :
-  - **2v2** : capturer/améliorer un point reverse **50 %** de son revenu bonus à ton allié.
-  - **3v3** : reverse **66,7 %** (**1/3** à chaque allié).
-  - **Conversion Nécron ↔ Allié standard** : **`1 Dominion ≈ 32.5 Requisition`**.
-- **Upkeep strictement PERSONNEL** : l'upkeep n'est **jamais** partagé entre alliés.
-- **Échelle de carte Nécrons** : en 2v2/3v3, la surface totale de carte étant plus grande, chaque `Convergence of Dominion` couvre un % plus petit de la carte et génère donc **~1–2 Dom/min** (contre `~3–4` en 1v1) avant `Relentless Expansion`.
+### Veterancy
 
----
+- Official: a unit levels up when its XP bar fills, gets stronger and may unlock upgrades. [L1 high P1 | field-manual]
+- Ranks 1 to 10, +10% health per rank. First rank needs about 1,200 XP for most Space Marines, 1,100 for most Orks, 1,750 for Necrons and Adeptus Mechanicus. A dead squad loses its XP; a retreating and reinforced one keeps its ranks. [L4 med P1 | core-dow4codex-tips]
+- Weapon damage grows with rank only on 13 non-commander Space Marine units (+5% per rank); everyone else gains HP only. [L4 low | core-dow4codex-tips, core-dow4codex-wiki-home]
 
-## 3. Contrôles, Micro & UI Clés
-- **Règle d'ouverture** : unités rapides vers points éloignés, lentes vers points proches ; `Minimap + Shift + Clic droit` pour enchaîner les captures.
-- **Règle *« Walk past, cap, then brawl »*** : dépasser l'escouade adverse pour lancer le cap/decap avant de se battre.
-- **`Attack Move`** obligatoire pour les tireurs (jamais clic droit de mouvement brut) ; **Clic droit glissé (boîte d'attaque)** répartit automatiquement chaque unité sur son meilleur matchup d'armure.
-- **Cartes d'unités** : `Shift + Clic` pour une plage, **Double-clic** pour sélectionner tous les exemplaires à l'écran / centrer la caméra.
-- **Auto-cast** : clic droit sur une capacité (excellent pour grenades / buffs courts CD comme `Gaze Tesla` ou `Marshal` ; garder les gros CD et le Commander en manuel).
-- **Quirk Rally Point** : ne pas poser un rally point *directement* sur un point de capture (buggé) → cliquer juste à côté.
+## Cover, garrisons, stealth
+
+- Cover (walls, trenches): 50% damage from the protected side, 100% from the exposed side. Garrison buildings: 0% from the protected side, 50% from the exposed side. Area attacks from any side split 50/50. [L1 med | core-dow4guides-mechanics, core-dow4codex-tips]
+- Cover is directional. Melee, flamers and damage over time ignore it or push the squad out. [L4 med | core-dow4guides-mechanics, core-dow4codex-tips]
+- One squad per spot. Garrison buildings 2,000 HP, armour 7; destructible cover 1,500 HP, armour 12. No Necron unit can use cover or garrisons. [L4 med | core-dow4guides-mechanics]
+- No detector units exist. Hidden units take 30% less damage. Only Space Marines can reveal stealth. [L4 med | core-dow4guides-mechanics]
+
+## Retreat, reinforcement, orders
+
+- Retreat (R) disengages from melee and runs to the nearest friendly structure. A red arrow shows; a new order is accepted when it turns yellow. A unit in melee is bound and slowed; retreat is the only fast exit. [L1 high P1 | field-manual]
+- Retreating units take 30% less damage and move at retreat speed (7.5 for most infantry). [L4 med | core-dow4guides-mechanics, core-dow4codex-tips]
+- Reinforce (T) costs a percentage of the unit's price. One click one model, double-click all, right-click automatic. In big fights pulling a hurt unit out may beat paying. [L1 high P1 | field-manual]
+- Reinforce cost share: Necrons free, Orks and Adeptus Mechanicus 50%, Space Marines 75%; 9 to 22 s per model. Commanders heal 20% of max HP per 10 s. [L4 med | core-dow4guides-mechanics]
+- Stances: Aggressive chases and may stray far; Defensive fires only at close or attacking enemies; Stationary never moves. [L1 high P1 | field-manual]
+- Attack-move stops to kill what it meets. The right-drag Attack Rectangle assigns several targets. Research is free (time only): queue it all. [L1 high P1 | field-manual]
+- A single right-click makes every squad hit one target. Attack-move and the drag box use a slot system that can send your front line at the enemy back line; bunch up first. [L4 med | core-dow4guides-mechanics]
+
+## Game modes
+
+- Annihilation: destroy all enemy HQs. Default mode, most maps (24). Time-out is a draw for every team. In 1v1 a fully built second HQ keeps you alive (not for Necrons). [L1 med | field-manual, core-dow4guides-multiplayer]
+- Domination: hold more Strategic Locations; 4,000 Victory Points to win; lead by 1 location +3 per second, by 2 +6, all held +12. [L1 med | core-dow4guides-multiplayer, core-wikitactics-multiplayer]
+- Maelstrom: objects appear at random spots; collect yours or destroy the enemy's. After Patch 2 the Victory Points to win are 150 (2 players), 300 (4), 450 (6), 150 (4-player free-for-all); before 250, 500, 750, 250. [L1 high | field-manual, patch-2-notes, core-dow4guides-patch-notes, core-dow4codex-patch-2]
+- Maelstrom pacing after Patch 2: first objectives 1:10, then every 90 s; from 6:00 every 60 s; from 10:00 every 60 s; from 16:00 every 45 s with a 30 s warning. [L1 high | core-dow4guides-patch-notes, core-dow4codex-patch-2]
+- Maelstrom: 3 objectives at once (4 in 4-player), 10 Victory Points each, 20 vision radius that also reveals stealth until secured. [L4 med | core-dow4guides-multiplayer]
+- Formats: up to 6 players in any split (1v1, 2v2, 3v3, free-for-all, mixed). Party friends fill free slots. [L1 high P1 | field-manual]
+
+## Teams
+
+- Resource sharing, when on: net transfer = sum over allies of (ally point income - your point income) / team size (2 or 3). Base income and upkeep are never shared. Decay applies to your whole point income before the split, not to shares received. [L4 med P1 | core-wikitactics-economy, core-dow4tactics-economy]
+- Team games add a "From Allies" tooltip line; a 2v2 on hotfix 1.0.5 read +32.5 per minute. [L4 med | core-dawnofwar4db-coop]
+- Whether ranked team games run with sharing is not documented. [L5 low]
+
+## Ranked and matchmaking
+
+- Queue: Multiplayer, Leaderboard tab, Enter Ranked Queue; tick 1v1, 2v2, 3v3, Free For All (all ticked by default, kept since Patch 1). [L4 high | core-dawnofwar4db-ranked, core-cixgaming-ranked]
+- Ranked uses a fixed rule set; resource and damage sliders exist only in lobbies you host. Quick Match finds a match from the Lobby Browser tab. [L1 high P1 | field-manual]
+- Players report five placement matches, then one overall MMR for every size plus a points board per faction. [L4 low | core-dawnofwar4db-ranked, core-cixgaming-ranked]
+- Patch 1 widened the starting MMR tolerance and added a queue timer. Patch 2 added an optional match timer and no queue change. [L1 high | patch-1-notes, patch-2-notes]
+- No replays or spectator mode yet; planned for early 2027. [L1 high | dev-update-2026-12-18]

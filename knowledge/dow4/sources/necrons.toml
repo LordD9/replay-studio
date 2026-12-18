@@ -1,0 +1,208 @@
+[[source]]
+id = "nec-dow4guides-units"
+kind = "datamine"
+title = "DoW4 Guides: Necrons unit pages (stats, research, upgrades)"
+url = "https://dow4guides.com/units/"
+author = "DoW4 Guides (fan site)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Says it reads the game files, Steam build 27447005, extracted 2026-12-18. Per-unit pages under /units/<unit>/ read for all 15 Necron units. Unofficial."
+
+[[source]]
+id = "nec-dow4armory-units"
+kind = "datamine"
+title = "DoW4 Armory: Necrons unit pages"
+url = "https://dow4armory.com/units/"
+author = "DoW4 Armory (fan site)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Says it reads the game files and shows a Patch 2 patch history (last changed 17 Dec 2026) on Deathmarks and Canoptek Wraiths. Only site that lists population (pop) per unit. Unofficial, unknown author."
+
+[[source]]
+id = "nec-dow4guides-faction"
+kind = "datamine"
+title = "DoW4 Guides: Necrons faction page (economy, buildings, research, stratagems)"
+url = "https://dow4guides.com/factions/necrons/"
+author = "DoW4 Guides (fan site)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Same site and build as nec-dow4guides-units (27447005). Economy, Power discount, Resurrection Gallery times, building and research tables, stratagems. Single site: no second datamine site covers these tables."
+
+[[source]]
+id = "nec-dow4guides-patches"
+kind = "datamine"
+title = "DoW4 Guides: Patch changes by build (27288060 to 27447005)"
+url = "https://dow4guides.com/patches/"
+author = "DoW4 Guides (fan site)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Diff of the site's own data between builds. Gives exact Patch 2 numbers the official notes omit: Deathmarks 40 to 30 per shot and hit chance 85/95/55% to 100%, Wraiths invulnerable save 40% to 30%."
+
+[[source]]
+id = "nec-fextralife-commanders"
+kind = "datamine"
+title = "Commanders | Dawn of War IV Wiki (Fextralife)"
+url = "https://dawnofwar4.wiki.fextralife.com/Commanders"
+author = "Fextralife wiki"
+published = "2026-12-11"
+patch = 1
+accessed = "2026-12-18"
+note = "Wiki page edited 2026-12-11 (Patch 1 era). Used for Necron commander wargear Dominion costs and effects. Second site for claims that Patch 2 did not touch."
+
+[[source]]
+id = "nec-metabot-commanders"
+kind = "datamine"
+title = "Dawn of War 4 Commanders Guide: Every Commander Compared (metabot.gg)"
+url = "https://metabot.gg/en/dawn-of-war-4/guides/dawn-of-war-4-commanders-guide"
+author = "Dakota Chinnick (metabot.gg)"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-18"
+note = "Reads demo build 6939 (2026-11-27). Used only for commander cost, HP, armour, invulnerable save, which dow4guides still shows unchanged on build 27447005."
+
+[[source]]
+id = "nec-marinelord-bo"
+kind = "pro"
+title = "Top-Tier Necron Build Order!"
+url = "https://www.youtube.com/watch?v=NNpPOGGXSU0"
+author = "MarineLorD"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "French RTS pro, says at 0:13 he is top 3 on the worldwide ladder and had played the race two days (26:54). Transcript is machine-translated from French; 'towers' there are the structures that teleport (45 s) and spread Dominion, 'snipers' are Deathmarks, 'spectres' are Canoptek Wraiths. His own build-order video, played against a non-recorded opponent, Skorpekh Lord. Recorded on Patch 1: before the Wraith and Deathmark nerfs."
+
+[[source]]
+id = "nec-marinelord-rush-orks"
+kind = "match"
+title = "RUSH LADDER DAY 1 (World Top 50) Necron vs Orks"
+url = "https://www.youtube.com/watch?v=yLN_OmKq7c4"
+author = "MarineLorD"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-18"
+note = "MarineLorD (Necrons) vs an Ork player on ladder; opponent name not given. He loses the game (says 'I think I lost the game' at 15:41). He tries two Scarabs plus Necron Warriors, then Deathmarks, Resurrection Gallery, Wraiths and a nuke (Gravity Pulse). Transcript is mostly game audio and mumbling, so little can be cited."
+
+[[source]]
+id = "nec-marinelord-rush-mirror"
+kind = "match"
+title = "LADDER RUSH DAY 2 (TOP 30 WORLD) Necron vs Necron !"
+url = "https://www.youtube.com/watch?v=4Blku8cQLEg"
+author = "MarineLorD"
+published = "2026-12-14"
+patch = 1
+accessed = "2026-12-18"
+note = "MarineLorD (Necrons) vs a Necron player, ladder. He loses (says 'I lost' at 16:41). Transcript is thin."
+
+[[source]]
+id = "nec-salty-scarab-admech"
+kind = "match"
+title = "Dawn of War 4 TOP 20 NECRON Ranked PVP! Necrons vs AdMech"
+url = "https://www.youtube.com/watch?v=VZRQtk0zEok"
+author = "The Salty Scarab"
+published = "2026-12-08"
+patch = 0
+accessed = "2026-12-18"
+note = "Channel and description say a world top 20 Necron player (rank claim not verified here). Ranked 1v1 vs Adeptus Mechanicus (opponent 'El Fandel'), map with two wreck points in the middle. Salty Scarab wins (GG at 11:02). Commentary during play explains his choices."
+
+[[source]]
+id = "nec-salty-scarab-warriors"
+kind = "match"
+title = "The Dumbest Ranked Strategy in Dawn of War 4"
+url = "https://www.youtube.com/watch?v=gexBF15oDZ0"
+author = "The Salty Scarab"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Ranked 1v1 vs an Adeptus Mechanicus player, Salty Scarab on Necrons going for mass Necron Warriors (126 at the highest, 0:13). Uploaded on Patch 2 day; the game may have been recorded earlier, so treated as Patch 2 per the upload-date rule. Transcript is mostly game audio."
+
+[[source]]
+id = "nec-turin-sm-vs-necrons"
+kind = "match"
+title = "Dawn of War 4: Space Marines vs Necrons - EMBRACE THE SUFFERING"
+url = "https://www.youtube.com/watch?v=ruhka0riLMw"
+author = "Turin"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Turin, long-time DoW caster and strong RTS player, plays Space Marines into Necrons in a ranked 1v1 on Star Fall and wins by base trade (Hammerfall bunkers, tanks, bikes). The Necron opponent plays warriors and scarabs, not the Deathmark meta. Uploaded on Patch 2 day, so treated as Patch 2. Used for how Necrons are beaten, from the Marine side."
+
+[[source]]
+id = "nec-m0ek-bo"
+kind = "guide"
+title = "The Only Necron Build Order You Need | Dawn of War IV"
+url = "https://www.youtube.com/watch?v=jQSX_OYX9AM"
+author = "m0ek"
+published = "2026-12-09"
+patch = 0
+accessed = "2026-12-18"
+note = "Says at 0:00 he is not a super competitive player but spammed Necron games for a week. Gives the only explicit timing in the set: Tier 2 around the two-minute mark. Immortal-centred build."
+
+[[source]]
+id = "nec-hupsaiya-translocation"
+kind = "guide"
+title = "Dawn Of War 4: Play Necron Like A Pro."
+url = "https://www.youtube.com/watch?v=_DYFFwGe1OE"
+author = "Hupsaiya"
+published = "2026-12-04"
+patch = 0
+accessed = "2026-12-18"
+note = "Claims at 10:51 to be on the way to rank one; not verified. Warriors plus Immortals plus Canoptek Spyder Tomb Pylon plus Translocation Science cheese. Uploaded before Patch 1 (2026-12-10), which limited Translocation Science to friendly Power Matrix; the build as shown no longer works as shown."
+
+[[source]]
+id = "nec-wintergaming-beginner"
+kind = "guide"
+title = "Dawn of War 4 Guide: Necrons - Beginner Build Order & Basics"
+url = "https://www.youtube.com/watch?v=CFhbYsK0nPk"
+author = "WintergamingTV"
+published = "2026-12-03"
+patch = 0
+accessed = "2026-12-18"
+note = "Beginner guide against medium AI, not a ladder player. Build order is given in income thresholds, not clock times."
+
+[[source]]
+id = "nec-readyupsam-warriors"
+kind = "guide"
+title = "Dawn of War 4 Necron Build Order Guide: Infinite Warriors"
+url = "https://www.youtube.com/watch?v=jffXKCR9804"
+author = "Ready Up Sam"
+published = "2026-12-13"
+patch = 1
+accessed = "2026-12-18"
+note = "Live 1v1 vs Space Marines on Glacier's Ridge (result not stated in the transcript part read). Resurrection Gallery Necron Warriors spam. Rank of the player unknown."
+
+[[source]]
+id = "nec-faraam-patch2"
+kind = "pro"
+title = "HUGE BALANCE PATCH 2 - Walkers BUFFS, Ork and Necron Nerfs | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=97puSg0pf5Y"
+author = "Faraam"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Faraam is a ranked Space Marine player and former DoW2 champion (another of his titles says so); a patch-notes reaction, not a match. Says Necrons are very good into AdMech and Space Marines with Deathmarks and that he wants further changes to the 50% refund on kill."
+
+[[source]]
+id = "nec-killerpigeon-patch2"
+kind = "community"
+title = "Dawn of War 4 Patch 2: Necrons Dodged EVERY Bullet"
+url = "https://www.youtube.com/watch?v=1TeCkktMl1Y"
+author = "KillerPigeon"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Commentary on Patch 2 from the Space Marine side. Quotes file values (Deathmark damage 40 to 30, hit chance to 100%) that dow4guides confirms. His balance proposals are opinion."
+
+[[source]]
+id = "nec-yeertski-economy"
+kind = "community"
+title = "NECRONS ARE BREAKING MULTIPLAYER (Dawn of War 4 Discussion) Patch 2"
+url = "https://www.youtube.com/watch?v=3_uxCo69DyQ"
+author = "Yeertski"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Commentator reading community forum posts and graphs; not a top player. Used only for what players report about team games and map size, labelled as community."

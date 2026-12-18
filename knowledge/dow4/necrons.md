@@ -1,118 +1,113 @@
-# 03 — Playbook Officiel Nécrons (Single Source of Truth — Post-Patch 2)
+# Necrons
 
-> *Consolidé post-Patch 2 (`v1.0.8`, `Build 27447005`, 18 déc. 2026) : MarineLorD (Top-3 / Ladder Rush Day 2 Top-30 World), The Salty Scarab, uThermal, Bikerushownz, `dawnofcalc.com`, `dow4codex.com`, `th.gl`, et vérifications terrain directes dans les replays de Saussette.*
+Patch 2 (1.0.8, build 27447005) is current. Unit numbers are in `necrons-units.md`. Tags `P0` and `P1` mark advice from videos made before Patch 2. Patch 2 weakened Wraiths and Deathmarks, which most of that advice leans on.
 
----
+## Identity and win conditions
 
-## 1. Mécaniques Uniques Nécrons (Faits Vérifiés Post-Patch 2)
-- **Correctifs & méta Patch 2 (`v1.0.8`, Build `27447005`)** : bug du revenu `Dominion` inférieur à la normale corrigé sur certaines cartes 4 joueurs (*Ruin's Promise* et *Silent Desolation*) ; priorité accrue à l'anti-véhicules (`Destroyers Lourds Lokhust`) face aux Walkers buffés (`Redemptor Dreadnought`, `Deff Dread`).
+- Everything costs Dominion. Income comes mainly from Convergences of Dominion and the Power Matrix they spread, not from requisition points. [L3 med P1 | nec-marinelord-bo@3:41, nec-m0ek-bo@0:24, nec-wintergaming-beginner@2:45]
+- Every Necron unit regains models or HP for free; other factions pay to reinforce. [L3 high | nec-marinelord-bo@8:00, nec-m0ek-bo@2:41, nec-dow4guides-faction]
+- Win condition: out-expand with the Power Matrix, then trade freely with reanimation and Resurrection Galleries. [L3 med P1 | nec-marinelord-bo@6:52, nec-marinelord-bo@9:19]
+- Loss condition: an opponent ignoring your army to kill the HQ. [L4 med P0 | nec-m0ek-bo@3:07]
+- Translocation Science only teleports to a friendly Power Matrix since Patch 1, so "teleport into the enemy base" videos are out of date. [L1 high P1 | patch-1-notes]
+- Patch 2 reduced Wraith invulnerable save and Deathmark damage, and fixed Dominion income that was lower than intended. [L1 high | patch-2-notes]
+- Players report Necrons strongest on small maps and in team games. Community opinion. [L4 low | nec-yeertski-economy@6:43]
+- KillerPigeon says Patch 2 barely touched Necrons; Faraam wants more changes to the Necron economy. [L4 low | nec-killerpigeon-patch2@11:55, nec-faraam-patch2@12:01]
 
-- **Monnaie unique (`Dominion`)** : départ `20–30 Dom`, HQ `~24.6 Dom/min`. Le revenu vient surtout du **% de surface de carte** couvert par la **Matrice énergétique** (*Power Matrix*), plafonné vers **`+100 Dom/min`**.
-- **Power Matrix (Matrice énergétique)** :
-  - **Buffs garantis en jeu** : **`-20 %` temps de renfort gratuit** (*auto-replenish*, ex. ~20s/modèle sur Spectres/Scarabées) + **regen PV hors combat**.
-  - **⚠️ Bug connu (`+20 % dégâts`)** : codé dans les fichiers mais rapporté à **`0 %` en jeu** (ne pas compter dessus hors wargear du Chronomancien comme `Cynosure of Eradication`).
-  - **Tech carte (Inakura / Salty Scarab)** : la Matrice **traverse le terrain infranchissable** (rochers/murs) → cache tes Convergences derrière les obstacles !
-  - **Tech obligatoire T2** : **`Expansion implacable` (`Relentless Expansion`)** (gratuite dès Citadelle II) = **`+50 %` rayon de Matrice** sur toutes tes structures (**+125 % de surface** par pylône !).
-  - **Échelle 1v1 vs 2v2/3v3** : une Convergence (`7 Dom`) bien espacée rapporte **`~3–4 Dom/min` en 1v1**, mais seulement **`~1–2 Dom/min` en 2v2/3v3** (scaling par taille de map). Toujours vérifier le chiffre vert sous le curseur avant de poser (éviter les `+0` collés à la Citadelle).
-- **Power Nodes (`Power Crucible`, `10 Dom`)** : réduisent le **coût** de toute l'armée/bâtiments (**`~-10 %` multiplicatif** par Crucible testé en jeu : ex. Skorpekh Lord `56 → 45 [2] → 37 [4]`, plafond max rapporté **`-50 %`** sur 3 Power Nodes maxés). **Attention** : aucune protection anti-capture — perdre le nœud offre le Crucible à l'ennemi !
-- **Requisition Points (`Protocol Relay`, `10 Dom`)** : `+4 Dom/min` nu + accélère la vitesse de prod locale. Upgrades = `+2 Dom/min` (**break-even 7m30 → NE JAMAIS upgrader pour l'éco** ; uniquement `Protocol Relay II` pour sa tourelle Tesla défensive / bloquer les cap rapides d'Outriders).
-- **Galerie de Résurrection (`25 Dom`, 2 500 PV)** :
-  - Tunée sur **1 seul type d'unité** à la fois. Ressuscite gratuitement (~20–60s) **sans vétérance ni wargear** (sauf recherche `Undying Legions` → Vet 1).
-  - **Pas de file d'attente** : si une 2e escouade du même type meurt pendant la résurrection, elle est perdue définitivement.
-  - **Exclusions confirmées** : **Monolithe**, **Écharde C'tan**, Commandants — et Marinelord signale le **Rôdeur du Triarcat** comme non-ressuscitable (10 emplacements en Galerie sur 11 unités non-épiques).
-- **FAILLE LÉTALE QG (uThermal)** : même avec **+50 % PV en Patch 1** (`12k / 15.75k / 19.5k / 24k`), les Nécrons **NE PEUVENT PAS reconstruire leur QG (limite = 1)**. En base-race, défends immédiatement !
-- **Les 4 Stratagèmes MP Officiels Nécrons (Post-Patch 1)** :
-  1. **`Gravity Pulse`** *(Tous Commandants, 9 CP)* : gros AoE + DoT (**friendly fire actif !**). **Cooldown nerfé `200s → 360s` en Patch 1** → réserver aux blobs Max Waaagh!, bunkers ou Voidshields. *(Souvent surnommé « Singularity / Trou Noir » par la commu.)*
-  2. **`Translocation Science`** *(Seigneur Skorpekh, 5 CP, 4m CD)* : téléporte jusqu'à 5 escouades. **Nerf Patch 1 : destination STRICTEMENT à l'intérieur d'une Matrice alliée** (fin des drops QG hors Matrice).
-  3. **`Solar Pulse`** *(Seigneur Skorpekh, 3 CP)* : réduit dégâts ennemis & supprime le couvert.
-  4. **`Remastered Efficiency`** *(Chronomancien, 6 CP)* : accélère construction & Galerie de Résurrection.
+## Economy
 
----
+- Convergence of Dominion: 25 s, 1,800 HP, armour 4. It spreads the Matrix and gives income; in transcripts it is called tower, turret, stone or pylon. It teleports on a cooldown, about 45 s per MarineLorD. [L3 low | nec-marinelord-bo@5:40, nec-readyupsam-warriors@0:48, nec-dow4guides-faction]
+- Income per Convergence falls as the map grows, so Necrons scale faster on small maps. [L4 med P0 | nec-wintergaming-beginner@3:41]
+- Convergence income stops growing at roughly half the map, near 100 per minute. [L3 med P1 | nec-marinelord-bo@6:30, nec-m0ek-bo@2:27]
+- Protocol Relay tiers I/II/III cost 10/15/15, give +6/+8/+10 per minute, take 30/40/50 s. Level 2 needs Tier 3, level 3 needs Tier 4. [L3 med | nec-dow4guides-faction, nec-marinelord-bo@24:38]
+- Skip requisition-point upgrades for income. Level 1 is defensive: enemies must destroy it before capturing. [L3 med P1 | nec-marinelord-bo@12:26, nec-m0ek-bo@2:33]
+- Power nodes make units cheaper. The files give 7.5% off per captured node and 5% per generator, up to 50%. Wintergaming and Hupsaiya say about 10% per node. [L4 med | nec-dow4guides-faction, nec-wintergaming-beginner@4:34, nec-hupsaiya-translocation@1:25]
+- In 2v2 node and generator Power is halved, in 3v3 cut by two thirds; the discount shrinks in team games. [L4 med | nec-dow4guides-faction]
+- Dead units refund 50% of their current discounted cost. Gallery-resurrected units refund nothing. [L4 med | nec-dow4guides-faction]
+- Research is free and costs time, usually two minutes or more. Start it the moment a building finishes. [L4 med P1 | nec-wintergaming-beginner@10:26, nec-readyupsam-warriors@6:13]
+- Power Matrix: units on it deal +20% damage and reanimate 25% faster. Radius 60 from the Citadel, 70 at Tier III, 80 at Tier IV. [L4 med | nec-dow4guides-faction]
+- Patch 2 income fix: Ruin's Promise, Silent Desolation, Factory Assault, Machine District, Hivehold, Bad Zones, Cold Haven, Shattered Edifice (all 4 players), Scarred Land and Labyrinth of Steel (6 players). Shattered Edifice was then trimmed. [L1 high | patch-2-notes]
 
-## 2. Les 2 Commandants Nécrons (Post-Patch 1)
+## Structures
 
-> *Vérifié (`th.gl`, `dawnofcalc.com`, `dow4codex.com`) : les Nécrons n'ont que **2 Commandants MP** — il n'existe pas d'Overlord/Tétrarque séparé en multijoueur.*
+- Resurrection Gallery: 50 s, 2,500 HP. It revives one chosen unit type. Resurrected units lose veterancy and upgrades unless Undying Legions is researched. [L4 med | nec-dow4guides-faction, nec-wintergaming-beginner@7:41]
+- Gallery times: Scarabs 20 s; Warriors, Immortals 25 s; Lychguard, Spyder 40 s; Deathmarks, Wraiths 50 s; Skorpekh, Heavy Lokhust 60 s. Repeat losses shorten them. [L4 med | nec-dow4guides-faction]
+- Triarch Stalker, Doomstalker, Monolith and C'tan are not on that list; MarineLorD says a dead Stalker stays dead. [L3 med | nec-marinelord-bo@17:26, nec-dow4guides-faction]
+- If many units of one type die at once, the Gallery cannot return them all. [L3 high P1 | nec-marinelord-bo@11:39]
+- Place the Gallery near the front: in the main base units return too slowly, too far forward you can lose it. [L3 med P1 | nec-marinelord-bo@9:36]
+- Canoptek Spyder builds a Tomb Pylon (30 s, 2,500 HP) and is consumed. The pylon takes reserve units; Wintergaming says reserve holds up to 10. [L3 med | nec-marinelord-bo@14:11, nec-wintergaming-beginner@11:38, nec-dow4guides-faction]
 
-| Critère | **Chronomancien (Thothmek)** — *#1 par défaut (Tier A)* | **Seigneur Skorpekh (Lord Ahmnok)** — *Counter-pick* |
-| :--- | :--- | :--- |
-| **Coût / Stats** | **`45 Dom`** • 2 000 PV • Armure 6 • **40 % Invuln Save** | **`60 Dom`** • 2 200 PV • **Armure 7** • `-30 %` dégâts mêlée |
-| **Force clé** | `Aeonstave` (Portée 40, AP 5) + `Channel Aeonstave` (`1 120` dmg, AP 7) **IGNORENT les Invuln Saves** ! `Timesplitter Mantle` (+invuln escouade). | `Murderous Reanimation` (8 % PV/5s en combat), sprint final en mêlée, **NE PEUT PAS RETREAT**. |
-| **Wargear prioritaire** | 1. **`Auto-divinateur`** (15 Dom : CP + invuln)<br>2. **`Gaze Tesla / Lightning Burst`** (15 Dom, en **auto-cast**)<br>3. **`Point de mire éradicatrice` (`Cynosure`)** (15 Dom : +dmg Matrice)<br>4. **`Chronométron`** (20 Dom : bloque tir + slow ennemi) / **`Sanctuaire Dimensionnel`** (15 Dom : TP court pour esquiver Rok/Cluster 3s) / **`Transujecteur Photonique`** (10 Dom : cheat-death). | `Twin Hyperphase Harvesters` (8 Dom : cleave), `Eternal Madness` (14 Dom : +100 % dmg), **`Ingrained Superiority`** (22 Dom : **`-2 Armure` ennemie** = +16 % dégâts reçus !), `Interdimensional Oubliette` (invoque Skorpekhs). |
-| **Quand le prendre ?** | **90 % des games (1v1 & 2v2)**. Moins cher (-15 Dom), survit, bloque les Gunlines/Outriders, esquive les call-ins 3s. **Toujours attaché** (Guerriers ou Traqueurs) — ré-attacher dès que son escouade saute ! | Contre-pick agressif vs compos très blindées (`-2 Armure`), all-ins Crypte Skorpekh, ou 2v2 si ton allié a besoin d'un tank mêlée. |
+## Commanders and wargear
 
----
+- Two multiplayer commanders: Chronomancer (45) and Skorpekh Lord (60). MarineLorD mentions a Flayed Ones commander at 15:43; no datamine lists one. [L4 low P1 | nec-fextralife-commanders, nec-marinelord-bo@15:43]
+- MarineLorD plays the Skorpekh Lord alone on a flank to clear points or draw squads. [L3 med P1 | nec-marinelord-bo@0:47]
+- Chronomancer equipment: Autodivinator 15 (+15% invuln, +30% CP gain), Chronometron 20 (enemy speed and fire rate -95% for 15 s), Dimensional Sanctum 15 (teleport), Metalodermal Tesla Weave 15 (70 damage AP 9, vehicles disabled 4 s), Photonic Transubjector 10 (cannot die for a time). [L1 high | nec-dow4guides-faction, nec-fextralife-commanders, nec-dow4armory-units]
+- Chronomancer traits: Reanimation Crypts 10 (resurrection time -30%), Cynosure of Eradication 15 (Realm bonus +26% not +20%), Canoptek Vault Protocols 30 (summons Scarabs, Spyder or Wraiths by veterancy). [L1 high | nec-dow4guides-faction, nec-fextralife-commanders, nec-dow4armory-units]
+- Skorpekh Lord weapons: Flensing Claw/Hyperphase Harvester 10 (default), Twin Hyperphase Harvesters 8 (area), Twin Flensing Claws 15 (bleed), Hyperphase Blade 24 (anti-vehicle, knockdown). [L1 high | nec-dow4guides-faction, nec-fextralife-commanders, nec-dow4armory-units]
+- Skorpekh Lord other slots: Protocol of the Eternal Revenant 27 (teleports home at low HP), Ingrained Superiority 22 (armour -2 near him), Eternal Madness 14 (+100% damage 30 s), Interdimensional Oubliette 50 (summons Skorpekh Destroyers). [L1 high | nec-dow4guides-faction, nec-fextralife-commanders, nec-dow4armory-units]
+- A Chronomancer with Autodivinator on Wraiths was called so tanky some thought it bugged, at the cost of about seven Immortals. [L4 med P0 | nec-m0ek-bo@1:56]
+- Patch 2 cut Wraith invulnerable save from 40% to 30%, so Wraith-plus-Chronomancer survivability needs rechecking. [L1 high | patch-2-notes, nec-dow4guides-patches]
 
-## 3. Arbre Technologique & Arsenal des 15 Unités (Vérifié Patch 1)
+## Tech path
 
-### Paliers Citadelle (sans timer HUD → utilise les déclencheurs visuels !)
-- **Citadelle I** (`12 000 PV`, départ) : `Guerriers`, `Scarabées`, `Chronomancien`, `Seigneur Skorpekh`, `Fonderie Canoptek` (`Arachnyde`), `Galerie de Résurrection`, `Convergences`, `Pylônes Sentinelles`.
-- **Citadelle II** (`15 Dom` / 20s • `15 750 PV`) :
-  - *Déclencheur 1v1* : dès **~5 Convergences** posées (~2:30–3:30) *(retarder de 45s vs Orks pour +1–2 Guerriers)*.
-  - *Déclencheur 2v2* : **plus tôt (~2:30)** dès **2–3 Convergences + 2 Scarabées** pour débloquer **`Expansion implacable` (+50 % rayon)** avant de spammer 8–12 Convergences !
-  - *Débloque* : `Immortels`, `Traqueurs`, `Rôdeur du Triarcat`, `Spectres Canopteks` (Fonderie), `Crypte des Destroyers` (`Destroyers Skorpekh`), `Protocol Relay II`, **`Expansion implacable`**.
-- **Citadelle III** (`55 Dom` / 20s • `19 500 PV`) :
-  - *Déclencheur visuel (zéro chrono)* : **dès que ton `Chronomancien` sort** (ou dès `+60/+70 Dom/min` avec `3x Traqueurs + 2x Spectres` en place) → **prochain clic = Citadelle III**, puis pose `Crypte des Destroyers` si blindés en face !
-  - *Débloque* : **`Destroyer Lourd Lokhust`** (Crypte), `Factionnaires`, `Pylône Gauss`, `Protocol Relay III`.
-- **Citadelle IV** (`80 Dom` / 20s • `24 000 PV` • **double file de prod au QG**) :
-  - *Déclencheur* : **uniquement** si la game est bloquée en stalemate (`+80/+100 Dom/min`, armée déjà pleine). Ne JAMAIS arrêter de produire des unités pour économiser 340 Dom vers T4 quand tu es devant !
-  - *Débloque* : **`Maraudeur Canoptek`** (*Doomstalker*, Fonderie), **`Monolithe`**, **`Écharde C'tan`**.
+- Tomb Citadel II/III/IV cost 15/55/80 Dominion and 20 s each, and grow the Realm. [L4 med | nec-dow4guides-faction]
+- Tier II unlocks Deathmarks, Immortals and Triarch Stalker. Tier IV unlocks Monolith and C'tan. Tier IV also lets the Citadel build two units at once. [L4 med | nec-dow4guides-faction, nec-dow4armory-units]
+- Lychguard need Tier III, per Ready Up Sam. [L4 low P1 | nec-readyupsam-warriors@11:26]
+- Citadel research: Territorial Imperative, Engrammatic Imprinting (Warriors +25%), Relentless Expansion (Matrix range +50%), Superior Necrodermis (-25% area damage). Last two need Tier II. Foundry research (armour +2, -25% build time) also needs Tier II. [L4 med | nec-dow4guides-faction]
+- m0ek times Tier II for about 2:00, when the first research ends, then queues Relentless Expansion. [L4 med P0 | nec-m0ek-bo@1:09]
 
-### Tableau Complet des 15 Unités Nécrons (Stats `dawnofcalc.com` & jeu FR)
+## Units by role
 
-| Unité (FR) | Tier / Bâtiment | Coût / Upk | PV / Armure | Rôle, DPS/AP & Verdict Post-Patch 1 |
-| :--- | :--- | :---: | :---: | :--- |
-| **Scarabées Canoptek** ⭐ | T1 (Citadelle) | `6` / `1` | 1 050 / Arm 1 | **CORE.** Cap, backcap, scout 1:45, bloquer Gretchin/Datasmith. **1 Scarab perd 1v1 ; 2 Scarabs battent 1 escouade T1.** Cap à 3–4 (4 vs Orks). |
-| **Guerriers Nécrons** | T1 (Citadelle) | `12` / `1` | 1 500–2 730 / Arm 2–4 | **Ancre centrale early + escorte Chrono.** Max 1–2 escouades en build Marinelord (2–3 vs Orks / variante Salty Scarab). Ne plus spammer après T2. |
-| **Immortels** | T2 (Citadelle) | `20` / `2` | ~1 800 / Arm 4 | **AP 6, Portée 60, Anti-Air** (`Deffkoptas` !). Excellent pivot anti-`Kataphron Breachers` et anti-armure légère/moyenne. |
-| **Arachnyde Canoptek** | T1 (Fonderie) | `25` / `3` | Utilitaire | Pose **`Pylône Tombeau`** (2e point de Matrice + warp Réserve — génial chez ton allié en 2v2 dès 8 min !), répare véhicules/Pylônes, pond Scarabées. |
-| **Traqueurs (Deathmarks)** ⭐ | T2 (Citadelle) | `30` / `3` | 1 000 / Arm 3 | **S-TIER CORE (max 3x).** **Portée 90**, **97 DPS brut**, **AP 5**, TP `Scatter Leap`. Snipe infanterie, héros, Electro-Priests. **Lancer leurs 2 upgrades dès T2.** TP défensif avant la Galerie ; les séparer contre Rok/Cluster 3s ! |
-| **Destroyers Skorpekh** | T2 (Crypte) | `40` / `4` | Mêlée lourde | **Évités en core par Marinelord** : fragiles sous focus, mieux vaut `Spectres`. Utiles seulement en all-in `Seigneur Skorpekh`. |
-| **Chronomancien** ⭐ | T1 (Citadelle) | `45` / `4` | 2 000 / Arm 6 (40% inv) | **CORE #1.** Contrôle, survie, `Chronometron`, `Aeonstave` anti-invuln. Toujours attaché. |
-| **Rôdeur du Triarcat** | T2 (Citadelle) | `45` / `7` | 3 000 / Arm 6 | **Pont AT T2 mobile.** `Heat Ray` **117,6 DPS, AP 8**, Portée 55 (tire en mouvement) + mode Flamer AoE (hordes Orks). Fragile en T3 (Arm 6), upkeep lourd (7), **non-ressuscitable en Galerie**. |
-| **Spectres Canopteks** ⭐ | T2 (Fonderie) | `55` / `6` | 2 400 / **Arm 6** | **S-TIER CORE FRONTLINE.** Traversent les murs, bloquent Outriders/Beast Snaggas, détruisent Convergences/Relays Noosphère. **1re Galerie tunée dessus !** Activer **`Hyperphase Translocation` à ~30 % PV** (invisible + regen 100 % gratuit, 0 XP). |
-| **Seigneur Skorpekh** | T1 (Citadelle) | `60` / `5` | 2 200 / **Arm 7** | Counter-pick agressif (`-2 Armure`). **Ne peut pas Retreat** → facile à punir si mal placé. |
-| **Factionnaires (Lychguard)** | T3 (Citadelle) | `50` / `6` | Mêlée élite | **Évités par Marinelord** : tagués **`Light Infantry`** malgré leur armure ! |
-| **Destroyer Lourd Lokhust** ⭐ | **T3** (Cit III + Crypte) | `60` / `6` | 2 200 / **Arm 7** | **CORE ANTI-CHAR T3.** Base `Enmitic` (28 DPS, AP 9, Portée 65) → **ACHETER `Gauss Destructor` (`20 Dom`) = ~145 DPS brut anti-véhicule (480 / 3.31s, AP 9, Portée 65) !** Toujours derrière un écran de Spectres ; reculer (`R`) si mêlée/Outriders approchent. |
-| **Maraudeur Canoptek** *(Doomstalker)* ⭐ | **T4** (Cit IV + Fonderie) | `110` / `8` | 4 000 / **Arm 9** | **S-TIER ANTI-CHAR LATE GAME.** **Portée 70**, **AP 9**, **~124,6 DPS vs véhicules** (Doomsday Blaster ×1.5 veh + Twin Gauss). Hard-counter `Redemptor`, `Terminators`, `Gorkanaut`. Protéger des plongeurs mêlée. |
-| **Monolithe** | **T4** (Cit IV) | `120–130` / `12` | **8 500 / Arm 9–10** | **⚠️ PAS UN TUEUR DE CHARS !** Son `Particle Whip` (113 DPS, AP 10) a un **malus `×0.5` contre véhicules, monstres et structures**. À sortir uniquement en stalemate T4 pour le **Portail d'Éternité** (TP Réserve sur le front — énorme post-nerf Translocation) + Matrice mobile. |
-| **Écharde C'tan (Dragon)** | **T4** (Cit IV, max 1) | `150` / `15` | **10 000 / Arm 6** | **Finisher haut risque.** Seulement **Armure 6** et lance Portée 40 / AP 6 (`×2` veh ; mêlée AP 10). **Contré par `Repulsor Executioner`, `Skorpius Disintegrator`, `Knight Castellan` !** Préférer `Lokhusts + Maraudeur` tant que l'ennemi a des gros canons AT. |
+- Key: Scarabs for map control; MarineLorD builds three or four squads. [L3 med P1 | nec-marinelord-bo@1:44]
+- Key: Deathmarks, three squads. Salty Scarab calls the group the win condition. Patch 2 cut their damage. [L3 med P1 | nec-marinelord-bo@9:15, nec-salty-scarab-admech@6:48]
+- Key: Immortals. m0ek calls them the best Necron unit; MarineLorD calls them better Warriors that need Tier II. [L4 med P1 | nec-m0ek-bo@1:24, nec-marinelord-bo@16:54]
+- Key: Wraiths. MarineLorD called them the strongest Necron unit, a front line for Deathmarks (Patch 1; nerfed since). [L3 med P1 | nec-marinelord-bo@13:44, nec-marinelord-bo@14:28]
+- MarineLorD retreats Wraiths with Hyperphasing at 30% HP so the enemy gets no XP. [L3 med P1 | nec-marinelord-bo@14:55]
+- Warriors: either many with Galleries, or one squad as a map anchor. MarineLorD builds about three against Orks. [L3 med P1 | nec-marinelord-bo@15:58, nec-marinelord-bo@27:08]
+- Transition: a Foundry anti-vehicle unit. MarineLorD calls it "Marauder"; the data has only the Doomstalker. Several beat tanks, one alone loses. [L3 low P1 | nec-marinelord-bo@21:45, nec-readyupsam-warriors@14:09]
+- Transition: Monolith is a moving Tomb Pylon, not a fighter; C'tan is late and not an automatic win. [L3 med P1 | nec-marinelord-bo@24:03, nec-marinelord-bo@18:58]
+- Counters inside the faction: Deathmarks vs masses of light infantry (Orks, Marines, Skitarii); Immortals vs stronger units. [L4 med P0 | nec-wintergaming-beginner@13:52]
+- Lychguard: MarineLorD advises against; m0ek and Ready Up Sam use them. [L3 med P1 | nec-marinelord-bo@17:42, nec-m0ek-bo@3:55, nec-readyupsam-warriors@11:26]
+- Skorpekh and Heavy Lokhust Destroyers: MarineLorD finds them expensive and weak for the HP (Patch 1). [L3 med P1 | nec-marinelord-bo@19:29]
+- Scarabs hold Infiltrators, Skitarii Vanguards and Rangers, and Slugga and Shoota Boyz; run from Ruststalkers and Assault Intercessors. [L4 med P0 | nec-hupsaiya-translocation@2:53]
 
----
+## Build orders
 
-## 4. Les 2 Plans de Jeu Pro (1v1 & 2v2)
+All start from a Tomb Citadel with Scarabs and a Warrior squad. No source states clock times except m0ek's Tier II.
 
-### A. Build Principal 1v1 — Meta Marinelord (Top-3 / Post-Patch 1)
-1. **0:00 – 2:30 (Opener Universel)** :
-   - Lance upgrade `Scarabées` + **2x Scarabées** (3–4 total ; envoie 1 Scarabée **scouter à 1:45** sur un flanc).
-   - Pose **2x Convergences** direct (puis enchaîne jusqu'à ~5, bien espacées `+4/+7`, cachées derrière murs si ennemi agressif).
-   - **Guerriers de départ au CENTRE** (ancre) + **EMPILER les 2 Pylônes Sentinelles ensemble** au centre (~45s CD, téléportables).
-2. **~2:30 – 4:00 (Fast Citadelle II)** :
-   - Clique **Citadelle II (`15 Dom`)** *(sauf vs Orks : ajoute +1–2 Guerriers + 4 Scarabées d'abord)*.
-   - Dès T2 fini : **STOP les upgrades T1**, lance **`Expansion implacable` (+50 % rayon)** + les **2 upgrades `Traqueurs`**.
-3. **~4:00 – 9:00 (Core S-Tier)** :
-   - **`3x Traqueurs` MAX** + **`Fonderie Canoptek`** (recherches 0 coût : `Armure → Régén → Prod`) → **`Spectres Canopteks`** (variante validée de Saussette : `1 Traqueur → 1 Spectre → 2 Traqueurs`, très propre vs SM/Mirror !).
-   - **1re Galerie de Résurrection** tunée sur **`Spectres`** → **`Chronomancien`** (attaché aux Guerriers).
-   - Groupes simples : **`[1]` Spectres + Chrono devant**, **`[2]` Traqueurs (+ Lokhusts) derrière**. Si tous tes Spectres meurent, **recule tes tireurs vers tes Pylônes** pendant les 15–20s de respawn !
-4. **Dès sortie du Chronomancien / `+60–70 Dom/min` (T3 & Closing)** :
-   - Clique **`Citadelle III` (`55 Dom`)** + garde **5–6 Convergences en zone safe**.
-   - **Si 2+ véhicules/Dreadnoughts/Skorpius/Battlewagons** → pose `Crypte des Destroyers` → **2–5x `Destroyers Lourds Lokhust` + upgrade `Gauss Destructor` (`20 Dom`)**.
-   - **Finis la game en T3** si tu es devant ! Passe `Citadelle IV` (`Maraudeur` anti-char / `Monolithe` siège) **uniquement** si la partie bloque au-delà de 20–25 min.
+- Standard, MarineLorD Deathmark and Wraith (Patch 1). Goal: Scarab map control, Tier II, three Deathmark squads, Gallery, then Wraiths. Risk: built on pre-Patch 2 Wraith and Deathmark values. Difficulty: medium. [L3 med P1 | nec-marinelord-bo@1:44]
+- Step 1: scarab upgrade at home, two Scarab squads, two Convergences. Rally points cannot sit on capture points. [L3 med P1 | nec-marinelord-bo@2:35, nec-marinelord-bo@2:57, nec-marinelord-bo@3:35]
+- Step 2: Warriors walk to the middle as an anchor. Two or three rounds of Convergences (five by Tier II), then Tier II. [L3 med P1 | nec-marinelord-bo@5:27, nec-marinelord-bo@6:52]
+- Step 3: research the other two items, make Deathmarks, three squads, then the Gallery. [L3 med P1 | nec-marinelord-bo@8:08, nec-marinelord-bo@9:15]
+- Step 4: Spyder Tomb Pylon, Foundry Wraiths, a second Gallery for them. [L3 med P1 | nec-marinelord-bo@13:58, nec-marinelord-bo@14:11]
+- Variant vs Orks: stay in Tier I longer, three Scarabs and about three Warriors. MarineLorD lost both ladder games he recorded with Warrior variants. [L3 low P1 | nec-marinelord-bo@27:08, nec-marinelord-rush-orks@15:41, nec-marinelord-rush-mirror@16:41]
+- Standard, m0ek Immortal spam (Patch 0). Goal: Tier II near 2:00, then Immortals nonstop. Difficulty: low. Risk: an HQ snipe. [L4 med P0 | nec-m0ek-bo@1:09]
+- Step 1: three Convergences (two at the HQ sides, one in front) with a Scarab between expansions; teleport the Convergences to the middle. [L4 med P0 | nec-m0ek-bo@0:13, nec-m0ek-bo@0:50]
+- Step 2: Tier II near 2:00, Relentless Expansion, Immortals; a Gallery with Undying Legions when losses start. [L4 med P0 | nec-m0ek-bo@1:09, nec-m0ek-bo@3:32]
+- Situational, Salty Scarab vs Adeptus Mechanicus (Patch 0, won). Goal: survive Rust Stalkers, beat Ranger spam. Opens with four Scarabs to far points and Warriors on near points. [L3 med P0 | nec-salty-scarab-admech@0:36, nec-salty-scarab-admech@2:35]
+- Step 2: rush a Gallery after the first Rust Stalker hit, then Tier II and Immortals, then Deathmarks and Wraiths. [L3 med P0 | nec-salty-scarab-admech@2:35, nec-salty-scarab-admech@6:07, nec-salty-scarab-admech@8:28]
+- Economic and situational, Ready Up Sam Gallery Warriors (Patch 1). Goal: slow-roll mass Warriors; no units before the Gallery. Difficulty: low. [L4 low P1 | nec-readyupsam-warriors@0:35]
+- Step: Scarabs to power nodes, Gallery forward, two more Galleries set to Warriors, Lychguard, Doomstalkers vs heavy vehicles. [L4 low P1 | nec-readyupsam-warriors@0:45, nec-readyupsam-warriors@6:53, nec-readyupsam-warriors@14:09]
+- Economic, Wintergaming beginner build (Patch 0, income-based). Goal: creep to about 50 income, then Tier II, Foundry, Galleries. [L4 med P0 | nec-wintergaming-beginner@12:52]
+- Step: two Scarabs, two Pylons, two more Scarabs, creep on; end at four Scarabs, three Warrior squads and the hero, then Wraiths and Immortals or Deathmarks. [L4 med P0 | nec-wintergaming-beginner@13:18]
+- Aggressive, Hupsaiya Tomb Pylon base trade (Patch 0). Warriors, generators and relays, Immortals, a Spyder Tomb Pylon beside the enemy base, then teleport. Dead as written after Patch 1; a pylon-built Matrix may still count, untested. [L4 low P1 | nec-hupsaiya-translocation@4:48, nec-hupsaiya-translocation@7:10, patch-1-notes]
 
-### B. Variante « Attrition Guerriers » (Salty Scarab — si grosse pression early)
-- Monte à `+50–70 Dom/min` avec Convergences → **3x `Guerriers Nécrons` upgradés** + `Chronomancien` (`Chronométron` + `Cynosure`) + Galerie (Scarabées early → Guerriers/Spectres) → pivot `Immortels` (AP 6) ou `Traqueurs + Spectres`.
+## Army compositions
 
-### C. Adaptation Spéciale 2v2
-- **Fast Citadelle II à ~2:30** (dès 2–3 Convergences + 2 Scarabées) → **`Expansion implacable` immédiate** → spam **10–15+ Convergences** en continu (car chacune ne donne que ~1–2 Dom/min en 2v2 !).
-- Étends tes Convergences vers le **côté sûr de ton allié** (ou envoie une **Arachnyde poser un `Pylône Tombeau` chez ton allié** vers 8–10 min sur les cartes scindées pour peindre sa moitié de map + TP défensif).
-- **Mode Victory Points (1v1 & 2v2)** : conteste les objectifs dès **4:00–5:00** avec Scarabées + Spectres + Pylônes empilés (ne jamais laisser l'ennemi prendre 100+ VP d'avance !).
+- Deathmark and Wraith. Goal: range plus front line. Core: three Deathmark squads, one or two Wraiths. Support: Scarabs, two or three Galleries, Tomb Pylon. Timing: Tier II. Strength: defends several zones. Weakness: dives on Deathmarks; two parts nerfed in Patch 2. [L3 med P1 | nec-marinelord-bo@1:57, nec-marinelord-bo@14:28]
+- Immortal mass. Core: Immortals. Support: Scarab screen, Chronomancer, a Gallery. Timing: Tier II near 2:00. Strength: unchanged by Patch 2. Weakness: HQ snipes. [L4 med P0 | nec-m0ek-bo@1:24]
+- Warrior mass with Galleries. Strength: huge replacement rate. Weakness: slow; Salty Scarab got 126 and says it can lag the game. [L4 low | nec-salty-scarab-warriors@0:13]
+- Late: Doomstalkers against vehicles, Monolith and C'tan behind the army. [L3 med P1 | nec-marinelord-bo@21:45, nec-marinelord-bo@24:03]
 
----
+## Stratagems
 
-## 5. Les 4 Matchups 1v1 (Synthèse Post-Patch 1)
+- Solar Pulse (Skorpekh Lord): 3 CP, 180 s cooldown, 20 s of -30% enemy damage and cover +1. MarineLorD finds it expensive and uses it in big fights. [L4 med | nec-dow4guides-faction, nec-marinelord-bo@10:44]
+- Remastered Efficiency (Chronomancer): 6 CP, 200 s cooldown, 60 s of -50% production and resurrection time. m0ek uses it for 10 or more Scarabs to tie up a force going for the HQ. [L4 med | nec-dow4guides-faction, nec-m0ek-bo@3:22]
+- Gravity Pulse (any commander): 9 CP, 360 s cooldown, 4.5 s warning, radius 30. MarineLorD says strong on buildings, easier to dodge at high level. [L3 med | nec-dow4guides-faction, nec-marinelord-bo@11:03, nec-marinelord-bo@22:28]
 
-| Matchup | Menaces Post-Patch 1 | Ta Réponse Gagnante |
-| :--- | :--- | :--- |
-| **vs Space Marines** | • `Outriders + Bike Chaplain / Plasma Captain` (snipe pylônes/nœuds)<br>• `Hammerfall Bunker` + `Drop Pods` (Bikerushownz Dec 14)<br>• `Bladeguard` (50 % invuln), `Gladiator Reaper`, `Dreadnoughts`, `Repulsors`<br>• **`Precognition` 0 CP** & **`Cluster Bombs` 3.0s** ! | • **2 Pylônes Sentinelles empilés** (détruisent Outriders) + `Protocol Relay II` sur nœud clé.<br>• **Spectres** bloquent motos & dives ; **Traqueurs (Portée 90)** snipe Chaplain/Captain ; **Chrono (`Aeonstave`) ignore les 50 % invuln des Bladeguards !**<br>• **Ne jamais charger Bladeguards en mêlée** ; écarte les Traqueurs contre Cluster Bombs 3s.<br>• Dès Armoury/Dreadnoughts/Repulsors → **Citadelle III + 3–5x `Lokhust Lourds` (`Gauss Destructor`)** (puis `Maraudeur` T4 si besoin). |
-| **vs Orks** *(S-Tier Ladder)* | • Rush **`Beast Snaggas` + `Thump Guns` (stance Ranged)** + `Warboss` (`Shokk Rifle` + taunt)<br>• `Squighog Boyz`, `Wurrboy` AoE, **`Deffkoptas`** (volants immunes mêlée)<br>• `Gunwagons` / `Battlewagons` / `Deff Dreads`<br>• **`Rok Drop` & `Bomb Squigs` 3.0s** + base-race 2e Boss Bunker. | • **Retarde Citadelle II de 45s** : **2–3 Guerriers + 4 Scarabées** qui bloquent ses **Gretchin** sur chantiers/Waaagh! Banners + déclenchent Bomb Squigs.<br>• **2 Pylônes empilés** + **Spectres** au CàC sur les `Beast Snaggas` Ranged.<br>• **Ne JAMAIS combattre pendant Max Waaagh!** (recule sur Matrice + `Chronométron` + `Gravity Pulse` 360s) ; focus **`Wurrboy`**.<br>• `Immortels` + Pylônes contre `Deffkoptas`.<br>• **Crypte des Destroyers dès ~10–11 min** → **2–3x `Lokhust Lourds` (`Gauss Destructor`)** prêts avant ses Battlewagons ! Écarte l'infanterie (Rok Drop 3s). |
-| **vs AdMech** *(Co-Tier A)* | • *Ruststalkers nerfés (`AP 4`, `-70 %` veh)* → nouvelle meta **`Kataphron Breachers` (x4)** + **`Electro-Priests` (`-6 Armure` AoE)** + **`Ironstriders` (Lv 5)** + **`Skorpius` (Lv 7)**<br>• **Noosphère (+15 %/niv, +150 % au Lv 10)** + **Voidshield Endgame** (Turin). | • **Harass early du `Datasmith`** avec tes Scarabées (gèle sa Noosphère !).<br>• **NE PAS rester passif sur 20 % de map** : envoie tes **Spectres casser ses `Cogitator Relays` / `Altars`** sur les côtés pour couper la Noosphère !<br>• **Ne pas rester en purs Guerriers** contre Breachers → **`3x Traqueurs`** (snipe Electro-Priests avant le CàC) + **`Immortels` (AP 6)**.<br>• Dès Lv 5/7 (`Ironstriders` / `Skorpius`) → **3–5x `Lokhust Lourds` (`Gauss Destructor`)** + `Maraudeur` T4. **Jamais d'Écharde** dans des Skorpius ! |
-| **Mirror Nécrons** | • Course à la Matrice & aux **Power Nodes** (`Power Crucibles`)<br>• **Seigneur Skorpekh** (dive mêlée, ne peut pas Retreat)<br>• **Spectres + Traqueurs** ennemis qui cassent tes Convergences. | • **Scarabées** sur Power Nodes + snipe Convergences adverses ; premier à **Citadelle II + `Expansion implacable`** gagne la map.<br>• **3x Traqueurs** (focus son Skorpekh/Chrono + TP défensif) + **Spectres** dans *sa* backline (**Hyperphase à 30 % PV**).<br>• En miroir Chrono, **`Channel Aeonstave` ignore l'invuln save du Chrono adverse**.<br>• Garde **5–6 Convergences cachées** ; ajoute `Lokhusts` / `Maraudeur` en T3/T4 contre Rôdeurs/Maraudeurs. |
+## Common mistakes
+
+- Beginner: rally points on capture points, Scarabs one on one into basic squads, requisition upgrades for income, no defence against an HQ snipe. [L3 med P1 | nec-marinelord-bo@2:57, nec-marinelord-bo@4:52, nec-m0ek-bo@2:33, nec-m0ek-bo@3:07]
+- Beginner: Convergences cannot teleport onto a ramp; plan the route. [L3 med P0 | nec-salty-scarab-admech@0:50]
+- Advanced: losing a whole unit type at once, and Gallery placement. [L3 med P1 | nec-marinelord-bo@11:39, nec-marinelord-bo@9:36]
+- Advanced: Deathmark Translocation only defensively until the first Gallery exists. [L3 low P1 | nec-marinelord-bo@10:03]
+- Advanced: focus one target at a time, Rust Stalkers first. [L3 med P0 | nec-salty-scarab-admech@10:15]

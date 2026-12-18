@@ -672,6 +672,13 @@
   gap: var(--space-4);
 }
 
+/* A touch screen has no keyboard to use them with. */
+@media (pointer: coarse) {
+  .player-keys {
+    display: none;
+  }
+}
+
 .player-keys dl {
   display: grid;
   grid-template-columns: max-content 1fr;

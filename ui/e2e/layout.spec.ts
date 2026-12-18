@@ -133,7 +133,7 @@ for (const language of LANGUAGES) {
 }
 
 test("each check reports the defect it names", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone");
+  test.skip(info.project.name !== "iphone-18-pro");
   await page.setContent(`
     <meta name="viewport" content="width=device-width">
     <main>

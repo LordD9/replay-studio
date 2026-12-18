@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-18
+
 ### Added
 
 - Starting career record (*Starting record* / *Bilan de départ*) in the match list stats card to set in-game wins and losses, automatically updated as new matches arrive. The record is stored on the server, so every browser and the Windows app share it.

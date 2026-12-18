@@ -37,9 +37,40 @@ fn a_matchup_gets_shared_docs_and_both_factions_only() {
         |roles: &[&str]| -> Vec<&str> { Game::Dow4.knowledge().select(roles).docs.iter().map(|d| d.file).collect() };
     assert_eq!(
         files(&["necrons", "orks"]),
-        ["patches.md", "core-mechanics.md", "replay-rubric.md", "necrons.md", "orks.md"]
+        [
+            "patches.md",
+            "core-mechanics.md",
+            "maps.md",
+            "replay-rubric.md",
+            "necrons.md",
+            "necrons-units.md",
+            "orks.md",
+            "orks-units.md"
+        ]
     );
-    assert_eq!(files(&[]).len(), 7);
+    assert_eq!(files(&[]).len(), 12);
     let k = Game::Dow4.knowledge().select(&["orks"]);
     assert_eq!((k.game_version, k.build), ("1.0.8", "27447005"));
+}
+
+#[test]
+fn matchup_and_team_scopes_follow_the_roles_present() {
+    use studio::{Doc, KnowledgeBase};
+    static BASE: KnowledgeBase = KnowledgeBase {
+        game_version: "1",
+        patch: "Patch 1",
+        build: "1",
+        updated_at: "2026-01-01",
+        docs: &[
+            Doc { file: "nec-ork.md", scope: Scope::Matchup("necrons", "orks"), text: "" },
+            Doc { file: "nec-nec.md", scope: Scope::Matchup("necrons", "necrons"), text: "" },
+            Doc { file: "team.md", scope: Scope::Team, text: "" },
+        ],
+    };
+    let files = |roles: &[&str]| -> Vec<&str> { BASE.select(roles).docs.iter().map(|d| d.file).collect() };
+    assert_eq!(files(&["orks", "necrons"]), ["nec-ork.md"]);
+    assert_eq!(files(&["necrons", "space_marines"]), Vec::<&str>::new());
+    assert_eq!(files(&["necrons", "necrons"]), ["nec-nec.md"]);
+    assert_eq!(files(&["necrons", "orks", "necrons", "space_marines"]), ["nec-ork.md", "nec-nec.md", "team.md"]);
+    assert_eq!(files(&[]).len(), 3);
 }

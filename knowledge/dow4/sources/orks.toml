@@ -1,0 +1,243 @@
+# Ork sources. Datamine pages disagree with each other in places; each site is recorded once.
+
+[[source]]
+id = "ork-dow4guides-units"
+kind = "datamine"
+title = "Dawn of War IV Units: stats table for every unit"
+url = "https://dow4guides.com/units/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Names Steam build 27447005. Columns: cost, squad HP x models, armour, ranged/melee DPS and DPM, ranged/melee AP, range. Fan site of unknown quality."
+
+[[source]]
+id = "ork-dow4guides-pages"
+kind = "datamine"
+title = "DoW4 Guides per-unit pages (Orks)"
+url = "https://dow4guides.com/units/beast-snagga-boyz-choppa/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "One page per unit, slug ends in a weapon name (storm-boyz-choppa, mega-nobz-kustomshoota, gorgutz, wurrboy ...). Build time, speed, upkeep, invulnerable save, Patch 2 before/after deltas read from the game files."
+
+[[source]]
+id = "ork-dow4armory-pages"
+kind = "datamine"
+title = "DoW4 Armory per-unit pages (Orks)"
+url = "https://dow4armory.com/units/beast-snagga-boyz/"
+author = "DoW4 Armory"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Per-unit and commander pages (warboss, beastboss, mega-nobz, gorkanaut ...). Weapons, upgrades, abilities, invulnerable save, Patch 2 history. Its home page still says patch 1.0.6, unit pages show Patch 2 changes."
+
+[[source]]
+id = "ork-dow4codex-units"
+kind = "datamine"
+title = "Dawn of War 4 Units (Orks list)"
+url = "https://dow4codex.com/units"
+author = "DoW4 Codex"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Unit list with Requisition, Power and Waaagh! cost. Its site says it is checked against Patch 2. Lists Buzzsnap as a 400/20/18 hero, which the other sites do not list as a multiplayer unit."
+
+[[source]]
+id = "ork-dow4codex-buildings"
+kind = "datamine"
+title = "Ork Buildings and Tech Tree in Dawn of War 4"
+url = "https://dow4codex.com/factions/orks/buildings/"
+author = "DoW4 Codex"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Header says Patch 1, checked 18 Dec, but it lists the Patch 2 Beast Snagga Hut cost (130/15). Building costs, HP, Waaagh! level of each unit and research."
+
+[[source]]
+id = "ork-dow4codex-mechanics"
+kind = "datamine"
+title = "DoW4 Ork Waaagh! Meter, Rok Drop and Free Boyz"
+url = "https://dow4codex.com/guides/orks-mechanics/"
+author = "DoW4 Codex"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Checked 15 Dec 2026, before Patch 2. Waaagh! sources, free Boyz, stratagem cooldowns. Says it starts the meter at 10."
+
+[[source]]
+id = "ork-dow4tactics-waaagh"
+kind = "datamine"
+title = "Dawn of War 4 Ork Waaagh! Guide: Thresholds and Free Boyz"
+url = "https://dow4tactics.wiki/ork-waaagh"
+author = "DoW4 Tactics wiki"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Names build 27288060, checked 2026-12-15. Waaagh! ladder 0 to 70, Boyz discount steps, damage milestones. Says the meter starts at 0 in ranked."
+
+[[source]]
+id = "ork-wikitactics-bo"
+kind = "datamine"
+title = "Orks build order Dawn of War 4: build times, costs and unlocks"
+url = "https://dawnofwar4.wikitactics.com/build-order/orks/"
+author = "DoW4 Wikitactics"
+published = "2026-12-18"
+patch = 1
+accessed = "2026-12-18"
+note = "Undated page; values predate Patch 2 (Hut 100/5, Stormboyz 210, Deff Dread 430). Only source used for population per squad. Published date is the access date."
+
+[[source]]
+id = "ork-dawnofwar4db-structures"
+kind = "datamine"
+title = "Orks Structures in Dawn of War 4: costs, health and production"
+url = "https://www.dawnofwar4db.com/structures/orks"
+author = "Dawn of War 4 DB"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Updated Dec 15, before Patch 2. Structure costs, HP, income per minute."
+
+[[source]]
+id = "ork-dow4codex-bo"
+kind = "guide"
+title = "Orks Build Order: Beast Snagga Opening in DoW4"
+url = "https://dow4codex.com/build-orders/orks/beast-snagga-opening/"
+author = "DoW4 Codex"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Written after Patch 2 but the timed table still uses the old Hut cost (100/5). Timings are base income only, no travel, 'a floor, not a target'."
+
+[[source]]
+id = "ork-dow4codex-orks"
+kind = "guide"
+title = "DoW4 Ork faction page"
+url = "https://dow4codex.com/factions/orks/"
+author = "DoW4 Codex"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Faction summary, commander roles, patch history. Notes sources disagree on the Gorkanaut price."
+
+[[source]]
+id = "ork-sarge-p2-openings"
+kind = "match"
+title = "Patch 2 Ork Openings - Beastboss & Squigosaurs - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=O0tykp_06Fo"
+author = "SargeGG"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Two Patch 2 ranked 1v1s with commentary. Game 1 Orks (Boyz Fort, Stormboyz, Meganobz, Warboss) vs Space Marines, result not stated in the transcript. Game 2 Beastboss on Squigosaur hog opening vs Necrons, lost by his own account. Trust: ranked ladder player who says he is testing and still optimizing; no rank claim."
+
+[[source]]
+id = "ork-sarge-p2-analysis"
+kind = "pro"
+title = "Patch 2 Analysis - A New Era for Orks...Or a Nerf Hammer? Dawn of War 4"
+url = "https://www.youtube.com/watch?v=6_o65uQ7B40"
+author = "SargeGG"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Slide-by-slide before/after numbers for every Ork change, then planned openings. Numbers match the datamine pages. Opinions are untested hypotheses by his own words."
+
+[[source]]
+id = "ork-sarge-stormboyz-koptas"
+kind = "match"
+title = "No Snagga Boyz Needed? Try This New Ork Strategy - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=4xBKNqcD-Zs"
+author = "SargeGG"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-18"
+note = "Ranked 1v1 Orks vs Adeptus Mechanicus, Stormboyz into Deffkoptas, then Gunwagons and Gorkanaut. Orks break through at the end. First time he tries the build."
+
+[[source]]
+id = "ork-sarge-three-gretchin"
+kind = "match"
+title = "Lethal Ork Unit Combo - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=zoy039DpO0M"
+author = "SargeGG"
+published = "2026-12-04"
+patch = 1
+accessed = "2026-12-18"
+note = "Ranked 1v1 Orks vs Necrons. He says it is his second ever game and he never played the franchise; use only as a recorded game. Orks win."
+
+[[source]]
+id = "ork-papercut-p2-orks"
+kind = "match"
+title = "I Tested the New Orks and Squighogs Are Finally Good (Dawn of War 4 Patch 2 Ork Gameplay)"
+url = "https://www.youtube.com/watch?v=0VP7_U56n7U"
+author = "RTS_Papercut"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Two Patch 2 Ork games vs Space Marines (Cyrus then Blade Guard). Game 1 Stormboyz opening lost, game 2 Squighogs plus Wurrboy plus Beast Snagga went well. He says he is guessing at some changes. Trust: RTS analyst, tester, no rank claim."
+
+[[source]]
+id = "ork-papercut-p2-counters"
+kind = "guide"
+title = "Patch 2 Fixed Orks the Right Way. Now Fix Every Faction (Dawn Of War IV Counter System Breakdown)"
+url = "https://www.youtube.com/watch?v=VSqzpG1ezSw"
+author = "RTS_Papercut"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Analysis of what Patch 2 did to Ork roles, with the three spam-unit candidates. Opinion piece, not a match."
+
+[[source]]
+id = "ork-nogioski-guide"
+kind = "pro"
+title = "#1 Ork player teaches you about Orks"
+url = "https://www.youtube.com/watch?v=RA0IrD0ytTw"
+author = "nogioski - DoW4"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Title claims #1 Ork player; the claim is his channel's, unverified. Credits BlueInferno for the build order. Full unit and matchup overview before Patch 2."
+
+[[source]]
+id = "ork-rektbyprotoss-rank1"
+kind = "pro"
+title = "Dawn of War 4 - Rank 1 Ork Guide & Gameplay"
+url = "https://www.youtube.com/watch?v=yjOE9rNjaD4"
+author = "RektbyProtoss"
+published = "2026-12-05"
+patch = 1
+accessed = "2026-12-18"
+note = "Says at 0:00 he is 1900 Elo, rank one Ork on the merged ladder, 137 pure 1v1 games, probably top 100 on 1v1 only; dow4codex also calls him the top-ranked Ork. Commentary over his own wins vs Space Marines, AdMech, Necrons, Orks. Detailed, honest about misplays."
+
+[[source]]
+id = "ork-hupsaiya-squighog"
+kind = "pro"
+title = "Pro Ork Hog Rider Guide | Dawn Of War 4"
+url = "https://www.youtube.com/watch?v=64HQivaHIx8"
+author = "Hupsaiya"
+published = "2026-12-09"
+patch = 1
+accessed = "2026-12-18"
+note = "Streams a grind to rank #1 and titles a later video 'This Ork Build Got Me Top 100' (transcript blocked, not used). Squighog build guide over gameplay."
+
+[[source]]
+id = "ork-turin-no-snagga"
+kind = "match"
+title = "Dawn of War 4: Orks vs Space Marines | STORMBOYZ FLYING!"
+url = "https://www.youtube.com/watch?v=cLTjgof2GEo"
+author = "Turin"
+published = "2026-12-07"
+patch = 1
+accessed = "2026-12-18"
+note = "Ranked 1v1, Turin Orks vs Space Marines (Chaplain on Bike). A challenge game with no Beast Snagga Boyz; Orks win the decisive fight. Turin is an RTS streamer who links tournaments and events in his channel; no rank claim in this video."
+
+[[source]]
+id = "ork-bikerush-orks"
+kind = "pro"
+title = "DAWN OF WAR 4 - How to Play ORKS Like a Pro (Build Order Guide, Tips)"
+url = "https://www.youtube.com/watch?v=M_ZdBMKHAug"
+author = "Bikerushownz"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-18"
+note = "Uploaded before launch. Auto-transcript is garbled ('pig' = Snagga, 'war' = Waaagh); only lines that read clearly are used. A Bikerushownz Dawn of War 3 1v1 appears in a 2017 Indrid Casts broadcast."

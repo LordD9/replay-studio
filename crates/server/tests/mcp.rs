@@ -97,7 +97,19 @@ async fn knowledge_follows_the_matchup() -> Result {
         )
         .await?;
     let by_roles = payload(&by_roles)?;
-    assert_eq!(files(&by_roles), ["patches.md", "core-mechanics.md", "replay-rubric.md", "necrons.md", "orks.md"]);
+    assert_eq!(
+        files(&by_roles),
+        [
+            "patches.md",
+            "core-mechanics.md",
+            "maps.md",
+            "replay-rubric.md",
+            "necrons.md",
+            "necrons-units.md",
+            "orks.md",
+            "orks-units.md"
+        ]
+    );
     assert_eq!(by_roles["game_version"], "1.0.8");
 
     let unknown_match = client

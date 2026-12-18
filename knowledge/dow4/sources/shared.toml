@@ -1,0 +1,241 @@
+[[source]]
+id = "core-dow4guides-patch-notes"
+kind = "datamine"
+title = "Patches & Bugs: every Dawn of War IV patch and known bug"
+url = "https://dow4guides.com/patch-notes/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan site, reads the game files, extracted 18 December from build 27447005. Gives exact before and after values for Patch 2, Patch 1 and the hotfixes, plus six Patch 2 changes missing from the official notes. Source of the finding that the Redemptor Heavy Flamer range is 18 before and after Patch 2. Also summarises the DualShockers interview with Jan Theysen (16 December)."
+
+[[source]]
+id = "core-dow4guides-patch-changes"
+kind = "datamine"
+title = "Patch changes: unit and stat changes per build"
+url = "https://dow4guides.com/patches/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Build-by-build comparison of the site's data: 27061036, 27088309, 27144697, 27209568, 27288060, 27447005. Used for build numbers."
+
+[[source]]
+id = "core-dow4guides-mechanics"
+kind = "datamine"
+title = "Game mechanics"
+url = "https://dow4guides.com/mechanics/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Damage, armour, saves, cover, retreat, targeting and Command Point values read from the game files and the compiled game code (builds 27209568 to 27447005). Several rules are code reads not yet checked in a match; the page says so."
+
+[[source]]
+id = "core-dow4guides-multiplayer"
+kind = "datamine"
+title = "Multiplayer: game modes, maps, settings and economy"
+url = "https://dow4guides.com/multiplayer/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Lobby settings, income, decay brackets, upkeep floor, modes and the map table. Part of it is credited to WikiTactics, so it is not independent of core-wikitactics-maps and core-wikitactics-multiplayer. The page notes Patch 2 changed Maelstrom."
+
+[[source]]
+id = "core-dow4guides-about"
+kind = "datamine"
+title = "About the data"
+url = "https://dow4guides.com/about/"
+author = "DoW4 Guides"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Methods page. Gives starting resources and HQ income measured in game for the four factions."
+
+[[source]]
+id = "core-dow4codex-patch-2"
+kind = "datamine"
+title = "DoW4 Patch 2 Notes, 17 Dec 2026: Beast Snagga Nerf, Walker Buffs"
+url = "https://dow4codex.com/patches/patch-2/"
+author = "DoW4 Codex"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan site, reads the game files, checked 18 December. Per-unit before and after values in damage per minute and the Maelstrom tables. Says Heavy Flamer range is still 18 in the files."
+
+[[source]]
+id = "core-dow4codex-patch-1"
+kind = "datamine"
+title = "DoW4 Patch 1 (1.0.7)"
+url = "https://dow4codex.com/patches/patch-1/"
+author = "DoW4 Codex"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Patch 1 values: Sicarian Ruststalkers, HQ HP, Stratagem changes. Differs from dow4guides on the Chapter Keep HP."
+
+[[source]]
+id = "core-dow4codex-tips"
+kind = "datamine"
+title = "DoW4 Beginner Tips (Patch 1): Veterancy, Armour, Upkeep"
+url = "https://dow4codex.com/guides/beginner-tips/"
+author = "DoW4 Codex"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Guide with figures from the game files: veterancy, armour, upkeep, cover. Checked on Patch 1."
+
+[[source]]
+id = "core-dow4codex-wiki-home"
+kind = "datamine"
+title = "Dawn of War 4 Last Stand & Loadout Forge (dow4codex.wiki)"
+url = "https://dow4codex.wiki/"
+author = "dow4codex.wiki"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Home page of a calculator site, build 27447005, 73 unit profiles. Only the home-page claims are used: no armour and invulnerable-save stacking, veterancy damage scaling only on Space Marines. Not verified elsewhere."
+
+[[source]]
+id = "core-dow4armory-patch-2"
+kind = "datamine"
+title = "Patch 2, Dawn of War IV patch notes (DoW4 Armory)"
+url = "https://dow4armory.com/patches/patch-2/"
+author = "DoW4 Armory"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan site, reads the game files. Per-unit Patch 2 tables; used for Gorkanaut, Wraiths, Deathmarks. The site header still says patch 1.0.6 on its home page."
+
+[[source]]
+id = "core-dow4central-patch-2"
+kind = "datamine"
+title = "Patch 2 (build 7153): unit changes"
+url = "https://dow4central.com/patches/7153"
+author = "DoW4 Central"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan site, reads the game files. 36 unit changes, 5 marked not in the notes. Covers Orks, Space Marines, Necrons only; no Maelstrom or map data."
+
+[[source]]
+id = "core-wikitactics-maps"
+kind = "datamine"
+title = "Dawn of War 4 maps (WikiTactics)"
+url = "https://dawnofwar4.wikitactics.com/maps/"
+author = "WikiTactics"
+published = "2026-12-18"
+patch = 1
+accessed = "2026-12-18"
+note = "Community datamine with one page per map (/maps/<slug>/): size, players, Requisition and Power points, garrisons, start-to-point travel times. Page is undated, published = access date. Not rechecked after Patch 2. Cinder's Pit has no page at the usual slug; its figures come from the index and the per-start table."
+
+[[source]]
+id = "core-wikitactics-multiplayer"
+kind = "datamine"
+title = "Dawn of War 4 multiplayer modes (WikiTactics)"
+url = "https://dawnofwar4.wikitactics.com/multiplayer/"
+author = "WikiTactics"
+published = "2026-12-18"
+patch = 1
+accessed = "2026-12-18"
+note = "Mode rules and lobby settings. Page is undated and still shows the Patch 1 Maelstrom numbers (250 and 500 Victory Points), so only Domination is used from it."
+
+[[source]]
+id = "core-wikitactics-economy"
+kind = "datamine"
+title = "Dawn of War 4 economy - income calculator, upkeep and decay (WikiTactics)"
+url = "https://dawnofwar4.wikitactics.com/mechanics/economy/"
+author = "WikiTactics"
+published = "2026-12-18"
+patch = 1
+accessed = "2026-12-18"
+note = "Base income, point income, decay brackets, upkeep floor, team income sharing, Dominion from Power Matrix coverage. Page is undated."
+
+[[source]]
+id = "core-fextralife-resources"
+kind = "community"
+title = "Resources and Upkeep (Dawn of War IV Wiki, Fextralife)"
+url = "https://dawnofwar4.wiki.fextralife.com/Resources_and_Upkeep"
+author = "Fextralife wiki"
+published = "2026-12-02"
+patch = 0
+accessed = "2026-12-18"
+note = "Community wiki, last edited 2 December. Decay brackets and Command Point gains match dow4guides. Its starting Power of 10 disagrees with other sites and is not used."
+
+[[source]]
+id = "core-dow4tactics-home"
+kind = "guide"
+title = "Dawn of War 4 Skirmish & PvP Tactics Wiki"
+url = "https://dow4tactics.wiki/"
+author = "dow4tactics.wiki"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Build-order simulator site, marked Patch 2 build 27447005 checked 2026-12-18. Used for the ranked start (400 Requisition, 0 Power, 20 Dominion), Maelstrom 150, 300, 450 and the Patch 3 date. The site says it simulates its numbers and says nothing about reading files."
+
+[[source]]
+id = "core-dow4tactics-economy"
+kind = "guide"
+title = "Dawn of War 4 Economy & Upkeep: Income and Decay Tax"
+url = "https://dow4tactics.wiki/economy-and-upkeep"
+author = "dow4tactics.wiki"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Checked on Patch 1 (build 27288060). Team node-income sharing formula, described as community-tested."
+
+[[source]]
+id = "core-dawnofwar4db-patch-notes"
+kind = "community"
+title = "Dawn of War 4 patch notes: every update since early access"
+url = "https://www.dawnofwar4db.com/patch-notes"
+author = "Edwin Galibert, Dawn of War 4 DB"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Fan database. Official wording only; for Hotfix 1.0.5 it reads values from streams of 4 and 5 December (Reserve costs). Hotfix 1.0.6 was announced on the official Discord."
+
+[[source]]
+id = "core-dawnofwar4db-ranked"
+kind = "community"
+title = "Dawn of War 4 Ranked: Queue, MMR, Leaderboard & Ladder"
+url = "https://www.dawnofwar4db.com/ranked"
+author = "Edwin Galibert, Dawn of War 4 DB"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Queue steps, placement matches, one MMR for all sizes, launch-week leaderboard reads. Placement count is player-reported, not official."
+
+[[source]]
+id = "core-dawnofwar4db-coop"
+kind = "community"
+title = "Dawn of War 4 Co-op: 2-Player Campaign, Last Stand & Fixes"
+url = "https://www.dawnofwar4db.com/co-op"
+author = "Edwin Galibert, Dawn of War 4 DB"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Describes the From Allies tooltip line in team games, read from a KING Art Battlefield Report on 2v2 Maelstrom (+32.5 per minute on hotfix 1.0.5)."
+
+[[source]]
+id = "core-cixgaming-ranked"
+kind = "community"
+title = "Dawn of War 4 Ranked: How to Queue and How MMR Works"
+url = "https://cixgaming.com/articles/dawn-of-war-4-ranked/"
+author = "cixgaming editorial"
+published = "2026-12-11"
+patch = 1
+accessed = "2026-12-18"
+note = "Menu steps read from Turin's ranked stream of 2 December (Impact Zone, Annihilation). Reviewed on Patch 1. Says no rank thresholds are published."
+
+[[source]]
+id = "core-dawnofwar4wiki-maps"
+kind = "community"
+title = "Dawn of War 4 Maps (dawnofwar4wiki.com)"
+url = "https://dawnofwar4wiki.com/maps/"
+author = "dawnofwar4wiki.com"
+published = "2026-12-02"
+patch = 0
+accessed = "2026-12-18"
+note = "Map captures from Commander Edition early play (published 1 and 2 December). Gives start positions for Cinder's Pit, Impact Zone, Silent Desolation and marks Cinder's Pit as ranked, from Turin's streams. States that ranked map rotations remain unverified."

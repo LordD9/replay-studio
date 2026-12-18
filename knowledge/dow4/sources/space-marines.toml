@@ -1,0 +1,344 @@
+# Space Marines sources. Ids are prefixed sm-. patch-1-notes and patch-2-notes live in official.toml.
+# Video patch values follow upload date: before 2026-12-10 is 0, 12-10 to 12-16 is 1, 12-17 or later is 2.
+
+[[source]]
+id = "sm-guides-units"
+kind = "datamine"
+title = "DoW4 by the numbers: Space Marine unit pages (cost, build time, HP, armour, invulnerable save, speed, range, veterancy)"
+url = "https://dow4guides.com/units/?faction=spm"
+author = "dow4guides.com (fan compiled)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Per-unit pages under /units/<slug>/ read for every Space Marine unit and commander. Claims build 27447005 game files, own before/after diffs for Patch 2. Unofficial; disagrees with dow4codex.com on a few values, each noted where used."
+
+[[source]]
+id = "sm-guides-redemptor"
+kind = "datamine"
+title = "dow4guides.com Redemptor Dreadnought page (Patch 2 change log, weapons, research)"
+url = "https://dow4guides.com/units/redemptor-dreadnought-onsgatling/"
+author = "dow4guides.com (fan compiled)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "States Heavy Flamer range is 18 before and after Patch 2, against the official note that it increased."
+
+[[source]]
+id = "sm-guides-invictor"
+kind = "datamine"
+title = "dow4guides.com Invictor Tactical Warsuit page (Patch 2 change log)"
+url = "https://dow4guides.com/units/invictor-tactical-warsuit-incendium/"
+author = "dow4guides.com (fan compiled)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-guides-cyrus"
+kind = "datamine"
+title = "dow4guides.com Cyrus (Captain) page (Patch 2 change log, wargear, upgrades)"
+url = "https://dow4guides.com/units/cyrus/"
+author = "dow4guides.com (fan compiled)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-guides-home"
+kind = "datamine"
+title = "dow4guides.com home page: Patch 1 and Patch 2 dispatches"
+url = "https://dow4guides.com"
+author = "dow4guides.com (fan compiled)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-units"
+kind = "datamine"
+title = "DoW4 Field Manual unit data (units.json), Space Marine records"
+url = "https://dow4codex.com/data/units.json"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Generated 2026-12-18. Some records carry patch 1 and a 12-15 verified date (unchanged units); Redemptor, Invictor and Captain records are Patch 2. Only source of pop values."
+
+[[source]]
+id = "sm-codex-faction"
+kind = "datamine"
+title = "dow4codex.com Space Marines faction page: mechanics, key units, stratagems, patch history"
+url = "https://dow4codex.com/factions/space-marines/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Mixes game-file values with editorial verdicts. Verdicts are cited at L4 only."
+
+[[source]]
+id = "sm-codex-buildings"
+kind = "datamine"
+title = "dow4codex.com Space Marine buildings and tech tree"
+url = "https://dow4codex.com/factions/space-marines/buildings/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-captain"
+kind = "datamine"
+title = "dow4codex.com Captain page: wargear costs, weapons, Patch 2 history"
+url = "https://dow4codex.com/factions/space-marines/commanders/captain/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-chaplain"
+kind = "datamine"
+title = "dow4codex.com Chaplain page: wargear costs and weapons"
+url = "https://dow4codex.com/factions/space-marines/commanders/chaplain/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-master"
+kind = "datamine"
+title = "dow4codex.com Company Master page: wargear costs and weapons"
+url = "https://dow4codex.com/factions/space-marines/commanders/company-master/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-librarian"
+kind = "datamine"
+title = "dow4codex.com Chief Librarian page: wargear costs and weapons"
+url = "https://dow4codex.com/factions/space-marines/commanders/chief-librarian/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-redemptor"
+kind = "datamine"
+title = "dow4codex.com Redemptor Dreadnought page: Patch 2 history, weapons, counters"
+url = "https://dow4codex.com/factions/space-marines/units/redemptor-dreadnought/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Says the Redemptor is rarely worth building; that is an editorial verdict, not a game-file value."
+
+[[source]]
+id = "sm-codex-intercessor"
+kind = "datamine"
+title = "dow4codex.com Intercessor Squad page: wargear order, weapons"
+url = "https://dow4codex.com/factions/space-marines/units/intercessor-squad/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-terminator"
+kind = "datamine"
+title = "dow4codex.com Terminator Squad page: weapons, attachment cost"
+url = "https://dow4codex.com/factions/space-marines/units/terminator-squad/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+
+[[source]]
+id = "sm-codex-valiant"
+kind = "datamine"
+title = "dow4codex.com Gladiator Valiant page"
+url = "https://dow4codex.com/factions/space-marines/units/gladiator-valiant/"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Record confidence is low on the site's own units.json; no cost is published."
+
+[[source]]
+id = "sm-codexwiki"
+kind = "datamine"
+title = "DoW4 Codex (dow4codex.wiki) home: Patch 2 baseline and mechanics notes"
+url = "https://dow4codex.wiki/"
+author = "dow4codex.wiki"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Says it cross-checked three independent build 27447005 extractions. Different site and host from dow4codex.com."
+
+[[source]]
+id = "sm-codex-weapons"
+kind = "datamine"
+title = "dow4codex.com Space Marine unit pages: weapon tables (Assault Intercessor, Bladeguard, Eliminator, Eradicator, Gladiator Reaper, Infiltrator, Invictor, Outrider, Repulsor Executioner)"
+url = "https://dow4codex.com/units"
+author = "dow4codex.com"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Weapon damage per minute, AP and range per model, read from /factions/space-marines/units/<slug>/."
+
+[[source]]
+id = "sm-bikerush-necrons"
+kind = "pro"
+title = "Dawn of War 4 How to Beat Necrons as Space Marines!"
+url = "https://www.youtube.com/watch?v=XRopawh8pT4"
+author = "Bikerushownz"
+published = "2026-12-14"
+patch = 1
+accessed = "2026-12-18"
+note = "Bikerushownz: DoW3 ESL Europe 1v1 finalist (2018 video title), streams DoW4 ranked daily, main Necron player. Three games as Space Marines vs Necrons: first won, second ended by an opponent disconnect, third lost narrowly on a map he calls bad for Marines. Warns the build is risky."
+
+[[source]]
+id = "sm-bikerush-p2"
+kind = "pro"
+title = "I Found the Hidden Stats of the New Patch Notes - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=rZgZR2GzE8I"
+author = "Bikerushownz"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Patch 2 notes reaction by Bikerushownz (Necron main). Quotes a stat table from a fan site. Opinions on Space Marines at 4:56 to 7:32."
+
+[[source]]
+id = "sm-singletrack-orks"
+kind = "pro"
+title = "How to Beat Orks as Space Marines | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=ffoTct6H28M"
+author = "singletrack"
+published = "2026-12-08"
+patch = 0
+accessed = "2026-12-18"
+note = "Two ranked 1v1 wins vs Ork players with Captain, voice-over. Rank not stated; trusted for repeated ranked play across Marine matchups (several guides, Twitch streams)."
+
+[[source]]
+id = "sm-singletrack-v2"
+kind = "pro"
+title = "Keeping Necrons on a Leash as Space Marines | Dawn of War 4 Guide"
+url = "https://www.youtube.com/watch?v=0SIPsxPLexo"
+author = "singletrack"
+published = "2026-12-16"
+patch = 1
+accessed = "2026-12-18"
+note = "Only the description and chapter list were readable (transcript fetch was IP-blocked). Claims cite chapter timestamps, which are video times, not game times."
+
+[[source]]
+id = "sm-singletrack-v1"
+kind = "pro"
+title = "How to Beat Necrons as Space Marines | Dawn of War 4 (its finally doable)"
+url = "https://www.youtube.com/watch?v=35S3SmOFGgk"
+author = "singletrack"
+published = "2026-12-05"
+patch = 0
+accessed = "2026-12-18"
+note = "Description and chapters only. Outrider plus Captain build, three ranked wins vs Necrons by his account."
+
+[[source]]
+id = "sm-turin-orks"
+kind = "match"
+title = "Dawn of War 4: Space Marines vs Orks | SURPRISE GORKANAUT- Ranked PVP"
+url = "https://www.youtube.com/watch?v=FCsVd9xe_rw"
+author = "Turin"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-18"
+note = "Turin (RTS streamer, runs tournaments and events) as Space Marines with Cyrus vs Orks (player Husky) in a ranked 1v1 on a choke-point map. Space Marines won. Opponent used no Warboss and no ranged Thump Guns."
+
+[[source]]
+id = "sm-n7shark-orks"
+kind = "match"
+title = "TRY THIS BUILD!!! | DoW4 Ranked 1v1 FPV | Space Marines vs Orks"
+url = "https://www.youtube.com/watch?v=lmCkRF-lJl0"
+author = "N7 SHARK"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-18"
+note = "N7 SHARK, his first ranked DoW4 1v1, Company Master Outrider build vs Orks on Riven Ground, Annihilation. Won. He had no rank history in the game at that point."
+
+[[source]]
+id = "sm-bidal"
+kind = "pro"
+title = "DAWN OF WAR 4: SPACE MARINES Outrider Build Order (Step-by-Step Guide + Gameplay)"
+url = "https://www.youtube.com/watch?v=rPNjM_vgPvk"
+author = "Bidal"
+published = "2026-12-09"
+patch = 0
+accessed = "2026-12-18"
+note = "French RTS streamer, nine-step Chaplain Outrider build with an online match. English subtitles; the transcript says energy for power and arsenal for Armoury. Rank not stated."
+
+[[source]]
+id = "sm-axelottol"
+kind = "guide"
+title = "3 Fundamental Space Marine Builds for Beating the Ladder"
+url = "https://www.youtube.com/watch?v=z9plcYYlCpg"
+author = "Axelottol69"
+published = "2026-12-07"
+patch = 0
+accessed = "2026-12-18"
+note = "Chaplain, Chief Librarian and Captain builds. Rank not stated; says Marines are fine on ladder until the very top. Uses a stat wiki for numbers. Treated as a guide, not a pro source."
+
+[[source]]
+id = "sm-papercut"
+kind = "guide"
+title = "Every Space Marine Build in Dawn of War 4 and How to Beat It (Space Marines Meta Report/Guide)"
+url = "https://www.youtube.com/watch?v=-bL3Y_0KYGA"
+author = "RTS_Papercut"
+published = "2026-12-17"
+patch = 1
+accessed = "2026-12-18"
+note = "Adeptus Mechanicus player describing nine recent games against Marines. Uploaded on Patch 2 day but describes the pre-nerf Captain (long range, Combi-Plasma), so treated as Patch 1."
+
+[[source]]
+id = "sm-dowcentral"
+kind = "guide"
+title = "Dawn of War 4 - Space Marines Build Order Guide | Assault Intercessor Opening"
+url = "https://www.youtube.com/watch?v=eq2GwdyiY-I"
+author = "Dawn Of War Central"
+published = "2026-12-05"
+patch = 0
+accessed = "2026-12-18"
+note = "Step-by-step economic opening, demonstrated vs Necrons. No rank claim."
+
+[[source]]
+id = "sm-deegz"
+kind = "guide"
+title = "The BEST Space Marine Strategy In Dawn Of War 4!"
+url = "https://www.youtube.com/watch?v=KtWxgIeUW9A"
+author = "Matt Deegz"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Armoury-first mass Outrider plan with Chaplain Ezrael. Author says he struggled with Marines and that it works in about 90 percent of his matches; no rank given."
+
+[[source]]
+id = "sm-zenovermind"
+kind = "guide"
+title = "Dawn of War 4 Redemptor Buff: Anti-Necron Build Order"
+url = "https://www.youtube.com/watch?v=PgFzsTiDhIA"
+author = "ZenOvermind"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Ranked-climb channel. Build order text read from the description; transcript fetch was IP-blocked, so timestamps are @0:00. Two ranked wins vs Necrons per the description. Rank not stated."
+
+[[source]]
+id = "sm-solobrit"
+kind = "community"
+title = "Dawn of War 4: The Best Space Marine Units Have Changed (NEW DATA)"
+url = "https://www.youtube.com/watch?v=vkDfbTtuwEw"
+author = "Solo Brit"
+published = "2026-12-17"
+patch = 1
+accessed = "2026-12-18"
+note = "Description only. Uses MetaBot game-file simulation from build 7 Dec 2026, so before Patch 2 buffs. A stat-sheet simulation, not match results."

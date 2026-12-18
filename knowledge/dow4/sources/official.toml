@@ -7,7 +7,7 @@ author = "Deep Silver / KING Art"
 published = "2026-12-17"
 patch = 2
 accessed = "2026-12-18"
-note = "Steam build 27447005, game version 1.0.8"
+note = "Steam build 27447005, game version 1.0.8. Same text as Steam announcement 1852363463730472. Direction only (increased, reduced), no numbers. The Deep Silver page and the Steam post carry the same text."
 
 [[source]]
 id = "patch-1-notes"
@@ -18,4 +18,70 @@ author = "Deep Silver / KING Art"
 published = "2026-12-10"
 patch = 1
 accessed = "2026-12-18"
-note = "Steam build 27288060, game version 1.0.7"
+note = "Steam build 27288060, game version 1.0.7. Direction only, no numbers."
+
+[[source]]
+id = "field-manual"
+kind = "official"
+title = "Warhammer 40,000: Dawn of War IV Commander's Field Manual (PDF)"
+url = "https://www.deepsilver.com/media/qg5lefkd/warhammer-40-000-dawn-of-war-iv-commander-s-field-manual.pdf"
+author = "Deep Silver / KING Art"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-18"
+note = "Official beginner manual, 102 pages, embedded in the Deep Silver news article Commander's Field Manual (2026-12-15). Text read from the PDF. Qualitative: almost no numbers."
+
+[[source]]
+id = "dev-update-2026-12-18"
+kind = "official"
+title = "Dawn of War IV - Development Update"
+url = "https://store.steampowered.com/news/app/2272360/view/1852363463737887"
+author = "KING Art / Deep Silver"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-18"
+note = "Steam announcement. Roadmap for 2027: Multiplayer Pings, Spectator Mode, Replays, new maps, Crusade Mode."
+
+[[source]]
+id = "hotfix-1-0-5-notes"
+kind = "official"
+title = "Dawn of War IV - Hotfix Update 1.0.5"
+url = "https://store.steampowered.com/news/app/2272360/view/1851095567578884"
+author = "Deep Silver / KING Art"
+published = "2026-12-04"
+patch = 0
+accessed = "2026-12-18"
+note = "Steam announcement. First hotfix with balance changes; wording only, no numbers."
+
+[[source]]
+id = "day-1-patch-notes"
+kind = "official"
+title = "Dawn of War IV - Day 1 Patch"
+url = "https://store.steampowered.com/news/app/2272360/view/1851095567573026"
+author = "Deep Silver / KING Art"
+published = "2026-12-03"
+patch = 0
+accessed = "2026-12-18"
+note = "Steam announcement. No version number given. Fixes and options only."
+
+[[source]]
+id = "hotfix-1-0-3-notes"
+kind = "official"
+title = "Dawn of War IV - Hotfix Update 1.0.3"
+url = "https://store.steampowered.com/news/app/2272360/view/1850460853004369"
+author = "Deep Silver / KING Art"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-18"
+note = "Steam announcement, during Commander Edition early play."
+
+[[source]]
+id = "launch-changelog"
+kind = "official"
+title = "Dawn of War IV - Commander Edition Out Now (Launch Changelog)"
+url = "https://store.steampowered.com/news/app/2272360/view/1850460852999539"
+author = "Deep Silver / KING Art"
+published = "2026-11-30"
+patch = 0
+accessed = "2026-12-18"
+note = "Steam announcement with the Commander Edition launch changelog. No version number."

@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use studio::Game;
 
+type Io<T> = Result<T, Box<dyn std::error::Error>>;
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SourceFile {
@@ -74,14 +76,19 @@ fn host(url: &str) -> &str {
     host.strip_prefix("www.").unwrap_or(host)
 }
 
-fn load_sources(game: Game) -> BTreeMap<String, Source> {
+fn load_sources(game: Game) -> Io<BTreeMap<String, Source>> {
     let dir = knowledge_dir(game).join("sources");
     let mut all = BTreeMap::new();
-    for entry in std::fs::read_dir(&dir).unwrap() {
-        let path = entry.unwrap().path();
-        assert_eq!(path.extension().and_then(|e| e.to_str()), Some("toml"), "{}: sources/ holds only .toml", path.display());
+    for entry in std::fs::read_dir(&dir)? {
+        let path = entry?.path();
+        assert_eq!(
+            path.extension().and_then(|e| e.to_str()),
+            Some("toml"),
+            "{}: sources/ holds only .toml",
+            path.display()
+        );
         let file: SourceFile =
-            toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            toml::from_str(&std::fs::read_to_string(&path)?).map_err(|e| format!("{}: {e}", path.display()))?;
         for s in file.source {
             let at = format!("{} [{}]", path.display(), s.id);
             assert!(
@@ -96,7 +103,7 @@ fn load_sources(game: Game) -> BTreeMap<String, Source> {
             assert!(all.insert(id, s).is_none(), "{at}: duplicate source id");
         }
     }
-    all
+    Ok(all)
 }
 
 /// `[L3 med P1 | src@4:12, other]` or `[L5 low]`.
@@ -177,15 +184,15 @@ fn claim_lines(text: &str) -> Vec<(usize, &str)> {
     out
 }
 
-fn current_patch(game: Game) -> u8 {
-    game.knowledge().patch.trim_start_matches("Patch ").parse().unwrap()
+fn current_patch(game: Game) -> Io<u8> {
+    Ok(game.knowledge().patch.trim_start_matches("Patch ").parse()?)
 }
 
 #[test]
 fn every_claim_names_its_evidence() {
     for game in Game::ALL {
-        let sources = load_sources(game);
-        let current = current_patch(game);
+        let sources = load_sources(game).unwrap();
+        let current = current_patch(game).unwrap();
         let mut used = BTreeSet::new();
         let mut errors = Vec::new();
         let mut docs: Vec<PathBuf> = std::fs::read_dir(knowledge_dir(game))
@@ -234,9 +241,7 @@ fn every_claim_names_its_evidence() {
                                 .then_some(())
                                 .ok_or("L1 needs an official source or two datamine sites")
                         }
-                        2 => {
-                            (kinds(&[Kind::Match]).len() > 1).then_some(()).ok_or("L2 needs two recorded matches")
-                        }
+                        2 => (kinds(&[Kind::Match]).len() > 1).then_some(()).ok_or("L2 needs two recorded matches"),
                         3 => (!kinds(&[Kind::Pro, Kind::Match]).is_empty())
                             .then_some(())
                             .ok_or("L3 needs a pro or match source"),

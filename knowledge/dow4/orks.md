@@ -1,10 +1,14 @@
-# 05 — Orks : Meta Post-Patch 1 (S-Tier Ladder) & Comment les Battre
+# 05 — Orks : Meta Post-Patch 2 & Comment les Battre
 
-> *Consolidé post-Patch 1 (`Build 27288060`, 15 déc. 2026) : RektbyProtoss (#1 Ork), nogioski (#1 Ork), RTS_Papercut (Post-Patch Tier List), uThermal, Beastyqt, Turin, The Salty Scarab, WintergamingTV.*
+> *Consolidé post-Patch 2 (`v1.0.8`, `Build 27447005`, 18 déc. 2026) : RektbyProtoss (#1 Ork), nogioski (#1 Ork), RTS_Papercut (Post-Patch Tier List), uThermal, Beastyqt, Turin, The Salty Scarab, WintergamingTV.*
 
 ---
 
-## 1. Pourquoi les Orks Dominent le Ladder (S-Tier) Post-Patch 1
+## 1. État des Orks Post-Patch 2 (17 déc. — v1.0.8 / Build `27447005`)
+- **Rééquilibrage Patch 2** :
+  - **`Beast Snagga Boyz` nerfés** : fix `Thump Guns` vs véhicules/bâtiments + baisse des multiplicateurs, PV réduits (`~3 000 → ~2 300`), Armure (`3 → 2`), XP vétérance augmentée.
+  - **Buffs mid/late & mobilité** : `Squighog Riders` (+PV/+mêlée hors bât.), `Stormboyz` (-Req, +PV/+mêlée), `Mega Nobz` (`4 800 → 5 400 PV`, +Armure, **+15 % Invulnerable Save**), `Deff Dread` (-Req, `5 000–6 000 PV`, +mêlée/+Saw/+Big Shoota/+Kustom Mega-Blasta), `Gorkanaut` (+PV).
+- **Héritage Patch 1 toujours actif** :
 1. **Roster S-Tier intact** alors que leurs principaux prédateurs du lancement (AdMech `Ruststalkers`, `Marshal` immortel, `Technoarcheologist`, `Translocation` Nécron globale) ont été lourdement nerfés.
 2. **Call-ins offensifs massivement buffés** : délais d'avertissement de **`Rok Drop`** et **`Bomb Squig Stampede`** réduits de **`4.5s → 3.0s`** (beaucoup plus durs à esquiver !).
 3. **`Mega Bossbunka` +50 % PV (`8 000 → 12 000 PV`)** sécurise leur montée en puissance early/mid.

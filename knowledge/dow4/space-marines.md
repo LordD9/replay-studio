@@ -1,10 +1,11 @@
-# 04 — Space Marines : Meta Post-Patch 1 & Comment les Battre
+# 04 — Space Marines : Meta Post-Patch 2 & Comment les Battre
 
-> *Consolidé post-Patch 1 (`Build 27288060`, 15 déc. 2026) : Bikerushownz (Dec 14 anti-Necron & VortiX 1v1), WreakingHavoc (Top-5 SM Tier List), Noob Nath (Top-5 SM), ZenOvermind (75-game data), N7 SHARK, Turin, ThatAverageIdiot, WintergamingTV, Dawn Of War Central.*
+> *Consolidé post-Patch 2 (`v1.0.8`, `Build 27447005`, 18 déc. 2026) : Bikerushownz (Dec 14 anti-Necron & VortiX 1v1), WreakingHavoc (Top-5 SM Tier List), Noob Nath (Top-5 SM), ZenOvermind (75-game data), N7 SHARK, Turin, ThatAverageIdiot, WintergamingTV, Dawn Of War Central.*
 
 ---
 
-## 1. Impact du Patch 1 (10 déc.) sur les Space Marines
+## 1. Impact des Patchs 1 & 2 sur les Space Marines
+- **Patch 2 (17 déc. — v1.0.8 / Build `27447005`) — Buff général des Walkers** : amélioration de la survivabilité et des dégâts contre les groupes d'unités, renforçant le **`Redemptor Dreadnought`** en complément de sa réduction de coût Réserve du Hotfix 1.0.5.
 - **QG +50 % PV (`10k → 15k` Chapter Keep ; ennemis `8k → 12k–24k`)** : tue le cheese pur « HQ-snipe T1/T2 aux Outriders + Hammerfall Bunker ». Le duo **`Outriders + Bike Chaplain`** reste **S/A-Tier**, mais pivote vers la **domination de carte, le déni de nœuds et le snipe de pylônes/bâtisseurs**.
 - **`Precognition` (Chief Librarian) `4 CP → 0 CP`** : scan gratuit du brouillard de guerre et des unités furtives !
 - **Stratagèmes offensifs accélérés** : **`Thunderhawk Cluster Bombs` (`6.0s → 3.0s`)** et **`Orbital Bombardment` (`6.0s → 4.5s`)** deviennent redoutables contre les armées lentes/regroupées.

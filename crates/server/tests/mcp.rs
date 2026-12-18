@@ -98,7 +98,7 @@ async fn knowledge_follows_the_matchup() -> Result {
         .await?;
     let by_roles = payload(&by_roles)?;
     assert_eq!(files(&by_roles), ["patches.md", "core-mechanics.md", "replay-rubric.md", "necrons.md", "orks.md"]);
-    assert_eq!(by_roles["game_version"], "1.0.7");
+    assert_eq!(by_roles["game_version"], "1.0.8");
 
     let unknown_match = client
         .call_tool(
@@ -130,7 +130,7 @@ async fn knowledge_carries_the_players_language() -> Result {
 
     let answer = payload(&client.call_tool(knowledge()).await?)?;
     assert_eq!(answer["language"], "fr");
-    assert_eq!(answer["game_version"], "1.0.7");
+    assert_eq!(answer["game_version"], "1.0.8");
     Ok(())
 }
 

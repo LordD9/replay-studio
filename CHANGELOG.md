@@ -6,6 +6,11 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- An *AI assistant* tab, from the top bar on the server and in the Windows app: the MCP address, a button that creates a device token for the assistant, and the setup for Claude Desktop, Claude Code and other MCP clients, ready to copy. The device list shows which token an assistant uses.
+- CI fails when a top bar link and the title of its page name the place differently.
+
 ### Changed
 
 - Storage settings read as a timeline without repeated words: *Whole video for* 7 days, *Then keep* all fights but skirmishes, *Until* 90 days, *After that* pinned moments only. The quota shows under the usage, and the next pass heading says what it frees, instead of a figure repeating each field. Selects line up with the inputs beside them.

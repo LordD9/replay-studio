@@ -81,3 +81,30 @@ fn computes_kpis_with_match_result_overrides() {
     assert_eq!(k.banking_windows, [Window { start_s: 10.0, end_s: 50.0 }]);
     assert_eq!(k.banking_seconds, 36.0);
 }
+
+/// One 1v1 match where `me` is on team `my_team` and `team` surrenders. The game reports `win` either way.
+fn surrender(sid: &str, my_team: u8, team: u8) -> String {
+    let s = format!(r#""GameSessionId":"{sid}","PlayerId":"me""#);
+    let foe_team = 3 - my_team;
+    [
+        ev(
+            "multiplayer_game_started",
+            &format!(
+                r#"{{{s},"Players":[{{"UserId":"me","SlotOrderId":0,"Properties":{{"Team":{my_team},"Faction":1}}}},{{"UserId":"foe","SlotOrderId":1,"Properties":{{"Team":{foe_team},"Faction":3}}}}]}}"#
+            ),
+        ),
+        format!("<Info>: [MultiplayerSystem] [Debug] Team {team} added to surrendered teams.\r\n"),
+        ev("match_result", &format!(r#"{{{s},"MissionGameTime":852.5,"player_match_outcome":"win"}}"#)),
+    ]
+    .concat()
+}
+
+#[test]
+fn a_surrender_decides_the_outcome_over_the_game_result() {
+    let log = [surrender("S1", 2, 2), surrender("S2", 1, 2), surrender("S3", 1, 1)].concat();
+    let outcomes: Vec<_> = parse(&log).iter().map(|m| (m.session_id.clone(), m.outcome)).collect();
+    assert_eq!(
+        outcomes,
+        [("S1".to_owned(), Outcome::Loss), ("S2".to_owned(), Outcome::Win), ("S3".to_owned(), Outcome::Loss)]
+    );
+}

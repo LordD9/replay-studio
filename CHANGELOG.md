@@ -13,6 +13,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Fixed
 
 - Windows app: `ffmpeg` and `ffprobe` no longer flash console windows while cutting or compressing recordings (`CREATE_NO_WINDOW`).
+- DoW4: a match your team surrendered shows as a loss. The game still writes `win` in its result after your team surrenders; the parser now reads the `surrendered teams` line instead. The server parses every stored log again at start-up, so matches already uploaded are corrected too.
 
 ## [0.3.3] - 2026-12-18
 

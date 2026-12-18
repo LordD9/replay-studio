@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: `npx vite --port ${String(port)} --strictPort`,
+    command: `npx vite --host 127.0.0.1 --port ${String(port)} --strictPort`,
     url: `http://127.0.0.1:${String(port)}`,
     reuseExistingServer: !process.env.CI,
   },

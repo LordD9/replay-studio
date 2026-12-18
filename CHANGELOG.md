@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-18
+
 ### Added
 
 - An *AI assistant* tab, from the top bar on the server and in the Windows app: the MCP address, a button that creates a device token for the assistant, and the setup for Claude Desktop, Claude Code and other MCP clients, ready to copy. The device list shows which token an assistant uses.
@@ -17,7 +19,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - CI also fails when a label or hint repeats on a screen, or when fields side by side do not line up.
 - The web UI fits a phone, in portrait and landscape, and a portrait tablet. Under 56rem the top bar keeps the logo, the pages and the account avatar; the match list turns into one card per match, sortable by date, duration and fights; the match header stacks the teams under the map; forms take the full width. On a touch screen every control is at least 44 px, and the keyboard shortcuts are hidden.
 - CI opens every page at the sizes of the iPhone 18 Pro (402 px) and Pro Max (440 px) in WebKit, Safari's engine, in portrait and landscape with the height Safari's bars leave and the width the notch leaves, then at 768 and 1440 px in Chromium, in English and French, and fails when a page scrolls sideways, a control is smaller than a fingertip on a touch screen, two controls on one screen share a name or a destination, two texts draw over each other, or bars pinned to the screen take more than a quarter of the visible height.
-- Lint and tests refuse a hand-drawn button or input outside the primitives, an inline style other than a position, an address outside `ui/src/paths.ts`, a media query other than the phone width, a touch screen or reduced motion, a spacing value off the spacing scale, a fixed size wider than an iPhone 18 Pro, and a stylesheet with an unbalanced brace, a `vh` unit (it runs under Safari's bars: use `svh` or `dvh`), and `viewport-fit=cover` without the safe areas.
+- Lint and tests refuse a hand-drawn button or input outside the primitives, an inline style other than a position, an address outside `ui/src/paths.ts`, a media query other than the phone width, a touch screen or reduced motion, a spacing value off the spacing scale, a fixed size wider than an iPhone 18 Pro, a stylesheet with an unbalanced brace, a `vh` unit (it runs under Safari's bars: use `svh` or `dvh`), and `viewport-fit=cover` without the safe areas.
 
 ## [0.3.2] - 2026-12-18
 
@@ -166,7 +168,8 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/LordD9/replay-studio/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/LordD9/replay-studio/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/LordD9/replay-studio/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0

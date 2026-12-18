@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-18
+
 ### Changed
 
 - Updated DoW4 coaching knowledge metadata and faction notes to Patch 2 (`v1.0.8`, build `27447005`): Walkers buff, full Orks rebalance, and Necron 4p map Dominion fix.

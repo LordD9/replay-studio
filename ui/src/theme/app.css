@@ -30,7 +30,7 @@
   text-transform: uppercase;
 }
 
-@media (width < 40rem) {
+@media (width < 56rem) {
   .topbar {
     gap: var(--space-4);
   }
@@ -183,7 +183,7 @@
   margin: 0;
 }
 
-@media (width < 40rem) {
+@media (width < 56rem) {
   .stats {
     padding: var(--space-4);
   }
@@ -251,7 +251,7 @@
   white-space: normal;
 }
 
-@media (width < 40rem) {
+@media (width < 56rem) {
   .match-table,
   .match-table tbody {
     display: grid;
@@ -571,7 +571,7 @@
   border-right: var(--stripe) solid var(--faction);
 }
 
-@media (width < 40rem) {
+@media (width < 56rem) {
   .scoreboard {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-5) var(--space-4);

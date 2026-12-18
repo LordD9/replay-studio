@@ -8,9 +8,9 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
-- The web UI fits a phone. Under 40rem the top bar keeps the logo, the pages and the account avatar; the match list turns into one card per match, sortable by date, duration and fights; the match header stacks the teams under the map; forms take the full width. On a touch screen every control is at least 44 px, and the keyboard shortcuts are hidden.
-- CI opens every page at the sizes of the iPhone 18 Pro (402 px) and Pro Max (440 px) in WebKit, Safari's engine, then at 768 and 1440 px in Chromium, in English and French, and fails when a page scrolls sideways, a control is smaller than a fingertip on a touch screen, or two controls on one screen share a name or a destination.
-- Lint and tests refuse a hand-drawn button or input outside the primitives, an inline style other than a position, an address outside `ui/src/paths.ts`, a media query other than the phone width, a touch screen or reduced motion, a spacing value off the spacing scale, a fixed size wider than an iPhone 18 Pro, and a stylesheet with an unbalanced brace.
+- The web UI fits a phone, in portrait and landscape, and a portrait tablet. Under 56rem the top bar keeps the logo, the pages and the account avatar; the match list turns into one card per match, sortable by date, duration and fights; the match header stacks the teams under the map; forms take the full width. On a touch screen every control is at least 44 px, and the keyboard shortcuts are hidden.
+- CI opens every page at the sizes of the iPhone 18 Pro (402 px) and Pro Max (440 px) in WebKit, Safari's engine, in portrait and landscape with the height Safari's bars leave and the width the notch leaves, then at 768 and 1440 px in Chromium, in English and French, and fails when a page scrolls sideways, a control is smaller than a fingertip on a touch screen, two controls on one screen share a name or a destination, two texts draw over each other, or bars pinned to the screen take more than a quarter of the visible height.
+- Lint and tests refuse a hand-drawn button or input outside the primitives, an inline style other than a position, an address outside `ui/src/paths.ts`, a media query other than the phone width, a touch screen or reduced motion, a spacing value off the spacing scale, a fixed size wider than an iPhone 18 Pro, and a stylesheet with an unbalanced brace, a `vh` unit (it runs under Safari's bars: use `svh` or `dvh`), and `viewport-fit=cover` without the safe areas.
 
 ## [0.3.2] - 2026-12-18
 

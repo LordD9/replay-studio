@@ -1,3 +1,4 @@
+mod agent;
 mod coaching;
 mod dow4_knowledge;
 mod dow4_summary;
@@ -7,6 +8,7 @@ mod preferences;
 mod retention;
 mod throughput;
 
+pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus};
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};

@@ -9,6 +9,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Added
 
 - Antigravity setup tab in the *AI assistant* MCP page (`~/.gemini/config/mcp_config.json`).
+- *Analyse with the agent* on the match page. The server sends one request to an OpenAI-compatible agent set up on the *AI assistant* page (address, model, optional token that no route returns), and the agent reads the match and saves its review over MCP. The Studio still runs no model. Only a signed-in person can set the agent or start an analysis, a device token gets `403`.
 
 ## [0.3.3] - 2026-12-18
 

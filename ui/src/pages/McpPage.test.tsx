@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AgentConfig } from "../api/generated/AgentConfig";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { Mode } from "../api/generated/Mode";
 import type { TokenSource } from "../api/generated/TokenSource";
@@ -87,6 +88,87 @@ describe("McpPage in a browser", () => {
   });
 });
 
+describe("McpPage analysis agent", () => {
+  it("saves the agent without ever showing its token, then removes it", async () => {
+    const stored: AgentConfig = {
+      url: "http://friday:8642/v1",
+      model: "hermes-agent",
+      token_set: true,
+    };
+    const calls = stubApi(
+      ({ url, method }) =>
+        url === "/api/v1/agent" && method === "PUT"
+          ? json(stored)
+          : url === "/api/v1/agent" && method === "DELETE"
+            ? new Response(null, { status: 204 })
+            : json([]),
+      LOGGED_IN,
+      null,
+    );
+    const user = userEvent.setup();
+    renderApp("/ai");
+
+    expect(await screen.findByRole("heading", { name: "Analysis agent" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    await user.type(screen.getByLabelText("API address"), "http://friday:8642/v1");
+    await user.type(screen.getByLabelText("Model"), "hermes-agent");
+    await user.type(screen.getByLabelText("Token"), "sk-secret");
+    expect(screen.getByLabelText("Token")).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Agent saved.")).toBeVisible();
+    const put = calls.find((c) => c.method === "PUT");
+    expect(JSON.parse(put?.body ?? "null")).toEqual({
+      url: "http://friday:8642/v1",
+      model: "hermes-agent",
+      token: "sk-secret",
+    });
+    expect(screen.getByLabelText("Token")).toHaveValue("");
+    expect(screen.getByLabelText("Token")).toHaveAttribute(
+      "placeholder",
+      "A token is stored. Leave empty to keep it.",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.method === "PUT")).toHaveLength(2);
+    });
+    expect(JSON.parse(calls.filter((c) => c.method === "PUT")[1]?.body ?? "null")).toEqual({
+      url: "http://friday:8642/v1",
+      model: "hermes-agent",
+    });
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    expect(await screen.findByText("Agent removed.")).toBeVisible();
+    expect(calls.some((c) => c.method === "DELETE" && c.url === "/api/v1/agent")).toBe(true);
+    expect(screen.getByLabelText("API address")).toHaveValue("");
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+  });
+
+  it("shows the stored agent and says what a refused address means", async () => {
+    stubApi(
+      ({ url, method }) =>
+        url === "/api/v1/agent" && method === "PUT"
+          ? json({ error: "the agent address must be an http:// or https:// URL" }, 422)
+          : json([]),
+      LOGGED_IN,
+      { url: "http://friday:8642/v1", model: "hermes-agent", token_set: false },
+    );
+    const user = userEvent.setup();
+    renderApp("/ai");
+
+    expect(await screen.findByLabelText("API address")).toHaveValue("http://friday:8642/v1");
+    expect(screen.getByLabelText("Token")).toHaveAttribute("placeholder", "Optional");
+    await user.clear(screen.getByLabelText("Model"));
+    await user.type(screen.getByLabelText("Model"), "other");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Enter an http:// or https:// address and a model.",
+    );
+  });
+});
+
 describe("McpPage in the Windows app", () => {
   beforeEach(() => {
     vi.stubGlobal("__TAURI_INTERNALS__", {});
@@ -109,6 +191,7 @@ describe("McpPage in the Windows app", () => {
     expect(screen.getByText(/^claude mcp add/)).toHaveTextContent(
       "claude mcp add --transport http replay-studio http://127.0.0.1:17420/mcp",
     );
+    expect(screen.queryByRole("heading", { name: "Analysis agent" })).toBeNull();
     expect(screen.queryByText(/Authorization/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Create a token" })).toBeNull();
 

@@ -1,4 +1,7 @@
 import type { Account } from "./generated/Account";
+import type { AgentConfig } from "./generated/AgentConfig";
+import type { AgentConfigUpdate } from "./generated/AgentConfigUpdate";
+import type { AnalysisStatus } from "./generated/AnalysisStatus";
 import type { AuthState } from "./generated/AuthState";
 import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
@@ -170,4 +173,26 @@ export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<
 export async function shareLanguage(language: Language): Promise<void> {
   const preferences: Preferences = { language };
   await send("PUT", "/api/v1/preferences", { body: preferences });
+}
+
+/** `null` until the player sets an agent up. */
+export async function fetchAgent(): Promise<AgentConfig | null> {
+  return (await send("GET", "/api/v1/agent")) as AgentConfig | null;
+}
+
+export async function saveAgent(update: AgentConfigUpdate): Promise<AgentConfig> {
+  return (await send("PUT", "/api/v1/agent", { body: update })) as AgentConfig;
+}
+
+export async function removeAgent(): Promise<void> {
+  await send("DELETE", "/api/v1/agent");
+}
+
+/** Asks the agent to review the match. A run already going is not started twice. */
+export async function startAnalysis(game: Game, id: string): Promise<AnalysisStatus> {
+  return (await send("POST", `${matchPath(game, id)}/analysis`)) as AnalysisStatus;
+}
+
+export async function fetchAnalysis(game: Game, id: string): Promise<AnalysisStatus> {
+  return (await send("GET", `${matchPath(game, id)}/analysis`)) as AnalysisStatus;
 }

@@ -1,6 +1,8 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import {
   ApiError,
+  fetchAgent,
+  fetchAnalysis,
   fetchAuthState,
   fetchDevices,
   fetchMatch,
@@ -104,4 +106,25 @@ export const DEVICES = ["devices"] as const;
 
 export function useDevices() {
   return useQuery({ queryKey: DEVICES, queryFn: fetchDevices });
+}
+
+export const AGENT = ["agent"] as const;
+
+export function useAgent() {
+  return useQuery({ queryKey: AGENT, queryFn: fetchAgent });
+}
+
+const ANALYSIS_POLL_MS = 5000;
+
+export function analysisKey(game: Game, id: string) {
+  return ["analysis", game, id] as const;
+}
+
+/** While the agent works on the match, the page asks again every 5 s. */
+export function useAnalysis(game: Game, id: string) {
+  return useQuery({
+    queryKey: analysisKey(game, id),
+    queryFn: () => fetchAnalysis(game, id),
+    refetchInterval: (query) => (query.state.data?.state === "running" ? ANALYSIS_POLL_MS : false),
+  });
 }

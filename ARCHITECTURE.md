@@ -5,7 +5,7 @@ Replay Studio turns game logs and recordings into matches, fights and coaching. 
 ## Rules
 
 - **No game modification.** Read only what the game writes (`Player.log`) and what a recorder captures. Nothing is injected, so it stays safe in ranked.
-- **No LLM inside.** The analysis comes from an external agent (Hermes, Claude, any MCP client). It reads matches through MCP, writes coaching back through MCP, and the Studio stores and shows it. No API keys live in the Studio.
+- **No LLM inside.** The analysis comes from an external agent (Hermes, Claude, any MCP client). It reads matches through MCP, writes coaching back through MCP, and the Studio stores and shows it. The Studio can only send one request to the agent the player configured, an OpenAI-compatible API, asking it to analyse a match. It holds no model key, only the token of that agent, which no route returns.
 - **One binary, Rust**, built for Windows, Linux and macOS.
 
 ## Deployments

@@ -23,13 +23,13 @@ rand_core = { version = "0.6", features = ["getrandom"] }
 rust-embed.workspace = true
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["fs"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["time"] }
 sha2 = "0.11"
 tempfile = "3"
 http-body-util = "0.1"
-reqwest = { version = "0.13", default-features = false }
 rmcp = { workspace = true, features = ["client", "transport-streamable-http-client-reqwest"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 

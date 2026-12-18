@@ -3,6 +3,7 @@ mod auth;
 mod mcp;
 mod media;
 mod ui;
+mod worker;
 
 use std::io;
 use std::net::SocketAddr;
@@ -15,6 +16,7 @@ pub use api::{AppState, router};
 pub use auth::{AuthState, Caller, DEVICE_TOKEN_PREFIX, NewDevice, SecretError};
 pub use media::{Ffmpeg, Gate, spawn_media_worker};
 pub use ui::serve as serve_ui;
+pub use worker::{Processing, RunningStep};
 
 #[derive(Debug, Clone)]
 pub struct Config {

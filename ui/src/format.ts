@@ -66,6 +66,66 @@ export function formatBytes(bytes: number, locale: Locale): string {
   }).format(bytes / size);
 }
 
+/** `12.2 / 13.3 GB`: both in the unit of `size`. */
+export function formatBytesOf(sent: number, size: number, locale: Locale): string {
+  const [scale] = BYTE_UNITS.find(([scale]) => size >= scale) ?? [1];
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(sent / scale);
+  return `${number} / ${formatBytes(size, locale)}`;
+}
+
+const BIT_UNITS = [
+  [1e9, "gigabit"],
+  [1e6, "megabit"],
+  [1e3, "kilobit"],
+] as const;
+
+/** In bits per second, as connections are sold. */
+export function formatRate(bytesPerS: number, locale: Locale): string {
+  const bits = bytesPerS * 8;
+  const [scale, unit] = BIT_UNITS.find(([scale]) => bits >= scale) ?? [1, "bit"];
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: `${unit}-per-second`,
+    maximumFractionDigits: 1,
+  }).format(bits / scale);
+}
+
+/** `45 s`, `4 min`, `1 h 05`, like the tray. */
+export function formatEta(seconds: number): string {
+  if (seconds < 60) {
+    return `${String(seconds)} s`;
+  }
+  if (seconds < 3600) {
+    return `${String(Math.ceil(seconds / 60))} min`;
+  }
+  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+  return `${String(Math.floor(seconds / 3600))} h ${minutes}`;
+}
+
+/** `12 s ago`, `3 min ago`, `2 h ago`, `5 days ago`. */
+export function formatAgo(seconds: number, locale: Locale): string {
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" });
+  if (seconds < 60) {
+    return relative.format(-seconds, "second");
+  }
+  if (seconds < 3600) {
+    return relative.format(-Math.floor(seconds / 60), "minute");
+  }
+  if (seconds < 86_400) {
+    return relative.format(-Math.floor(seconds / 3600), "hour");
+  }
+  return relative.format(-Math.floor(seconds / 86_400), "day");
+}
+
+/** Unix seconds, shown in `timeZone`, the viewer's by default. */
+export function formatUnix(seconds: number, locale: Locale, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(new Date(seconds * 1000));
+}
+
 export function humanize(snake: string): string {
   return snake
     .split("_")

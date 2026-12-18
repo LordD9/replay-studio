@@ -709,3 +709,44 @@ async fn attach_queues_the_video_with_its_offset_and_clears_the_suggestion() -> 
     assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     Ok(())
 }
+
+#[tokio::test]
+async fn the_uploads_page_lists_pauses_and_removes_jobs_and_keeps_the_video() -> Result<()> {
+    let desk = desk()?;
+    let data = desk._dir.path().join("data");
+    let video = desk._dir.path().join("match.mp4");
+    std::fs::write(&video, "a recording")?;
+    let queue = agent::Queue::open(&desktop::services::queue_dir(&data))?;
+    let job = queue.push(studio::Game::Dow4, "A", &video, None, agent::Origin::Recorder)?;
+    let path = format!("/desktop/uploads/{}", job.id());
+
+    let uploads = body_json(&desk.call(get("/desktop/uploads")).await)?;
+    assert_eq!(
+        uploads,
+        serde_json::json!({ "paused": false, "jobs": [{
+            "id": job.id().to_string(), "game": "dow4", "match_id": "A", "file": video, "size": 11, "sent": null,
+            "state": { "state": "queued" },
+        }]})
+    );
+    let paused =
+        body_json(&desk.call(json("PUT", "/desktop/uploads/paused", &serde_json::json!({ "paused": true }))).await)?;
+    assert_eq!(
+        (&paused["paused"], &paused["jobs"][0]["state"]),
+        (&serde_json::json!(true), &serde_json::json!({ "state": "paused" }))
+    );
+    assert!(queue.paused());
+
+    let retry = desk.call(json("POST", &format!("{path}/retry"), &serde_json::json!({}))).await;
+    assert_eq!(retry.status(), StatusCode::NOT_FOUND);
+    let remove = http::Request::builder().method("DELETE").uri(&path).body(Vec::new())?;
+    let removed = desk.call(remove).await;
+    assert_eq!(body_json(&removed)?["jobs"], serde_json::json!([]));
+    assert!(video.exists());
+    let again = http::Request::builder().method("DELETE").uri(&path).body(Vec::new())?;
+    assert_eq!(desk.call(again).await.status(), StatusCode::NOT_FOUND);
+
+    let language = desk.call(json("PUT", "/desktop/language", &serde_json::json!({ "language": "fr" }))).await;
+    assert_eq!(language.status(), StatusCode::NO_CONTENT);
+    assert_eq!(desk.app.language(), studio::Language::Fr);
+    Ok(())
+}

@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use agent::{CancellationToken, Client, GameWatch, Origin, Queue, UploadOutcome};
+use agent::{CancellationToken, Client, GameWatch, Origin, Queue, UploadOutcome, UploadState};
 use server::{AppState, router};
 use store::Store;
 use studio::Game;
@@ -139,6 +139,66 @@ async fn never_starts_while_the_game_runs() {
         UploadOutcome::PausedForGame
     );
     assert!(Store::open(server_dir.path()).unwrap().media_status(&job.sha256).unwrap().is_none());
+}
+
+/// Pauses `queue` at the given call, as the window's button would. The game never runs.
+struct PausesAt {
+    queue: Queue,
+    calls: u32,
+    at: u32,
+}
+
+impl GameWatch for PausesAt {
+    fn game_running(&mut self) -> bool {
+        self.calls += 1;
+        if self.calls == self.at {
+            self.queue.set_paused(true).ok();
+        }
+        false
+    }
+}
+
+#[tokio::test]
+async fn a_pause_gives_way_after_the_chunk_in_flight_and_lasts_until_resumed() -> Result<()> {
+    let server_dir = tempfile::tempdir()?;
+    let pc = tempfile::tempdir()?;
+    let client = Client::new(&format!("http://{}", server(server_dir.path()).await?), Some("t".into()));
+    let queue = Queue::open(&pc.path().join("queue"))?;
+    let job = queue.push(Game::Dow4, "A", &recording(pc.path(), 20 * 1024 * 1024)?, None, Origin::Recorder)?;
+    let mut pauses = PausesAt { queue: Queue::open(&pc.path().join("queue"))?, calls: 0, at: 3 };
+
+    assert_eq!(queue.upload_all(&client, &mut pauses, &CancellationToken::new()).await?, UploadOutcome::Paused);
+    let uploads = queue.monitor().snapshot(queue.jobs()?, queue.paused(), false);
+    assert_eq!((uploads.jobs[0].sent, &uploads.jobs[0].state), (Some(8 * 1024 * 1024), &UploadState::Paused));
+
+    let reopened = Queue::open(&pc.path().join("queue"))?;
+    assert!(reopened.paused());
+    let mut idle = GameStartsAt { calls: 0, at: None };
+    assert_eq!(reopened.upload_all(&client, &mut idle, &CancellationToken::new()).await?, UploadOutcome::Paused);
+    reopened.set_paused(false)?;
+    assert_eq!(reopened.upload_all(&client, &mut idle, &CancellationToken::new()).await?, UploadOutcome::Drained);
+    let done = reopened.monitor().snapshot(reopened.jobs()?, false, false);
+    assert_eq!(done.jobs.iter().map(|j| (&j.id, &j.state)).collect::<Vec<_>>(), [(&job.id(), &UploadState::Done)]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn removing_a_job_keeps_its_video() -> Result<()> {
+    let server_dir = tempfile::tempdir()?;
+    let pc = tempfile::tempdir()?;
+    let client = Client::new(&format!("http://{}", server(server_dir.path()).await?), Some("t".into()));
+    let queue = Queue::open(&pc.path().join("queue"))?;
+    let file = recording(pc.path(), 10)?;
+    let job = queue.push(Game::Dow4, "A", &file, None, Origin::Recorder)?;
+
+    assert!(queue.remove(&job.id())?);
+    assert!(!queue.remove(&job.id())?);
+    assert_eq!(queue.jobs()?, []);
+    let mut idle = GameStartsAt { calls: 0, at: None };
+    assert_eq!(queue.upload_all(&client, &mut idle, &CancellationToken::new()).await?, UploadOutcome::Drained);
+    assert!(file.exists());
+    assert!(Store::open(server_dir.path())?.media_status(&job.sha256)?.is_none());
+    Ok(())
 }
 
 #[tokio::test]

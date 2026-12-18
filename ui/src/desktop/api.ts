@@ -6,6 +6,10 @@ import type { ConnectionTest } from "../api/generated/ConnectionTest";
 import type { ConnectionTestRequest } from "../api/generated/ConnectionTestRequest";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { DismissSuggestion } from "../api/generated/DismissSuggestion";
+import type { Language } from "../api/generated/Language";
+import type { PauseUploads } from "../api/generated/PauseUploads";
+import type { Preferences } from "../api/generated/Preferences";
+import type { Uploads } from "../api/generated/Uploads";
 import type { NvidiaCheck } from "../api/generated/NvidiaCheck";
 import type { Pairing } from "../api/generated/Pairing";
 import type { PairRequest } from "../api/generated/PairRequest";
@@ -51,6 +55,42 @@ export async function attachVideo(request: AttachVideo): Promise<Attached> {
 
 export async function dismissSuggestion(request: DismissSuggestion): Promise<void> {
   await send("POST", "/desktop/suggestions/dismiss", { body: request });
+}
+
+export async function fetchUploads(): Promise<Uploads> {
+  return (await send("GET", "/desktop/uploads")) as Uploads;
+}
+
+export async function pauseUploads(request: PauseUploads): Promise<Uploads> {
+  return (await send("PUT", "/desktop/uploads/paused", { body: request })) as Uploads;
+}
+
+/** Tries a failed upload at once instead of waiting for the next retry. */
+export async function retryUpload(id: string): Promise<Uploads> {
+  return (await send("POST", `/desktop/uploads/${id}/retry`)) as Uploads;
+}
+
+/** Takes the recording out of the queue. The video stays on the PC. */
+export async function removeUpload(id: string): Promise<Uploads> {
+  return (await send("DELETE", `/desktop/uploads/${id}`)) as Uploads;
+}
+
+/** The tray writes in the window's language. */
+export async function shareTrayLanguage(language: Language): Promise<void> {
+  const preferences: Preferences = { language };
+  await send("PUT", "/desktop/language", { body: preferences });
+}
+
+export const UPLOADS = ["desktop", "uploads"] as const;
+
+/** Every 2 s while a recording uploads. */
+export function useUploads() {
+  return useQuery({
+    queryKey: UPLOADS,
+    queryFn: fetchUploads,
+    refetchInterval: (query) =>
+      query.state.data?.jobs.some((job) => job.state.state === "uploading") === true ? 2000 : 5000,
+  });
 }
 
 export const DESKTOP_STATE = ["desktop", "state"] as const;

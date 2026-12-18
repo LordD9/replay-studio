@@ -910,6 +910,97 @@ kbd {
   font-size: var(--text-sm);
 }
 
+/* Media page and uploads */
+
+.media-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.media-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.media-item p {
+  margin: 0;
+}
+
+.media-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.media-item-head h3 {
+  margin: 0;
+}
+
+.media-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.media-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.media-meta dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.media-meta dd {
+  margin: 0;
+}
+
+.media-progress {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--accent);
+}
+
+.media-running {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.uploads-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.uploads-line {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
 /* Coaching panel */
 
 .coaching {

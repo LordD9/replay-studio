@@ -407,12 +407,14 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     }
 
     async fn drain_queue(&mut self) {
-        if !self.queue_retry.ready() {
+        let asked = self.queue.monitor().take_retry();
+        if !asked && !self.queue_retry.ready() {
             return;
         }
         match self.queue.upload_all(&self.client, &mut self.watch, &self.stop).await {
             Ok(UploadOutcome::Drained) => self.queue_retry.succeeded(),
             Ok(UploadOutcome::PausedForGame) => info!("the game started, recordings wait"),
+            Ok(UploadOutcome::Paused) => {}
             Ok(UploadOutcome::Stopped) => info!("stopping, recordings resume at the next start"),
             Err(e) => {
                 let wait = self.queue_retry.failed(e.to_string());

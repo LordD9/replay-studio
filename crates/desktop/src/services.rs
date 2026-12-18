@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use agent::{
     Activity, Agent, CancellationToken, Client, GameProfile, NvidiaApp, NvidiaEndpoint, Pickup, ProcessWatch, Queue,
-    Recovery,
+    Recovery, UploadMonitor,
 };
 use studio::Game;
 use tokio::sync::watch;
@@ -78,15 +78,18 @@ pub struct StartError {
 }
 
 impl Services {
+    /// `uploads` hears how the recording uploads go.
     pub fn start(
         plan: Plan,
         data_dir: &Path,
         updates: Option<AutoUpdate>,
         report: watch::Sender<Report>,
+        uploads: UploadMonitor,
         on_update: OnUpdate,
     ) -> Result<Self, StartError> {
         let queue_dir = queue_dir(data_dir);
-        let queue = Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?;
+        let queue =
+            Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?.with_monitor(uploads);
         let recovery_dir = recovery_dir(data_dir);
         let recovery = Recovery::open(&recovery_dir).map_err(|source| StartError { path: recovery_dir, source })?;
         let stop = CancellationToken::new();

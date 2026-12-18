@@ -38,6 +38,7 @@ Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins
 - FFmpeg comes from `REPLAY_STUDIO_FFMPEG`, else `ffmpeg` on `PATH`. `ffprobe` is taken next to it. Without them every step fails with a clear reason and recordings stay raw. The Docker image ships a static FFmpeg.
 - The server has no game running next to it, so it does not wait for an idle window. In all-in-one mode (`run` and the Windows app) the worker waits while the game runs. A step it started stops, drops its output and runs again later.
 - Each step logs bytes in, bytes out and the time spent.
+- The *Media* page shows the step running, with FFmpeg's progress (`-progress pipe:1`, its written time over the expected length), the steps waiting and the failed ones. See [api.md](api.md#media-monitoring).
 - Once no processing step is left, the worker runs a retention pass, then one every hour and after each settings change. See [Retention](#retention).
 
 ### On disk
@@ -114,6 +115,7 @@ Disk quotas come on top of the ages: one optional quota per game, plus an option
 - Recordings upload only once the game process has exited. The upload pauses as soon as the game starts again, so it never competes with a match for bandwidth.
 - The match log is a few hundred KB and uploads right after the match, so the match shows up on the server at once.
 - Until the server confirms it, a recording stays in a local queue on the gaming PC. The queue lives on disk, so closing the agent, a reboot or a crash loses nothing. The next start resumes where it stopped.
+- The server notes each upload: the device token that announced it, the bytes received, the time of each chunk. The *Media* page shows them for 7 days, and flags one with no chunk for 2 minutes as stalled.
 - Uploads go in chunks of 8 MiB and resume from the last chunk the server acknowledged. Stopping the agent drops the chunk in flight, so a stop never waits for the whole file. The server checks the SHA-256 of the whole file. Only then does the agent delete its local copy.
 - An optional bandwidth cap applies on top.
 - **All-in-one**: the same worker runs on the gaming PC. It starts only after the game process exits and stops as soon as it starts again.

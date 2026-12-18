@@ -1,16 +1,18 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
-use store::{MediaJob, MediaStep, RetentionCut, RetentionJob, RetentionOutput, StepOutput, Trim};
-use studio::VideoStream;
+use store::{MediaJob, MediaStep, RetentionCut, RetentionJob, RetentionOutput, Sha256Hex, StepOutput, Trim, WorkKind};
+use studio::{Game, VideoStream};
+use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::api::AppState;
+use crate::worker::{RunningStep, WorkerStatus};
 
 /// A step output may differ from its input by this much before it is refused.
 const MAX_DURATION_DRIFT_S: f64 = 1.0;
@@ -88,16 +90,15 @@ impl Ffmpeg {
         Ok(!out.stdout.trim_ascii().is_empty())
     }
 
-    async fn ffmpeg(&self, args: Vec<String>, output: &Path) -> Result<(), String> {
-        let out = Command::new(&self.ffmpeg)
-            .args(["-nostdin", "-y", "-v", "error"])
-            .args(args)
-            .arg(output)
-            .stdin(Stdio::null())
-            .kill_on_drop(true)
-            .output()
-            .await
-            .map_err(|e| format!("cannot run ffmpeg: {e}"))?;
+    /// `report` turns FFmpeg's progress into a share of `expected_s` of output.
+    async fn ffmpeg(&self, args: Vec<String>, output: &Path, report: Option<Report<'_>>) -> Result<(), String> {
+        let mut cmd = Command::new(&self.ffmpeg);
+        cmd.args(["-nostdin", "-y", "-v", "error"]);
+        if report.is_some() {
+            cmd.args(PROGRESS_ARGS);
+        }
+        cmd.args(args).arg(output);
+        let out = run_reporting(cmd, report).await.map_err(|e| format!("cannot run ffmpeg: {e}"))?;
         if out.status.success() {
             Ok(())
         } else {
@@ -106,7 +107,7 @@ impl Ffmpeg {
     }
 
     /// Writes the thumbnails and the thinned file of `job`, and checks them. Leaves the input alone.
-    async fn retain(&self, job: &RetentionJob) -> Result<RetentionOutput, String> {
+    async fn retain(&self, job: &RetentionJob, worker: &WorkerStatus) -> Result<RetentionOutput, String> {
         if !job.thumbnails.is_empty() || matches!(job.cut, RetentionCut::Thin { .. }) {
             self.version().await?;
         }
@@ -116,7 +117,9 @@ impl Ffmpeg {
             args.push(job.input.display().to_string());
             args.extend(["-frames:v", "1", "-q:v", "4", "-vf"].map(str::to_owned));
             args.push(format!("scale=w={THUMBNAIL_WIDTH}:h=-2"));
-            self.ffmpeg(args, &shot.output).await.map_err(|e| format!("thumbnail at {:.0} s: {e}", shot.match_s))?;
+            self.ffmpeg(args, &shot.output, None)
+                .await
+                .map_err(|e| format!("thumbnail at {:.0} s: {e}", shot.match_s))?;
             thumbnails.push((shot.match_s, hash(shot.output.clone()).await?));
         }
         let RetentionCut::Thin { segments, output, .. } = &job.cut else {
@@ -131,9 +134,9 @@ impl Ffmpeg {
             args.extend(["-map", "[a]"].map(str::to_owned));
         }
         args.extend(profile.encoder_args());
-        self.ffmpeg(args, output).await?;
-        let Probe { duration_s, video } = self.probe(output).await.map_err(|e| format!("output unreadable, {e}"))?;
         let expected_s: f64 = segments.iter().map(|(start, end)| end - start).sum();
+        self.ffmpeg(args, output, Some(Report { expected_s, worker })).await?;
+        let Probe { duration_s, video } = self.probe(output).await.map_err(|e| format!("output unreadable, {e}"))?;
         if (duration_s - expected_s).abs() > MAX_DURATION_DRIFT_S {
             return Err(format!("output lasts {duration_s:.2} s but the kept spans {expected_s:.2} s"));
         }
@@ -142,11 +145,11 @@ impl Ffmpeg {
     }
 
     /// Writes `job.output` from `job.input` and checks it. Leaves the input alone.
-    async fn run(&self, job: &MediaJob) -> Result<Done, String> {
+    async fn run(&self, job: &MediaJob, worker: &WorkerStatus) -> Result<Done, String> {
         self.version().await?;
         let input_s = self.probe(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?.duration_s;
         let mut cmd = Command::new(&self.ffmpeg);
-        cmd.args(["-nostdin", "-y", "-v", "error"]);
+        cmd.args(["-nostdin", "-y", "-v", "error"]).args(PROGRESS_ARGS);
         let expected_s = match job.trim {
             Some(Trim { start_s, end_s }) => {
                 cmd.args(["-ss", &format!("{start_s:.3}"), "-t", &format!("{:.3}", end_s - start_s)]);
@@ -159,11 +162,8 @@ impl Ffmpeg {
             MediaStep::Cut => cmd.args(["-map", "0:v", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart"]),
             MediaStep::Compress => cmd.args(job.game.encode_profile().ffmpeg_args()),
         };
-        let out = cmd
-            .arg(&job.output)
-            .stdin(Stdio::null())
-            .kill_on_drop(true)
-            .output()
+        cmd.arg(&job.output);
+        let out = run_reporting(cmd, Some(Report { expected_s, worker }))
             .await
             .map_err(|e| format!("cannot run ffmpeg: {e}"))?;
         if !out.status.success() {
@@ -188,6 +188,41 @@ impl Ffmpeg {
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("cannot hash the output: {e}"))
     }
+}
+
+/// Where a step reports how far FFmpeg got, for an output of `expected_s` seconds.
+#[derive(Clone, Copy)]
+struct Report<'a> {
+    expected_s: f64,
+    worker: &'a WorkerStatus,
+}
+
+/// Global options, so they go before the output file: FFmpeg ignores options that trail it.
+const PROGRESS_ARGS: [&str; 3] = ["-progress", "pipe:1", "-nostats"];
+
+/// Runs `cmd` to its end. With `report`, `cmd` carries [`PROGRESS_ARGS`] and its stdout is read as it comes.
+async fn run_reporting(mut cmd: Command, report: Option<Report<'_>>) -> std::io::Result<std::process::Output> {
+    let stdout = if report.is_some() { Stdio::piped() } else { Stdio::null() };
+    cmd.stdin(Stdio::null()).stdout(stdout).stderr(Stdio::piped()).kill_on_drop(true);
+    let mut child = cmd.spawn()?;
+    let stdout = child.stdout.take();
+    let read = async {
+        let (Some(stdout), Some(report)) = (stdout, report) else { return };
+        let mut lines = BufReader::new(stdout).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            if let Some(share) = progress_share(&line, report.expected_s) {
+                report.worker.progress(share);
+            }
+        }
+    };
+    let (output, ()) = tokio::join!(child.wait_with_output(), read);
+    output
+}
+
+/// Share of the output written, from a line of `ffmpeg -progress`.
+fn progress_share(line: &str, expected_s: f64) -> Option<f64> {
+    let written_us: f64 = line.strip_prefix("out_time_us=")?.trim().parse().ok()?;
+    (expected_s > 0.0).then(|| (written_us / 1e6 / expected_s).clamp(0.0, 1.0))
 }
 
 /// Trims each segment from the input, joins them, then scales like the `Compressed` step.
@@ -226,6 +261,11 @@ impl Gate {
     /// `game_running` is true while the game process runs.
     pub fn game_running(game_running: watch::Receiver<bool>) -> Self {
         Self(Some(game_running))
+    }
+
+    /// Whether the game runs now, so [`Gate::idle`] would wait.
+    fn holds(&self) -> bool {
+        self.0.as_ref().is_some_and(|rx| *rx.borrow())
     }
 
     /// A closed channel counts as idle, so a stopped agent never holds the worker.
@@ -307,21 +347,35 @@ pub fn spawn_media_worker(state: AppState, ffmpeg: Ffmpeg, mut gate: Gate) -> Jo
         }
         let mut pass = Pass::default();
         loop {
+            state.worker().waiting_for_game(gate.holds());
             gate.idle().await;
+            state.worker().waiting_for_game(false);
             let stored = match next(&state).await {
                 Next::Step(job) => {
                     let output = job.output.clone();
-                    tokio::select! {
+                    let media = job.sha256.clone();
+                    let match_id = state.with_store(move |s| s.media_match(&media)).await.ok().flatten();
+                    state.worker().start(running(&job.sha256, job.game, match_id, job.step.into()));
+                    let stored = tokio::select! {
                         stored = process(&state, &ffmpeg, job) => stored,
                         () = gate.busy() => abandon(&state, output).await,
-                    }
+                    };
+                    state.worker().finish();
+                    stored
                 }
                 Next::Retain(job) => {
+                    let action = match job.cut {
+                        RetentionCut::Thin { .. } => WorkKind::Thin,
+                        RetentionCut::Drop => WorkKind::Drop,
+                    };
+                    state.worker().start(running(&job.sha256, job.game, Some(job.match_id.clone()), action));
                     let stopped = job.clone();
-                    tokio::select! {
+                    let stored = tokio::select! {
                         stored = retain(&state, &ffmpeg, job, &mut pass) => stored,
                         () = gate.busy() => abandon_retention(&state, stopped).await,
-                    }
+                    };
+                    state.worker().finish();
+                    stored
                 }
                 Next::Wait => {
                     pass.report();
@@ -337,6 +391,18 @@ pub fn spawn_media_worker(state: AppState, ffmpeg: Ffmpeg, mut gate: Gate) -> Jo
             }
         }
     })
+}
+
+fn running(sha256: &Sha256Hex, game: Game, match_id: Option<String>, step: WorkKind) -> RunningStep {
+    let started_at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    RunningStep {
+        sha256: sha256.clone(),
+        game,
+        match_id,
+        step,
+        started_at: i64::try_from(started_at).unwrap_or(i64::MAX),
+        progress: None,
+    }
 }
 
 enum Next {
@@ -404,7 +470,7 @@ async fn retain(state: &AppState, ffmpeg: &Ffmpeg, job: RetentionJob, pass: &mut
         RetentionCut::Drop => ("drop", None),
     };
     let bytes_in = file_len(job.input.clone()).await;
-    let outcome = ffmpeg.retain(&job).await;
+    let outcome = ffmpeg.retain(&job, state.worker()).await;
     let secs = started.elapsed().as_secs_f64();
     let stored = match outcome {
         Ok(output) => {
@@ -444,7 +510,7 @@ async fn file_len(path: PathBuf) -> u64 {
 async fn process(state: &AppState, ffmpeg: &Ffmpeg, job: MediaJob) -> bool {
     let started = Instant::now();
     let (id, step) = (job.sha256.clone(), step_name(job.step));
-    let outcome = ffmpeg.run(&job).await;
+    let outcome = ffmpeg.run(&job, state.worker()).await;
     let secs = started.elapsed().as_secs_f64();
     let stored = match outcome {
         Ok(done) => {
@@ -462,5 +528,20 @@ async fn process(state: &AppState, ffmpeg: &Ffmpeg, job: MediaJob) -> bool {
             eprintln!("media {id}: cannot store the {step} outcome: {e:?}");
             false
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::progress_share;
+
+    #[test]
+    fn progress_is_the_share_of_the_expected_output() {
+        let got: Vec<Option<f64>> = ["out_time_us=30000000", "out_time_us=90000000", "frame=12", "out_time_us=N/A"]
+            .into_iter()
+            .map(|line| progress_share(line, 60.0))
+            .collect();
+        assert_eq!(got, [Some(0.5), Some(1.0), None, None]);
+        assert_eq!(progress_share("out_time_us=1", 0.0), None);
     }
 }

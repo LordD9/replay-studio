@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use axum::Extension;
 use axum::Json;
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -17,17 +18,18 @@ use rmcp::transport::streamable_http_server::{
 use serde::Deserialize;
 use serde_json::json;
 use store::{
-    Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Sha256Hex, StorageReport,
-    Store, StoredMatch,
+    DeviceId, Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Reception,
+    Sha256Hex, StorageReport, Store, StoredMatch,
 };
 use studio::{Coaching, Game, MatchSummary, Preferences, RetentionPolicy, Span, UnknownGame};
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
-use crate::auth::{self, Attempts, SecretError};
+use crate::auth::{self, Attempts, Caller, SecretError};
 use crate::mcp::StudioMcp;
 use crate::ui;
+use crate::worker::{Processing, WorkerStatus};
 
 const MAX_LOG_BYTES: usize = 64 * 1024 * 1024;
 const MAX_MEDIA_CHUNK_BYTES: usize = 32 * 1024 * 1024;
@@ -161,6 +163,7 @@ pub struct AppState {
     set_up: Arc<AtomicBool>,
     attempts: Arc<Attempts>,
     media_ready: Arc<Notify>,
+    worker: WorkerStatus,
 }
 
 impl AppState {
@@ -174,6 +177,7 @@ impl AppState {
             set_up: Arc::new(AtomicBool::new(set_up)),
             attempts: Arc::default(),
             media_ready: Arc::default(),
+            worker: WorkerStatus::default(),
         };
         if set_up {
             state.warn_bootstrap_unused();
@@ -210,6 +214,10 @@ impl AppState {
         &self.media_ready
     }
 
+    pub(crate) fn worker(&self) -> &WorkerStatus {
+        &self.worker
+    }
+
     pub(crate) async fn with_store<T: Send + 'static>(
         &self,
         f: impl FnOnce(&mut Store) -> store::Result<T> + Send + 'static,
@@ -242,8 +250,8 @@ impl AppState {
         self.with_store(|s| s.preferences()).await
     }
 
-    async fn begin_media(&self, req: MediaRequest) -> Result<MediaStatus, ApiError> {
-        self.with_store(move |s| s.begin_media(&req)).await
+    async fn begin_media(&self, req: MediaRequest, from: Option<DeviceId>) -> Result<MediaStatus, ApiError> {
+        self.with_store(move |s| sent_by(s.begin_media(&req)?, s, from)).await
     }
 
     async fn media_status(&self, sha256: Sha256Hex) -> Result<MediaStatus, ApiError> {
@@ -276,6 +284,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
         .route("/api/v1/storage", get(storage))
         .route("/api/v1/storage/{game}", put(set_storage))
+        .route("/api/v1/media/receptions", get(receptions))
+        .route("/api/v1/media/processing", get(processing))
         .route("/api/v1/media/{sha256}/thumbnails/{file}", get(thumbnail))
         .route("/api/v1/media", post(begin_media))
         .route(
@@ -406,11 +416,36 @@ async fn put_preferences(
     Ok(Json(preferences))
 }
 
+/// The device token that announced an upload names it on the media page.
+fn sent_by(status: MediaStatus, store: &mut Store, from: Option<DeviceId>) -> store::Result<MediaStatus> {
+    if let Some(device) = from {
+        store.note_sender(&status.sha256, device)?;
+    }
+    Ok(status)
+}
+
+fn device_of(caller: Option<Extension<Caller>>) -> Option<DeviceId> {
+    match caller {
+        Some(Extension(Caller::Device { device, .. })) => Some(device),
+        _ => None,
+    }
+}
+
+async fn receptions(State(state): State<AppState>) -> Result<Json<Vec<Reception>>, ApiError> {
+    Ok(Json(state.with_store(|s| s.receptions()).await?))
+}
+
+async fn processing(State(state): State<AppState>) -> Result<Json<Processing>, ApiError> {
+    let queue = state.with_store(|s| s.processing_queue()).await?;
+    Ok(Json(state.worker.processing(queue)))
+}
+
 async fn begin_media(
     State(state): State<AppState>,
+    caller: Option<Extension<Caller>>,
     Json(req): Json<MediaRequest>,
 ) -> Result<Json<MediaStatus>, ApiError> {
-    Ok(Json(state.begin_media(req).await?))
+    Ok(Json(state.begin_media(req, device_of(caller)).await?))
 }
 
 #[derive(Deserialize)]
@@ -426,9 +461,11 @@ struct AttachRequest {
 
 async fn attach_media(
     State(state): State<AppState>,
+    caller: Option<Extension<Caller>>,
     Path((game, id)): Path<(String, String)>,
     Json(req): Json<AttachRequest>,
 ) -> Result<Json<MediaStatus>, ApiError> {
+    let from = device_of(caller);
     let media = MediaRequest {
         game: game.parse()?,
         match_id: id,
@@ -438,7 +475,7 @@ async fn attach_media(
         match_start_offset_s: req.match_start_offset_s,
     };
     let on_existing = if req.replace { OnExisting::Replace } else { OnExisting::Refuse };
-    Ok(Json(state.with_store(move |s| s.attach_media(&media, on_existing)).await?))
+    Ok(Json(state.with_store(move |s| sent_by(s.attach_media(&media, on_existing)?, s, from)).await?))
 }
 
 async fn media_status(

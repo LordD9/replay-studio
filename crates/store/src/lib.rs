@@ -1,8 +1,10 @@
 mod auth;
 mod layout;
 mod media;
+mod reception;
 mod retention;
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
@@ -10,7 +12,7 @@ use std::path::Path;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{Coaching, Game, MatchSummary, Preferences};
+use studio::{Coaching, Game, MatchSummary, Preferences, Throughput};
 use ts_rs::TS;
 
 use layout::Layout;
@@ -20,6 +22,7 @@ pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,
     OnExisting, Sha256Hex, StepOutput, Thumbnail, Trim, hash_file,
 };
+pub use reception::{PendingStep, Reception, ReceptionState, STALLED_AFTER_S, WorkKind};
 pub use retention::{
     Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
     StorageReport, ThumbnailShot,
@@ -184,6 +187,19 @@ const MIGRATIONS: &[&str] = &[
     UPDATE media SET upload_sha256 = sha256;
     CREATE INDEX media_upload ON media (upload_sha256);
 ",
+    "
+    CREATE TABLE receptions (
+        sha256 TEXT PRIMARY KEY,
+        game TEXT NOT NULL,
+        device_id INTEGER REFERENCES device_tokens(id),
+        size INTEGER NOT NULL,
+        received INTEGER NOT NULL,
+        started_at INTEGER NOT NULL,
+        last_chunk_at INTEGER,
+        finished_at INTEGER,
+        failure TEXT
+    );
+",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -221,6 +237,8 @@ pub struct Store {
     db: Connection,
     layout: Layout,
     clock: Clock,
+    /// Rate of each upload in progress since the server started.
+    receiving: HashMap<Sha256Hex, Throughput>,
 }
 
 impl Store {
@@ -237,7 +255,7 @@ impl Store {
         db.pragma_update(None, "foreign_keys", "ON")?;
         migrate(&mut db)?;
         layout.relocate_legacy(&db)?;
-        Ok(Self { db, layout, clock })
+        Ok(Self { db, layout, clock, receiving: HashMap::new() })
     }
 
     /// Keeps the raw log and indexes its matches. Re-ingesting the same bytes changes nothing.
@@ -434,7 +452,8 @@ mod tests {
                 "b8a7c27f7f8acf53aef06a8dc0ccd0469cfaaa887e41ec05fa7ecb15581fe227",
                 "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2",
                 "1bcce6aa346568ee221d236ca9a19dbeeef9ab3f608629bf1fbdb2e33a2055de",
-                "d2eae70fa667b480fd6d554522efb2ef949b709a369d0c2acc1f24c68213e4f0"
+                "d2eae70fa667b480fd6d554522efb2ef949b709a369d0c2acc1f24c68213e4f0",
+                "d8101c05bc65bdf208e0ef258b6c57fef8b21f105b0f6aa5ed04e91b979c791f"
             ],
             "append a new migration instead of editing a shipped one"
         );

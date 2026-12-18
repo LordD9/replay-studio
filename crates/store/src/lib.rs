@@ -1,3 +1,4 @@
+mod agent;
 mod auth;
 mod layout;
 mod media;
@@ -17,6 +18,7 @@ use ts_rs::TS;
 
 use layout::Layout;
 
+pub use agent::Agent;
 pub use auth::{Account, AccountId, Credentials, Device, DeviceId, DeviceOwner, Role, SessionHit, UnixTime};
 pub use media::{
     InvalidSha256, MediaInfo, MediaJob, MediaKind, MediaRequest, MediaStage, MediaState, MediaStatus, MediaStep,

@@ -10,6 +10,7 @@ import { isDesktop, useDesktopState } from "../desktop/api";
 import { paths } from "../paths";
 import { useI18n } from "../i18n";
 import { Button, Card, Input, Loading, Message, Skeleton, Tabs, useToast } from "../primitives";
+import { AgentSettings } from "./AgentSettings";
 import {
   browserTarget,
   type Client,
@@ -157,6 +158,7 @@ function McpView({ target }: { target: McpTarget }) {
         {bearer === m.mcp.tokenPlaceholder && <p className="muted">{m.mcp.replaceToken}</p>}
         <p>{m.mcp.ask}</p>
       </Card>
+      {!isDesktop() && <AgentSettings />}
     </section>
   );
 }

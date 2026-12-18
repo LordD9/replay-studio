@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { App } from "../App";
 import type { Account } from "../api/generated/Account";
+import type { AgentConfig } from "../api/generated/AgentConfig";
 import type { AuthState } from "../api/generated/AuthState";
 import type { RecordBaseline } from "../api/generated/RecordBaseline";
 import { createQueryClient } from "../api/queries";
@@ -60,15 +61,25 @@ function answerRecordBaselines(call: Call): Response {
 }
 
 /**
- * `GET /api/v1/auth/state` answers `auth`, any other call goes to `handler`. Both are recorded.
+ * `GET /api/v1/auth/state` answers `auth` and `GET /api/v1/agent` answers `agent` (none set by default),
+ * any other call goes to `handler`. All are recorded.
  * `PUT /api/v1/preferences` and `PUT /desktop/language` answer `204` and go to `sharedPreferences`.
  * The record baseline routes answer from `recordBaselines`.
  */
-export function stubApi(handler: (call: Call) => Response, auth: AuthState = LOGGED_IN): Call[] {
+export function stubApi(
+  handler: (call: Call) => Response,
+  auth: AuthState = LOGGED_IN,
+  agent: AgentConfig | null = null,
+): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
   recordBaselines.clear();
-  const answer = (call: Call) => (call.url === "/api/v1/auth/state" ? json(auth) : handler(call));
+  const answer = (call: Call) => {
+    if (call.url === "/api/v1/auth/state") {
+      return json(auth);
+    }
+    return call.url === "/api/v1/agent" && call.method === "GET" ? json(agent) : handler(call);
+  };
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {

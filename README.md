@@ -12,8 +12,9 @@ First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it read
 - Flags the fights worth reviewing and the economy mistakes, such as banking too long or a late tech.
 - Records each match through the NVIDIA overlay and keeps only the moments that matter, after the game.
 - Lets an AI coach (Claude, Hermes, Antigravity, any MCP client) read a match, pull the notes for that matchup, and save a review that plays over the video.
+- Asks the agent you configured, on the *AI assistant* page, to analyse a match from the match page, with one button.
 
-The Studio runs no AI itself and holds no API key. The coach is whichever agent you connect.
+The Studio runs no AI itself. The coach is whichever agent you connect, and the only secret the Studio keeps is the token of that agent.
 
 ## Install on a Windows gaming PC
 

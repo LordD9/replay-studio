@@ -68,6 +68,23 @@ TypeScript types: `Preferences` and `Language` in `ui/src/api/generated/`.
 
 The preferences belong to the server, not to an account. The web UI sets the language and MCP agents read it, see [MCP](#mcp).
 
+## Analysis agent
+
+The Studio runs no model. A player can set up an agent, an OpenAI-compatible API such as Hermes' `api_server`, and ask it to analyse a match: the server sends one chat request, and the agent reads the match and saves its review over [MCP](#mcp), where reviews already come from. TypeScript types: `AgentConfig`, `AgentConfigUpdate` and `AnalysisStatus` in `ui/src/api/generated/`.
+
+| Route | Credentials | Body | Answer |
+|---|---|---|---|
+| `GET /api/v1/agent` | session or device | | `{"url", "model", "token_set"}`, or `null` when no agent is set. The token is never returned |
+| `PUT /api/v1/agent` | session | `{"url", "model", "token"}`. `url` is the API base, like `http://friday:8642/v1`. `token` is optional: absent keeps the stored one, empty removes it | The stored `{"url", "model", "token_set"}`. `422` unless `url` is an `http` or `https` address with no query, or when `model` is empty |
+| `DELETE /api/v1/agent` | session | | `204`, also when none was set |
+| `POST /api/v1/matches/{game}/{id}/analysis` | session | | `202` and `{"state": "running", "started_at"}`. `404` for an unknown match, `409` when no agent is set. A run already going for the match is returned as is, not started twice |
+| `GET /api/v1/matches/{game}/{id}/analysis` | session or device | | `{"state": "idle"}`, `{"state": "running", "started_at"}`, `{"state": "done", "finished_at"}` or `{"state": "failed", "finished_at", "reason"}`. Times are Unix seconds |
+
+- Only a session, a browser with a signed-in person, can set the agent or start an analysis. A device token, which MCP agents use, and the bootstrap token get `403`: an agent must not point the stored token at another address, nor send itself to work. A server with no account and no `REPLAY_STUDIO_TOKEN` guards nothing, so it accepts these calls without credentials.
+- The run `POST`s `{url}/chat/completions` with `{"model", "stream": false, "messages": [{"role": "user", "content"}]}` and `Authorization: Bearer <token>` when a token is set, and waits up to 30 minutes. A `2xx` answer is `done`. Anything else is `failed`, with `reason` holding the HTTP status and the start of the body, or the transport error. Redirects are not followed.
+- The status of each match lives in server memory: a restart forgets it, and the match page shows `idle`.
+- The agent needs Replay Studio's MCP connected, with its own device token. The request asks it to call `get_match`, `get_knowledge`, then `save_coaching`.
+
 ## Record baselines
 
 The starting win/loss record a player enters from the in-game profile, for matches played before Replay Studio tracked them. The server stores it, so every browser and the Windows app, in all-in-one and remote mode, show the same one. TypeScript type: `RecordBaseline` in `ui/src/api/generated/`. A scope is `all` or a game id.

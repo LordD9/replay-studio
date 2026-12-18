@@ -11,7 +11,7 @@ First game: *Warhammer 40,000: Dawn of War IV*. No mod and no injection: it read
 - Finds every multiplayer match in `Player.log`: players, factions, result, resource curve, build order, fights.
 - Flags the fights worth reviewing and the economy mistakes, such as banking too long or a late tech.
 - Records each match through the NVIDIA overlay and keeps only the moments that matter, after the game.
-- Lets an AI coach (Claude, Hermes, any MCP client) read a match, pull the notes for that matchup, and save a review that plays over the video.
+- Lets an AI coach (Claude, Hermes, Antigravity, any MCP client) read a match, pull the notes for that matchup, and save a review that plays over the video.
 
 The Studio runs no AI itself and holds no API key. The coach is whichever agent you connect.
 
@@ -129,7 +129,7 @@ The web UI logs in with a username and password. Machines (the agent, MCP client
    curl -H "Authorization: Bearer rs_..." --data-binary @Player.log http://localhost:17420/api/v1/logs/dow4
    ```
 
-   Connect an MCP client to `http://<host>:17420/mcp` with a device token as bearer token. The *MCP* tab of the UI creates that token and shows the setup for Claude Code, Hermes and other clients. Routes and tools: [docs/api.md](docs/api.md).
+   Connect an MCP client to `http://<host>:17420/mcp` with a device token as bearer token. The *MCP* tab of the UI creates that token and shows the setup for Claude Code, Hermes, Antigravity and other clients. Routes and tools: [docs/api.md](docs/api.md).
 
 With no account and no token, the server only starts on `127.0.0.1`.
 

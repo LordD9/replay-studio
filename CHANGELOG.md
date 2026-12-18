@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- Antigravity setup tab in the *AI assistant* MCP page (`~/.gemini/config/mcp_config.json`).
+
 ## [0.3.3] - 2026-12-18
 
 ### Added

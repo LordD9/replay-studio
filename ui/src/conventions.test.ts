@@ -31,7 +31,7 @@ const NAMED_COLOUR =
 const LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em|pt|cm|mm|in|ch|ex)\b/;
 
 /** The one width at which layouts change. Anything wider is a desktop, a tablet included. */
-const PHONE = "@media (width < 40rem)";
+const PHONE = "@media (width < 56rem)";
 const MEDIA_QUERIES = new Set([
   PHONE,
   "@media (pointer: coarse)",
@@ -138,6 +138,22 @@ describe("stylesheets", () => {
       )
       .map(({ where, property, value }) => `${where} ${property}: ${value}`);
     expect(offending).toEqual([]);
+  });
+
+  it("size to the height Safari leaves, not to the screen behind its bars", () => {
+    // In Safari `vh` is the height with its bars hidden, so `100vh` runs under them.
+    const offending = STYLESHEETS.flatMap(declarations)
+      .filter(({ value }) => /\d(?:vh|vmin|vmax)\b/.test(value))
+      .map(({ where, property, value }) => `${where} ${property}: ${value}`);
+    expect(offending).toEqual([]);
+  });
+
+  it("keep the page out of the notch, or pad it with the safe areas", () => {
+    const covers = /viewport-fit\s*=\s*cover/.test(
+      readFileSync(join(SRC, "..", "index.html"), "utf8"),
+    );
+    const padded = STYLESHEETS.some((path) => read(path).includes("env(safe-area-inset-"));
+    expect(!covers || padded).toBe(true);
   });
 
   it("never force a phone to scroll sideways with a fixed size", () => {

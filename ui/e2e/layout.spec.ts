@@ -95,6 +95,79 @@ function smallTargets(min: number): string[] {
   return found;
 }
 
+/** Safari's bars already take part of the height: bars of the page may take at most this share. */
+const MAX_PINNED_SHARE = 0.25;
+
+/**
+ * Bars the page pins to an edge and the share of the visible height they hide. A bar is what stays
+ * put while the page scrolls under it; a sticky element with no room to stick scrolls away.
+ */
+async function pinnedBars(): Promise<{ bars: string[]; share: number }> {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const candidates = [...document.body.querySelectorAll<HTMLElement>("*")].filter((el) => {
+    const { position } = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    return (
+      (position === "fixed" || position === "sticky") &&
+      box.height > 0 &&
+      box.width >= innerWidth / 2
+    );
+  });
+  const step = Math.min(
+    innerHeight / 2,
+    document.documentElement.scrollHeight - innerHeight - scrollY,
+  );
+  const before = candidates.map((el) => el.getBoundingClientRect().top);
+  scrollBy(0, step);
+  await frame();
+  const bars: string[] = [];
+  let covered = 0;
+  candidates.forEach((el, i) => {
+    const box = el.getBoundingClientRect();
+    if (step > 0 && Math.abs(box.top - (before[i] ?? 0)) > 1) return;
+    bars.push(
+      `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} ${String(Math.round(box.height))}px`,
+    );
+    covered += Math.min(box.height, innerHeight);
+  });
+  scrollTo(0, 0);
+  return { bars, share: covered / innerHeight };
+}
+
+/**
+ * Pairs of text that draw over each other. Each line box counts on its own, so text that wraps
+ * around its neighbour on the next line is not an overlap. A closed disclosure draws nothing.
+ */
+function overlappingText(): string[] {
+  const hasText = (el: Element) =>
+    [...el.childNodes].some(
+      (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+    );
+  const texts = [...document.body.querySelectorAll<HTMLElement>("*")].flatMap((el) => {
+    const style = getComputedStyle(el);
+    if (!hasText(el) || style.visibility === "hidden" || style.opacity === "0") return [];
+    if (el.closest("details:not([open]) > :not(summary)")) return [];
+    const lines = [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    return lines.length === 0 ? [] : [{ el, lines }];
+  });
+  const name = (el: Element) => el.textContent.trim().slice(0, 20);
+  const found: string[] = [];
+  texts.forEach((a, i) => {
+    for (const b of texts.slice(i + 1)) {
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const hit = a.lines.some((r) =>
+        b.lines.some(
+          (s) =>
+            Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 &&
+            Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2,
+        ),
+      );
+      if (hit) found.push(`"${name(a.el)}" over "${name(b.el)}"`);
+    }
+  });
+  return found;
+}
+
 /**
  * Two visible controls with one name on one screen are two ways to do one thing. Rows of a list
  * repeat their own controls, so a control inside a list item or a table row is compared within it.
@@ -125,6 +198,9 @@ for (const language of LANGUAGES) {
       }
       expect(await page.evaluate(overflowing)).toEqual([]);
       expect(await page.evaluate(duplicateControls)).toEqual([]);
+      expect(await page.evaluate(overlappingText)).toEqual([]);
+      const pinned = await page.evaluate(pinnedBars);
+      expect(pinned.share, pinned.bars.join(", ")).toBeLessThanOrEqual(MAX_PINNED_SHARE);
       if (info.project.use.hasTouch) {
         expect(await page.evaluate(smallTargets, TOUCH_TARGET)).toEqual([]);
       }
@@ -142,8 +218,15 @@ test("each check reports the defect it names", async ({ page }, info) => {
       <a href="/a" style="display: block">Same</a>
       <button>same</button>
       <a href="/a" style="display: block">Other</a>
+      <p style="margin-top: -1.5em">over the link</p>
+      <div style="height: 2000px"></div>
+      <nav class="banner" style="position: fixed; bottom: 0; width: 100%; height: 200px"></nav>
     </main>`);
   expect(await page.evaluate(overflowing)).toContain("div spans 8..508");
   expect(await page.evaluate(smallTargets, TOUCH_TARGET)).toContain('button "x" 20x20');
   expect(await page.evaluate(duplicateControls)).toEqual(['name "same" x2', "link to /a x2"]);
+  expect(await page.evaluate(overlappingText)).toContain('"Other" over "over the link"');
+  const pinned = await page.evaluate(pinnedBars);
+  expect(pinned.bars).toEqual(["nav.banner 200px"]);
+  expect(pinned.share).toBeGreaterThan(MAX_PINNED_SHARE);
 });

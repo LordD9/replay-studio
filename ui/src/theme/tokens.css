@@ -132,7 +132,7 @@
   --size-skeleton-row: 64px;
   --size-skeleton-block: 160px;
   --size-video-min: 220px;
-  --size-video-max: 70vh;
+  --size-video-max: 70svh;
   --size-diagram-max: 800px;
   --size-empty-icon: 44px;
   --size-field-min: 180px;
@@ -184,7 +184,7 @@
   --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-@media (width < 40rem) {
+@media (width < 56rem) {
   :root {
     --page-gutter: var(--space-4);
   }

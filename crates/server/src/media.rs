@@ -22,6 +22,21 @@ const PASS_INTERVAL: Duration = Duration::from_secs(60 * 60);
 const THUMBNAIL_WIDTH: u32 = 480;
 /// Enough of FFmpeg's stderr to say why it failed, short enough for the UI.
 const MAX_REASON_CHARS: usize = 400;
+/// `CREATE_NO_WINDOW`, so `ffmpeg` and `ffprobe` open no console window over the Windows app.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+#[cfg(windows)]
+fn command(program: &Path) -> Command {
+    let mut cmd = Command::new(program);
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    cmd
+}
+
+#[cfg(not(windows))]
+fn command(program: &Path) -> Command {
+    Command::new(program)
+}
 
 /// The FFmpeg and ffprobe the worker runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,7 +65,7 @@ impl Ffmpeg {
                 self.ffmpeg.display()
             )
         };
-        let out = Command::new(&self.ffmpeg).arg("-version").stdin(Stdio::null()).output().await;
+        let out = command(&self.ffmpeg).arg("-version").stdin(Stdio::null()).output().await;
         match out {
             Ok(out) if out.status.success() => {
                 Ok(String::from_utf8_lossy(&out.stdout).lines().next().unwrap_or_default().to_owned())
@@ -60,7 +75,7 @@ impl Ffmpeg {
     }
 
     async fn probe(&self, file: &Path) -> Result<Probe, String> {
-        let out = Command::new(&self.ffprobe)
+        let out = command(&self.ffprobe)
             .args(["-v", "error", "-select_streams", "v:0", "-of", "json", "-show_entries"])
             .arg("stream=codec_name,width,height,avg_frame_rate,bit_rate:format=duration,bit_rate")
             .arg(file)
@@ -76,7 +91,7 @@ impl Ffmpeg {
     }
 
     async fn has_audio(&self, file: &Path) -> Result<bool, String> {
-        let out = Command::new(&self.ffprobe)
+        let out = command(&self.ffprobe)
             .args(["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0"])
             .arg(file)
             .stdin(Stdio::null())
@@ -92,7 +107,7 @@ impl Ffmpeg {
 
     /// `report` turns FFmpeg's progress into a share of `expected_s` of output.
     async fn ffmpeg(&self, args: Vec<String>, output: &Path, report: Option<Report<'_>>) -> Result<(), String> {
-        let mut cmd = Command::new(&self.ffmpeg);
+        let mut cmd = command(&self.ffmpeg);
         cmd.args(["-nostdin", "-y", "-v", "error"]);
         if report.is_some() {
             cmd.args(PROGRESS_ARGS);
@@ -148,7 +163,7 @@ impl Ffmpeg {
     async fn run(&self, job: &MediaJob, worker: &WorkerStatus) -> Result<Done, String> {
         self.version().await?;
         let input_s = self.probe(&job.input).await.map_err(|e| format!("input unreadable, {e}"))?.duration_s;
-        let mut cmd = Command::new(&self.ffmpeg);
+        let mut cmd = command(&self.ffmpeg);
         cmd.args(["-nostdin", "-y", "-v", "error"]).args(PROGRESS_ARGS);
         let expected_s = match job.trim {
             Some(Trim { start_s, end_s }) => {

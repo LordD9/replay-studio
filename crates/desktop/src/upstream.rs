@@ -52,8 +52,16 @@ pub(crate) fn json_response(status: StatusCode, body: &impl Serialize) -> http::
 }
 
 /// Headers the window must not choose: the token is added here, and the transport ones belong to this hop.
-const DROPPED_REQUEST_HEADERS: [header::HeaderName; 5] =
-    [header::AUTHORIZATION, header::HOST, header::CONNECTION, header::CONTENT_LENGTH, header::TRANSFER_ENCODING];
+/// `Origin` is the window's own (`tauri.localhost`), never the server's host, so the server would refuse every
+/// write as cross-site when no token rides along. Only the window reaches this proxy, through the app's URI scheme.
+const DROPPED_REQUEST_HEADERS: [header::HeaderName; 6] = [
+    header::AUTHORIZATION,
+    header::HOST,
+    header::ORIGIN,
+    header::CONNECTION,
+    header::CONTENT_LENGTH,
+    header::TRANSFER_ENCODING,
+];
 const DROPPED_RESPONSE_HEADERS: [header::HeaderName; 3] =
     [header::CONNECTION, header::CONTENT_LENGTH, header::TRANSFER_ENCODING];
 

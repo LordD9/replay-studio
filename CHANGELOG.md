@@ -10,6 +10,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - Updated DoW4 coaching knowledge metadata and faction notes to Patch 2 (`v1.0.8`, build `27447005`): Walkers buff, full Orks rebalance, and Necron 4p map Dominion fix.
 
+### Fixed
+
+- Windows app, all-in-one mode: saving anything from the window (starting record, settings, pins) no longer fails with *cross-site request refused*. The window's requests now reach the built-in server without the WebView's `Origin`, which never matched the server's address.
+
 ## [0.3.4] - 2026-12-18
 
 ### Added

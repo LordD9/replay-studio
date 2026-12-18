@@ -58,7 +58,17 @@ pub async fn serve(cfg: Config) -> Result<(), Error> {
 /// Runs until `stop` completes.
 pub async fn serve_until(cfg: Config, stop: impl Future<Output = ()> + Send + 'static) -> Result<(), Error> {
     let data_dir = cfg.data_dir;
-    let store = tokio::task::spawn_blocking(move || Store::open(&data_dir)).await??;
+    let store = tokio::task::spawn_blocking(move || {
+        let mut store = Store::open(&data_dir)?;
+        match store.reparse_all() {
+            Ok(n) => tracing::info!(matches = n, "matches parsed again from their logs"),
+            Err(e) => {
+                tracing::warn!(error = %e, "could not parse the stored logs again, the matches stay as they were")
+            }
+        }
+        Ok::<_, store::Error>(store)
+    })
+    .await??;
     let state = AppState::new(store, cfg.token)?;
     if !state.set_up() && state.bootstrap().is_none() && !cfg.listen.ip().is_loopback() {
         return Err(Error::OpenOnNetwork(cfg.listen));

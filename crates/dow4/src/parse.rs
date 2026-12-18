@@ -7,13 +7,24 @@ use crate::model::*;
 
 /// A `Player.log` line announcing a telemetry event. Its JSON payload is on the next line.
 const MARKER: &str = "Telemetry Event sent:";
+/// `[MultiplayerSystem] [Debug] Team 2 added to surrendered teams.`, logged once the match ends by
+/// surrender. It carries no session id and belongs to the match whose telemetry came last. The game's
+/// `match_result` still says `win` for the team that surrendered (DoW4 1.0.8).
+const SURRENDER: (&str, &str) = ("Team ", " added to surrendered teams");
 
 pub fn parse(log: &str) -> Vec<Match> {
     let lines: Vec<&str> = log.lines().collect();
     let mut order: Vec<String> = Vec::new();
     let mut raw: HashMap<String, RawMatch> = HashMap::new();
+    let mut latest: Option<String> = None;
 
     for pair in lines.windows(2) {
+        if let Some(team) = surrendered_team(pair[0]) {
+            if let Some(m) = latest.as_ref().and_then(|sid| raw.get_mut(sid)) {
+                m.surrendered.get_or_insert(team);
+            }
+            continue;
+        }
         let Some(name) = pair[0].split_once(MARKER).map(|(_, n)| n.trim()) else {
             continue;
         };
@@ -28,6 +39,7 @@ pub fn parse(log: &str) -> Vec<Match> {
             RawMatch::new(sid, &payload)
         });
         m.apply(name, &payload);
+        latest = Some(sid.to_owned());
     }
 
     order.into_iter().filter_map(|sid| raw.remove(&sid)).map(RawMatch::finish).collect()
@@ -44,6 +56,8 @@ struct RawMatch {
     players: Vec<Player>,
     won_at: Option<f64>,
     result: Option<Value>,
+    /// Team number, as in `Player::team`, of the first team that surrendered.
+    surrendered: Option<String>,
     current: Vec<(f64, Resources)>,
     income: Vec<Resources>,
     spent: Vec<Resources>,
@@ -63,6 +77,7 @@ impl RawMatch {
             players: Vec::new(),
             won_at: None,
             result: None,
+            surrendered: None,
             current: Vec::new(),
             income: Vec::new(),
             spent: Vec::new(),
@@ -145,13 +160,6 @@ impl RawMatch {
         .flatten()
         .fold(0.0, f64::max);
 
-        let outcome = match result.and_then(|r| str_field(r, "player_match_outcome")) {
-            Some(o) if o.eq_ignore_ascii_case("win") => Outcome::Win,
-            Some(_) => Outcome::Loss,
-            None if self.won_at.is_some() => Outcome::Win,
-            None => Outcome::Incomplete,
-        };
-
         let local = analysis::local_player(&self.players, self.local_player_id.as_deref(), &self.events);
         for p in &mut self.players {
             p.is_local = Some(&p.user_id) == local.as_ref();
@@ -159,6 +167,18 @@ impl RawMatch {
                 p.hero_id = result.and_then(|r| str_field(r, "heros_chosen"));
             }
         }
+        let local_team = self.players.iter().find(|p| p.is_local).map(|p| p.team.as_str());
+
+        let outcome = match (self.surrendered.as_deref(), local_team) {
+            (Some(gave_up), Some(team)) if gave_up == team => Outcome::Loss,
+            (Some(_), Some(_)) => Outcome::Win,
+            _ => match result.and_then(|r| str_field(r, "player_match_outcome")) {
+                Some(o) if o.eq_ignore_ascii_case("win") => Outcome::Win,
+                Some(_) => Outcome::Loss,
+                None if self.won_at.is_some() => Outcome::Win,
+                None => Outcome::Incomplete,
+            },
+        };
         let economy = self.players.iter().find(|p| p.is_local).map(|p| p.faction.clone());
 
         let fights = analysis::fights(&self.events);
@@ -191,6 +211,12 @@ impl RawMatch {
             kpis,
         }
     }
+}
+
+fn surrendered_team(line: &str) -> Option<String> {
+    let (before, _) = line.split_once(SURRENDER.1)?;
+    let (_, team) = before.rsplit_once(SURRENDER.0)?;
+    (!team.is_empty() && team.bytes().all(|b| b.is_ascii_digit())).then(|| team.to_owned())
 }
 
 fn parse_players(v: Option<&Value>) -> Vec<Player> {

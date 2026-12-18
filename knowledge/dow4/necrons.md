@@ -1,10 +1,11 @@
-# 03 — Playbook Officiel Nécrons (Single Source of Truth — Post-Patch 1)
+# 03 — Playbook Officiel Nécrons (Single Source of Truth — Post-Patch 2)
 
-> *Consolidé post-Patch 1 (`Build 27288060`, 15 déc. 2026) : MarineLorD (Top-3 / Ladder Rush Day 2 Top-30 World), The Salty Scarab, uThermal, Bikerushownz, `dawnofcalc.com`, `dow4codex.com`, `th.gl`, et vérifications terrain directes dans les replays de Saussette.*
+> *Consolidé post-Patch 2 (`v1.0.8`, `Build 27447005`, 18 déc. 2026) : MarineLorD (Top-3 / Ladder Rush Day 2 Top-30 World), The Salty Scarab, uThermal, Bikerushownz, `dawnofcalc.com`, `dow4codex.com`, `th.gl`, et vérifications terrain directes dans les replays de Saussette.*
 
 ---
 
-## 1. Mécaniques Uniques Nécrons (Faits Vérifiés Post-Patch 1)
+## 1. Mécaniques Uniques Nécrons (Faits Vérifiés Post-Patch 2)
+- **Correctifs & méta Patch 2 (`v1.0.8`, Build `27447005`)** : bug du revenu `Dominion` inférieur à la normale corrigé sur certaines cartes 4 joueurs (*Ruin's Promise* et *Silent Desolation*) ; priorité accrue à l'anti-véhicules (`Destroyers Lourds Lokhust`) face aux Walkers buffés (`Redemptor Dreadnought`, `Deff Dread`).
 
 - **Monnaie unique (`Dominion`)** : départ `20–30 Dom`, HQ `~24.6 Dom/min`. Le revenu vient surtout du **% de surface de carte** couvert par la **Matrice énergétique** (*Power Matrix*), plafonné vers **`+100 Dom/min`**.
 - **Power Matrix (Matrice énergétique)** :

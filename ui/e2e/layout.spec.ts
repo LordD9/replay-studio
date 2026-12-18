@@ -23,6 +23,7 @@ const SCREENS: Screen[] = [
   { name: "match", path: "/matches/dow4/S1", ready: /Overextended on the relic/ },
   { name: "media", path: "/media", ready: /PC de Taurine/ },
   { name: "storage", path: "/media?tab=storage", ready: /7/ },
+  { name: "ai", path: "/ai", ready: /MCP/ },
   { name: "password", path: "/account/password", ready: /password|passe/i },
   { name: "devices", path: "/account/devices", ready: /PC de Taurine/ },
   { name: "not-found", path: "/nowhere", ready: /./ },
@@ -196,6 +197,16 @@ function misalignedFields(): string[] {
   });
 }
 
+/** One place, one name: the top bar's link to this page says what the page's title says. */
+function navNameMismatch(): string[] {
+  const here = document.querySelector<HTMLAnchorElement>('nav a[aria-current="page"]');
+  const title = document.querySelector("main h1");
+  if (here === null || title === null) return [];
+  const link = here.textContent.trim().toLowerCase();
+  const heading = title.textContent.trim().toLowerCase();
+  return link === heading ? [] : [`nav "${link}" for page "${heading}"`];
+}
+
 /**
  * Two visible controls with one name on one screen are two ways to do one thing. Rows of a list
  * repeat their own controls, so a control inside a list item or a table row is compared within it.
@@ -229,6 +240,7 @@ for (const language of LANGUAGES) {
       expect(await page.evaluate(overlappingText)).toEqual([]);
       expect(await page.evaluate(repeatedFieldText)).toEqual([]);
       expect(await page.evaluate(misalignedFields)).toEqual([]);
+      expect(await page.evaluate(navNameMismatch)).toEqual([]);
       const pinned = await page.evaluate(pinnedBars);
       expect(pinned.share, pinned.bars.join(", ")).toBeLessThanOrEqual(MAX_PINNED_SHARE);
       if (info.project.use.hasTouch) {
@@ -242,7 +254,9 @@ test("each check reports the defect it names", async ({ page }, info) => {
   test.skip(info.project.name !== "iphone-18-pro");
   await page.setContent(`
     <meta name="viewport" content="width=device-width">
+    <nav><a href="/" aria-current="page">Home</a></nav>
     <main>
+      <h1>Matches</h1>
       <div style="width: 500px">wide</div>
       <button style="width: 20px; height: 20px">x</button>
       <a href="/a" style="display: block">Same</a>
@@ -262,6 +276,7 @@ test("each check reports the defect it names", async ({ page }, info) => {
   expect(await page.evaluate(smallTargets, TOUCH_TARGET)).toContain('button "x" 20x20');
   expect(await page.evaluate(duplicateControls)).toEqual(['name "same" x2', "link to /a x2"]);
   expect((await page.evaluate(misalignedFields)).length).toBe(1);
+  expect(await page.evaluate(navNameMismatch)).toEqual(['nav "home" for page "matches"']);
   expect(await page.evaluate(repeatedFieldText)).toEqual(['"days after the upload." x2']);
   expect(await page.evaluate(overlappingText)).toContain('"Other" over "over the link"');
   const pinned = await page.evaluate(pinnedBars);

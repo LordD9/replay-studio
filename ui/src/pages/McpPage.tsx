@@ -125,7 +125,11 @@ function McpView({ target }: { target: McpTarget }) {
           event.target.select();
         }}
         action={
-          <Button aria-label={m.mcp.copyUrl} onClick={() => void copy(target.url)}>
+          <Button
+            variant="secondary"
+            aria-label={m.mcp.copyUrl}
+            onClick={() => void copy(target.url)}
+          >
             {m.mcp.copy}
           </Button>
         }

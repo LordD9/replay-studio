@@ -8,7 +8,7 @@ export const en = {
     matches: "Matches",
     settings: "Settings",
     media: "Media",
-    mcp: "MCP",
+    mcp: "AI assistant",
     uploads: "Uploads",
     language: "Language",
   },

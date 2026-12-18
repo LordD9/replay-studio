@@ -13,7 +13,7 @@ export const fr: Messages = {
     matches: "Parties",
     settings: "Réglages",
     media: "Médias",
-    mcp: "MCP",
+    mcp: "Assistant IA",
     uploads: "Envois",
     language: "Langue",
   },

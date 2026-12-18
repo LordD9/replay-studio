@@ -129,7 +129,7 @@ describe("McpPage in the Windows app", () => {
     expect(await screen.findByLabelText("MCP address")).toHaveValue("http://homeserver:17420/mcp");
     const nav = screen.getByRole("navigation", { name: "Main" });
     await waitFor(() => {
-      expect(within(nav).getByRole("link", { name: "MCP" })).toHaveAttribute("href", "/ai");
+      expect(within(nav).getByRole("link", { name: "AI assistant" })).toHaveAttribute("href", "/ai");
     });
     expect(screen.getByText("http://homeserver:17420/ai", { selector: "code" })).toBeVisible();
     expect(screen.getByText(/^claude mcp add/)).toHaveTextContent(

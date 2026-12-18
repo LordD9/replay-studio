@@ -168,6 +168,34 @@ function overlappingText(): string[] {
   return found;
 }
 
+/** A label or a hint said twice on one screen: two fields that look like one, or a hint that adds nothing. */
+function repeatedFieldText(): string[] {
+  const seen = new Map<string, number>();
+  for (const el of document.querySelectorAll(".field-label, .field-hint, legend")) {
+    const text = el.textContent.trim().toLowerCase();
+    if (text !== "") seen.set(text, (seen.get(text) ?? 0) + 1);
+  }
+  return [...seen].filter(([, n]) => n > 1).map(([text, n]) => `"${text}" x${String(n)}`);
+}
+
+/** Fields side by side whose boxes do not line up: same row, different top or height. */
+function misalignedFields(): string[] {
+  const rows = new Map<number, DOMRect[]>();
+  for (const field of document.querySelectorAll(".field")) {
+    const control = field.querySelector(".input, .select");
+    if (control === null) continue;
+    const top = Math.round(field.getBoundingClientRect().top);
+    rows.set(top, [...(rows.get(top) ?? []), control.getBoundingClientRect()]);
+  }
+  return [...rows].flatMap(([top, boxes]) => {
+    const tops = new Set(boxes.map((b) => Math.round(b.top)));
+    const heights = new Set(boxes.map((b) => Math.round(b.height)));
+    return tops.size > 1 || heights.size > 1
+      ? [`row at ${String(top)}: tops ${[...tops].join("/")}, heights ${[...heights].join("/")}`]
+      : [];
+  });
+}
+
 /**
  * Two visible controls with one name on one screen are two ways to do one thing. Rows of a list
  * repeat their own controls, so a control inside a list item or a table row is compared within it.
@@ -199,6 +227,8 @@ for (const language of LANGUAGES) {
       expect(await page.evaluate(overflowing)).toEqual([]);
       expect(await page.evaluate(duplicateControls)).toEqual([]);
       expect(await page.evaluate(overlappingText)).toEqual([]);
+      expect(await page.evaluate(repeatedFieldText)).toEqual([]);
+      expect(await page.evaluate(misalignedFields)).toEqual([]);
       const pinned = await page.evaluate(pinnedBars);
       expect(pinned.share, pinned.bars.join(", ")).toBeLessThanOrEqual(MAX_PINNED_SHARE);
       if (info.project.use.hasTouch) {
@@ -221,10 +251,18 @@ test("each check reports the defect it names", async ({ page }, info) => {
       <p style="margin-top: -1.5em">over the link</p>
       <div style="height: 2000px"></div>
       <nav class="banner" style="position: fixed; bottom: 0; width: 100%; height: 200px"></nav>
+      <p class="field-hint">Days after the upload.</p>
+      <p class="field-hint">Days after the upload.</p>
+      <div style="display: flex">
+        <div class="field"><input class="input" style="height: 38px" /></div>
+        <div class="field"><input class="input" style="height: 48px" /></div>
+      </div>
     </main>`);
   expect(await page.evaluate(overflowing)).toContain("div spans 8..508");
   expect(await page.evaluate(smallTargets, TOUCH_TARGET)).toContain('button "x" 20x20');
   expect(await page.evaluate(duplicateControls)).toEqual(['name "same" x2', "link to /a x2"]);
+  expect((await page.evaluate(misalignedFields)).length).toBe(1);
+  expect(await page.evaluate(repeatedFieldText)).toEqual(['"days after the upload." x2']);
   expect(await page.evaluate(overlappingText)).toContain('"Other" over "over the link"');
   const pinned = await page.evaluate(pinnedBars);
   expect(pinned.bars).toEqual(["nav.banner 200px"]);

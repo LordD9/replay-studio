@@ -324,25 +324,23 @@ export const fr: Messages = {
   storage: {
     hint: "Les enregistrements rapetissent avec l’âge. Les moments épinglés et les journaux de partie ne sont jamais supprimés.",
     usage: "Utilisé",
-    quota: "Quota",
-    noQuota: "Pas de quota",
-    frees: "Le prochain passage libère",
+    ofQuota: (quota) => <>sur {quota}</>,
     retention: "Rétention",
-    fullDays: "Garder l’enregistrement entier pendant",
+    fullDays: "Vidéo entière pendant",
     fullDaysHint: "Jours après l’envoi.",
-    spansDays: "Puis ne garder que les combats jusqu’à",
-    spansDaysHint: "Jours après l’envoi. Pas moins que le premier délai.",
-    spansImportance: "Combats gardés jusque-là",
-    lateImportance: "Ensuite, garder",
+    spansImportance: "Puis garder",
+    spansDays: "Jusqu’à",
+    spansDaysHint: "Pas moins que la vidéo entière.",
+    lateImportance: "Au-delà",
     keep: {
-      high: "Les combats majeurs",
-      medium: "Les combats et combats majeurs",
-      low: "Tous les combats",
-      pins: "Seulement les moments épinglés",
+      high: "Combats majeurs seulement",
+      medium: "Tous les combats sauf les escarmouches",
+      low: "Tous les combats, escarmouches comprises",
+      pins: "Moments épinglés seulement",
     },
     quotaLabel: "Quota disque en Go",
     quotaHint:
-      "Vide pour aucun. Au-delà, les enregistrements non épinglés les plus anciens sont réduits d’abord, puis supprimés.",
+      "Vide pour aucun. Quota dépassé, les enregistrements non épinglés les plus anciens sont réduits d’abord, puis supprimés.",
     invalid: {
       days: "Les délais sont des nombres entiers de jours.",
       order: "Le second délai ne doit pas être plus court que le premier.",
@@ -352,7 +350,12 @@ export const fr: Messages = {
     saving: "Enregistrement",
     saved: (game: string) => `Réglages de stockage enregistrés pour ${game}.`,
     next: "Prochain passage",
-    nothing: "Le prochain passage ne libère rien.",
+    nextFrees: (size) => (
+      <>
+        Prochain passage{NBSP}: libère {size}
+      </>
+    ),
+    nothing: "Rien à libérer.",
     overQuota:
       "Au-delà du quota même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
     action: { thin: "Réduire", drop: "Supprimer" },

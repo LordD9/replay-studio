@@ -72,10 +72,10 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Applied in order, one `user_version` each. `shipped_migrations_are_frozen` pins their content.
 /// Key prefix, in `preferences`, of the record baselines.
 const BASELINE_PREFIX: &str = "baseline:";
 
+/// Applied in order, one `user_version` each. `shipped_migrations_are_frozen` pins their content.
 const MIGRATIONS: &[&str] = &[
     "
     CREATE TABLE sources (

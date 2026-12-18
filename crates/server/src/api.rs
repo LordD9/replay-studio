@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -21,7 +22,9 @@ use store::{
     DeviceId, Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Reception,
     Sha256Hex, StorageReport, Store, StoredMatch,
 };
-use studio::{Coaching, Game, MatchSummary, Preferences, RetentionPolicy, Span, UnknownGame};
+use studio::{
+    BaselineScope, Coaching, Game, MatchSummary, Preferences, RecordBaseline, RetentionPolicy, Span, UnknownGame,
+};
 use tokio::sync::Notify;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
@@ -295,6 +298,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches/{game}/{id}/analysis", get(analysis::status).post(analysis::start))
         .route("/api/v1/agent", get(analysis::get_agent).put(analysis::put_agent).delete(analysis::delete_agent))
         .route("/api/v1/preferences", get(get_preferences).put(put_preferences))
+        .route("/api/v1/record-baselines", get(get_record_baselines))
+        .route("/api/v1/record-baselines/{scope}", put(put_record_baseline).delete(delete_record_baseline))
         .route("/api/v1/storage", get(storage))
         .route("/api/v1/storage/{game}", put(set_storage))
         .route("/api/v1/media/receptions", get(receptions))
@@ -427,6 +432,33 @@ async fn put_preferences(
 ) -> Result<Json<Preferences>, ApiError> {
     state.with_store(move |s| s.set_preferences(&preferences)).await?;
     Ok(Json(preferences))
+}
+
+async fn get_record_baselines(
+    State(state): State<AppState>,
+) -> Result<Json<BTreeMap<String, RecordBaseline>>, ApiError> {
+    let baselines = state.with_store(|s| s.record_baselines()).await?;
+    Ok(Json(baselines.into_iter().map(|(scope, baseline)| (scope.to_string(), baseline)).collect()))
+}
+
+async fn put_record_baseline(
+    State(state): State<AppState>,
+    Path(scope): Path<String>,
+    Json(baseline): Json<RecordBaseline>,
+) -> Result<Json<RecordBaseline>, ApiError> {
+    let scope: BaselineScope = scope.parse()?;
+    let stored = baseline.clone();
+    state.with_store(move |s| s.set_record_baseline(scope, &baseline)).await?;
+    Ok(Json(stored))
+}
+
+async fn delete_record_baseline(
+    State(state): State<AppState>,
+    Path(scope): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    let scope: BaselineScope = scope.parse()?;
+    state.with_store(move |s| s.remove_record_baseline(scope)).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// The device token that announced an upload names it on the media page.

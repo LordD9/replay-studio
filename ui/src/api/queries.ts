@@ -9,6 +9,7 @@ import {
   fetchMatches,
   fetchProcessing,
   fetchReceptions,
+  fetchRecordBaselines,
   fetchStorage,
 } from "./client";
 import type { Account } from "./generated/Account";
@@ -127,4 +128,11 @@ export function useAnalysis(game: Game, id: string) {
     queryFn: () => fetchAnalysis(game, id),
     refetchInterval: (query) => (query.state.data?.state === "running" ? ANALYSIS_POLL_MS : false),
   });
+}
+
+export const RECORD_BASELINES = ["record-baselines"] as const;
+
+/** One starting record per scope, shared by every browser and the Windows app through the server. */
+export function useRecordBaselines() {
+  return useQuery({ queryKey: RECORD_BASELINES, queryFn: fetchRecordBaselines });
 }

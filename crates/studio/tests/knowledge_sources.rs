@@ -1,0 +1,282 @@
+//! Every claim an agent reads names its evidence. Grammar and rules: `knowledge/README.md`.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+use studio::Game;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SourceFile {
+    source: Vec<Source>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Source {
+    id: String,
+    kind: Kind,
+    title: String,
+    url: String,
+    author: String,
+    published: String,
+    patch: u8,
+    accessed: String,
+    #[serde(default)]
+    note: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Kind {
+    /// Developer or publisher: patch notes, official site, in-game text.
+    Official,
+    /// A site that publishes values read from the game files.
+    Datamine,
+    /// A named high-level player explaining a choice: guide, build order, commentary.
+    Pro,
+    /// One recorded competitive match.
+    Match,
+    Guide,
+    Community,
+}
+
+#[derive(Debug)]
+struct Tag {
+    level: u8,
+    stale_patch: Option<u8>,
+    refs: Vec<(String, Option<String>)>,
+}
+
+fn knowledge_dir(game: Game) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../knowledge").join(game.as_str())
+}
+
+fn is_date(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+}
+
+fn is_timestamp(s: &str) -> bool {
+    let parts: Vec<&str> = s.split(':').collect();
+    (2..=3).contains(&parts.len())
+        && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        && parts[1..].iter().all(|p| p.len() == 2)
+}
+
+fn host(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let host = rest.split('/').next().unwrap_or(rest);
+    host.strip_prefix("www.").unwrap_or(host)
+}
+
+fn load_sources(game: Game) -> BTreeMap<String, Source> {
+    let dir = knowledge_dir(game).join("sources");
+    let mut all = BTreeMap::new();
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        assert_eq!(path.extension().and_then(|e| e.to_str()), Some("toml"), "{}: sources/ holds only .toml", path.display());
+        let file: SourceFile =
+            toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        for s in file.source {
+            let at = format!("{} [{}]", path.display(), s.id);
+            assert!(
+                !s.id.is_empty() && s.id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+                "{at}: id is lowercase-kebab"
+            );
+            assert!(s.url.starts_with("https://") || s.url.starts_with("http://"), "{at}: url");
+            assert!(is_date(&s.published) && is_date(&s.accessed), "{at}: dates are YYYY-MM-DD");
+            assert!(!s.title.trim().is_empty() && !s.author.trim().is_empty(), "{at}: title and author");
+            assert!(s.note.as_deref().is_none_or(|n| !n.trim().is_empty()), "{at}: empty note");
+            let id = s.id.clone();
+            assert!(all.insert(id, s).is_none(), "{at}: duplicate source id");
+        }
+    }
+    all
+}
+
+/// `[L3 med P1 | src@4:12, other]` or `[L5 low]`.
+fn parse_tag(body: &str) -> Result<Tag, String> {
+    let (head, refs) = match body.split_once('|') {
+        Some((h, r)) => (h.trim(), Some(r.trim())),
+        None => (body.trim(), None),
+    };
+    let words: Vec<&str> = head.split_whitespace().collect();
+    let level = match words.first().and_then(|w| w.strip_prefix('L')).and_then(|n| n.parse::<u8>().ok()) {
+        Some(n @ 1..=5) => n,
+        _ => return Err(format!("level L1..L5 expected in `{head}`")),
+    };
+    if !matches!(words.get(1), Some(&("high" | "med" | "low"))) {
+        return Err(format!("confidence high|med|low expected in `{head}`"));
+    }
+    let stale_patch = match words.get(2) {
+        None => None,
+        Some(w) => Some(w.strip_prefix('P').and_then(|n| n.parse().ok()).ok_or(format!("`{w}` is not P<patch>"))?),
+    };
+    if words.len() > 3 {
+        return Err(format!("unexpected words in `{head}`"));
+    }
+    let refs = refs
+        .map(|r| {
+            r.split(',')
+                .map(|one| {
+                    let one = one.trim();
+                    match one.split_once('@') {
+                        Some((id, ts)) => (id.to_owned(), Some(ts.to_owned())),
+                        None => (one.to_owned(), None),
+                    }
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(Tag { level, stale_patch, refs })
+}
+
+fn tags_in(line: &str) -> Vec<Result<Tag, String>> {
+    let mut out = Vec::new();
+    let mut rest = line;
+    while let Some(start) = rest.find("[L") {
+        let after = &rest[start + 1..];
+        let Some(end) = after.find(']') else { break };
+        let body = &after[..end];
+        if body.len() > 1 && body.as_bytes()[1].is_ascii_digit() {
+            out.push(parse_tag(body));
+        }
+        rest = &after[end..];
+    }
+    out
+}
+
+/// Bullets, numbered items and table body rows are claims. A bullet ending in `:` only introduces its children.
+fn claim_lines(text: &str) -> Vec<(usize, &str)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let is_sep = |l: &str| l.trim().starts_with('|') && l.chars().all(|c| matches!(c, '|' | '-' | ':' | ' '));
+    let mut fence = false;
+    let mut out = Vec::new();
+    for (i, raw) in lines.iter().enumerate() {
+        let l = raw.trim();
+        if l.starts_with("```") {
+            fence = !fence;
+            continue;
+        }
+        if fence || l.is_empty() || l.starts_with('#') || l.starts_with('>') {
+            continue;
+        }
+        let bullet = l.starts_with("- ")
+            || l.starts_with("* ")
+            || l.split_once(". ").is_some_and(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
+        let row = l.starts_with('|') && !is_sep(l) && !lines.get(i + 1).is_some_and(|n| is_sep(n));
+        if (bullet && !l.ends_with(':')) || row {
+            out.push((i + 1, l));
+        }
+    }
+    out
+}
+
+fn current_patch(game: Game) -> u8 {
+    game.knowledge().patch.trim_start_matches("Patch ").parse().unwrap()
+}
+
+#[test]
+fn every_claim_names_its_evidence() {
+    for game in Game::ALL {
+        let sources = load_sources(game);
+        let current = current_patch(game);
+        let mut used = BTreeSet::new();
+        let mut errors = Vec::new();
+        let mut docs: Vec<PathBuf> = std::fs::read_dir(knowledge_dir(game))
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "md"))
+            .collect();
+        docs.sort();
+        for path in docs {
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let text = std::fs::read_to_string(&path).unwrap();
+            for (n, line) in claim_lines(&text) {
+                let at = format!("{game}/{name}:{n}");
+                let tags = tags_in(line);
+                if tags.is_empty() {
+                    errors.push(format!("{at}: claim without a [L.. ] tag: {line}"));
+                }
+                for tag in tags {
+                    let tag = match tag {
+                        Ok(t) => t,
+                        Err(e) => {
+                            errors.push(format!("{at}: {e}"));
+                            continue;
+                        }
+                    };
+                    let mut cited = Vec::new();
+                    for (id, ts) in &tag.refs {
+                        let Some(src) = sources.get(id) else {
+                            errors.push(format!("{at}: unknown source `{id}`"));
+                            continue;
+                        };
+                        used.insert(id.clone());
+                        let video = ["youtube.com", "youtu.be", "twitch.tv"].contains(&host(&src.url));
+                        match ts {
+                            Some(ts) if !is_timestamp(ts) => errors.push(format!("{at}: `{ts}` is not m:ss")),
+                            None if video => errors.push(format!("{at}: video source `{id}` needs @m:ss")),
+                            _ => {}
+                        }
+                        cited.push(src);
+                    }
+                    let kinds = |k: &[Kind]| cited.iter().filter(|s| k.contains(&s.kind)).collect::<Vec<_>>();
+                    let rule = match tag.level {
+                        1 => {
+                            let mined: BTreeSet<&str> = kinds(&[Kind::Datamine]).iter().map(|s| host(&s.url)).collect();
+                            (!kinds(&[Kind::Official]).is_empty() || mined.len() > 1)
+                                .then_some(())
+                                .ok_or("L1 needs an official source or two datamine sites")
+                        }
+                        2 => {
+                            (kinds(&[Kind::Match]).len() > 1).then_some(()).ok_or("L2 needs two recorded matches")
+                        }
+                        3 => (!kinds(&[Kind::Pro, Kind::Match]).is_empty())
+                            .then_some(())
+                            .ok_or("L3 needs a pro or match source"),
+                        4 => (!cited.is_empty()).then_some(()).ok_or("L4 needs a source"),
+                        _ => Ok(()),
+                    };
+                    if let Err(e) = rule {
+                        errors.push(format!("{at}: {e}"));
+                    }
+                    if let Some(newest) = cited.iter().map(|s| s.patch).max() {
+                        let expected = (newest < current).then_some(newest);
+                        if tag.stale_patch != expected {
+                            errors.push(format!(
+                                "{at}: newest source is from patch {newest}, so the tag needs {}",
+                                expected.map_or("no P marker".to_owned(), |p| format!("P{p}"))
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        let unused: Vec<_> = sources.keys().filter(|id| !used.contains(*id)).collect();
+        if !unused.is_empty() {
+            errors.push(format!("{game}: sources never cited: {unused:?}"));
+        }
+        assert!(errors.is_empty(), "{} problems:\n{}", errors.len(), errors.join("\n"));
+    }
+}
+
+#[test]
+fn the_tag_grammar_reads_what_the_readme_shows() {
+    let tags: Vec<Tag> = tags_in("- Deathmarks lost damage. [L1 high | patch-2-notes] [L3 med P1 | ml-bo@4:12, x]")
+        .into_iter()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(tags.len(), 2);
+    assert_eq!((tags[0].level, tags[0].stale_patch, tags[0].refs.len()), (1, None, 1));
+    assert_eq!((tags[1].level, tags[1].stale_patch), (3, Some(1)));
+    assert_eq!(tags[1].refs, [("ml-bo".to_owned(), Some("4:12".to_owned())), ("x".to_owned(), None)]);
+    assert!(tags_in("see [Link](x) and [L5 low]").pop().unwrap().is_ok());
+    assert!(tags_in("[L6 high | a]").pop().unwrap().is_err());
+    assert!(is_timestamp("1:02:03") && is_timestamp("4:12") && !is_timestamp("4:1"));
+}

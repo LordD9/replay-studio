@@ -1,0 +1,21 @@
+[[source]]
+id = "patch-2-notes"
+kind = "official"
+title = "Patch 2"
+url = "https://www.deepsilver.com/games/dawn-of-war-iv/news/patch-2"
+author = "Deep Silver / KING Art"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-18"
+note = "Steam build 27447005, game version 1.0.8"
+
+[[source]]
+id = "patch-1-notes"
+kind = "official"
+title = "Patch 1"
+url = "https://www.deepsilver.com/games/dawn-of-war-iv/news/patch-1"
+author = "Deep Silver / KING Art"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-18"
+note = "Steam build 27288060, game version 1.0.7"

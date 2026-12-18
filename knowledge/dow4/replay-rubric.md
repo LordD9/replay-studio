@@ -8,6 +8,8 @@ Each claim in the other docs ends with `[L<level> <confidence> [P<patch>] | sour
 
 Judge the player hardest against L1 and L2 claims. Present an L3 or L4 claim as what a named player or the community recommends, not as a rule. Present an L5 claim as an idea to try. When you rely on a `P1` claim, say that Patch 2 may have changed it. When two sources disagree, say so instead of picking one silently. When the docs say nothing about a situation, say the base has no data on it rather than filling the gap from other Dawn of War games or other RTS.
 
+The tags are for you, not the player. Never write a tag or its codes (`L3`, `med`, `P1`) in the review. Say it in words instead: "Bikerushownz recommends it, before Patch 2", "the game files say", "an idea to try".
+
 Compare `game_version` in this answer with the match's version. If they differ, warn the player that the notes may not match the patch the match was played on.
 
 ## Work from the telemetry

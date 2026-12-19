@@ -10,6 +10,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - DoW4 matchup notes for all ten faction pairings, mirrors included, and a team-games note. The coach gets a matchup note only when both factions are in the match, and the team note only with more than two players. Each note is built from Patch 2 replays (timed build orders, and results where the replay site knows them), VortiX's matchup pages and transcripts of strong players' videos.
 - The matchup and team notes now give strong players' reasons, from 24 more commentated games and guides: why they open the way they do, which unit answers which, the mistakes they name, and what they disagree on.
+- Team colours for the coach. In the minimap calibration the player types the hex codes the game shows for their own, their allies' and their enemies' colours, or picks them. `get_frames` then starts a minimap answer with a legend block saying which colour is which side, so the coach can name the sides of a fight. `PUT /api/v1/preferences` carries them as `minimap_colours`.
 
 ## [0.3.8] - 2026-12-19
 

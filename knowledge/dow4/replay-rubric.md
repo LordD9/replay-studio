@@ -34,6 +34,8 @@ Start with the minimap, the default view of `get_frames`. It shows every visible
 
 From the frames, write down what you see: where each army stands, how big it is, the terrain or choke it fights in, who engaged first, and where the ally was. Keep that apart from what you infer. A colour on the minimap tells you the team, not the unit type.
 
+The first block of a minimap answer is the colour legend. When it names the colours of you, allies and enemies, name the sides in the review. When it says the colours are not set, describe the groups by colour and say the sides could not be identified.
+
 Then answer one question: was this fight winnable? If it was, say what would have won it: a different angle, a focus target, a retreat and re-engage, an upgrade or ability that was ready, the ally's army. If it was not, say what the player should have done instead: refuse it, trade elsewhere, wait for a unit or a timing, or cut losses early. Ground the answer in the telemetry: army value and losses from the fight, bank and production before it. Use the docs for the units involved.
 
 Once you opened the video, draw the answer. Add a diagram to that chapter: a top-down sketch of the fight from the minimap, with each army as labelled shapes, the terrain that mattered, and arrows for what should have happened. Add annotations over the video at the frame times, pointing at the units and places the note talks about. Draw only positions the frames show.

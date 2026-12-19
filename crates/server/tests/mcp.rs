@@ -1,10 +1,14 @@
 mod common;
 
 use std::net::SocketAddr;
+use std::path::Path;
+use std::process::Command;
 
 use axum::Router;
 use axum::body::Body;
-use axum::http::{Request, header};
+use axum::http::{Method, Request, StatusCode, header};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{TOKEN, app, log_a_b};
 use http_body_util::BodyExt;
 use rmcp::ServiceExt;
@@ -12,6 +16,7 @@ use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use tokio::net::TcpListener;
 use tower::ServiceExt as _;
 
@@ -64,7 +69,7 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
 
     let mut names: Vec<String> = client.list_all_tools().await?.into_iter().map(|t| t.name.to_string()).collect();
     names.sort();
-    assert_eq!(names, ["get_knowledge", "get_match", "list_matches", "save_coaching"]);
+    assert_eq!(names, ["get_frames", "get_knowledge", "get_match", "list_matches", "save_coaching"]);
 
     let listed = client
         .call_tool(CallToolRequestParams::new("list_matches").with_arguments(arguments(json!({ "limit": 1 }))))
@@ -196,5 +201,116 @@ async fn caller_mistakes_come_back_as_readable_tool_errors() -> Result {
 async fn the_endpoint_refuses_a_client_without_the_token() -> Result {
     let (_router, addr, _dir) = started().await?;
     assert!(().serve(transport(addr, "wrong")).await.is_err());
+    Ok(())
+}
+
+fn frames(match_id: &str, times_s: Value) -> CallToolRequestParams {
+    CallToolRequestParams::new("get_frames")
+        .with_arguments(arguments(json!({ "game": "dow4", "match_id": match_id, "times_s": times_s })))
+}
+
+#[tokio::test]
+async fn frames_reject_a_bad_request_and_a_match_without_recording() -> Result {
+    let (_router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+
+    let none = client.call_tool(frames("A", json!([]))).await?;
+    assert_eq!(none.is_error, Some(true));
+    assert_eq!(payload(&none)?, json!("times_s needs 1 to 6 match seconds, got 0"));
+
+    let many = client.call_tool(frames("A", json!([1, 2, 3, 4, 5, 6, 7]))).await?;
+    assert_eq!(many.is_error, Some(true));
+    assert_eq!(payload(&many)?, json!("times_s needs 1 to 6 match seconds, got 7"));
+
+    let negative = client.call_tool(frames("A", json!([-1]))).await?;
+    assert_eq!(negative.is_error, Some(true));
+    assert_eq!(payload(&negative)?, json!("times_s must be match seconds of 0 or more, got -1"));
+
+    let unrecorded = client.call_tool(frames("A", json!([10]))).await?;
+    assert_eq!(unrecorded.is_error, Some(true));
+    assert_eq!(payload(&unrecorded)?, json!("no recording for this match"));
+
+    let unknown = client.call_tool(frames("nope", json!([10]))).await?;
+    assert_eq!(unknown.is_error, Some(true));
+    assert_eq!(payload(&unknown)?, json!("no dow4 match `nope`"));
+    Ok(())
+}
+
+fn ffmpeg_on_path() -> bool {
+    let found = Command::new("ffmpeg").arg("-version").output().is_ok_and(|o| o.status.success());
+    if !found {
+        eprintln!("note: ffmpeg is not on PATH, skipping this test");
+    }
+    found
+}
+
+/// A `secs` long 1920x1080 test pattern.
+fn test_video(dir: &Path, secs: u32) -> Result<Vec<u8>> {
+    let path = dir.join("pattern.mkv");
+    let out = Command::new("ffmpeg")
+        .args(["-v", "error", "-y", "-f", "lavfi", "-i"])
+        .arg(format!("testsrc=size=1920x1080:rate=10:duration={secs}"))
+        .args(["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"])
+        .arg(&path)
+        .output()?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).into_owned().into());
+    }
+    Ok(std::fs::read(&path)?)
+}
+
+async fn upload(router: &Router, match_id: &str, bytes: &[u8]) -> Result {
+    let sha: String = Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect();
+    let send = |method: Method, uri: String, headers: Vec<(&str, String)>, body: Vec<u8>| {
+        let mut req =
+            Request::builder().method(method).uri(uri).header(header::AUTHORIZATION, format!("Bearer {TOKEN}"));
+        for (name, value) in headers {
+            req = req.header(name, value);
+        }
+        req.body(Body::from(body))
+    };
+    let begin =
+        json!({ "game": "dow4", "match_id": match_id, "kind": "recording", "sha256": sha, "size": bytes.len() });
+    let req = send(
+        Method::POST,
+        "/api/v1/media".into(),
+        vec![("content-type", "application/json".into())],
+        begin.to_string().into_bytes(),
+    )?;
+    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
+    let req = send(Method::PATCH, format!("/api/v1/media/{sha}"), vec![("upload-offset", "0".into())], bytes.to_vec())?;
+    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
+    Ok(())
+}
+
+/// `(width, height)` from the start-of-frame marker of a baseline or progressive JPEG.
+fn jpeg_size(jpeg: &[u8]) -> Option<(u16, u16)> {
+    let at = jpeg.windows(2).position(|w| w[0] == 0xFF && (w[1] == 0xC0 || w[1] == 0xC2))?;
+    let sof = jpeg.get(at + 5..at + 9)?;
+    Some((u16::from_be_bytes([sof[2], sof[3]]), u16::from_be_bytes([sof[0], sof[1]])))
+}
+
+#[tokio::test]
+async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (router, addr, dir) = started().await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+
+    let reply = client.call_tool(frames("A", json!([65.5, 2, 100000]))).await?;
+    assert_eq!(reply.is_error, Some(false));
+    let blocks = serde_json::to_value(&reply.content)?;
+    let kinds: Vec<&str> = blocks.as_array().into_iter().flatten().filter_map(|b| b["type"].as_str()).collect();
+    assert_eq!(kinds, ["text", "text", "image", "text"]);
+    assert_eq!(blocks[0]["text"], "no video at 1:05");
+    assert_eq!(blocks[1]["text"], "match 0:02 (2 s)");
+    assert_eq!(blocks[2]["mimeType"], "image/jpeg");
+    assert_eq!(blocks[3]["text"], "no video at 1666:40");
+
+    let jpeg = BASE64.decode(blocks[2]["data"].as_str().ok_or("no image data")?)?;
+    assert_eq!(jpeg[..2], [0xFF, 0xD8]);
+    assert_eq!(jpeg_size(&jpeg), Some((1280, 720)));
     Ok(())
 }

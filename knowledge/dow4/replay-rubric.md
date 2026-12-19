@@ -26,6 +26,20 @@ A mechanical error is a right decision badly executed by hand: a missed retreat,
 
 In 2v2, also judge coordination: whether the allies fought together, whether one was left alone against two, and whether their timings and tech matched.
 
+## Watch the turning point
+
+The fight that turned the match deserves the most care. It is usually the critical or major fight after which the player lost units, structures or map control and never recovered. In a win, it is the fight that broke the opponent. When the match has a recording, open that fight with `get_frames`. Take one frame just before contact, two or three during the fight, and one at its end. Use the fight's `start_s` and `end_s` from `get_match`.
+
+From the frames, write down what you see: where each army stands, what units it holds, the terrain or choke it fights in, and who engaged first. Keep that apart from what you infer. A frame shows only the player's screen, so a unit you cannot see may still be on the map.
+
+Then answer one question: was this fight winnable? If it was, say what would have won it: a different angle, a focus target, a retreat and re-engage, an upgrade or ability that was ready, the ally's army. If it was not, say what the player should have done instead: refuse it, trade elsewhere, wait for a unit or a timing, or cut losses early.
+
+Ground the answer in the telemetry: army value and losses from the fight, bank and production before it. Use the docs for the units involved.
+
+Draw the answer. Add a diagram to that chapter: a top-down sketch of the fight as seen, with each army as labelled shapes, the terrain that mattered, and arrows for what should have happened. Add annotations over the video at the frame times, pointing at the units and places the note talks about.
+
+Draw only positions the frames show. Without a recording, say the fight could not be checked on video, and judge it from the telemetry alone.
+
 ## Write the review
 
 Lead with the two or three decisions that decided the match, not a list of everything. For each, give the time, what happened, the class, why it mattered and what to do next time, with the doc and tag it rests on. End with one habit to practise. Wins get the same review: name what worked so the player repeats it.

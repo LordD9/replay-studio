@@ -39,8 +39,12 @@ export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
  */
 export const sharedPreferences: string[] = [];
 
-/** What `GET /api/v1/preferences` answers: English and no minimap box at each `stubApi`, then the last `PUT`. */
-export let storedPreferences: Preferences = { language: "en", minimap: null };
+/** What `GET /api/v1/preferences` answers: English, no minimap box and no team colours at each `stubApi`, then the last `PUT`. */
+export let storedPreferences: Preferences = {
+  language: "en",
+  minimap: null,
+  minimap_colours: null,
+};
 
 const RECORD_BASELINES = "/api/v1/record-baselines";
 
@@ -78,7 +82,7 @@ export function stubApi(
 ): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
-  storedPreferences = { language: "en", minimap: null };
+  storedPreferences = { language: "en", minimap: null, minimap_colours: null };
   recordBaselines.clear();
   const answer = (call: Call) => {
     if (call.url === "/api/v1/auth/state") {

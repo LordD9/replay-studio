@@ -59,7 +59,9 @@ describe("minimap calibration", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     const saved = { left: 2, top: 59, width: 23.5, height: 41 };
-    expect(sharedPreferences.at(-1)).toBe(JSON.stringify({ language: "en", minimap: saved }));
+    expect(sharedPreferences.at(-1)).toBe(
+      JSON.stringify({ language: "en", minimap: saved, minimap_colours: null }),
+    );
     expect(storedPreferences.minimap).toEqual(saved);
     expect(screen.queryByRole("group", { name: "Minimap box" })).toBeNull();
     expect(await screen.findByText("Minimap saved")).toBeVisible();
@@ -106,7 +108,9 @@ describe("minimap calibration", () => {
 
     await calibrate();
     await userEvent.click(screen.getByRole("button", { name: "Reset to default" }));
-    expect(sharedPreferences).toEqual([JSON.stringify({ language: "en", minimap: null })]);
+    expect(sharedPreferences).toEqual([
+      JSON.stringify({ language: "en", minimap: null, minimap_colours: null }),
+    ]);
     expect(storedPreferences.minimap).toBeNull();
   });
 
@@ -124,6 +128,7 @@ describe("minimap calibration", () => {
     const french = {
       language: "fr",
       minimap: { left: 0, top: 59, width: 22.5, height: 40 },
+      minimap_colours: null,
     };
     await vi.waitFor(() => {
       expect(sharedPreferences).toEqual([JSON.stringify(french)]);
@@ -146,5 +151,127 @@ describe("minimap calibration", () => {
 
     expect(await screen.findByRole("alert")).toBeVisible();
     expect(screen.getByRole("group", { name: "Minimap box" })).toBeVisible();
+  });
+
+  describe("team colours", () => {
+    const colourBox = (side: string) => screen.getByRole("textbox", { name: side });
+    const swatch = (side: string) =>
+      screen.getByLabelText<HTMLInputElement>(`${side}: pick a colour`);
+    const enter = async (side: string, text: string) => {
+      await userEvent.clear(colourBox(side));
+      await userEvent.type(colourBox(side), text);
+    };
+
+    it("saves what the player types as lowercase #rrggbb, next to the box", async () => {
+      await openMatch();
+      await calibrate();
+
+      await enter("You", "FF2FD6");
+      await enter("Allies", "#00Ff00");
+      await enter("Enemies", " 0000ff ");
+      expect(swatch("You").value).toBe("#ff2fd6");
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      const colours = { you: "#ff2fd6", allies: "#00ff00", enemies: "#0000ff" };
+      const box = { left: 0, top: 60, width: 22.5, height: 40 };
+      expect(sharedPreferences.at(-1)).toBe(
+        JSON.stringify({ language: "en", minimap: box, minimap_colours: colours }),
+      );
+      expect(storedPreferences.minimap_colours).toEqual(colours);
+
+      await calibrate();
+      expect(colourBox("You")).toHaveValue("#ff2fd6");
+      expect(swatch("Enemies").value).toBe("#0000ff");
+    });
+
+    it("keeps the swatch and the code in sync", async () => {
+      await openMatch();
+      await calibrate();
+
+      fireEvent.change(swatch("Allies"), { target: { value: "#123abc" } });
+      expect(colourBox("Allies")).toHaveValue("#123abc");
+
+      await enter("Allies", "ABCDEF");
+      expect(swatch("Allies").value).toBe("#abcdef");
+    });
+
+    it("refuses an invalid code, says so and disables Save until it is fixed", async () => {
+      await openMatch();
+      await calibrate();
+      const save = screen.getByRole("button", { name: "Save" });
+      expect(save).toBeEnabled();
+
+      await enter("You", "red");
+      await enter("Allies", "#12345");
+      await enter("Enemies", "GGGGGG");
+      expect(save).toBeDisabled();
+      expect(screen.getAllByText(/six digits from 0 to 9 and A to F/)).toHaveLength(3);
+      expect(colourBox("You")).toBeInvalid();
+
+      await enter("You", "ff0000");
+      await enter("Allies", "00ff00");
+      expect(save).toBeDisabled();
+      await enter("Enemies", "0000ff");
+      expect(save).toBeEnabled();
+    });
+
+    it("needs the three colours or none", async () => {
+      await openMatch();
+      await calibrate();
+
+      await enter("You", "ff0000");
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+      expect(screen.getAllByText("Fill in the three colours, or empty them all.")).toHaveLength(2);
+
+      await userEvent.clear(colourBox("You"));
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+
+    it("clears the colours and keeps the saved box", async () => {
+      await openMatch();
+      await calibrate();
+      expect(screen.getByRole("button", { name: "Clear colours" })).toBeDisabled();
+      await enter("You", "ff0000");
+      await enter("Allies", "00ff00");
+      await enter("Enemies", "0000ff");
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      await screen.findByText("Minimap saved");
+
+      const box = await calibrate();
+      await userEvent.type(box, "{ArrowUp}");
+      await userEvent.click(screen.getByRole("button", { name: "Clear colours" }));
+
+      expect(sharedPreferences.at(-1)).toBe(
+        JSON.stringify({
+          language: "en",
+          minimap: { left: 0, top: 60, width: 22.5, height: 40 },
+          minimap_colours: null,
+        }),
+      );
+      expect(storedPreferences.minimap_colours).toBeNull();
+      expect(await screen.findByText("Team colours cleared")).toBeVisible();
+    });
+
+    it("is kept when the player changes the language", async () => {
+      await openMatch();
+      await calibrate();
+      await enter("You", "ff0000");
+      await enter("Allies", "00ff00");
+      await enter("Enemies", "0000ff");
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      await screen.findByText("Minimap saved");
+      sharedPreferences.length = 0;
+
+      await userEvent.click(screen.getByRole("button", { name: "taurine (account)" }));
+      await userEvent.selectOptions(screen.getByLabelText("Language"), "fr");
+
+      await vi.waitFor(() => {
+        expect(sharedPreferences).toHaveLength(1);
+      });
+      expect(storedPreferences).toMatchObject({
+        language: "fr",
+        minimap_colours: { you: "#ff0000", allies: "#00ff00", enemies: "#0000ff" },
+      });
+    });
   });
 });

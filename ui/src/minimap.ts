@@ -59,3 +59,11 @@ export function savable(box: MinimapBox): MinimapBox {
   }
   return { left, top, width, height };
 }
+
+const HEX_CODE = /^#?([0-9a-f]{6})$/i;
+
+/** A hex code as the game shows it, with or without `#` in any case, as the `#rrggbb` the server keeps. */
+export function parseHexColour(text: string): string | null {
+  const digits = HEX_CODE.exec(text.trim())?.[1];
+  return digits === undefined ? null : `#${digits.toLowerCase()}`;
+}

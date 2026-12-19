@@ -448,3 +448,58 @@ published = "2026-12-19"
 patch = 0
 accessed = "2026-12-19"
 note = "VortiX (top-50 ladder player) as Orks, digested by the site from his videos on game version 6822 (launch build). The page shows no date; published is the access date. Seven keys plus a short list of things to look out for."
+
+[[source]]
+id = "smo-n7shark-sarge-doubleheader"
+kind = "match"
+title = "Can Space Marines beat Orks in 1v1?? | DoW4 FPV Double-Header | ft. SargeGG"
+url = "https://www.youtube.com/watch?v=PzSqOhLRMzw"
+author = "N7 SHARK and SargeGG"
+published = "2026-12-13"
+patch = 1
+accessed = "2026-12-19"
+note = "Whisper transcript. Two back-to-back 1v1s between the two players (SHARK says the ladder gave him no video-worthy games), game version 1.0.7, commentated by both. Game 1 on Blighted Mire: SHARK (Space Marines, Intercessor-heavy, Chapel Barracks) lost to SargeGG (Orks). Game 2 on Impact Zone: SHARK (Outrider and Chaplain Armoury build) won. The description calls SargeGG a top-tier Orks player, no rank is stated; SHARK states no rank. Post-game talk in each game is the reasoning source."
+
+[[source]]
+id = "smo-sarge-gorkanauts"
+kind = "match"
+title = "Can Mass Gorkanauts Break Repulsor Executioners? | Dawn of War 4 1v1 Ranked"
+url = "https://www.youtube.com/watch?v=3cSpBs-e6SE"
+author = "SargeGG"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-19"
+note = "Whisper transcript, partly garbled (some stretches are game voice lines). SargeGG (Orks, ranked 1v1, large snow map) vs a Space Marines player who turtles in the centre with Hammerfall Bunkers, static weapons and tanks. The title says Repulsor Executioners but the transcript never names them. He says he is not native to 40k and wants to test the Gorkanaut; the end of the game is only implied ('Nice, we got him'). No rank claim in the transcript."
+
+[[source]]
+id = "smo-uthermal-orks-ranked"
+kind = "match"
+title = "SC2 Pro Makes Orks Look Easy in Dawn of War 4 Ranked"
+url = "https://www.youtube.com/watch?v=zLj27BBAWEk"
+author = "uThermal 2"
+published = "2026-12-06"
+patch = 0
+accessed = "2026-12-19"
+note = "Whisper transcript. uThermal says he is a StarCraft 2 content creator new to the faction; two ranked games as Orks, game 1 vs Adeptus Mechanicus (won), game 2 vs Space Marines (Chief Librarian, won; from 4:54). Launch build. No DoW4 rank claimed, so his reasoning is a strong RTS player's first impressions, not a ladder pro's: treat as low confidence."
+
+[[source]]
+id = "smo-alexkgb-p2-hut"
+kind = "pro"
+title = "Dawn of War 4 Patch 2 Changed Orks. Is Double Hut Still Worth It?"
+url = "https://www.youtube.com/watch?v=DtZ4qzCergY"
+author = "Alex KGB"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Whisper transcript. Patch 2 Ork opening reasoning with unit-card numbers read in a custom game against easy AI with boosted resources, default combat settings and no upgrades (0:56 to 1:11); the build order is 'my prediction for normal games'. Not specific to Space Marines. No rank claim in the transcript."
+
+[[source]]
+id = "smo-readyupsam-p2"
+kind = "pro"
+title = "Dawn of War 4 Patch 2: Orks Got Buffed (Patch Notes Reaction)"
+url = "https://www.youtube.com/watch?v=My3TpQNzIPM"
+author = "Ready Up Sam"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Whisper transcript. Streamer reading the Patch 2 notes live, with opinions on the Space Marine and Ork changes; he says he has not tried the Orks properly and is writing a fast Redemptor guide. No rank claim, no games played: a reaction to the notes, not a test."

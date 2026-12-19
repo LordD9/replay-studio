@@ -151,3 +151,36 @@ published = "2026-12-17"
 patch = 1
 accessed = "2026-12-19"
 note = "Ranked 1v1 commentary by The Salty Scarab (Necrons) against a strong Adeptus Mechanicus player, about 29 minutes, Necrons win (he says 'We won' at 29:41). He ends with 126 Necron Warriors. Uploaded on Patch 2's release day; he says at about 3:00 that he is waiting to see how balance lands, so the game is treated as Patch 1. Map not named in the transcript."
+
+[[source]]
+id = "na-bikerush-vs-turin"
+kind = "match"
+title = "DAWN OF WAR 4 BIKERUSHOWNZ NECRONS vs TURIN'S MECHANICUS! | Ranked PvP"
+url = "https://www.youtube.com/watch?v=BIdIeE_ghBg"
+author = "Bikerushownz"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-19"
+note = "Whisper transcript, video time (the game starts after a 0:47 intro). Bikerushownz (Necrons; his Patch 2 replays carry chips #6 and #161, best effort, and he says he likes to try hard against good players at 1:23) commentates a ranked 1v1 against Turin on Adeptus Mechanicus and wins at about 18:03; he calls Turin a very good player. Map not named. 'Ninjas' at 2:55 and 4:41 is the stealth Adeptus Mechanicus squad, probably Ruststalkers, and is not cited. 'Mortals' at 4:28 is read as Immortals. 'Two ... not free' at 18:18 is read as 'two models, not three'. One recorded game."
+
+[[source]]
+id = "na-turin-voidshield"
+kind = "match"
+title = "The Most FORBIDDEN Admech Tech In DOW4 | VOIDSHIELD ENDGAME"
+url = "https://www.youtube.com/watch?v=Rc1TwUn-tmc"
+author = "Turin"
+published = "2026-12-14"
+patch = 1
+accessed = "2026-12-19"
+note = "Whisper transcript, video time. Turin (long-time DoW caster and strong RTS player per other sources in this folder; no ladder rank stated) commentates a ranked 1v1 as Adeptus Mechanicus against Necrons on Edge of Desolation (0:27) and wins at about 34:40. He calls the game one of the weirdest he has played and says the Void Shield crawl works only on that big map. Unit names are misheard: 'new sphere' is the Noosphere, 'Scorpius disintegrators' Skorpius Disintegrators, 'restockers' and 'rustockers' Ruststalkers, 'litany of the electromagnets' Litany of the Electromancer, 'Imperial Knight' the Adeptus Mechanicus Knight; 'racks' at 0:27 is left as heard. One recorded game."
+
+[[source]]
+id = "na-faraam-necron-turnaround"
+kind = "match"
+title = "This Necron Player couldn't Believe this Turnaround! - Ranked 1on1 | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=sHywWOBKLcM"
+author = "Faraam"
+published = "2026-12-08"
+patch = 0
+accessed = "2026-12-19"
+note = "Whisper transcript, video time. Faraam (former DoW2 champion per nec-faraam-patch2) plays Adeptus Mechanicus against a Necron in a ranked 1v1. Nearly the whole transcript is in-game voice lines and silence; only his closing remark at 24:17 to 24:41 is used. The result is not stated in the transcript. Launch-build game."

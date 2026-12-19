@@ -11,6 +11,7 @@ No Patch 2 Adeptus Mechanicus 1v1 mirror replay exists in the collected set. Two
 ## Openings seen
 
 - Openings: N E took Cybernetica Datasmith at 0:50 (27:06 game) and two Skitarii Vanguards at 0:43 and 0:53 (12:44 game). bibilabo took two Vanguards at 0:40 and 0:50. aicad took Datasmith at 0:21, Ruststalkers at 1:57 and Vanguards at 2:57. [L2 low | mt-dc-hdv9bfd0, mt-dc-0jqgijnp]
+- Anthonyontv: a starting Skitarii Ranger goes to the nearest node. If you cannot tell which is nearer, send it to power, because early on Requisition matters more than power. [L3 med | mt-anthonyontv-admech-builds@9:23, mt-anthonyontv-admech-builds@9:33, mt-anthonyontv-admech-builds@9:40]
 
 ## Timings and power spikes
 
@@ -35,6 +36,8 @@ No Patch 2 Adeptus Mechanicus 1v1 mirror replay exists in the collected set. Two
 - Anthonyontv: rush an Ironstrider and keep building them, because they shred infantry and carry the anti-vehicle upgrade. He skips the Armoury if the Ironstriders are winning early. [L3 med | mt-anthonyontv-admech-builds@6:08, mt-anthonyontv-admech-builds@6:27, mt-anthonyontv-admech-builds@7:38]
 - Anthonyontv: Skorpius Disintegrators are the best pound-for-pound late unit; Onager Dunecrawlers behind a Void Shield suit a vehicle standoff. [L3 med | mt-anthonyontv-admech-builds@15:29, mt-anthonyontv-admech-builds@15:53]
 - Disagreement: VortiX builds infantry (Vanguards with Breachers and Destroyers); Anthonyontv builds Ironstriders. VortiX's page is from the launch build, Anthonyontv's from Patch 2. [L3 low | mt-academix-admech-mirror, mt-anthonyontv-admech-builds@6:08]
+- Anthonyontv: a level 1 Requisition upgrade stops the opponent capturing the point, slows them and gives time to reinforce; a point upgraded to level 2 or 3 gives more for the cost than a new level 1. If you hold well, upgrade the points before building more Vanguards. [L3 med | mt-anthonyontv-admech-builds@10:49, mt-anthonyontv-admech-builds@10:54, mt-anthonyontv-admech-builds@11:01, mt-anthonyontv-admech-builds@11:07, mt-anthonyontv-admech-builds@11:21]
+- Anthonyontv: if the opponent flanks toward your base, put production in the middle (Armoury, one more Altar). A Fortress only if you know they are flanking and your army is with you; then send the whole army at their base and build the Fortress in the middle. [L3 low | mt-anthonyontv-admech-builds@16:25, mt-anthonyontv-admech-builds@16:28, mt-anthonyontv-admech-builds@16:34, mt-anthonyontv-admech-builds@16:46, mt-anthonyontv-admech-builds@16:51]
 
 ## Common mistakes
 
@@ -49,3 +52,4 @@ No Patch 2 Adeptus Mechanicus 1v1 mirror replay exists in the collected set. Two
 - Whether the Cognis Lascannon upgrade was bought and the upgraded Ironstriders were pointed at vehicles. [L3 low | mt-anthonyontv-admech-builds@12:40, mt-anthonyontv-admech-builds@14:30]
 - Whether Vanguards were pulled from a losing fight or fed into it. [L3 med P0 | mt-academix-admech-mirror]
 - Requisition point upgrades on the first points the starting squads captured. [L3 med | mt-anthonyontv-admech-builds@8:58, mt-anthonyontv-admech-builds@10:07]
+- Where the starting Ranger squad went, if the player had one. [L3 med | mt-anthonyontv-admech-builds@9:23, mt-anthonyontv-admech-builds@9:40]

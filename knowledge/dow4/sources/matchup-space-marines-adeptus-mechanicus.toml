@@ -74,3 +74,36 @@ published = "2026-12-18"
 patch = 2
 accessed = "2026-12-19"
 note = "Anthonyontv, Adeptus Mechanicus streamer who runs a 'Rank 1 Adeptus Mechanicus' video series (dow4codex calls him top-ranked; the transcript states no rank). The Space Marines section runs 17:13 to 21:19. Whisper machine transcript: Electro-Priests, Breachers and Ironstriders are misheard as 'electroprease', 'breaches' and 'chicken striders' and are corrected here."
+
+[[source]]
+id = "sma-turin-sm-vs-am"
+kind = "match"
+title = "Dawn of War 4: Space Marines vs Adeptus Mechanicus | THICK TERMINATOR BUILD"
+url = "https://www.youtube.com/watch?v=xK70wCmcI2M"
+author = "Turin"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-19"
+note = "Turin (RTS streamer, runs tournaments and events) as Space Marines with the Company Master (his words: not very good, played for fun) vs an Adeptus Mechanicus opponent in a ranked 1v1; Turin won (GG at 15:58). Map and opponent not named, ranks not stated ('we don't care about a rank', 10:57). One commentated game, so one recorded game, not two. Whisper machine transcript: 'space brains' is Space Marines, 'blade guard bets' Bladeguard Veterans, 'soccer ball rifles' Stalker Bolt Rifles (the transcript says 'stalker bolt rifles' at 3:14), 'breachers' Kataphron Breachers. 'Restockers' is kept as heard; the unit is not identified."
+
+[[source]]
+id = "sma-vorenhq-outriders"
+kind = "pro"
+title = "DoW 4 - Stop Losing to Ruststalkers! (Space Marines Guide)"
+url = "https://www.youtube.com/watch?v=Npxy8lcKwKo"
+author = "VorenHQ"
+published = "2026-12-08"
+patch = 0
+accessed = "2026-12-19"
+note = "VorenHQ as Space Marines, a guide over one ranked 1v1 on a huge map vs Adeptus Mechanicus, won. His own rank is not stated; he says the opponent is a very strong player on top of the leaderboards (his claim, no name). Uploaded before Patch 1, so before the Ruststalker nerf (patch-1-notes). The speaker introduces himself as 'Warren' in the transcript. Whisper machine transcript: 'rastalkers' and 'rastocross' are Ruststalkers, 'Admak' is Adeptus Mechanicus."
+
+[[source]]
+id = "sma-vortix-sm-tierlist"
+kind = "pro"
+title = "RANKING SPACE MARINE units in DAWN OF WAR 4 in a tier list"
+url = "https://www.youtube.com/watch?v=BH2ValLf41E"
+author = "VortiX"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "VortiX (top-50 ladder player, co-author of dow4academix.com), in Spanish, ranks Space Marine units for 1v1 against the general meta, not for this pairing. He says he does not play Space Marines in ranked because they are weak now (0:40). Upload date 2026-12-17, the Patch 2 release day; the transcript names no patch and does not mention the Redemptor or Invictor buffs, so it may have been recorded on Patch 1. Claims are written in English by the doc author. Whisper machine transcript, Spanish unit names read from context: intercesores = Intercessors, intercesores de asalto = Assault Intercessors, veterano guarda hojas = Bladeguard Veteran, bibliotecario jefe = Chief Librarian, Drenad Redentor = Redemptor Dreadnought, exoesqueleto tactico Invictor = Invictor Tactical Warsuit, eliminador = Eliminator, erradicador = Eradicator, exterminador = Terminator, incursores = Outriders (he says 'motos' in the same passage), senor de la compania = Company Master, infiltrador = Infiltrator. 'Ferracechadores' (4:40) is kept as heard and read as the Mechanicus melee dive unit."

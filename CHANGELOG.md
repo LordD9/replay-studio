@@ -8,6 +8,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
+- Match reviews are run by the server: one call to the configured model with a compact dossier of the match, and a second one with 4 minimap frames of the turning-point fight only when the model asks for it. The answer is checked, retried once if refused, and the analysis shows the tokens it used. The agent setting becomes the review model: an OpenAI-compatible API that accepts images.
+
 - DoW4 matchup and team notes: 13 more commentated games and guides (Singletrack, Turin, N7 SHARK, KroLuWar, WintergamingTV, Iron Initiative on the Patch 2 Orks, and four 2v2 and 3v3 games), mostly for Space Marines against Necrons and Mechanicus, the Ork matchups and team games.
 
 ## [0.3.9] - 2026-12-19

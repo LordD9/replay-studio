@@ -24,5 +24,19 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("space-marines-units.md", Scope::Role("space_marines")),
         doc!("adeptus-mechanicus.md", Scope::Role("adeptus_mechanicus")),
         doc!("adeptus-mechanicus-units.md", Scope::Role("adeptus_mechanicus")),
+        doc!("matchup-space-marines-space-marines.md", Scope::Matchup("space_marines", "space_marines")),
+        doc!("matchup-space-marines-orks.md", Scope::Matchup("space_marines", "orks")),
+        doc!("matchup-space-marines-necrons.md", Scope::Matchup("space_marines", "necrons")),
+        doc!("matchup-space-marines-adeptus-mechanicus.md", Scope::Matchup("space_marines", "adeptus_mechanicus")),
+        doc!("matchup-orks-orks.md", Scope::Matchup("orks", "orks")),
+        doc!("matchup-orks-necrons.md", Scope::Matchup("orks", "necrons")),
+        doc!("matchup-orks-adeptus-mechanicus.md", Scope::Matchup("orks", "adeptus_mechanicus")),
+        doc!("matchup-necrons-necrons.md", Scope::Matchup("necrons", "necrons")),
+        doc!("matchup-necrons-adeptus-mechanicus.md", Scope::Matchup("necrons", "adeptus_mechanicus")),
+        doc!(
+            "matchup-adeptus-mechanicus-adeptus-mechanicus.md",
+            Scope::Matchup("adeptus_mechanicus", "adeptus_mechanicus")
+        ),
+        doc!("team-games.md", Scope::Team),
     ],
 };

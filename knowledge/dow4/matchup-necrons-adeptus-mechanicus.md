@@ -1,0 +1,110 @@
+# Necrons vs Adeptus Mechanicus
+
+Evidence: ten Patch 2 replays from dow4central.com, six with a known result (Necrons won three, Adeptus Mechanicus three) and four whose result the site does not know. VortiX's Academix pages (launch build) and two videos. Replay digests list squads, research and stratagems with clock times, not structures, fights or army value. Names are the players in those replays; AgentOG appears in five. A game with an unknown result counts for openings and timings, never for outcomes.
+
+## State on Patch 2
+
+- Ten Patch 2 games. Six have a known result: Necrons won three (all AgentOG, all with Immortals as the main squad), Adeptus Mechanicus won three (Galahad, leavePls., Demosthenenes212). Four results are unknown. These are uploaded games, not a balance measure. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Known Necron wins lasted 12:13, 14:39 and 15:47. Known Adeptus Mechanicus wins lasted 5:19, 11:21 and 15:34. The four games with an unknown result lasted 6:51, 7:28, 11:59 and 12:28. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Three games ended before 8:00: Manufactorum 5:19 (Galahad won) and 7:28 (result unknown), Scrapyard 6:51 (result unknown). The Adeptus Mechanicus sides queued four to six Vanguard squads by 2:00 (Galahad 6, Orangepest 4, leavePls 4). Their Necron opponents: Kespa three Scarab squads, Warriors from 1:43, Immortals from 3:18; Harlequin three Scarab squads, Immortals from 2:33; AgentOG 11 Scarab squads by 5:00, Immortals from 3:58. [L2 med | na-r-9zqijcod, na-r-dhkbffr9, na-r-kyiuty5v]
+- Immortals were the main Necron damage squad in six lists. AgentOG queued 9 (by 6:51, vs leavePls), 19 (vs leavePls, lost), 36, 50 and 99; Harlequin 9. The three known Necron wins are the 36, 50 and 99 Immortal games. [L2 med | na-r-kyiuty5v, na-r-xvj5xccw, na-r-1bpwb95y, na-r-feokdkx9, na-r-tm0yapi3, na-r-dhkbffr9]
+- Deathmarks were the main damage squad in two lists with an unknown result: Wuilfor queued 11 Deathmarks with 15 Immortals, Bikerushownz 11 Deathmarks with 4 Immortals and 3 Canoptek Wraiths. [L2 med | na-r-ufvquq2d, na-r-pbbicmuu]
+- The three known Necron losses: drunkmunke (38 Warriors, 5 Scarabs, no Immortals or Deathmarks), AgentOG vs leavePls (101 Scarabs and 19 Immortals) and Kespa (Manufactorum, 5:19). [L2 med | na-r-wpgmxybu, na-r-xvj5xccw, na-r-9zqijcod]
+- Ironstrider Ballistarius was the main late unit in three games: Anthonyontv 8 queued, RedReVenge 7, FoFan 7 plus a Knight Castellan. Anthonyontv and FoFan lost to AgentOG's Immortal lists. RedReVenge's result (vs Bikerushownz Deathmarks) is unknown. [L2 med | na-r-1bpwb95y, na-r-pbbicmuu, na-r-feokdkx9]
+- Corpuscarii Electro-priests were the main mid-tier unit in four games: Orangepest 2 queued with 3 Kataphron Breachers, the emoticon-named player 17, leavePls 9 (Jungle Edge) and 3 (Scrapyard, ends 6:51). Only the 9-queue game has a known result: Adeptus Mechanicus won. [L2 low | na-r-dhkbffr9, na-r-ufvquq2d, na-r-xvj5xccw, na-r-kyiuty5v]
+- Necron units seen: Scarabs, Immortals, Deathmarks, Warriors, a Chronomancer, and Canoptek Wraiths in three lists (Bikerushownz 3 queued from 9:22, Wuilfor 1 at 10:04, AgentOG 1 at 11:29). No list holds a Lychguard, Triarch Stalker, Doomstalker or Monolith. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+
+## Openings seen
+
+### Adeptus Mechanicus
+
+- Cybernetica Datasmith at 0:12 to 0:31 in eight of ten lists. Orangepest has none; Chrysaor's first is at 8:58 (first Vanguards at 0:58 and 0:39). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Infantry squads (Vanguards or Rangers) queued by 2:00: Galahad 6; Orangepest, Anthonyontv, leavePls (both games) 4; RedReVenge 3; FoFan 3 Rangers; Demosthenenes212 2; the emoticon-named player and Chrysaor 1. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Research: Battle Maniple Mobilisation at 2:55 to 4:26 in all ten lists. Inloaded Lethality in nine, 2:25 to 3:29. Scriptural Prognosis at 1:39 to 1:43 in six. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- First mid-tier squad: Electro-priests at 2:28 (emoticon-named player), 3:59 (Orangepest), 4:00 and 4:34 (leavePls). Breachers at 3:20 (RedReVenge), 6:01 (Orangepest), 6:33 (Anthonyontv). Ironstrider Ballistarius at 4:43 (FoFan), 4:58 (Anthonyontv), 7:56 (RedReVenge). Kataphron Destroyers at 4:32 (Chrysaor). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-xvj5xccw, na-r-kyiuty5v, na-r-pbbicmuu, na-r-feokdkx9, na-r-tm0yapi3]
+- Sicarian Ruststalkers appear in 3 of 10 lists: Demosthenenes212 from 2:51 (4 queued), FoFan from 3:30 (2), the emoticon-named player from 6:25 (2). [L2 med | na-r-wpgmxybu, na-r-feokdkx9, na-r-ufvquq2d]
+- Adeptus Mechanicus commanders are rare: the only ones queued are Chrysaor's Technoarcheologist (2:20, 7:40) and FoFan's Skitarii Marshal (10:52). [L2 low | na-r-tm0yapi3, na-r-feokdkx9]
+
+### Necrons
+
+- Scarabs first at 0:11 to 0:48 in all ten lists. Scarab squads queued by 5:00: AgentOG 16 (vs leavePls, Jungle Edge), 11 (vs Anthonyontv), 11 (vs leavePls, Scrapyard), 8 (vs Chrysaor) and 7 (vs FoFan); Bikerushownz 12; Wuilfor 4; Kespa 4; Harlequin 3; drunkmunke 2. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Engrammatic Imprinting at 2:08 to 3:04 in nine of ten lists; Bikerushownz researches it at 4:17 after Territorial Imperative at 2:17. Territorial Imperative at 4:08 to 5:04 in seven lists (Harlequin 6:47, Wuilfor 10:07). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Warriors first at 1:32 (drunkmunke) and 1:43 (Kespa). Both lost. Wuilfor (6:25) and Bikerushownz (7:48) add Warriors only after Deathmarks; their results are unknown. [L2 low | na-r-wpgmxybu, na-r-9zqijcod, na-r-ufvquq2d, na-r-pbbicmuu]
+- Deathmark openers (results unknown): Wuilfor four Deathmark squads from 3:49 to 5:01, then Immortals from 5:55. Bikerushownz three from 5:09 to 5:59 after 13 Scarab squads. [L2 med | na-r-ufvquq2d, na-r-pbbicmuu]
+- Immortal openers: first Immortals at 3:39, 4:02 and 4:09 in AgentOG's three wins; 3:58 in his Scrapyard game (result unknown); 5:35 in his loss to leavePls after 16 Scarab squads by 5:00. Harlequin 2:33 (result unknown), Kespa 3:18 (lost). [L2 med | na-r-tm0yapi3, na-r-feokdkx9, na-r-1bpwb95y, na-r-kyiuty5v, na-r-xvj5xccw, na-r-dhkbffr9, na-r-9zqijcod]
+- Chronomancer at 5:11, 5:33 and 6:03 in AgentOG's three wins. None in his loss to leavePls (log to 11:17). [L2 med | na-r-tm0yapi3, na-r-feokdkx9, na-r-1bpwb95y, na-r-xvj5xccw]
+
+## Timings and power spikes
+
+- Necron Remastered Efficiency (6 CP stratagem), first use at 5:45 (AgentOG vs Anthonyontv), 5:49 (Wuilfor), 5:59 twice (Bikerushownz) and 6:23 (AgentOG vs Chrysaor); AgentOG's loss to leavePls shows it only at 10:33. It is absent from the other five lists, including AgentOG's 14:39 win. [L2 med | na-r-1bpwb95y, na-r-ufvquq2d, na-r-pbbicmuu, na-r-tm0yapi3, na-r-xvj5xccw, na-r-feokdkx9, na-r-wpgmxybu, na-r-dhkbffr9, na-r-9zqijcod, na-r-kyiuty5v]
+- Necron Relentless Expansion at 4:47 to 9:49 in nine lists; Undying Legions at 7:11 to 11:29 in six; Superior Necrodermis at 7:19 to 10:21 in seven. [L2 low | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-tm0yapi3]
+- Necron Translocation Science at 6:00 (Harlequin), 7:11 (drunkmunke), 9:58 (AgentOG vs Anthonyontv) and 11:55 (Wuilfor). [L2 low | na-r-dhkbffr9, na-r-wpgmxybu, na-r-1bpwb95y, na-r-ufvquq2d]
+- Canoptek Wraiths come late: 9:22 (Bikerushownz), 10:04 (Wuilfor), 11:29 (AgentOG vs FoFan). [L2 low | na-r-pbbicmuu, na-r-ufvquq2d, na-r-feokdkx9]
+- Adeptus Mechanicus Greater Battle Maniple Mobilisation at 5:09 to 8:06 in seven lists. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-pbbicmuu, na-r-feokdkx9, na-r-tm0yapi3]
+- Adeptus Mechanicus stratagems: Litany of the Electromancer first at 4:00 (Galahad), 5:25 (Chrysaor), 5:28 (emoticon-named player), 6:11 and 8:01 (leavePls); Shroudpsalm first at 4:44 (Galahad), 6:33 (Chrysaor), 7:00 (Anthonyontv); Rapid Fortification Assembly at 5:58 (Orangepest), 6:30 (Anthonyontv) and 13:42 (FoFan). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-xvj5xccw, na-r-kyiuty5v, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Rad-Bombardment (9 CP) at 8:25 to 11:29 in five lists. Of those, Demosthenenes212 and leavePls (Jungle Edge) won, Anthonyontv and Chrysaor lost, the emoticon-named player's result is unknown. [L2 low | na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-xvj5xccw, na-r-tm0yapi3]
+- Knight Castellan: only FoFan, Cog-Bound Alliance at 12:23 and the Castellan at 12:30. Necrons won at 14:39. [L3 low | na-r-feokdkx9]
+- Patch 2 cut Deathmark damage from 40 to 30 per shot (hit chance now 100%) and Wraith invulnerable save from 40% to 30%. Both changes post-date VortiX's pages. [L1 high | patch-2-notes, core-dow4guides-patch-notes, core-dow4codex-patch-2]
+
+## Unit interactions
+
+- Deathmarks are strong against Adeptus Mechanicus and Space Marines because they poke from range. Faraam says to hold targets with Scarabs while they shoot. [L3 med | nec-faraam-patch2@9:50]
+- Deathmark-main Necron lists met Electro-priests (Wuilfor, 11 Deathmarks vs 17 Electro-priest queues) and Ironstriders (Bikerushownz, 11 Deathmarks vs 7 Ironstrider queues). Both results are unknown. [L2 low | na-r-ufvquq2d, na-r-pbbicmuu]
+- Anthonyontv: against Deathmarks, which are long range, pokey and hit hard, Ironstriders do more damage to them than they take. He prefers Ironstriders to Electro-priests for that reason. [L3 med | na-anthonyontv-builds@29:02, na-anthonyontv-builds@29:15]
+- Against that: Anthonyontv's own eight Ironstriders and FoFan's seven lost to AgentOG's Immortal lists. Neither was a Deathmark opponent. [L2 med | na-r-1bpwb95y, na-r-feokdkx9]
+- The base's unit counter table lists Deathmarks as a counter to Electro-Priests. [L4 med | admech-dow4codex-datasheets]
+- AgentOG (50 Immortals queued) beat FoFan, who had 2 Ruststalker queues. Wuilfor (15 Immortals, 11 Deathmarks) met the emoticon-named player's 2 Ruststalker queues; that result is unknown. VortiX says to avoid Immortals against Ruststalkers (see Plans). [L2 low | na-r-feokdkx9, na-r-ufvquq2d]
+- Ruststalker-using lists with a known result: Demosthenenes212 won (4 Ruststalkers with 12 Vanguards, against 38 Warriors), FoFan lost (2). [L2 low | na-r-wpgmxybu, na-r-feokdkx9]
+- Necron advice from a Patch 0 win: kill the Ruststalkers first, one target at a time, with Deathmarks and Warriors, and tag everything else in melee with Wraiths and Scarabs. [L3 med P0 | nec-salty-scarab-admech@10:15]
+- Patch 1 cut Ruststalker damage against vehicles (x0.3) and buildings (x0.2), so Ruststalker raids on structures are weaker than in launch-build advice. [L1 high P1 | patch-1-notes]
+- Against a Warrior mass, Demosthenenes212 queued Onager Dunecrawler at 10:50 and 15:02 and won at 15:34. [L3 low | na-r-wpgmxybu]
+- Chrysaor's 8 Kataphron Destroyers (flamer range 16 to 20 in Patch 2) lost to 99 Immortals queued. Faraam says Destroyers are rarely used at higher levels. [L3 low | na-r-tm0yapi3, admech-faraam-patch2@10:59]
+- AgentOG's 101-Scarab list with 19 Immortals lost to leavePls's 9 Electro-priests and 7 Vanguards. His first Immortals came at 5:35. [L3 low | na-r-xvj5xccw]
+- Idea to test: Electro-priest area damage is efficient against Scarab swarms. [L5 low]
+- VortiX (Adeptus Mechanicus side): destroy Resurrection Galleries early, they return the enemy's chosen unit type; destroy the structures that extend the Power Matrix, Convergences of Dominion are fragile; check Sentry Pylons before moving in, they can teleport. [L3 med P0 | na-academix-necrons, na-academix-admech]
+- VortiX: after beating Necrons in a fight, push at once; their squads regain models but slowly. A Necron turret you commit to attacking should die fast to limit casualties. [L3 med P0 | na-academix-admech]
+
+## Plans by strong players
+
+- VortiX as Necrons: on small maps stack Warriors close to your network and grow them with Undying Legions; on large maps go Canoptek Wraiths for mobility (switch in the midgame, they unlock at Tier II); hold until you have a block of squads, Mechanicus is much weaker against your whole army in one place. [L3 med P0 | na-academix-necrons]
+- VortiX as Necrons: Immortals do badly here; choose Warriors or Wraiths by map size. Opening: Scarabs capture, Convergences extend the Power Matrix, move turrets forward with Teleportation Matrix and pull back under pressure. [L3 med P0 | na-academix-necrons]
+- Replays disagree with that: Immortals were queued in 9 of 10 Necron lists (all but drunkmunke's), including all three known Necron wins. Wraiths appear in 3 lists, none before 9:22. Both Warriors-first lists (drunkmunke, Kespa) are known losses. Patch 2 also cut the Wraith invulnerable save to 30%. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- VortiX as Adeptus Mechanicus: finish early; upgrade Ruststalkers and Kataphron Destroyers and pin Necrons in their base; split the two Vanguards squads at the start and send one to a power node; one Ruststalker squad per ranged squad, so three Warriors squads get three Ruststalkers; keep investing in requisition while pushing. [L3 med P0 | na-academix-admech]
+- Replays on Patch 2: the three games under 8:00 had no Ruststalkers on the Adeptus Mechanicus side and six or seven Vanguard squads by 5:00 (Galahad's 5:19 game is the only known win). Ruststalkers were in 3 of 10 lists. [L2 med | na-r-dhkbffr9, na-r-9zqijcod, na-r-kyiuty5v]
+- Anthonyontv (Patch 2): against Necrons build Altars, not a Cult, and open with a lot of early aggression; raid Dominion and power nodes and take their requisition nodes, do not look for fights; roll into the late game and collapse on the HQ from two sides once one or two tanks are out. [L3 med | na-anthonyontv-builds@25:45, na-anthonyontv-builds@26:05, na-anthonyontv-builds@26:24, na-anthonyontv-builds@27:35]
+- Anthonyontv (Patch 2): army is mostly Ironstriders with a couple of Vanguards; Electro-priests are not bad but Ironstriders are more efficient against Deathmarks; sometimes skip the Void Shield and go Armoury and tanks. Calls Cog-Bound Alliance when the stratagem points are ready. [L3 med | na-anthonyontv-builds@28:46, na-anthonyontv-builds@29:02, na-anthonyontv-builds@29:25, na-anthonyontv-builds@28:34]
+- Anthonyontv lost his own recorded game to AgentOG at 12:13 with that Ironstrider plan (4 Vanguards by 1:39, first Ironstrider 4:58, 8 queued). [L3 low | na-r-1bpwb95y]
+- AgentOG (Necrons): Scarabs from 0:17 to 0:26, Engrammatic Imprinting at 2:08 to 2:17, Territorial Imperative at 4:08 to 4:17, first Immortals 3:39 to 4:09 in his three wins (3:58 in his Scrapyard game), Chronomancer by 6:03 in the wins. Five games: 3 wins, 1 loss, 1 unknown, Immortals the main squad in all five. The loss (to leavePls) had 16 Scarab squads by 5:00, first Immortals at 5:35 and no Chronomancer. [L2 med | na-r-tm0yapi3, na-r-feokdkx9, na-r-1bpwb95y, na-r-kyiuty5v, na-r-xvj5xccw]
+- Wuilfor and Bikerushownz (Necrons): Deathmark openers with Remastered Efficiency at 5:49 to 5:59 and Scarabs throughout. Both results are unknown. [L2 med | na-r-ufvquq2d, na-r-pbbicmuu]
+- The Salty Scarab (Necrons, Patch 0 win): rush a Resurrection Gallery after the first Ruststalker hit, then Tier II and Immortals, then Deathmarks and Wraiths. [L3 med P0 | nec-salty-scarab-admech@2:35, nec-salty-scarab-admech@6:07, nec-salty-scarab-admech@8:28]
+- The Salty Scarab (Necrons, Patch 1): after a rough Immortal, Wraith and Deathmark game he moved to mass Warriors with Galleries and beat a strong Adeptus Mechanicus player at about 29:41 with 126 Warriors. He calls it a strategy that sometimes works, and says at 19:35 that the opponent not moving to vehicles is what is saving him. [L3 low P1 | na-saltyscarab-126-warriors@0:35, na-saltyscarab-126-warriors@19:35, na-saltyscarab-126-warriors@29:41]
+- drunkmunke's 38 Warriors lost to Demosthenenes212 (Onagers, Ruststalkers, 12 Vanguards queued), so mass Warriors did not hold in the one Patch 2 replay of it. [L3 low | na-r-wpgmxybu]
+- RTS_Papercut (Adeptus Mechanicus player): Adeptus Mechanicus players move to Electro-priests and Breachers after losses and after the Ruststalker nerf. Not matchup-specific. [L4 med | admech-papercut-counter-system@4:06]
+
+## Common mistakes
+
+- Necron: Kespa, the one known loser among the three games under 8:00, had three Scarab squads by 0:51, Warriors from 1:43 and a first Immortal at 3:18, against Galahad's six Vanguard squads by 2:00. [L3 low | na-r-9zqijcod]
+- Necron: a Warrior-heavy army with no Immortals or Deathmarks lost (drunkmunke, 38 Warriors). Check what damage dealer the player had. [L3 low | na-r-wpgmxybu]
+- Necron: first Immortals late. AgentOG's known loss came at 5:35 after 16 Scarab squads; in his other four games they came at 3:39 to 4:09. [L3 low | na-r-xvj5xccw, na-r-tm0yapi3, na-r-feokdkx9, na-r-1bpwb95y, na-r-kyiuty5v]
+- Necron: unguarded Dominion and power nodes. Anthonyontv's plan is to raid them first, not to seek fights. [L3 med | na-anthonyontv-builds@26:24, na-anthonyontv-builds@26:55]
+- Adeptus Mechanicus: a pure Ironstrider late game lost both times its result is known (Anthonyontv 8 queued, FoFan 7). RedReVenge's 7 is unknown. [L2 med | na-r-1bpwb95y, na-r-feokdkx9, na-r-pbbicmuu]
+- Adeptus Mechanicus: Ruststalkers sent at buildings or vehicles after Patch 1 cut that damage. [L1 high P1 | patch-1-notes]
+- Adeptus Mechanicus: not pressuring early. Anthonyontv says he is guilty of not aggressing Necrons very early. [L3 low | na-anthonyontv-builds@26:05]
+- Adeptus Mechanicus: neglecting the economy while pushing (VortiX); keep upgrading requisition. [L3 med P0 | na-academix-admech]
+- Adeptus Mechanicus: Rad-Bombardment appears in five of ten lists (two wins, two losses, one unknown). The Adeptus Mechanicus doc rates it poorly against Necrons, who can teleport out. [L2 low | na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-xvj5xccw, na-r-tm0yapi3]
+
+## What to check in a replay
+
+- Necron Scarab squads queued by 3:00 and 5:00: the ten replays range from 2 to 16 by 5:00 (Harlequin 3 and Kespa 4 in the Manufactorum games). [L2 low | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Necron first Immortals or Deathmarks and what the main damage squads are after 5:00. The three known wins show Immortals from 3:39 to 4:09; the Deathmark openers start at 3:49 and 5:09 (results unknown). [L2 med | na-r-tm0yapi3, na-r-feokdkx9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-pbbicmuu]
+- Necron research: Engrammatic Imprinting by 3:04 and Territorial Imperative by 5:04. Nine and seven of ten lists. [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Necron Remastered Efficiency: first use between 5:45 and 6:23 in four lists, 10:33 in one, none in five. Treat a missing one as a prompt to ask, not as an error. [L2 low | na-r-1bpwb95y, na-r-ufvquq2d, na-r-pbbicmuu, na-r-tm0yapi3, na-r-xvj5xccw, na-r-feokdkx9, na-r-wpgmxybu, na-r-dhkbffr9, na-r-9zqijcod, na-r-kyiuty5v]
+- Necron army with no Immortals or Deathmarks as main damage after 6:00 (Warriors only). [L3 low | na-r-wpgmxybu]
+- Adeptus Mechanicus Datasmith by about 0:31 (eight of ten lists) and three or more infantry squads by 2:00 (seven of ten). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Adeptus Mechanicus Battle Maniple Mobilisation by 4:26 and Inloaded Lethality by 3:29 (all ten and nine of ten). [L2 med | na-r-dhkbffr9, na-r-1bpwb95y, na-r-ufvquq2d, na-r-wpgmxybu, na-r-kyiuty5v, na-r-xvj5xccw, na-r-pbbicmuu, na-r-feokdkx9, na-r-9zqijcod, na-r-tm0yapi3]
+- Adeptus Mechanicus mid-tier choice and its time (Electro-priests from 2:28, Ironstriders from 4:43). A mostly Ironstrider army lost both known games. [L2 med | na-r-1bpwb95y, na-r-feokdkx9, na-r-pbbicmuu]
+- Adeptus Mechanicus early push: the three games under 8:00 had four to six Vanguard squads by 2:00 and Litany of the Electromancer or Rapid Fortification Assembly by 6:11. Only Galahad's 5:19 game has a known result (won). [L2 low | na-r-dhkbffr9, na-r-9zqijcod, na-r-kyiuty5v]
+- Structures: did the Adeptus Mechanicus player destroy Convergences of Dominion, Power Matrix extenders or power nodes? Anthonyontv and VortiX both name them as targets. [L3 med | na-anthonyontv-builds@26:24, na-anthonyontv-builds@26:55]
+- Ruststalkers present? Seen in 3 of 10 lists, 2 to 4 queued. [L2 med | na-r-wpgmxybu, na-r-feokdkx9, na-r-ufvquq2d]
+- If Ruststalkers are present, check what they hit: Patch 1 cut their damage to vehicles and buildings. [L1 high P1 | patch-1-notes]
+- Version: for a match before 2026-12-17, say Deathmark and Wraith values differ. [L1 high | patch-2-notes, core-dow4guides-patch-notes, core-dow4codex-patch-2]

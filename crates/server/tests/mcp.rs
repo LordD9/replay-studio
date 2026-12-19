@@ -112,7 +112,8 @@ async fn knowledge_follows_the_matchup() -> Result {
             "necrons.md",
             "necrons-units.md",
             "orks.md",
-            "orks-units.md"
+            "orks-units.md",
+            "matchup-orks-necrons.md"
         ]
     );
     assert_eq!(by_roles["game_version"], "1.0.8");

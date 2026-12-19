@@ -32,7 +32,7 @@ fn every_role_scope_names_a_real_role() {
 }
 
 #[test]
-fn a_matchup_gets_shared_docs_and_both_factions_only() {
+fn a_matchup_gets_shared_docs_both_factions_and_their_matchup_only() {
     let files =
         |roles: &[&str]| -> Vec<&str> { Game::Dow4.knowledge().select(roles).docs.iter().map(|d| d.file).collect() };
     assert_eq!(
@@ -45,10 +45,11 @@ fn a_matchup_gets_shared_docs_and_both_factions_only() {
             "necrons.md",
             "necrons-units.md",
             "orks.md",
-            "orks-units.md"
+            "orks-units.md",
+            "matchup-orks-necrons.md"
         ]
     );
-    assert_eq!(files(&[]).len(), 12);
+    assert_eq!(files(&[]).len(), 23);
     let k = Game::Dow4.knowledge().select(&["orks"]);
     assert_eq!((k.game_version, k.build), ("1.0.8", "27447005"));
 }

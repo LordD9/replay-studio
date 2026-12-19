@@ -33,7 +33,10 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("matchup-orks-adeptus-mechanicus.md", Scope::Matchup("orks", "adeptus_mechanicus")),
         doc!("matchup-necrons-necrons.md", Scope::Matchup("necrons", "necrons")),
         doc!("matchup-necrons-adeptus-mechanicus.md", Scope::Matchup("necrons", "adeptus_mechanicus")),
-        doc!("matchup-adeptus-mechanicus-adeptus-mechanicus.md", Scope::Matchup("adeptus_mechanicus", "adeptus_mechanicus")),
+        doc!(
+            "matchup-adeptus-mechanicus-adeptus-mechanicus.md",
+            Scope::Matchup("adeptus_mechanicus", "adeptus_mechanicus")
+        ),
         doc!("team-games.md", Scope::Team),
     ],
 };

@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Changed
 
 - Match reviews are run by the server: one call to the configured model with a compact dossier of the match, and a second one with 4 minimap frames of the turning-point fight only when the model asks for it. The answer is checked, retried once if refused, and the analysis shows the tokens it used. The agent setting becomes the review model: an OpenAI-compatible API that accepts images.

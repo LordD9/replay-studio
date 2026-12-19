@@ -127,41 +127,59 @@ export function MinimapOverlay({
   );
 }
 
-const SIDES = ["you", "allies", "enemies"] as const;
-type Side = (typeof SIDES)[number];
-type Typed = Record<Side, string>;
+/** One row per colour the game fixes: yours, two allies' and three enemies'. */
+const SLOTS = ["you", "ally1", "ally2", "enemy1", "enemy2", "enemy3"] as const;
+type Slot = (typeof SLOTS)[number];
+type Typed = Record<Slot, string>;
 
-const NOT_SET: Typed = { you: "", allies: "", enemies: "" };
+const NOT_SET: Typed = { you: "", ally1: "", ally2: "", enemy1: "", enemy2: "", enemy3: "" };
 
-/** Three colours, all of them or none. `null` while a code is invalid or only some are filled in. */
+function typedFrom(colours: MinimapColours | null): Typed {
+  if (colours === null) {
+    return NOT_SET;
+  }
+  const [ally1, ally2] = colours.allies;
+  const [enemy1, enemy2, enemy3] = colours.enemies;
+  return { you: colours.you, ally1, ally2, enemy1, enemy2, enemy3 };
+}
+
+/** The six colours, all of them or none. `null` while a code is invalid or only some are filled in. */
 function colourChoice(typed: Typed): { colours: MinimapColours | null } | null {
-  if (SIDES.every((side) => typed[side].trim() === "")) {
+  if (SLOTS.every((slot) => typed[slot].trim() === "")) {
     return { colours: null };
   }
   const you = parseHexColour(typed.you);
-  const allies = parseHexColour(typed.allies);
-  const enemies = parseHexColour(typed.enemies);
-  return you === null || allies === null || enemies === null
+  const ally1 = parseHexColour(typed.ally1);
+  const ally2 = parseHexColour(typed.ally2);
+  const enemy1 = parseHexColour(typed.enemy1);
+  const enemy2 = parseHexColour(typed.enemy2);
+  const enemy3 = parseHexColour(typed.enemy3);
+  return you === null ||
+    ally1 === null ||
+    ally2 === null ||
+    enemy1 === null ||
+    enemy2 === null ||
+    enemy3 === null
     ? null
-    : { colours: { you, allies, enemies } };
+    : { colours: { you, allies: [ally1, ally2], enemies: [enemy1, enemy2, enemy3] } };
 }
 
 function ColourField({
-  side,
+  slot,
   text,
   all,
   onChange,
 }: {
-  side: Side;
+  slot: Slot;
   text: string;
   all: Typed;
   onChange: (text: string) => void;
 }) {
   const { m } = useI18n();
-  const label = m.minimap.colours[side];
+  const label = m.minimap.colours[slot];
   const parsed = parseHexColour(text);
   const empty = text.trim() === "";
-  const someFilled = SIDES.some((other) => all[other].trim() !== "");
+  const someFilled = SLOTS.some((other) => all[other].trim() !== "");
   const problem = empty
     ? someFilled
       ? m.minimap.colours.missing
@@ -215,7 +233,7 @@ export function MinimapPanel({
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [typed, setTyped] = useState<Typed>(colours ?? NOT_SET);
+  const [typed, setTyped] = useState<Typed>(typedFrom(colours));
   const choice = colourChoice(typed);
 
   async function store(change: MinimapChange, done: string) {
@@ -238,14 +256,14 @@ export function MinimapPanel({
         <legend>{m.minimap.colours.legend}</legend>
         <p>{m.minimap.colours.help}</p>
         <div className="minimap-colour-inputs">
-          {SIDES.map((side) => (
+          {SLOTS.map((slot) => (
             <ColourField
-              key={side}
-              side={side}
-              text={typed[side]}
+              key={slot}
+              slot={slot}
+              text={typed[slot]}
               all={typed}
               onChange={(text) => {
-                setTyped((before) => ({ ...before, [side]: text }));
+                setTyped((before) => ({ ...before, [slot]: text }));
               }}
             />
           ))}

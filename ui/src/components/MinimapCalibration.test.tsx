@@ -154,92 +154,125 @@ describe("minimap calibration", () => {
   });
 
   describe("team colours", () => {
-    const colourBox = (side: string) => screen.getByRole("textbox", { name: side });
-    const swatch = (side: string) =>
-      screen.getByLabelText<HTMLInputElement>(`${side}: pick a colour`);
-    const enter = async (side: string, text: string) => {
-      await userEvent.clear(colourBox(side));
-      await userEvent.type(colourBox(side), text);
+    const colourBox = (label: string) => screen.getByRole("textbox", { name: label });
+    const swatch = (label: string) =>
+      screen.getByLabelText<HTMLInputElement>(`${label}: pick a colour`);
+    const button = (name: string) => screen.getByRole("button", { name });
+    const enter = async (label: string, text: string) => {
+      await userEvent.clear(colourBox(label));
+      await userEvent.type(colourBox(label), text);
+    };
+    const SIX = [
+      ["You", "ff0000"],
+      ["Ally 1", "00ff00"],
+      ["Ally 2", "0000ff"],
+      ["Enemy 1", "ffff00"],
+      ["Enemy 2", "00ffff"],
+      ["Enemy 3", "ff00ff"],
+    ] as const;
+    const fillAll = async () => {
+      for (const [label, text] of SIX) {
+        await enter(label, text);
+      }
+    };
+    const saved = {
+      you: "#ff0000",
+      allies: ["#00ff00", "#0000ff"],
+      enemies: ["#ffff00", "#00ffff", "#ff00ff"],
     };
 
-    it("saves what the player types as lowercase #rrggbb, next to the box", async () => {
+    it("is one fixed form of six rows with nothing to add or remove", async () => {
       await openMatch();
       await calibrate();
 
-      await enter("You", "FF2FD6");
-      await enter("Allies", "#00Ff00");
-      await enter("Enemies", " 0000ff ");
-      expect(swatch("You").value).toBe("#ff2fd6");
-      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      for (const [label] of SIX) {
+        expect(colourBox(label)).toHaveValue("");
+        expect(swatch(label).value).not.toBe("");
+      }
+      expect(screen.getAllByRole("textbox", { name: /^(You|Ally \d|Enemy \d)$/ })).toHaveLength(6);
+      expect(screen.queryByRole("button", { name: /^(Add|Remove)/ })).toBeNull();
+      expect(button("Save")).toBeEnabled();
+    });
 
-      const colours = { you: "#ff2fd6", allies: "#00ff00", enemies: "#0000ff" };
+    it("saves you, both allies and the three enemies as lowercase #rrggbb, next to the box", async () => {
+      await openMatch();
+      await calibrate();
+
+      await enter("You", "FF0000");
+      await enter("Ally 1", "#00Ff00");
+      await enter("Ally 2", " 0000ff ");
+      await enter("Enemy 1", "FFFF00");
+      await enter("Enemy 2", "00ffff");
+      await enter("Enemy 3", "#FF00FF");
+      expect(swatch("You").value).toBe("#ff0000");
+      await userEvent.click(button("Save"));
+
       const box = { left: 0, top: 60, width: 22.5, height: 40 };
       expect(sharedPreferences.at(-1)).toBe(
-        JSON.stringify({ language: "en", minimap: box, minimap_colours: colours }),
+        JSON.stringify({ language: "en", minimap: box, minimap_colours: saved }),
       );
-      expect(storedPreferences.minimap_colours).toEqual(colours);
+      expect(storedPreferences.minimap_colours).toEqual(saved);
 
       await calibrate();
-      expect(colourBox("You")).toHaveValue("#ff2fd6");
-      expect(swatch("Enemies").value).toBe("#0000ff");
+      expect(colourBox("You")).toHaveValue("#ff0000");
+      expect(colourBox("Ally 2")).toHaveValue("#0000ff");
+      expect(swatch("Enemy 3").value).toBe("#ff00ff");
     });
 
     it("keeps the swatch and the code in sync", async () => {
       await openMatch();
       await calibrate();
 
-      fireEvent.change(swatch("Allies"), { target: { value: "#123abc" } });
-      expect(colourBox("Allies")).toHaveValue("#123abc");
+      fireEvent.change(swatch("Ally 1"), { target: { value: "#123abc" } });
+      expect(colourBox("Ally 1")).toHaveValue("#123abc");
 
-      await enter("Allies", "ABCDEF");
-      expect(swatch("Allies").value).toBe("#abcdef");
+      await enter("Ally 1", "ABCDEF");
+      expect(swatch("Ally 1").value).toBe("#abcdef");
     });
 
     it("refuses an invalid code, says so and disables Save until it is fixed", async () => {
       await openMatch();
       await calibrate();
-      const save = screen.getByRole("button", { name: "Save" });
-      expect(save).toBeEnabled();
+      await fillAll();
+      expect(button("Save")).toBeEnabled();
 
       await enter("You", "red");
-      await enter("Allies", "#12345");
-      await enter("Enemies", "GGGGGG");
-      expect(save).toBeDisabled();
+      await enter("Ally 2", "#12345");
+      await enter("Enemy 3", "GGGGGG");
+      expect(button("Save")).toBeDisabled();
       expect(screen.getAllByText(/six digits from 0 to 9 and A to F/)).toHaveLength(3);
       expect(colourBox("You")).toBeInvalid();
 
       await enter("You", "ff0000");
-      await enter("Allies", "00ff00");
-      expect(save).toBeDisabled();
-      await enter("Enemies", "0000ff");
-      expect(save).toBeEnabled();
+      await enter("Ally 2", "0000ff");
+      expect(button("Save")).toBeDisabled();
+      await enter("Enemy 3", "ff00ff");
+      expect(button("Save")).toBeEnabled();
     });
 
-    it("needs the three colours or none", async () => {
+    it("needs the six colours or none", async () => {
       await openMatch();
       await calibrate();
 
       await enter("You", "ff0000");
-      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-      expect(screen.getAllByText("Fill in the three colours, or empty them all.")).toHaveLength(2);
+      expect(button("Save")).toBeDisabled();
+      expect(screen.getAllByText("Fill in the six colours, or empty them all.")).toHaveLength(5);
 
       await userEvent.clear(colourBox("You"));
-      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+      expect(button("Save")).toBeEnabled();
     });
 
     it("clears the colours and keeps the saved box", async () => {
       await openMatch();
       await calibrate();
-      expect(screen.getByRole("button", { name: "Clear colours" })).toBeDisabled();
-      await enter("You", "ff0000");
-      await enter("Allies", "00ff00");
-      await enter("Enemies", "0000ff");
-      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      expect(button("Clear colours")).toBeDisabled();
+      await fillAll();
+      await userEvent.click(button("Save"));
       await screen.findByText("Minimap saved");
 
       const box = await calibrate();
       await userEvent.type(box, "{ArrowUp}");
-      await userEvent.click(screen.getByRole("button", { name: "Clear colours" }));
+      await userEvent.click(button("Clear colours"));
 
       expect(sharedPreferences.at(-1)).toBe(
         JSON.stringify({
@@ -255,23 +288,18 @@ describe("minimap calibration", () => {
     it("is kept when the player changes the language", async () => {
       await openMatch();
       await calibrate();
-      await enter("You", "ff0000");
-      await enter("Allies", "00ff00");
-      await enter("Enemies", "0000ff");
-      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      await fillAll();
+      await userEvent.click(button("Save"));
       await screen.findByText("Minimap saved");
       sharedPreferences.length = 0;
 
-      await userEvent.click(screen.getByRole("button", { name: "taurine (account)" }));
+      await userEvent.click(button("taurine (account)"));
       await userEvent.selectOptions(screen.getByLabelText("Language"), "fr");
 
       await vi.waitFor(() => {
         expect(sharedPreferences).toHaveLength(1);
       });
-      expect(storedPreferences).toMatchObject({
-        language: "fr",
-        minimap_colours: { you: "#ff0000", allies: "#00ff00", enemies: "#0000ff" },
-      });
+      expect(storedPreferences).toMatchObject({ language: "fr", minimap_colours: saved });
     });
   });
 });

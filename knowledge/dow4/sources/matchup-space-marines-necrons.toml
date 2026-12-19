@@ -173,3 +173,36 @@ published = "2026-12-19"
 patch = 0
 accessed = "2026-12-19"
 note = "Matchup page digesting VortiX (top-50 ladder player) from videos on game version 6822, the launch build. The site shows no date, so published is the access date. Seven keys and two look-outs, no timestamps."
+
+[[source]]
+id = "smn-turin-domination"
+kind = "match"
+title = "Dawn of War 4: Space Marines vs Necrons | Domination Mode Goated?"
+url = "https://www.youtube.com/watch?v=h1H3cbEt3vc"
+author = "Turin"
+published = "2026-12-06"
+patch = 0
+accessed = "2026-12-19"
+note = "Whisper transcript. Turin (long-time DoW caster and strong RTS player, same channel as nec-turin-sm-vs-necrons; no ladder rank stated) commentates one 1v1 as Space Marines vs Necrons in a victory-point mode (the title says Domination; the transcript reads 'capture the flag' at 0:37) and wins at 11:28 on points with Outriders and Hammerfall. Before Patch 1, so Deathmarks still hit for 40 and the Captain and Redemptor were not yet changed. The Necron opponent did not play Immortals and Deathmarks, which Turin says is the meta build. Video time."
+
+[[source]]
+id = "smn-uthermal-necrons"
+kind = "match"
+title = "SC2 Pro Dominates With Necrons In Dawn Of War 4 Ranked"
+url = "https://www.youtube.com/watch?v=dprnXC3W5-s"
+author = "uThermal"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-19"
+note = "Whisper transcript. uThermal is an StarCraft 2 pro (per the title) playing Necrons for the first time. Only game 1 (0:00 to 10:30, ranked, against a Space Marine he guesses is on Outriders; Marine rank not stated) is used: he wins with mass Necron Warriors and forward turrets and calls it the most one-sided win he has had in a while. Game 2 is against Orks and is not used except for one base-trade remark. Opponent level unknown, so single-game evidence. Video time."
+
+[[source]]
+id = "smn-kingtiggy-necrons"
+kind = "pro"
+title = "Dawn of War 4 - Necron Build Order Guide vs AdMech"
+url = "https://www.youtube.com/watch?v=tpjVa5CNhps"
+author = "Kingtiggy"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Whisper transcript. Kingtiggy says he is close to top 100 among Necron players (0:26). His game is against Adeptus Mechanicus, not Marines, so it is used only for Necron reasoning that the opponent's faction does not change (Scarab use, Deathmarks). Uploaded on Patch 2 day and he mentions a balance patch 'today' (0:45). Video time."

@@ -140,3 +140,25 @@ published = "2026-12-19"
 patch = 0
 accessed = "2026-12-19"
 note = "VortiX (top-50 ladder player) as Necrons, digested by the site from his videos on game version 6822 (launch build). The page shows no date; published is the access date. Its 'What to look out for' bullets are the site's generic notes for the matchup, not VortiX's words."
+
+[[source]]
+id = "on-hupsaiya-ork-vs-necron"
+kind = "match"
+title = "This Ork Build Got Me Top 100 | Dawn Of War 4"
+url = "https://www.youtube.com/watch?v=f6bQIwvx_IQ"
+author = "Hupsaiya"
+published = "2026-12-16"
+patch = 1
+accessed = "2026-12-19"
+note = "One commentated ranked game, Hupsaiya on Orks vs a Necron on an unnamed map, won on victory points near 12:23 of the video. Strong player: the title claims the build took him to the top 100; the opponent's rank is not said. Patch 1 footage (Hut cost 5 Power, before the Thump Gun and Beast Snagga nerfs). Whisper transcript: Snagga is heard as Snag a, Thump Gun as thumb gun, Beast Boss as Lord or LT, Mob Up as mob and up, Kill/Shoota Boyz as shoot a boys, Rok Drop as rock drop."
+
+[[source]]
+id = "on-alexkgb-p2-hut"
+kind = "pro"
+title = "Dawn of War 4 Patch 2 Changed Orks. Is Double Hut Still Worth It?"
+url = "https://www.youtube.com/watch?v=DtZ4qzCergY"
+author = "Alex KGB"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 2 build proposal, not matchup specific. Alex KGB reads unit cards in a custom game vs easy AI (his words, loaded for speed) and says the build order is his prediction for normal games; his ladder rank is not stated, so treat it as low-confidence reasoning. No Necron content. Whisper transcript: Boyz Fort heard as were boy, Mega Nobz as megan obs, Gorkanaut as gorka knot."

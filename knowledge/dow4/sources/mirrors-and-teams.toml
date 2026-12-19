@@ -602,3 +602,47 @@ published = "2026-12-09"
 patch = 0
 accessed = "2026-12-19"
 note = "Turin (RTS streamer) and Professor Poan, both Orks, in a 2v2 against a Space Marine and a Necron player. Squighog (Wild Hogs) build, no Beast Snagga Boyz by agreement. Recorded before Patch 1. Subtitled; the team talk runs from about 12:27 to 14:06."
+
+[[source]]
+id = "mt-salty-nec-mirror"
+kind = "match"
+title = "I Trapped a Pro Player in a 35-Minute Necron Nightmare"
+url = "https://www.youtube.com/watch?v=MQnZbFPk3ZI"
+author = "The Salty Scarab"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-19"
+note = "Ranked 1v1 Necron mirror, Salty Scarab (Necrons, wins on victory points after about 32 minutes) against Helping Hans. Salty titles his ladder series 'Top 20 Necron Ranked PVP' (rank not verified here) and says in this video he plays Necron mirrors against other Necron mains. Same game as mt-hans-nec-mirror from the other side. Whisper machine transcript; timestamps are video time, the game starts at about 1:30. Game recorded before Patch 2."
+
+[[source]]
+id = "mt-hans-nec-mirror"
+kind = "match"
+title = "CoH Pro vs Salty Scarab - INSANE Necron Mirror Match! | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=Wmku3YKCipQ"
+author = "HelpingHans"
+published = "2026-12-15"
+patch = 1
+accessed = "2026-12-19"
+note = "Same game as mt-salty-nec-mirror from the loser's side. Helping Hans is a Company of Heroes pro (Salty's description) who says he had only just started ranked 1v1 in Dawn of War IV and that this was his longest game, so his lessons are those of a strong RTS player new to the game. Commentary in the game and a review from about 25:28 and 32:17. Much of the transcript is Necron voice lines. Whisper machine transcript; unit names such as Lych Guard, Death marks, Resurrection gallery read correctly."
+
+[[source]]
+id = "mt-turin-adm-sm-2v2"
+kind = "match"
+title = "Dawn of War 4: Admech & Space Marines Bromance | FAT VOIDSHIELDS"
+url = "https://www.youtube.com/watch?v=ZZZir83-Cxw"
+author = "Turin"
+published = "2026-12-10"
+patch = 1
+accessed = "2026-12-19"
+note = "2v2 with commentary: Turin (Adeptus Mechanicus, RTS streamer; his 'Top 50 Diamond Ranked' stream title is a rank claim not verified here) and Professor Poan (Space Marines) beat a Necron and a Space Marine player; a mode with banners and victory points. The pair end the game with an orbital drop on the Necron base and a surrender at about 20:06 to 20:09. Whisper machine transcript, speakers are not labelled and Ruststalkers read as 'restockers', 'Rustockers'. Uploaded on Patch 1 day."
+
+[[source]]
+id = "mt-sarge-3v3"
+kind = "match"
+title = "Never Enough Dakka! My first 3v3 in Dawn of War 4"
+url = "https://www.youtube.com/watch?v=0t9Z1c2bpBM"
+author = "SargeGG"
+published = "2026-12-06"
+patch = 0
+accessed = "2026-12-19"
+note = "SargeGG (Ork-focused ranked ladder player, no rank claim in the transcript) queues a 3v3 with two friends and wins after about 36 minutes; first-time play of the mode by his own words. Whisper machine transcript with three voices mixed, so the speaker of a given line is often unclear and the enemy composition is only partly named (Orks, Space Marines with Terminators and Hammerfall Bunkers). Recorded before Patch 1."

@@ -263,7 +263,7 @@ describe("MatchPage analysis", () => {
     token_set: true,
   };
   const ANALYSIS = "/api/v1/matches/dow4/S1/analysis";
-  const BUTTON = { name: "Analyse with the agent" };
+  const BUTTON = { name: "Analyse with the review model" };
   const match = { ...REVIEWED, coaching: [] };
 
   afterEach(() => {
@@ -291,7 +291,15 @@ describe("MatchPage analysis", () => {
           asked = true;
           return json({ state: "running", started_at: 1_000 }, 202);
         }
-        return json(asked ? { state: "done", finished_at: 1_030 } : { state: "idle" });
+        return json(
+          asked
+            ? {
+                state: "done",
+                finished_at: 1_030,
+                usage: { prompt_tokens: 52_300, completion_tokens: 1_800 },
+              }
+            : { state: "idle" },
+        );
       },
       LOGGED_IN,
       AGENT,
@@ -309,7 +317,8 @@ describe("MatchPage analysis", () => {
 
     await vi.advanceTimersByTimeAsync(5000);
 
-    expect(await screen.findByText("The agent saved its review.")).toBeVisible();
+    expect(await screen.findByText("The review is saved.")).toBeVisible();
+    expect(screen.getByText("52,300 tokens sent, 1,800 received.")).toBeVisible();
     expect(screen.getByRole("button", BUTTON)).toBeEnabled();
     await waitFor(() => {
       expect(matchCalls()).toBe(2);
@@ -324,7 +333,12 @@ describe("MatchPage analysis", () => {
           ? json(match)
           : method === "POST"
             ? json({ state: "running", started_at: 1_000 }, 202)
-            : json({ state: "failed", finished_at: 1_030, reason: "HTTP 500: model exploded" }),
+            : json({
+                state: "failed",
+                finished_at: 1_030,
+                reason: "HTTP 500: model exploded",
+                usage: { prompt_tokens: 0, completion_tokens: 0 },
+              }),
       LOGGED_IN,
       AGENT,
     );
@@ -335,7 +349,7 @@ describe("MatchPage analysis", () => {
     await vi.advanceTimersByTimeAsync(5000);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The agent could not analyse this match: HTTP 500: model exploded",
+      "The model could not review this match: HTTP 500: model exploded",
     );
   });
 
@@ -355,7 +369,7 @@ describe("MatchPage analysis", () => {
     await userEvent.click(await screen.findByRole("button", BUTTON));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "No analysis agent is set up. Add one on the AI assistant page.",
+      "No review model is set up. Add one on the AI assistant page.",
     );
   });
 
@@ -363,7 +377,9 @@ describe("MatchPage analysis", () => {
     localStorage.setItem("replay-studio-locale", "fr");
     stubApi(() => json(match), LOGGED_IN, AGENT);
     const browser = renderApp("/matches/dow4/S1");
-    expect(await screen.findByRole("button", { name: "Analyser avec l’agent" })).toBeVisible();
+    expect(
+      await screen.findByRole("button", { name: "Analyser avec le modèle d’analyse" }),
+    ).toBeVisible();
     browser.unmount();
 
     vi.stubGlobal("__TAURI_INTERNALS__", {});
@@ -374,7 +390,7 @@ describe("MatchPage analysis", () => {
     );
     renderApp("/matches/dow4/S1");
     expect(await screen.findByText("Pas encore d’enregistrement")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Analyser avec l’agent" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Analyser avec le modèle d’analyse" })).toBeNull();
     expect(calls.some((c) => c.url === ANALYSIS)).toBe(false);
   });
 });

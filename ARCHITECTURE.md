@@ -5,7 +5,7 @@ Replay Studio turns game logs and recordings into matches, fights and coaching. 
 ## Rules
 
 - **No game modification.** Read only what the game writes (`Player.log`) and what a recorder captures. Nothing is injected, so it stays safe in ranked.
-- **No LLM inside.** The analysis comes from an external agent (Hermes, Claude, any MCP client). It reads matches through MCP, writes coaching back through MCP, and the Studio stores and shows it. The Studio can only send one request to the agent the player configured, an OpenAI-compatible API, asking it to analyse a match. It holds no model key, only the token of that agent, which no route returns.
+- **No model inside, one review path.** The Studio runs no model. A review comes from the model the player configured, an OpenAI-compatible API the server calls itself (see [Review](#review)), or from any MCP client that reads matches and writes coaching through MCP. The Studio holds only that model's key, which no route returns.
 - **One binary, Rust**, built for Windows, Linux and macOS.
 
 ## Deployments
@@ -95,6 +95,15 @@ Every second the agent reads what the game added to its log. A file that shrank 
 Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, the next PvP match in the log, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
 
 Everything game specific (process names, log path, which matches count and when they end) sits in one `GameProfile` per game in `crates/agent/src/games.rs`.
+
+## Review
+
+`crates/server/src/review` reviews a match in at most two model calls, with no tools on the model side:
+
+1. The server builds a `Dossier`: the match's telemetry as the game crate reads it (players by side, fights, KPIs, the player's own timeline and bank per 30 s), whether a recording exists, the language, and the coaching notes of the matchup. It sends it with the reviewer instructions and the JSON Schema of `ReviewAnswer`, generated from the types. The model answers with the coaching and an optional `video` request for one fight.
+2. Only when the model asks for that fight and the match is recorded, the server cuts 4 minimap frames of it (just before, twice during, at its end) with the player's colour legend, and asks again. The final answer must cover the fight with a chapter and draw it in a diagram.
+
+Each answer is checked like a coaching saved over MCP. A refused answer gets one retry with the reason; a second refusal fails the run. The status keeps the tokens the calls used.
 
 ## Updates
 

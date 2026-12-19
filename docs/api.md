@@ -72,9 +72,9 @@ TypeScript types: `Preferences`, `Language`, `MinimapBox` and `MinimapColours` i
 
 The preferences belong to the server, not to an account. The web UI sets the language, the box and the colours, and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
 
-## Analysis agent
+## Review model
 
-The Studio runs no model. A player can set up an agent, an OpenAI-compatible API such as Hermes' `api_server`, and ask it to analyse a match: the server sends one chat request, and the agent reads the match and saves its review over [MCP](#mcp), where reviews already come from. TypeScript types: `AgentConfig`, `AgentConfigUpdate` and `AnalysisStatus` in `ui/src/api/generated/`.
+The Studio runs no model. A player can set up a review model, an OpenAI-compatible API that accepts images, and ask it to review a match: the server builds the dossier, calls the model and saves the review (see [ARCHITECTURE.md](../ARCHITECTURE.md#review)). TypeScript types: `AgentConfig`, `AgentConfigUpdate`, `AnalysisStatus` and `TokenUsage` in `ui/src/api/generated/`.
 
 | Route | Credentials | Body | Answer |
 |---|---|---|---|
@@ -82,12 +82,13 @@ The Studio runs no model. A player can set up an agent, an OpenAI-compatible API
 | `PUT /api/v1/agent` | session | `{"url", "model", "token"}`. `url` is the API base, like `http://friday:8642/v1`. `token` is optional: absent keeps the stored one, empty removes it | The stored `{"url", "model", "token_set"}`. `422` unless `url` is an `http` or `https` address with no query, or when `model` is empty |
 | `DELETE /api/v1/agent` | session | | `204`, also when none was set |
 | `POST /api/v1/matches/{game}/{id}/analysis` | session | | `202` and `{"state": "running", "started_at"}`. `404` for an unknown match, `409` when no agent is set. A run already going for the match is returned as is, not started twice |
-| `GET /api/v1/matches/{game}/{id}/analysis` | session or device | | `{"state": "idle"}`, `{"state": "running", "started_at"}`, `{"state": "done", "finished_at"}` or `{"state": "failed", "finished_at", "reason"}`. Times are Unix seconds |
+| `GET /api/v1/matches/{game}/{id}/analysis` | session or device | | `{"state": "idle"}`, `{"state": "running", "started_at"}`, `{"state": "done", "finished_at", "usage"}` or `{"state": "failed", "finished_at", "reason", "usage"}`, where `usage` is `{"prompt_tokens", "completion_tokens"}` summed over the calls. Times are Unix seconds |
 
 - Only a session, a browser with a signed-in person, can set the agent or start an analysis. A device token, which MCP agents use, and the bootstrap token get `403`: an agent must not point the stored token at another address, nor send itself to work. A server with no account and no `REPLAY_STUDIO_TOKEN` guards nothing, so it accepts these calls without credentials.
-- The run `POST`s `{url}/chat/completions` with `{"model", "stream": false, "messages": [{"role": "user", "content"}]}` and `Authorization: Bearer <token>` when a token is set, and waits up to 30 minutes. A `2xx` answer is `done`. Anything else is `failed`, with `reason` holding the HTTP status and the start of the body, or the transport error. Redirects are not followed.
+- The run `POST`s `{url}/chat/completions` with `{"model", "stream": false, "max_tokens": 6000, "response_format": {"type": "json_object"}, "messages"}` and `Authorization: Bearer <token>` when a token is set, at most 5 minutes per call. The first call holds the dossier as text. A second call, only when the model asks for the video of one fight and the match is recorded, adds 4 minimap frames as `image_url` parts (`data:image/jpeg;base64,...`) and the colour legend. Redirects are not followed.
+- Each answer is parsed and validated like `save_coaching`. The second must also cover the fight with a chapter and hold a `viewBox="0 0 800 460"` diagram. A refused answer is retried once with the reason. A saved review is `done`. An HTTP or transport error, or a second refusal, is `failed` with a one-line `reason`.
 - The status of each match lives in server memory: a restart forgets it, and the match page shows `idle`.
-- The agent needs Replay Studio's MCP connected, with its own device token. The request asks it to call `get_match`, `get_knowledge`, then `save_coaching`.
+- The review model needs no MCP. MCP clients still review through `get_match`, `get_knowledge`, `get_frames` and `save_coaching`.
 
 ## Record baselines
 

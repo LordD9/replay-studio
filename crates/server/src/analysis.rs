@@ -1,31 +1,19 @@
-//! Asks the agent the player configured to review a match. The Studio holds no model: it sends one
-//! request to an OpenAI-compatible API, and the agent reads the match and saves its review over MCP.
+//! Reviews a match with the model the player configured. The Studio holds no model: the server builds the
+//! dossier and calls an OpenAI-compatible API itself, see `review`.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
 
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::{Extension, Json};
 use reqwest::Url;
-use reqwest::redirect::Policy;
-use serde_json::json;
 use store::Agent;
 use studio::{AgentConfig, AgentConfigUpdate, AnalysisStatus, Game};
 
 use crate::api::{ApiError, AppState};
 use crate::auth::{Caller, now_unix};
-
-/// An agent may read the match, look up the knowledge and write the review before it answers.
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(30 * 60);
-/// Enough of the agent's answer to say why it refused, short enough for the UI.
-const MAX_REASON_CHARS: usize = 400;
-const PROMPT: &str = "Replay Studio asks for a coaching review of match {game}/{id}. Use the Replay Studio MCP tools: get_match for this match, get_knowledge for its matchup, then save_coaching with your review. Reply with one line once the review is saved.";
-
-fn prompt(game: Game, id: &str) -> String {
-    PROMPT.replace("{game}", game.as_str()).replace("{id}", id)
-}
+use crate::review::{Reviewed, review};
 
 /// The analyses asked since the server started, newest status per match.
 /// Held in memory, so a restart forgets a run in flight and the UI shows `Idle`.
@@ -139,16 +127,17 @@ pub(crate) async fn start(
         .ok_or(ApiError::Conflict("no analysis agent is configured, set one up on the AI assistant page"))?;
     let (status, started) = state.analyses().begin(game, &id);
     if started {
-        let analyses = state.analyses().clone();
+        let state = state.clone();
         tokio::spawn(async move {
-            let status = match ask(&agent, game, &id).await {
-                Ok(()) => AnalysisStatus::Done { finished_at: now_unix() },
+            let Reviewed { usage, outcome } = review(&state, &agent, game, &id).await;
+            let status = match outcome {
+                Ok(()) => AnalysisStatus::Done { finished_at: now_unix(), usage },
                 Err(reason) => {
-                    tracing::warn!(%game, id, reason, "the agent did not analyse the match");
-                    AnalysisStatus::Failed { finished_at: now_unix(), reason }
+                    tracing::warn!(%game, id, reason, "the review model did not review the match");
+                    AnalysisStatus::Failed { finished_at: now_unix(), reason, usage }
                 }
             };
-            analyses.end(game, id, status);
+            state.analyses().end(game, id, status);
         });
     }
     Ok((StatusCode::ACCEPTED, Json(status)))
@@ -159,27 +148,4 @@ pub(crate) async fn status(
     Path((game, id)): Path<(String, String)>,
 ) -> Result<Json<AnalysisStatus>, ApiError> {
     Ok(Json(state.analyses().status(game.parse()?, &id)))
-}
-
-/// Succeeds once the agent answers with a 2xx, which it does after it saved the review. The error says why
-/// not, in a line for the UI.
-async fn ask(agent: &Agent, game: Game, id: &str) -> Result<(), String> {
-    let failed = |e: reqwest::Error| e.without_url().to_string().chars().take(MAX_REASON_CHARS).collect::<String>();
-    let client =
-        reqwest::Client::builder().timeout(REQUEST_TIMEOUT).redirect(Policy::none()).build().map_err(failed)?;
-    let mut request = client.post(format!("{}/chat/completions", agent.url.trim_end_matches('/'))).json(&json!({
-        "model": agent.model,
-        "stream": false,
-        "messages": [{ "role": "user", "content": prompt(game, id) }],
-    }));
-    if let Some(token) = &agent.token {
-        request = request.bearer_auth(token);
-    }
-    let response = request.send().await.map_err(failed)?;
-    let status = response.status();
-    if status.is_success() {
-        return Ok(());
-    }
-    let body = response.text().await.unwrap_or_default();
-    Err(format!("HTTP {status}: {}", body.trim().chars().take(MAX_REASON_CHARS).collect::<String>()))
 }

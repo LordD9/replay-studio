@@ -108,25 +108,25 @@ describe("McpPage analysis agent", () => {
     const user = userEvent.setup();
     renderApp("/ai");
 
-    expect(await screen.findByRole("heading", { name: "Analysis agent" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Review model" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
     await user.type(screen.getByLabelText("API address"), "http://friday:8642/v1");
     await user.type(screen.getByLabelText("Model"), "hermes-agent");
-    await user.type(screen.getByLabelText("Token"), "sk-secret");
-    expect(screen.getByLabelText("Token")).toHaveAttribute("type", "password");
+    await user.type(screen.getByLabelText("API key"), "sk-secret");
+    expect(screen.getByLabelText("API key")).toHaveAttribute("type", "password");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Agent saved.")).toBeVisible();
+    expect(await screen.findByText("Review model saved.")).toBeVisible();
     const put = calls.find((c) => c.method === "PUT");
     expect(JSON.parse(put?.body ?? "null")).toEqual({
       url: "http://friday:8642/v1",
       model: "hermes-agent",
       token: "sk-secret",
     });
-    expect(screen.getByLabelText("Token")).toHaveValue("");
-    expect(screen.getByLabelText("Token")).toHaveAttribute(
+    expect(screen.getByLabelText("API key")).toHaveValue("");
+    expect(screen.getByLabelText("API key")).toHaveAttribute(
       "placeholder",
-      "A token is stored. Leave empty to keep it.",
+      "A key is stored. Leave empty to keep it.",
     );
 
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -139,7 +139,7 @@ describe("McpPage analysis agent", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Remove" }));
-    expect(await screen.findByText("Agent removed.")).toBeVisible();
+    expect(await screen.findByText("Review model removed.")).toBeVisible();
     expect(calls.some((c) => c.method === "DELETE" && c.url === "/api/v1/agent")).toBe(true);
     expect(screen.getByLabelText("API address")).toHaveValue("");
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
@@ -158,7 +158,7 @@ describe("McpPage analysis agent", () => {
     renderApp("/ai");
 
     expect(await screen.findByLabelText("API address")).toHaveValue("http://friday:8642/v1");
-    expect(screen.getByLabelText("Token")).toHaveAttribute("placeholder", "Optional");
+    expect(screen.getByLabelText("API key")).toHaveAttribute("placeholder", "Optional");
     await user.clear(screen.getByLabelText("Model"));
     await user.type(screen.getByLabelText("Model"), "other");
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -191,7 +191,7 @@ describe("McpPage in the Windows app", () => {
     expect(screen.getByText(/^claude mcp add/)).toHaveTextContent(
       "claude mcp add --transport http replay-studio http://127.0.0.1:17420/mcp",
     );
-    expect(screen.queryByRole("heading", { name: "Analysis agent" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Review model" })).toBeNull();
     expect(screen.queryByText(/Authorization/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Create a token" })).toBeNull();
 

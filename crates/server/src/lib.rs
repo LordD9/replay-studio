@@ -1,8 +1,10 @@
 mod analysis;
 mod api;
 mod auth;
+mod frames;
 mod mcp;
 mod media;
+pub mod review;
 mod ui;
 mod worker;
 

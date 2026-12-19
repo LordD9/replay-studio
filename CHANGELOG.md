@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-19
+
 ### Added
 
 - Minimap calibration. The match page has a *Calibrate the minimap* control: the player frames the game's minimap over their own video, and `get_frames` crops that box instead of the fixed square measured at the Medium HUD Scale. It fits other HUD Scales and ultrawide screens. `PUT /api/v1/preferences` carries it as `minimap`, a full replace, so a client that changes the language sends the box back.

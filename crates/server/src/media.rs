@@ -74,6 +74,28 @@ impl Ffmpeg {
         }
     }
 
+    /// A JPEG of the frame at `video_s` of `input`, at most `max_width` pixels wide. `None` when `input`
+    /// ends before `video_s`.
+    pub async fn frame(&self, input: &Path, video_s: f64, max_width: u32) -> Result<Option<Vec<u8>>, String> {
+        let out = command(&self.ffmpeg)
+            .args(["-nostdin", "-v", "error", "-ss"])
+            .arg(format!("{video_s:.3}"))
+            .arg("-i")
+            .arg(input)
+            .args(["-frames:v", "1", "-vf"])
+            .arg(format!("scale=w='min({max_width},iw)':h=-2"))
+            .args(["-q:v", "4", "-f", "image2pipe", "-c:v", "mjpeg", "pipe:1"])
+            .stdin(Stdio::null())
+            .kill_on_drop(true)
+            .output()
+            .await
+            .map_err(|e| format!("cannot run ffmpeg at `{}`: {e}", self.ffmpeg.display()))?;
+        if !out.status.success() {
+            return Err(format!("ffmpeg failed ({}): {}", out.status, last_line(&out.stderr)));
+        }
+        Ok((!out.stdout.is_empty()).then_some(out.stdout))
+    }
+
     async fn probe(&self, file: &Path) -> Result<Probe, String> {
         let out = command(&self.ffprobe)
             .args(["-v", "error", "-select_streams", "v:0", "-of", "json", "-show_entries"])

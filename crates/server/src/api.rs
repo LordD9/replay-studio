@@ -32,6 +32,7 @@ use tower_http::services::ServeFile;
 use crate::analysis::{self, Analyses};
 use crate::auth::{self, Attempts, Caller, SecretError};
 use crate::mcp::StudioMcp;
+use crate::media::Ffmpeg;
 use crate::ui;
 use crate::worker::{Processing, WorkerStatus};
 
@@ -73,6 +74,7 @@ pub(crate) enum ApiError {
     Store(store::Error),
     Secret(SecretError),
     Worker,
+    Frame,
 }
 
 impl ApiError {
@@ -90,6 +92,7 @@ impl ApiError {
             ApiError::Store(e) if self.status() != StatusCode::INTERNAL_SERVER_ERROR => e.to_string(),
             ApiError::Store(_) | ApiError::Worker => "storage error".to_owned(),
             ApiError::Secret(_) => "server error".to_owned(),
+            ApiError::Frame => "cannot cut a frame from the recording".to_owned(),
         }
     }
 
@@ -120,7 +123,7 @@ impl ApiError {
                 store::Error::ChecksumMismatch => StatusCode::UNPROCESSABLE_ENTITY,
                 _ => StatusCode::INTERNAL_SERVER_ERROR,
             },
-            ApiError::Worker => StatusCode::INTERNAL_SERVER_ERROR,
+            ApiError::Worker | ApiError::Frame => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }
@@ -173,6 +176,7 @@ pub struct AppState {
     media_ready: Arc<Notify>,
     worker: WorkerStatus,
     analyses: Analyses,
+    ffmpeg: Ffmpeg,
 }
 
 impl AppState {
@@ -188,11 +192,23 @@ impl AppState {
             media_ready: Arc::default(),
             worker: WorkerStatus::default(),
             analyses: Analyses::default(),
+            ffmpeg: Ffmpeg::new("ffmpeg"),
         };
         if set_up {
             state.warn_bootstrap_unused();
         }
         Ok(state)
+    }
+
+    /// The FFmpeg that cuts stills for MCP. `ffmpeg` on `PATH` until this is called.
+    #[must_use]
+    pub fn with_ffmpeg(mut self, ffmpeg: Ffmpeg) -> Self {
+        self.ffmpeg = ffmpeg;
+        self
+    }
+
+    pub(crate) fn ffmpeg(&self) -> &Ffmpeg {
+        &self.ffmpeg
     }
 
     pub(crate) fn bootstrap(&self) -> Option<&str> {

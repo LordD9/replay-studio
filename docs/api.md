@@ -180,5 +180,6 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 
 - `list_matches`: recent matches, optionally for one game. Each summary has the local player's `progression`: `tiers` only for a faction with tiers (Necrons), else `milestones`, the first production or research building of each kind in build order.
 - `get_match`: one match with its full detail and past reviews.
+- `get_frames(game, match_id, times_s)`: stills of the match video at 1 to 6 match seconds, on the same clock as the fights and markers of `get_match`. Each time gives a text block `match m:ss (<s> s)` then a JPEG image block (at most 1280 px wide), or the text `no video at m:ss` when no recording covers that second. A match with no recording is a tool error, `no recording for this match`. A frame shows what was on the player's screen, so off-screen units are not visible. Needs FFmpeg, like the media worker.
 - `get_knowledge`: coaching notes for a match's matchup, with the patch they follow. The answer has a `language` field, `en` or `fr`, the player's language from the preferences.
 - `save_coaching`: store a review with timed chapters, drawings over the video and diagrams. Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.

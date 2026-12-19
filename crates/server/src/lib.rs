@@ -69,7 +69,7 @@ pub async fn serve_until(cfg: Config, stop: impl Future<Output = ()> + Send + 's
         Ok::<_, store::Error>(store)
     })
     .await??;
-    let state = AppState::new(store, cfg.token)?;
+    let state = AppState::new(store, cfg.token)?.with_ffmpeg(cfg.ffmpeg.clone());
     if !state.set_up() && state.bootstrap().is_none() && !cfg.listen.ip().is_loopback() {
         return Err(Error::OpenOnNetwork(cfg.listen));
     }

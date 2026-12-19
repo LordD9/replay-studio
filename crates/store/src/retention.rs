@@ -191,10 +191,7 @@ struct Planned {
 impl Candidate {
     /// Match seconds the file still holds.
     fn available(&self) -> Spans {
-        match &self.kept {
-            Some(kept) => kept.clone(),
-            None => Spans::union(Span::new((-self.offset_s).max(0.0), self.duration_s - self.offset_s).ok()),
-        }
+        available_spans(self.kept.as_ref(), self.offset_s, Some(self.duration_s))
     }
 
     fn markers(&self) -> &[Marker] {
@@ -227,16 +224,30 @@ impl Candidate {
 
     /// Input video second of match second `match_s`, which must be in `available()`.
     fn video_s(&self, match_s: f64) -> f64 {
-        let Some(kept) = &self.kept else { return match_s + self.offset_s };
-        let mut before = 0.0;
-        for span in kept.as_slice() {
-            if match_s < span.end_s {
-                return before + (match_s - span.start_s).max(0.0);
-            }
-            before += span.len_s();
-        }
-        before
+        video_second(self.kept.as_ref(), self.offset_s, match_s)
     }
+}
+
+/// Match seconds a file holds. `duration_s` is `None` while no step has probed the file, which then
+/// holds everything after its start.
+fn available_spans(kept: Option<&Spans>, offset_s: f64, duration_s: Option<f64>) -> Spans {
+    match kept {
+        Some(kept) => kept.clone(),
+        None => Spans::union(Span::new((-offset_s).max(0.0), duration_s.map_or(f64::MAX, |d| d - offset_s)).ok()),
+    }
+}
+
+/// Video second of match second `match_s`, which must be in `available_spans`.
+fn video_second(kept: Option<&Spans>, offset_s: f64, match_s: f64) -> f64 {
+    let Some(kept) = kept else { return match_s + offset_s };
+    let mut before = 0.0;
+    for span in kept.as_slice() {
+        if match_s < span.end_s {
+            return before + (match_s - span.start_s).max(0.0);
+        }
+        before += span.len_s();
+    }
+    before
 }
 
 impl Planned {
@@ -449,6 +460,33 @@ impl Store {
             )
             .optional()?;
         game.map(|game| Ok(self.layout.media(game.parse()?, file))).transpose()
+    }
+
+    /// The file to cut a still from for match second `match_s`, and the video second in it. Takes the
+    /// newest recording of the match whose file still holds that second, so `None` means no video covers it.
+    pub fn frame_source(&self, game: Game, match_id: &str, match_s: f64) -> Result<Option<(PathBuf, f64)>> {
+        let mut stmt = self.db.prepare(
+            "SELECT file_sha256, duration_s, match_start_offset_s, kept_spans FROM media
+             WHERE game = ?1 AND match_id = ?2 AND complete = 1 AND (kept_spans IS NULL OR kept_spans != '[]')
+             ORDER BY created_at DESC, rowid DESC",
+        )?;
+        let rows = stmt.query_map([game.as_str(), match_id], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, Option<f64>>(1)?,
+                r.get::<_, f64>(2)?,
+                r.get::<_, Option<String>>(3)?,
+            ))
+        })?;
+        for row in rows {
+            let (file, duration_s, offset_s, kept) = row?;
+            let kept: Option<Spans> = kept.map(|json| serde_json::from_str(&json)).transpose()?;
+            if available_spans(kept.as_ref(), offset_s, duration_s).contains(match_s) {
+                let file = self.layout.media(game, &parse_sha(&file)?);
+                return Ok(Some((file, video_second(kept.as_ref(), offset_s, match_s))));
+            }
+        }
+        Ok(None)
     }
 
     fn drop_retention_outputs(&self, job: &RetentionJob) -> Result<()> {

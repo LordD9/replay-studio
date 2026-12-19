@@ -1,12 +1,19 @@
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig};
 use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
+use store::MediaState;
 use studio::{Coaching, Game, Knowledge, Language};
 
 use crate::api::{ApiError, AppState, Limit};
+
+/// A call returns at most this many frames, so an answer stays small enough for a model to read.
+const MAX_FRAMES: usize = 6;
+const MAX_FRAME_WIDTH: u32 = 1280;
 
 const INSTRUCTIONS: &str = "Match history of a competitive game player, read only. \
 Call list_matches to see recent matches, then get_match for one match in depth. \
@@ -63,6 +70,16 @@ pub(crate) struct SaveCoachingParams {
     coaching: Coaching,
 }
 
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct GetFramesParams {
+    /// Game id of the match, for example `dow4`.
+    game: String,
+    /// Match id from list_matches.
+    match_id: String,
+    /// Match seconds to look at, 1 to 6 of them, in the order you want them back.
+    times_s: Vec<f64>,
+}
+
 #[derive(Serialize)]
 struct KnowledgeAnswer {
     language: Language,
@@ -112,6 +129,61 @@ impl StudioMcp {
         reply(saved.await)
     }
 
+    #[tool(description = "Get still frames of the match video at the match seconds you give, on the same clock \
+        as the fights and markers of get_match. Use it to see positions and army compositions during a fight, \
+        for example to judge whether it was winnable or what to do instead. Frames show what is on the player's \
+        screen, so units outside the view are not visible. Give 1 to 6 times in `times_s`. For each, in order, \
+        you get a text block `match m:ss (<seconds> s)` then a JPEG image at most 1280 px wide, or the text \
+        `no video at m:ss` when no recording covers that second. A match with no recording is an error.")]
+    async fn get_frames(&self, Parameters(p): Parameters<GetFramesParams>) -> Result<CallToolResult, ErrorData> {
+        let framed = async {
+            let game: Game = p.game.parse()?;
+            if !(1..=MAX_FRAMES).contains(&p.times_s.len()) {
+                return Err(ApiError::BadRequest(format!(
+                    "times_s needs 1 to {MAX_FRAMES} match seconds, got {}",
+                    p.times_s.len()
+                )));
+            }
+            if let Some(t) = p.times_s.iter().find(|t| !t.is_finite() || **t < 0.0) {
+                return Err(ApiError::BadRequest(format!("times_s must be match seconds of 0 or more, got {t}")));
+            }
+            self.state.get(game, p.match_id.clone()).await?;
+            let id = p.match_id.clone();
+            let recorded = self
+                .state
+                .with_store(move |s| Ok(s.match_media(game, &id)?.iter().any(|m| m.state != MediaState::Dropped)))
+                .await?;
+            if !recorded {
+                return Err(ApiError::Missing("no recording for this match"));
+            }
+            let mut blocks = Vec::with_capacity(2 * p.times_s.len());
+            for t in p.times_s {
+                let id = p.match_id.clone();
+                let source = self.state.with_store(move |s| s.frame_source(game, &id, t)).await?;
+                let frame = match source {
+                    Some((file, video_s)) => self.state.ffmpeg().frame(&file, video_s, MAX_FRAME_WIDTH).await,
+                    None => Ok(None),
+                };
+                match frame {
+                    Ok(Some(jpeg)) => {
+                        blocks.push(ContentBlock::text(format!("match {} ({t} s)", clock(t))));
+                        blocks.push(ContentBlock::image(BASE64.encode(jpeg), "image/jpeg"));
+                    }
+                    Ok(None) => blocks.push(ContentBlock::text(format!("no video at {}", clock(t)))),
+                    Err(e) => {
+                        tracing::error!(error = e, "could not cut a frame");
+                        return Err(ApiError::Frame);
+                    }
+                }
+            }
+            Ok(blocks)
+        };
+        match framed.await {
+            Ok(blocks) => Ok(CallToolResult::success(blocks)),
+            Err(e) => failure(e),
+        }
+    }
+
     #[tool(description = "Get the coaching notes for a game: patch notes, core mechanics, a replay review \
         rubric, and the playbooks of the factions involved. Pass match_id to get the notes for that match's \
         matchup. The answer carries game_version, build and updated_at of the notes, `language`, the player's \
@@ -138,14 +210,27 @@ impl ServerHandler for StudioMcp {
     }
 }
 
-/// A caller mistake is a tool error the model can read and correct. A storage failure is a protocol error.
 fn reply<T: Serialize>(result: Result<T, ApiError>) -> Result<CallToolResult, ErrorData> {
     match result {
         Ok(value) => {
             let json = serde_json::to_string(&value).map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
             Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
         }
-        Err(e) if e.status().is_client_error() => Ok(CallToolResult::error(vec![ContentBlock::text(e.message())])),
-        Err(e) => Err(ErrorData::internal_error(e.message(), None)),
+        Err(e) => failure(e),
     }
+}
+
+/// A caller mistake is a tool error the model can read and correct. A storage failure is a protocol error.
+fn failure(e: ApiError) -> Result<CallToolResult, ErrorData> {
+    if e.status().is_client_error() {
+        Ok(CallToolResult::error(vec![ContentBlock::text(e.message())]))
+    } else {
+        Err(ErrorData::internal_error(e.message(), None))
+    }
+}
+
+/// `m:ss` of a match second, whole seconds rounded down.
+fn clock(match_s: f64) -> String {
+    let whole = match_s.max(0.0) as u64;
+    format!("{}:{:02}", whole / 60, whole % 60)
 }

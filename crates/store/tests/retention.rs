@@ -72,6 +72,16 @@ impl Fixture {
 
     /// Uploads a recording of `match_id` and cuts it into a 600 s file that meets the DoW4 target, so it is final.
     fn recorded(&mut self, match_id: &str, cut_bytes: &[u8]) -> Result<Sha256Hex> {
+        self.recorded_from(match_id, cut_bytes, None)
+    }
+
+    /// Like `recorded`, with match second 0 at video second `match_start_offset_s`.
+    fn recorded_from(
+        &mut self,
+        match_id: &str,
+        cut_bytes: &[u8],
+        match_start_offset_s: Option<f64>,
+    ) -> Result<Sha256Hex> {
         let raw = format!("raw {match_id}").into_bytes();
         let req = MediaRequest {
             game: Game::Dow4,
@@ -79,7 +89,7 @@ impl Fixture {
             kind: MediaKind::Recording,
             sha256: sha(&raw)?,
             size: raw.len() as u64,
-            match_start_offset_s: None,
+            match_start_offset_s,
         };
         self.store.begin_media(&req)?;
         self.store.append_media(&req.sha256, 0, &raw)?;
@@ -407,5 +417,66 @@ fn pins_need_a_known_match_and_a_span_inside_it() -> Result {
     f.store.remove_pin(Game::Dow4, "A", pin.id)?;
     assert_eq!(f.store.pins(Game::Dow4, "A")?, []);
     assert!(matches!(f.store.remove_pin(Game::Dow4, "A", pin.id), Err(store::Error::UnknownPin)));
+    Ok(())
+}
+
+#[test]
+fn a_frame_is_cut_at_the_video_second_of_the_match_second() -> Result {
+    let mut f = Fixture::new(&["A", "B", "C"])?;
+    let whole = f.recorded("A", &[b'a'; 6000])?;
+    let late = f.recorded_from("B", &[b'b'; 6000], Some(30.0))?;
+    let file = |id: &Sha256Hex| -> Result<std::path::PathBuf> { Ok(f.store.media_file(id)?.ok_or("no file")?) };
+
+    assert_eq!(f.store.frame_source(Game::Dow4, "A", 100.0)?, Some((file(&whole)?, 100.0)));
+    assert_eq!(f.store.frame_source(Game::Dow4, "A", 599.5)?, Some((file(&whole)?, 599.5)));
+    assert_eq!(f.store.frame_source(Game::Dow4, "A", 600.0)?, None);
+
+    assert_eq!(f.store.frame_source(Game::Dow4, "B", 100.0)?, Some((file(&late)?, 130.0)));
+    assert_eq!(f.store.frame_source(Game::Dow4, "B", 569.5)?, Some((file(&late)?, 599.5)));
+    assert_eq!(f.store.frame_source(Game::Dow4, "B", 570.0)?, None);
+
+    assert_eq!(f.store.frame_source(Game::Dow4, "C", 10.0)?, None);
+    assert_eq!(f.store.frame_source(Game::Dow4, "nope", 10.0)?, None);
+    Ok(())
+}
+
+#[test]
+fn a_frame_of_a_thinned_recording_counts_only_the_kept_spans() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    let id = f.recorded("A", &[b'a'; 6000])?;
+    f.at(T0 + 7 * DAY);
+    f.run_all()?;
+    let thinned = f.store.media_file(&id)?.ok_or("no file")?;
+
+    for (match_s, video_s) in [(186.0, 0.0), (210.0, 24.0), (217.5, 31.5), (386.0, 32.0), (400.0, 46.0)] {
+        assert_eq!(f.store.frame_source(Game::Dow4, "A", match_s)?, Some((thinned.clone(), video_s)));
+    }
+    for match_s in [0.0, 100.0, 185.5, 218.0, 300.0, 423.0, 599.0] {
+        assert_eq!(f.store.frame_source(Game::Dow4, "A", match_s)?, None, "match second {match_s}");
+    }
+
+    f.at(T0 + 90 * DAY);
+    f.run_all()?;
+    assert_eq!(f.store.frame_source(Game::Dow4, "A", 210.0)?, None);
+    Ok(())
+}
+
+#[test]
+fn a_frame_of_a_recording_no_step_has_probed_has_no_end() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    let raw = b"raw A".to_vec();
+    let req = MediaRequest {
+        game: Game::Dow4,
+        match_id: "A".into(),
+        kind: MediaKind::Recording,
+        sha256: sha(&raw)?,
+        size: raw.len() as u64,
+        match_start_offset_s: Some(5.0),
+    };
+    f.store.begin_media(&req)?;
+    f.store.append_media(&req.sha256, 0, &raw)?;
+    let file = f.store.media_file(&req.sha256)?.ok_or("no file")?;
+
+    assert_eq!(f.store.frame_source(Game::Dow4, "A", 1000.0)?, Some((file, 1005.0)));
     Ok(())
 }

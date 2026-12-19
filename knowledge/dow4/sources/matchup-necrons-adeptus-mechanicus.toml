@@ -184,3 +184,25 @@ published = "2026-12-08"
 patch = 0
 accessed = "2026-12-19"
 note = "Whisper transcript, video time. Faraam (former DoW2 champion per nec-faraam-patch2) plays Adeptus Mechanicus against a Necron in a ranked 1v1. Nearly the whole transcript is in-game voice lines and silence; only his closing remark at 24:17 to 24:41 is used. The result is not stated in the transcript. Launch-build game."
+
+[[source]]
+id = "na-wintergaming-lategame"
+kind = "match"
+title = "Dawn of War 4: INSANE Lategame Strategy! Mechanicus vs Necrons"
+url = "https://www.youtube.com/watch?v=gz0RbaC-Rlw"
+author = "WintergamingTV"
+published = "2026-12-09"
+patch = 0
+accessed = "2026-12-19"
+note = "Whisper transcript, video time. WintergamingTV plays Adeptus Mechanicus against a Necron he calls one of the top five Necron players in the game (0:00, his claim, no name or rank shown) on 'the largest map' (map not named) and wins when the Necron taps out at about 25:34. He says it is a game from his stream and one of his best (27:03); his own ladder rank is not stated, he refers to his own guides (3:43, 10:35). Uploaded the day before Patch 1: he expects Ruststalkers to be nerfed (25:58), so launch-build values. Unit names are misheard: 'Wi-Fi network' is the Noosphere, 'night' the Knight Castellan, 'neck round' Necron, 'rust stalkers' Ruststalkers, 'Cataphron' Kataphron, 'shroud saw' Shroudpsalm, 'rabba bombardment' Rad-Bombardment, 'omniscient cults' the Omnissian Cult. 'Mortars, mortals' at 5:24 is probably Immortals and is not cited. One recorded game, thought process recounted afterwards."
+
+[[source]]
+id = "na-vortix-gameplan"
+kind = "pro"
+title = "How to Play Adeptus Mechanicus in Dawn of War 4 - VortiX's Game Plan & Matchups"
+url = "https://www.youtube.com/watch?v=1mL4_LHhNrk"
+author = "Academix RTS"
+published = "2026-12-09"
+patch = 0
+accessed = "2026-12-19"
+note = "Whisper transcript, video time. Three-minute voice-over summary of VortiX's Adeptus Mechanicus plan on the launch build; VortiX is named in the title only, the voice-over does not name him. The Academix matchup pages (na-academix-admech) digest the same videos, so the Necron line at 2:38 to 2:47 is the same position from the video itself. Unit names are misheard: 'Iron Striders' are Ironstriders, 'Cataphron' Kataphron, 'Rust Stalkers' Ruststalkers."

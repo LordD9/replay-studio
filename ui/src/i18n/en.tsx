@@ -326,6 +326,18 @@ export const en = {
     },
     drawings: (titles: string) => `Drawings: ${titles}`,
   },
+  minimap: {
+    calibrate: "Calibrate the minimap",
+    region: "Minimap calibration",
+    help: "Frame the game's minimap: move the box, drag its corner to resize it. The coach's minimap frames use this crop. Do it again after changing the HUD Scale or the resolution.",
+    box: "Minimap box",
+    handle: "Resize the minimap box",
+    save: "Save",
+    reset: "Reset to default",
+    cancel: "Cancel",
+    saved: "Minimap saved",
+    resetDone: "Minimap back to the default crop",
+  },
   attach: {
     action: "Attach a video",
     suggested: (folder: ReactNode) => <>A video matches this match in {folder}. Attach it?</>,

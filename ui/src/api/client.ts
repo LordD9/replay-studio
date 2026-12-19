@@ -7,6 +7,7 @@ import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
 import type { Language } from "./generated/Language";
+import type { MinimapBox } from "./generated/MinimapBox";
 import type { MatchSummary } from "./generated/MatchSummary";
 import type { NewDevice } from "./generated/NewDevice";
 import type { Pin } from "./generated/Pin";
@@ -170,10 +171,28 @@ export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<
   return (await send("PUT", `/api/v1/storage/${game}`, { body: policy })) as StorageReport;
 }
 
+export async function fetchPreferences(): Promise<Preferences> {
+  return (await send("GET", "/api/v1/preferences")) as Preferences;
+}
+
+/** A full replace: send everything the server keeps, not one setting. */
+export async function savePreferences(preferences: Preferences): Promise<Preferences> {
+  return (await send("PUT", "/api/v1/preferences", { body: preferences })) as Preferences;
+}
+
+/** The server's preferences with the language changed and the rest kept. */
+export async function withLanguage(language: Language): Promise<Preferences> {
+  return { ...(await fetchPreferences()), language };
+}
+
+/** `null` goes back to the built-in crop. The language and the rest are kept. */
+export async function saveMinimap(minimap: MinimapBox | null): Promise<Preferences> {
+  return await savePreferences({ ...(await fetchPreferences()), minimap });
+}
+
 /** Coaching agents read it and write their reviews in this language. */
 export async function shareLanguage(language: Language): Promise<void> {
-  const preferences: Preferences = { language };
-  await send("PUT", "/api/v1/preferences", { body: preferences });
+  await savePreferences(await withLanguage(language));
 }
 
 /** `null` until the player sets an agent up. */

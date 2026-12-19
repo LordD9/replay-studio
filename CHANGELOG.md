@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- Minimap calibration. The match page has a *Calibrate the minimap* control: the player frames the game's minimap over their own video, and `get_frames` crops that box instead of the fixed square measured at the Medium HUD Scale. It fits other HUD Scales and ultrawide screens. `PUT /api/v1/preferences` carries it as `minimap`, a full replace, so a client that changes the language sends the box back.
+
 ### Changed
 
 - `get_frames` returns the minimap by default, about five times cheaper than the whole screen and showing both armies. `view: "screen"` gives the old frame. The review method opens the video only for the fight that turned the match, and only when the telemetry cannot explain it, then requires a diagram of that fight.

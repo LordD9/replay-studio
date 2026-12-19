@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { send } from "../api/client";
+import { send, withLanguage } from "../api/client";
 import type { Attached } from "../api/generated/Attached";
 import type { AttachVideo } from "../api/generated/AttachVideo";
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
@@ -77,7 +77,7 @@ export async function removeUpload(id: string): Promise<Uploads> {
 
 /** The tray writes in the window's language. */
 export async function shareTrayLanguage(language: Language): Promise<void> {
-  const preferences: Preferences = { language };
+  const preferences: Preferences = await withLanguage(language);
   await send("PUT", "/desktop/language", { body: preferences });
 }
 

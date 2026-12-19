@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { MediaInfo } from "../api/generated/MediaInfo";
+import type { MinimapBox } from "../api/generated/MinimapBox";
 import type { StoredMatch } from "../api/generated/StoredMatch";
+import { usePreferences } from "../api/queries";
 import { useI18n } from "../i18n";
 import {
   chaptersAt,
@@ -13,9 +15,11 @@ import {
   toMatchS,
   toVideoS,
 } from "../media";
+import { defaultMinimap } from "../minimap";
 import { Button, Disclosure, EmptyState, Message } from "../primitives";
 import { AnnotationOverlay } from "./AnnotationOverlay";
 import { CoachingPanel } from "./CoachingPanel";
+import { MinimapOverlay, MinimapPanel } from "./MinimapCalibration";
 import { PinnedMoments } from "./Pins";
 import { Shots } from "./Shots";
 import { type Playback, Timeline } from "./Timeline";
@@ -128,6 +132,8 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
   const [size, setSize] = useState({ elementW: 0, elementH: 0, videoW: 0, videoH: 0 });
   const [unplayable, setUnplayable] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [minimap, setMinimap] = useState<MinimapBox | null>(null);
+  const preferences = usePreferences();
 
   const chapters = newestChapters(match.coaching);
   const matchS = toMatchS(videoS, media);
@@ -202,6 +208,11 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
     };
   });
 
+  const calibrate = () => {
+    videoRef.current?.pause();
+    setMinimap(preferences.data?.minimap ?? defaultMinimap(size.videoW, size.videoH));
+  };
+
   const aspect = size.videoW > 0 && size.videoH > 0 ? size.videoH / size.videoW : DEFAULT_ASPECT;
 
   return (
@@ -245,20 +256,45 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
                   box={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
                   aspect={aspect}
                 />
+                {minimap !== null && (
+                  <MinimapOverlay
+                    frame={displayedBox(size.elementW, size.elementH, size.videoW, size.videoH)}
+                    box={minimap}
+                    onChange={setMinimap}
+                  />
+                )}
               </div>
+            )}
+            {minimap !== null && (
+              <MinimapPanel
+                box={minimap}
+                onClose={() => {
+                  setMinimap(null);
+                }}
+              />
             )}
             <div className="player-bar">
               <Shortcuts />
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={unplayable}
-                onClick={() => {
-                  void stageRef.current?.requestFullscreen();
-                }}
-              >
-                {m.recording.fullscreen}
-              </Button>
+              <div className="player-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={unplayable || minimap !== null || preferences.data === undefined}
+                  onClick={calibrate}
+                >
+                  {m.minimap.calibrate}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={unplayable}
+                  onClick={() => {
+                    void stageRef.current?.requestFullscreen();
+                  }}
+                >
+                  {m.recording.fullscreen}
+                </Button>
+              </div>
             </div>
           </section>
           <Timeline

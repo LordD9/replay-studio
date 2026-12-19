@@ -46,7 +46,10 @@ describe("language", () => {
     expect(screen.getByRole("heading", { name: "Parties" })).toBeVisible();
     expect(screen.getByText("Victoire")).toBeVisible();
     expect(localStorage.getItem("replay-studio-locale")).toBe("fr");
-    expect(sharedPreferences).toEqual(['{"language":"en"}', '{"language":"fr"}']);
+    expect(sharedPreferences).toEqual([
+      '{"language":"en","minimap":null}',
+      '{"language":"fr","minimap":null}',
+    ]);
 
     first.unmount();
     renderApp("/");

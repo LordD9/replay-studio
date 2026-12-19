@@ -6,6 +6,7 @@ import { App } from "../App";
 import type { Account } from "../api/generated/Account";
 import type { AgentConfig } from "../api/generated/AgentConfig";
 import type { AuthState } from "../api/generated/AuthState";
+import type { Preferences } from "../api/generated/Preferences";
 import type { RecordBaseline } from "../api/generated/RecordBaseline";
 import { createQueryClient } from "../api/queries";
 
@@ -38,6 +39,9 @@ export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
  */
 export const sharedPreferences: string[] = [];
 
+/** What `GET /api/v1/preferences` answers: English and no minimap box at each `stubApi`, then the last `PUT`. */
+export let storedPreferences: Preferences = { language: "en", minimap: null };
+
 const RECORD_BASELINES = "/api/v1/record-baselines";
 
 /**
@@ -63,7 +67,8 @@ function answerRecordBaselines(call: Call): Response {
 /**
  * `GET /api/v1/auth/state` answers `auth` and `GET /api/v1/agent` answers `agent` (none set by default),
  * any other call goes to `handler`. All are recorded.
- * `PUT /api/v1/preferences` and `PUT /desktop/language` answer `204` and go to `sharedPreferences`.
+ * `GET` and `PUT /api/v1/preferences` keep the preferences in `storedPreferences` like the server does, and
+ * `PUT /desktop/language` answers `204`. Both `PUT` bodies go to `sharedPreferences`. None is recorded in the calls.
  * The record baseline routes answer from `recordBaselines`.
  */
 export function stubApi(
@@ -73,6 +78,7 @@ export function stubApi(
 ): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
+  storedPreferences = { language: "en", minimap: null };
   recordBaselines.clear();
   const answer = (call: Call) => {
     if (call.url === "/api/v1/auth/state") {
@@ -89,10 +95,14 @@ export function stubApi(
         body: typeof init?.body === "string" ? init.body : null,
         authorization: new Headers(init?.headers).get("Authorization"),
       };
-      if (
-        (call.url === "/api/v1/preferences" || call.url === "/desktop/language") &&
-        call.method === "PUT"
-      ) {
+      if (call.url === "/api/v1/preferences") {
+        if (call.method === "PUT") {
+          sharedPreferences.push(call.body ?? "");
+          storedPreferences = JSON.parse(call.body ?? "null") as Preferences;
+        }
+        return Promise.resolve(json(storedPreferences));
+      }
+      if (call.url === "/desktop/language" && call.method === "PUT") {
         sharedPreferences.push(call.body ?? "");
         return Promise.resolve(new Response(null, { status: 204 }));
       }

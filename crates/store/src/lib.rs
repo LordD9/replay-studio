@@ -356,19 +356,34 @@ impl Store {
         Ok(self.db.last_insert_rowid())
     }
 
-    /// Each setting is a row holding its JSON, so a setting added later needs no migration.
+    /// Each setting is a row holding its JSON, so a setting added later needs no migration. A setting at its
+    /// default has no row.
     pub fn preferences(&self) -> Result<Preferences> {
-        let language: Option<String> =
-            self.db.query_row("SELECT value FROM preferences WHERE key = 'language'", [], |r| r.get(0)).optional()?;
-        Ok(Preferences { language: language.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default() })
+        let row = |key: &str| -> Result<Option<String>> {
+            Ok(self.db.query_row("SELECT value FROM preferences WHERE key = ?1", [key], |r| r.get(0)).optional()?)
+        };
+        Ok(Preferences {
+            language: row("language")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
+            minimap: row("minimap")?.map(|json| serde_json::from_str(&json)).transpose()?,
+        })
     }
 
     pub fn set_preferences(&mut self, preferences: &Preferences) -> Result<()> {
-        self.db.execute(
+        let tx = self.db.transaction()?;
+        tx.execute(
             "INSERT INTO preferences (key, value) VALUES ('language', ?1)
              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
             [serde_json::to_string(&preferences.language)?],
         )?;
+        match &preferences.minimap {
+            Some(minimap) => tx.execute(
+                "INSERT INTO preferences (key, value) VALUES ('minimap', ?1)
+                 ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                [serde_json::to_string(minimap)?],
+            )?,
+            None => tx.execute("DELETE FROM preferences WHERE key = 'minimap'", [])?,
+        };
+        tx.commit()?;
         Ok(())
     }
 

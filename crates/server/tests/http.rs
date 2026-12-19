@@ -154,14 +154,17 @@ async fn preferences(app: &Router, method: Method, token: Option<&str>, body: &s
 #[tokio::test]
 async fn the_language_is_english_until_set() -> Result {
     let (app, _dir) = app(None)?;
-    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, json!({ "language": "en" })));
+    assert_eq!(
+        preferences(&app, Method::GET, None, "").await?,
+        (StatusCode::OK, json!({ "language": "en", "minimap": null }))
+    );
     Ok(())
 }
 
 #[tokio::test]
 async fn putting_the_language_stores_it() -> Result {
     let (app, _dir) = app(None)?;
-    let french = (StatusCode::OK, json!({ "language": "fr" }));
+    let french = (StatusCode::OK, json!({ "language": "fr", "minimap": null }));
 
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, french);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, french);
@@ -172,7 +175,7 @@ async fn putting_the_language_stores_it() -> Result {
 #[tokio::test]
 async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
     let (app, _dir) = app(None)?;
-    let french = (StatusCode::OK, json!({ "language": "fr" }));
+    let french = (StatusCode::OK, json!({ "language": "fr", "minimap": null }));
     preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?;
 
     let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"de"}"#).await?;
@@ -180,6 +183,51 @@ async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
     let (status, _) = preferences(&app, Method::PUT, None, "{}").await?;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, french);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_minimap_box_is_stored_and_a_full_replace_clears_it() -> Result {
+    let (app, _dir) = app(None)?;
+    let boxed = json!({ "language": "fr", "minimap": { "left": 0.0, "top": 62.5, "width": 21.5, "height": 37.5 } });
+
+    let put = preferences(&app, Method::PUT, None, &boxed.to_string()).await?;
+    assert_eq!(put, (StatusCode::OK, boxed.clone()));
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, boxed));
+
+    let cleared = (StatusCode::OK, json!({ "language": "fr", "minimap": null }));
+    assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr","minimap":null}"#).await?, cleared);
+    assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, cleared);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_invalid_minimap_box_is_refused_with_its_reason_and_changes_nothing() -> Result {
+    let (app, _dir) = app(None)?;
+    let kept = json!({ "language": "en", "minimap": { "left": 1.0, "top": 2.0, "width": 3.0, "height": 4.0 } });
+    preferences(&app, Method::PUT, None, &kept.to_string()).await?;
+
+    let refused = [
+        (r#"{"left":-1,"top":0,"width":10,"height":10}"#, "left and top are 0 or more"),
+        (r#"{"left":0,"top":-0.5,"width":10,"height":10}"#, "left and top are 0 or more"),
+        (r#"{"left":0,"top":0,"width":0,"height":10}"#, "a width and a height above 0"),
+        (r#"{"left":0,"top":0,"width":10,"height":-3}"#, "a width and a height above 0"),
+        (r#"{"left":60,"top":0,"width":50,"height":10}"#, "left + width and top + height are 100 or less"),
+        (r#"{"left":0,"top":95,"width":10,"height":10}"#, "left + width and top + height are 100 or less"),
+        (r#"{"left":0,"top":0,"width":10}"#, "missing field `height`"),
+    ];
+    for (minimap, reason) in refused {
+        let req = Request::builder()
+            .method(Method::PUT)
+            .uri("/api/v1/preferences")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(format!(r#"{{"language":"en","minimap":{minimap}}}"#)))?;
+        let res = app.clone().oneshot(req).await?;
+        assert_eq!(res.status(), StatusCode::UNPROCESSABLE_ENTITY, "{minimap}");
+        let text = String::from_utf8(res.into_body().collect().await?.to_bytes().to_vec())?;
+        assert!(text.contains(reason), "{minimap}: {text}");
+    }
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, kept));
     Ok(())
 }
 
@@ -192,7 +240,7 @@ async fn the_preferences_need_the_token_like_the_rest_of_the_api() -> Result {
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, unauthorized);
     assert_eq!(
         preferences(&app, Method::PUT, Some(TOKEN), r#"{"language":"fr"}"#).await?,
-        (StatusCode::OK, json!({ "language": "fr" }))
+        (StatusCode::OK, json!({ "language": "fr", "minimap": null }))
     );
     Ok(())
 }

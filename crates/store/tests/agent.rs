@@ -33,7 +33,7 @@ fn an_agent_is_replaced_kept_across_opens_and_cleared() {
 fn the_agent_does_not_touch_the_language() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
-    store.set_preferences(&studio::Preferences { language: studio::Language::Fr }).unwrap();
+    store.set_preferences(&studio::Preferences { language: studio::Language::Fr, minimap: None }).unwrap();
 
     store.set_agent(&agent(None)).unwrap();
     store.clear_agent().unwrap();

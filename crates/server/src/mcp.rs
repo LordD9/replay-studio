@@ -7,7 +7,7 @@ use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
 use store::MediaState;
-use studio::{Coaching, Game, Knowledge, Language, MinimapBox};
+use studio::{Coaching, Game, Knowledge, Language, MinimapBox, MinimapColours};
 
 use crate::api::{ApiError, AppState, Limit};
 
@@ -43,6 +43,16 @@ impl FrameView {
             // Medium HUD Scale, whatever the aspect ratio.
             (Self::Minimap, None) => format!("crop=ih*0.4:ih*0.4:0:ih*0.6,scale={MINIMAP_PX}:-2"),
             (Self::Screen, _) => "scale=w='min(1280,iw)':h=-2".to_owned(),
+        }
+    }
+}
+
+/// The first block of a minimap answer: which colour is whose.
+fn colour_legend(colours: Option<MinimapColours>) -> String {
+    match colours {
+        Some(c) => format!("minimap colours: you {}, allies {}, enemies {}", c.you, c.allies, c.enemies),
+        None => {
+            "minimap colours not set: tell groups apart by colour but do not say which side is the player's".to_owned()
         }
     }
 }
@@ -172,7 +182,11 @@ impl StudioMcp {
         `screen` shows the player's whole screen, with unit models and the HUD, but only where the camera \
         looks, and costs about five times more. Give 1 to 6 times in `times_s`. For each, in order, you get a \
         text block `match m:ss (<seconds> s)` then a JPEG image, or the text `no video at m:ss` when no \
-        recording covers that second. A match with no recording is an error.")]
+        recording covers that second. With `minimap`, the first block of the answer is the colour legend, before \
+        those blocks: either `minimap colours: you #rrggbb, allies #rrggbb, enemies #rrggbb`, the fixed team colours \
+        the player set in the game's options, or `minimap colours not set`, in which case tell groups apart by \
+        colour but do not say which side is the player's. `screen` has no legend block. \
+        A match with no recording is an error.")]
     async fn get_frames(&self, Parameters(p): Parameters<GetFramesParams>) -> Result<CallToolResult, ErrorData> {
         let framed = async {
             let game: Game = p.game.parse()?;
@@ -194,9 +208,12 @@ impl StudioMcp {
             if !recorded {
                 return Err(ApiError::Missing("no recording for this match"));
             }
-            let minimap = self.state.preferences().await?.minimap;
-            let filter = p.view.filter(minimap);
-            let mut blocks = Vec::with_capacity(2 * p.times_s.len());
+            let preferences = self.state.preferences().await?;
+            let filter = p.view.filter(preferences.minimap);
+            let mut blocks = Vec::with_capacity(2 * p.times_s.len() + 1);
+            if matches!(p.view, FrameView::Minimap) {
+                blocks.push(ContentBlock::text(colour_legend(preferences.minimap_colours)));
+            }
             for t in p.times_s {
                 let id = p.match_id.clone();
                 let source = self.state.with_store(move |s| s.frame_source(game, &id, t)).await?;

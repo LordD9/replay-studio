@@ -1,12 +1,15 @@
 use store::Store;
-use studio::{BaselineScope, Game, Language, MinimapBox, Preferences, RecordBaseline};
+use studio::{BaselineScope, Game, Language, MinimapBox, MinimapColours, Preferences, RecordBaseline, Rgb};
 
 #[test]
 fn language_defaults_to_english() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path()).unwrap();
 
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::En, minimap: None });
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::En, minimap: None, minimap_colours: None }
+    );
 }
 
 #[test]
@@ -14,22 +17,31 @@ fn setting_the_language_twice_keeps_the_last_one() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
 
-    store.set_preferences(&Preferences { language: Language::Fr, minimap: None }).unwrap();
-    store.set_preferences(&Preferences { language: Language::Fr, minimap: None }).unwrap();
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::Fr, minimap: None });
+    store.set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None }).unwrap();
+    store.set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None }).unwrap();
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::Fr, minimap: None, minimap_colours: None }
+    );
 
-    store.set_preferences(&Preferences { language: Language::En, minimap: None }).unwrap();
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::En, minimap: None });
+    store.set_preferences(&Preferences { language: Language::En, minimap: None, minimap_colours: None }).unwrap();
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::En, minimap: None, minimap_colours: None }
+    );
 }
 
 #[test]
 fn the_language_survives_a_restart() {
     let dir = tempfile::tempdir().unwrap();
-    Store::open(dir.path()).unwrap().set_preferences(&Preferences { language: Language::Fr, minimap: None }).unwrap();
+    Store::open(dir.path())
+        .unwrap()
+        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None })
+        .unwrap();
 
     assert_eq!(
         Store::open(dir.path()).unwrap().preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None }
+        Preferences { language: Language::Fr, minimap: None, minimap_colours: None }
     );
 }
 
@@ -43,27 +55,67 @@ fn the_minimap_box_survives_a_restart_and_goes_back_to_none() {
     let mut store = Store::open(dir.path()).unwrap();
     assert_eq!(store.preferences().unwrap().minimap, None);
 
-    let boxed = Preferences { language: Language::Fr, minimap: bottom_left() };
+    let boxed = Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: None };
     store.set_preferences(&boxed).unwrap();
     drop(store);
     let mut store = Store::open(dir.path()).unwrap();
     assert_eq!(store.preferences().unwrap(), boxed);
 
-    store.set_preferences(&Preferences { language: Language::Fr, minimap: None }).unwrap();
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::Fr, minimap: None });
+    store.set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None }).unwrap();
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::Fr, minimap: None, minimap_colours: None }
+    );
 }
 
 #[test]
 fn a_database_without_the_minimap_row_reads_none() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
-    store.set_preferences(&Preferences { language: Language::Fr, minimap: bottom_left() }).unwrap();
+    store
+        .set_preferences(&Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: None })
+        .unwrap();
     rusqlite::Connection::open(dir.path().join("studio.db"))
         .unwrap()
         .execute("DELETE FROM preferences WHERE key = 'minimap'", [])
         .unwrap();
 
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::Fr, minimap: None });
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::Fr, minimap: None, minimap_colours: None }
+    );
+}
+
+fn colours() -> Option<MinimapColours> {
+    Some(MinimapColours {
+        you: Rgb { r: 0, g: 255, b: 0 },
+        allies: Rgb { r: 0, g: 0, b: 255 },
+        enemies: Rgb { r: 255, g: 0, b: 0 },
+    })
+}
+
+#[test]
+fn the_minimap_colours_survive_a_restart_and_go_back_to_none() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(dir.path()).unwrap();
+    assert_eq!(store.preferences().unwrap().minimap_colours, None);
+
+    let coloured = Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: colours() };
+    store.set_preferences(&coloured).unwrap();
+    drop(store);
+    let mut store = Store::open(dir.path()).unwrap();
+    assert_eq!(store.preferences().unwrap(), coloured);
+
+    store.set_preferences(&Preferences { minimap_colours: None, ..coloured }).unwrap();
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: None }
+    );
+    let rows: i64 = rusqlite::Connection::open(dir.path().join("studio.db"))
+        .unwrap()
+        .query_row("SELECT count(*) FROM preferences WHERE key = 'minimap_colours'", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(rows, 0);
 }
 
 fn baseline(wins: u32, losses: u32, since: Option<&str>) -> RecordBaseline {
@@ -113,11 +165,14 @@ fn removing_a_record_baseline_leaves_the_others_and_is_idempotent() {
 fn record_baselines_do_not_touch_the_language_and_survive_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
-    store.set_preferences(&Preferences { language: Language::Fr, minimap: None }).unwrap();
+    store.set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None }).unwrap();
     store.set_record_baseline(BaselineScope::All, &baseline(10, 4, None)).unwrap();
     drop(store);
 
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.preferences().unwrap(), Preferences { language: Language::Fr, minimap: None });
+    assert_eq!(
+        store.preferences().unwrap(),
+        Preferences { language: Language::Fr, minimap: None, minimap_colours: None }
+    );
     assert_eq!(store.record_baselines().unwrap(), vec![(BaselineScope::All, baseline(10, 4, None))]);
 }

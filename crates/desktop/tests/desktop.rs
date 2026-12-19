@@ -164,7 +164,10 @@ async fn the_proxy_lets_the_window_write_to_a_server_without_token() -> Result<(
     request.headers_mut().insert("origin", http::HeaderValue::from_static("http://tauri.localhost"));
     let response = upstream.forward(request).await?;
     assert_eq!(response.status(), StatusCode::OK, "{:?}", body_json(&response));
-    assert_eq!(body_json(&response)?, serde_json::json!({ "language": "fr", "minimap": null }));
+    assert_eq!(
+        body_json(&response)?,
+        serde_json::json!({ "language": "fr", "minimap": null, "minimap_colours": null })
+    );
     Ok(())
 }
 

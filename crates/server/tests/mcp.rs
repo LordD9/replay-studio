@@ -205,6 +205,9 @@ async fn the_endpoint_refuses_a_client_without_the_token() -> Result {
     Ok(())
 }
 
+const NO_COLOURS: &str =
+    "minimap colours not set: tell groups apart by colour but do not say which side is the player's";
+
 fn frames(match_id: &str, times_s: Value) -> CallToolRequestParams {
     CallToolRequestParams::new("get_frames")
         .with_arguments(arguments(json!({ "game": "dow4", "match_id": match_id, "times_s": times_s })))
@@ -304,13 +307,14 @@ async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
     assert_eq!(reply.is_error, Some(false));
     let blocks = serde_json::to_value(&reply.content)?;
     let kinds: Vec<&str> = blocks.as_array().into_iter().flatten().filter_map(|b| b["type"].as_str()).collect();
-    assert_eq!(kinds, ["text", "text", "image", "text"]);
-    assert_eq!(blocks[0]["text"], "no video at 1:05");
-    assert_eq!(blocks[1]["text"], "match 0:02 (2 s)");
-    assert_eq!(blocks[2]["mimeType"], "image/jpeg");
-    assert_eq!(blocks[3]["text"], "no video at 1666:40");
+    assert_eq!(kinds, ["text", "text", "text", "image", "text"]);
+    assert_eq!(blocks[0]["text"], NO_COLOURS);
+    assert_eq!(blocks[1]["text"], "no video at 1:05");
+    assert_eq!(blocks[2]["text"], "match 0:02 (2 s)");
+    assert_eq!(blocks[3]["mimeType"], "image/jpeg");
+    assert_eq!(blocks[4]["text"], "no video at 1666:40");
 
-    let jpeg = BASE64.decode(blocks[2]["data"].as_str().ok_or("no image data")?)?;
+    let jpeg = BASE64.decode(blocks[3]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg[..2], [0xFF, 0xD8]);
     assert_eq!(jpeg_size(&jpeg), Some((480, 480)));
 
@@ -318,6 +322,8 @@ async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
     screen.arguments.get_or_insert_default().insert("view".into(), json!("screen"));
     let reply = client.call_tool(screen).await?;
     let blocks = serde_json::to_value(&reply.content)?;
+    assert_eq!(blocks.as_array().map(Vec::len), Some(2));
+    assert_eq!(blocks[0]["text"], "match 0:02 (2 s)");
     let jpeg = BASE64.decode(blocks[1]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg_size(&jpeg), Some((1280, 720)));
     Ok(())
@@ -337,7 +343,7 @@ async fn put_preferences(router: &Router, body: Value) -> Result {
 async fn minimap_size(client: &rmcp::service::RunningService<rmcp::RoleClient, ()>) -> Result<Option<(u16, u16)>> {
     let reply = client.call_tool(frames("A", json!([2]))).await?;
     let blocks = serde_json::to_value(&reply.content)?;
-    let jpeg = BASE64.decode(blocks[1]["data"].as_str().ok_or("no image data")?)?;
+    let jpeg = BASE64.decode(blocks[2]["data"].as_str().ok_or("no image data")?)?;
     Ok(jpeg_size(&jpeg))
 }
 
@@ -361,5 +367,41 @@ async fn the_minimap_follows_the_box_the_player_saved() -> Result {
 
     put_preferences(&router, json!({ "language": "en", "minimap": null })).await?;
     assert_eq!(minimap_size(&client).await?, Some((480, 480)));
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_minimap_legend_comes_first_with_the_colours_the_player_saved() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (router, addr, dir) = started().await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+
+    let first_blocks = |reply: CallToolResult| -> Result<(Vec<String>, Vec<String>)> {
+        let blocks = serde_json::to_value(&reply.content)?;
+        let blocks = blocks.as_array().cloned().unwrap_or_default();
+        let kinds = blocks.iter().filter_map(|b| b["type"].as_str().map(str::to_owned)).collect();
+        let texts = blocks.iter().filter_map(|b| b["text"].as_str().map(str::to_owned)).collect();
+        Ok((kinds, texts))
+    };
+
+    let (kinds, texts) = first_blocks(client.call_tool(frames("A", json!([2, 100000]))).await?)?;
+    assert_eq!(kinds, ["text", "text", "image", "text"]);
+    assert_eq!(texts, [NO_COLOURS, "match 0:02 (2 s)", "no video at 1666:40"]);
+
+    let colours = json!({ "you": "#00ff00", "allies": "#0000ff", "enemies": "#ff0000" });
+    put_preferences(&router, json!({ "language": "en", "minimap_colours": colours })).await?;
+    let (kinds, texts) = first_blocks(client.call_tool(frames("A", json!([2, 100000]))).await?)?;
+    assert_eq!(kinds, ["text", "text", "image", "text"]);
+    assert_eq!(
+        texts,
+        ["minimap colours: you #00ff00, allies #0000ff, enemies #ff0000", "match 0:02 (2 s)", "no video at 1666:40"]
+    );
+
+    put_preferences(&router, json!({ "language": "en", "minimap_colours": null })).await?;
+    let (_, texts) = first_blocks(client.call_tool(frames("A", json!([2]))).await?)?;
+    assert_eq!(texts[0], NO_COLOURS);
     Ok(())
 }

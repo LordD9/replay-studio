@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultMinimap, moveBox, resizeBox, savable } from "./minimap";
+import { defaultMinimap, moveBox, parseHexColour, resizeBox, savable } from "./minimap";
 
 const BOX = { left: 10, top: 20, width: 30, height: 40 };
 
@@ -48,5 +48,19 @@ describe("savable", () => {
     expect(saved.left + saved.width).toBeLessThanOrEqual(100);
     expect(saved.top + saved.height).toBeLessThanOrEqual(100);
     expect(saved).toEqual({ left: 83.13, top: 91.13, width: 16.87, height: 8.87 });
+  });
+});
+
+describe("parseHexColour", () => {
+  it("accepts a hex code with or without #, in any case, and writes it as lowercase #rrggbb", () => {
+    expect(parseHexColour("FF2FD6")).toBe("#ff2fd6");
+    expect(parseHexColour("#Ff2fD6")).toBe("#ff2fd6");
+    expect(parseHexColour("  #00ff00 ")).toBe("#00ff00");
+  });
+
+  it("refuses anything else", () => {
+    for (const text of ["", "red", "#12345", "#1234567", "GGGGGG", "##ff2fd6", "#ff 2fd6"]) {
+      expect(parseHexColour(text)).toBeNull();
+    }
   });
 });

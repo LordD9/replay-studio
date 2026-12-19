@@ -1,4 +1,7 @@
-use serde::{Deserialize, Deserializer, Serialize};
+use std::fmt;
+use std::str::FromStr;
+
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use ts_rs::TS;
 
 /// The language of the player's UI, and so of the coaching written for them.
@@ -90,6 +93,64 @@ impl TryFrom<RawMinimapBox> for MinimapBox {
     }
 }
 
+/// An opaque colour, written as lowercase `#rrggbb` in JSON, in the `<input type="color">` of the web UI and
+/// in what `get_frames` tells the coach.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rgb {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("a colour is a `#` and six lowercase hexadecimal digits, like #1a2b3c")]
+pub struct InvalidRgb;
+
+impl FromStr for Rgb {
+    type Err = InvalidRgb;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let digits = text.strip_prefix('#').ok_or(InvalidRgb)?;
+        if digits.len() != 6 || !digits.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) {
+            return Err(InvalidRgb);
+        }
+        let channel = |at: usize| u8::from_str_radix(&digits[at..at + 2], 16).map_err(|_| InvalidRgb);
+        Ok(Self { r: channel(0)?, g: channel(2)?, b: channel(4)? })
+    }
+}
+
+impl fmt::Display for Rgb {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
+    }
+}
+
+impl Serialize for Rgb {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Rgb {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        String::deserialize(d)?.parse().map_err(serde::de::Error::custom)
+    }
+}
+
+/// The team colours the player fixed in the game's options, as they show on the minimap: the game gives the
+/// player their own, then up to two allies and up to three enemies, whatever the match format. The server
+/// picks the ones a match uses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MinimapColours {
+    #[ts(type = "string")]
+    pub you: Rgb,
+    #[ts(type = "[string, string]")]
+    pub allies: [Rgb; 2],
+    #[ts(type = "[string, string, string]")]
+    pub enemies: [Rgb; 3],
+}
+
 /// Settings of the whole server, shared by the web UI and the MCP agents.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -99,4 +160,8 @@ pub struct Preferences {
     /// at the bottom left, measured at the Medium HUD Scale.
     #[serde(default)]
     pub minimap: Option<MinimapBox>,
+    /// The colours of the player, their allies and their enemies on the minimap, told to the coach by
+    /// `get_frames`. `None` means the player has not said.
+    #[serde(default)]
+    pub minimap_colours: Option<MinimapColours>,
 }

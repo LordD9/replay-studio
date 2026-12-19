@@ -365,6 +365,7 @@ impl Store {
         Ok(Preferences {
             language: row("language")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
             minimap: row("minimap")?.map(|json| serde_json::from_str(&json)).transpose()?,
+            minimap_colours: row("minimap_colours")?.map(|json| serde_json::from_str(&json)).transpose()?,
         })
     }
 
@@ -375,14 +376,12 @@ impl Store {
              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
             [serde_json::to_string(&preferences.language)?],
         )?;
-        match &preferences.minimap {
-            Some(minimap) => tx.execute(
-                "INSERT INTO preferences (key, value) VALUES ('minimap', ?1)
-                 ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-                [serde_json::to_string(minimap)?],
-            )?,
-            None => tx.execute("DELETE FROM preferences WHERE key = 'minimap'", [])?,
-        };
+        set_or_clear(&tx, "minimap", preferences.minimap.as_ref().map(serde_json::to_string).transpose()?)?;
+        set_or_clear(
+            &tx,
+            "minimap_colours",
+            preferences.minimap_colours.as_ref().map(serde_json::to_string).transpose()?,
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -445,6 +444,19 @@ fn migrate(db: &mut Connection) -> Result<()> {
         tx.pragma_update(None, "user_version", next)?;
         tx.commit()?;
     }
+    Ok(())
+}
+
+/// Writes the setting's JSON, or deletes its row when the setting is back at its default.
+fn set_or_clear(tx: &rusqlite::Transaction<'_>, key: &str, json: Option<String>) -> Result<()> {
+    match json {
+        Some(json) => tx.execute(
+            "INSERT INTO preferences (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [key, &json],
+        )?,
+        None => tx.execute("DELETE FROM preferences WHERE key = ?1", [key])?,
+    };
     Ok(())
 }
 

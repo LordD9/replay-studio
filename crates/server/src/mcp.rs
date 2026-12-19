@@ -7,7 +7,7 @@ use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
 use store::MediaState;
-use studio::{Coaching, Game, Knowledge, Language, MinimapBox};
+use studio::{Coaching, Game, Knowledge, Language, MinimapBox, MinimapColours, PlayerSummary, Rgb};
 
 use crate::api::{ApiError, AppState, Limit};
 
@@ -45,6 +45,36 @@ impl FrameView {
             (Self::Screen, _) => "scale=w='min(1280,iw)':h=-2".to_owned(),
         }
     }
+}
+
+/// The first block of a minimap answer: which colour is whose. The player fixed six colours in the game;
+/// the match's format tells which of them it uses: the allies are the other players of the local player's
+/// team, the enemies everyone else.
+fn colour_legend(colours: Option<&MinimapColours>, players: &[PlayerSummary]) -> String {
+    let Some(colours) = colours else {
+        return "minimap colours not set: tell groups apart by colour but do not say which side is the player's"
+            .to_owned();
+    };
+    let list = |colours: &[Rgb]| match colours {
+        [] => "none".to_owned(),
+        some => some.iter().map(Rgb::to_string).collect::<Vec<_>>().join(" "),
+    };
+    let Some(local) = players.iter().find(|p| p.is_local) else {
+        return format!(
+            "minimap colours: you {}, allies {}, enemies {} (match format unknown: the colours that show are the ones in use)",
+            colours.you,
+            list(&colours.allies),
+            list(&colours.enemies)
+        );
+    };
+    let allies = players.iter().filter(|p| !p.is_local && p.team == local.team).count();
+    let enemies = players.iter().filter(|p| p.team != local.team).count();
+    format!(
+        "minimap colours: you {}, allies {}, enemies {}",
+        colours.you,
+        list(&colours.allies[..allies.min(colours.allies.len())]),
+        list(&colours.enemies[..enemies.min(colours.enemies.len())])
+    )
 }
 
 const INSTRUCTIONS: &str = "Match history of a competitive game player, read only. \
@@ -172,7 +202,13 @@ impl StudioMcp {
         `screen` shows the player's whole screen, with unit models and the HUD, but only where the camera \
         looks, and costs about five times more. Give 1 to 6 times in `times_s`. For each, in order, you get a \
         text block `match m:ss (<seconds> s)` then a JPEG image, or the text `no video at m:ss` when no \
-        recording covers that second. A match with no recording is an error.")]
+        recording covers that second. With `minimap`, the first block of the answer is the colour legend, before \
+        those blocks: either `minimap colours: you #rrggbb, allies #rrggbb, enemies #rrggbb #rrggbb`, the team \
+        colours the player fixed in the game's options, as many as this match's format uses (`allies none` in a \
+        1v1; `match format unknown` and all six colours when the local player is not known), or `minimap colours \
+        not set`, in which case tell groups apart by \
+        colour but do not say which side is the player's. `screen` has no legend block. \
+        A match with no recording is an error.")]
     async fn get_frames(&self, Parameters(p): Parameters<GetFramesParams>) -> Result<CallToolResult, ErrorData> {
         let framed = async {
             let game: Game = p.game.parse()?;
@@ -185,7 +221,7 @@ impl StudioMcp {
             if let Some(t) = p.times_s.iter().find(|t| !t.is_finite() || **t < 0.0) {
                 return Err(ApiError::BadRequest(format!("times_s must be match seconds of 0 or more, got {t}")));
             }
-            self.state.get(game, p.match_id.clone()).await?;
+            let found = self.state.get(game, p.match_id.clone()).await?;
             let id = p.match_id.clone();
             let recorded = self
                 .state
@@ -194,9 +230,15 @@ impl StudioMcp {
             if !recorded {
                 return Err(ApiError::Missing("no recording for this match"));
             }
-            let minimap = self.state.preferences().await?.minimap;
-            let filter = p.view.filter(minimap);
-            let mut blocks = Vec::with_capacity(2 * p.times_s.len());
+            let preferences = self.state.preferences().await?;
+            let filter = p.view.filter(preferences.minimap);
+            let mut blocks = Vec::with_capacity(2 * p.times_s.len() + 1);
+            if matches!(p.view, FrameView::Minimap) {
+                blocks.push(ContentBlock::text(colour_legend(
+                    preferences.minimap_colours.as_ref(),
+                    &found.summary.players,
+                )));
+            }
             for t in p.times_s {
                 let id = p.match_id.clone();
                 let source = self.state.with_store(move |s| s.frame_source(game, &id, t)).await?;

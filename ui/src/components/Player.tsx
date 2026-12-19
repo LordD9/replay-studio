@@ -268,6 +268,7 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
             {minimap !== null && (
               <MinimapPanel
                 box={minimap}
+                colours={preferences.data?.minimap_colours ?? null}
                 onClose={() => {
                   setMinimap(null);
                 }}

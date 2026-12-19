@@ -1,4 +1,4 @@
-use studio::{InvalidMinimapBox, Language, MinimapBox, Preferences};
+use studio::{InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, Preferences, Rgb};
 
 #[test]
 fn a_box_inside_the_frame_keeps_its_numbers() {
@@ -28,11 +28,74 @@ fn a_box_outside_the_frame_or_empty_is_refused() {
 fn json_cannot_build_an_invalid_box() {
     let ok: Preferences =
         serde_json::from_str(r#"{"language":"fr","minimap":{"left":1,"top":2,"width":3,"height":4}}"#).unwrap();
-    assert_eq!(ok, Preferences { language: Language::Fr, minimap: Some(MinimapBox::new(1.0, 2.0, 3.0, 4.0).unwrap()) });
+    assert_eq!(
+        ok,
+        Preferences {
+            language: Language::Fr,
+            minimap: Some(MinimapBox::new(1.0, 2.0, 3.0, 4.0).unwrap()),
+            minimap_colours: None
+        }
+    );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);
 
     let err =
         serde_json::from_str::<Preferences>(r#"{"language":"en","minimap":{"left":0,"top":0,"width":101,"height":4}}"#)
             .unwrap_err();
     assert!(err.to_string().contains("100 or less"), "{err}");
+}
+
+#[test]
+fn a_colour_is_six_lowercase_hex_digits_after_a_hash() {
+    assert_eq!("#ff2fd6".parse::<Rgb>(), Ok(Rgb { r: 255, g: 47, b: 214 }));
+    assert_eq!(Rgb { r: 0, g: 10, b: 255 }.to_string(), "#000aff");
+    for text in ["red", "#12345", "#1234567", "#GGGGGG", "ff2fd6", "#FF2FD6", "# 12345", "#ff2fd", "#ff2fd\u{e9}", ""] {
+        assert_eq!(text.parse::<Rgb>(), Err(InvalidRgb), "{text}");
+    }
+}
+
+#[test]
+fn minimap_colours_roundtrip_as_hex_strings_in_six_fixed_slots() {
+    let text = r##"{"language":"en","minimap_colours":{"you":"#00ff00","allies":["#0000ff","#00ffff"],"enemies":["#ff0000","#ffff00","#ff00ff"]}}"##;
+    let prefs: Preferences = serde_json::from_str(text).unwrap();
+    let colours = MinimapColours {
+        you: Rgb { r: 0, g: 255, b: 0 },
+        allies: [Rgb { r: 0, g: 0, b: 255 }, Rgb { r: 0, g: 255, b: 255 }],
+        enemies: [Rgb { r: 255, g: 0, b: 0 }, Rgb { r: 255, g: 255, b: 0 }, Rgb { r: 255, g: 0, b: 255 }],
+    };
+    assert_eq!(prefs.minimap_colours, Some(colours));
+    let json = serde_json::to_value(prefs).unwrap();
+    assert_eq!(json["minimap_colours"]["allies"], serde_json::json!(["#0000ff", "#00ffff"]));
+    assert_eq!(json["minimap_colours"]["enemies"], serde_json::json!(["#ff0000", "#ffff00", "#ff00ff"]));
+    assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap_colours, None);
+}
+
+#[test]
+fn minimap_colours_without_all_six_slots_or_with_a_bad_code_cannot_be_built() {
+    let parse = |colours: &str| {
+        serde_json::from_str::<Preferences>(&format!(r#"{{"language":"en","minimap_colours":{colours}}}"#))
+            .unwrap_err()
+            .to_string()
+    };
+    let (a, b, c) = (r##""#010203""##, r##""#040506""##, r##""#070809""##);
+    assert!(parse(&format!(r#"{{"allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#)).contains("missing field `you`"));
+    assert!(parse(&format!(r#"{{"you":{a},"enemies":[{a},{b},{c}]}}"#)).contains("missing field `allies`"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a},{b}]}}"#)).contains("missing field `enemies`"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a}],"enemies":[{a},{b},{c}]}}"#)).contains("invalid length 1"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b}]}}"#)).contains("invalid length 2"));
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},{b},{c}],"enemies":[{a},{b},{c}]}}"#))
+            .contains("trailing characters")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b},{c},{c}]}}"#))
+            .contains("trailing characters")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},"red"],"enemies":[{a},{b},{c}]}}"#))
+            .contains("six lowercase hexadecimal digits")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":"red","allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#))
+            .contains("six lowercase hexadecimal digits")
+    );
 }

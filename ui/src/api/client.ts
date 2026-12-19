@@ -8,6 +8,7 @@ import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
 import type { Language } from "./generated/Language";
 import type { MinimapBox } from "./generated/MinimapBox";
+import type { MinimapColours } from "./generated/MinimapColours";
 import type { MatchSummary } from "./generated/MatchSummary";
 import type { NewDevice } from "./generated/NewDevice";
 import type { Pin } from "./generated/Pin";
@@ -185,9 +186,17 @@ export async function withLanguage(language: Language): Promise<Preferences> {
   return { ...(await fetchPreferences()), language };
 }
 
-/** `null` goes back to the built-in crop. The language and the rest are kept. */
-export async function saveMinimap(minimap: MinimapBox | null): Promise<Preferences> {
-  return await savePreferences({ ...(await fetchPreferences()), minimap });
+/**
+ * What the player set over the minimap: a box (`null` goes back to the built-in crop) and the team
+ * colours (`null` is not set). What is left out, the language and the rest are kept.
+ */
+export interface MinimapChange {
+  minimap?: MinimapBox | null;
+  minimap_colours?: MinimapColours | null;
+}
+
+export async function saveMinimap(change: MinimapChange): Promise<Preferences> {
+  return await savePreferences({ ...(await fetchPreferences()), ...change });
 }
 
 /** Coaching agents read it and write their reviews in this language. */

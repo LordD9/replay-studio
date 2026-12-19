@@ -808,6 +808,43 @@ kbd {
   color: var(--color-text-muted);
 }
 
+.minimap-colours {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.minimap-colours legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-bold);
+}
+
+.minimap-colour-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.minimap-colour-inputs input[aria-invalid="true"] {
+  border-color: var(--color-critical);
+}
+
+.minimap-colour {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.minimap-swatch.input {
+  flex: 0 0 var(--size-control);
+  width: var(--size-control);
+  padding: 0;
+}
+
 .minimap-actions {
   display: flex;
   flex-wrap: wrap;

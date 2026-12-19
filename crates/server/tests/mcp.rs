@@ -205,6 +205,8 @@ async fn the_endpoint_refuses_a_client_without_the_token() -> Result {
     Ok(())
 }
 
+const UNKNOWN_FORMAT_LEGEND: &str = "minimap colours: you #00ff00, allies #0000ff #00ffff, enemies #ff0000 #ffff00 #ff00ff (match format unknown: the colours that show are the ones in use)";
+
 const NO_COLOURS: &str =
     "minimap colours not set: tell groups apart by colour but do not say which side is the player's";
 
@@ -391,17 +393,88 @@ async fn the_minimap_legend_comes_first_with_the_colours_the_player_saved() -> R
     assert_eq!(kinds, ["text", "text", "image", "text"]);
     assert_eq!(texts, [NO_COLOURS, "match 0:02 (2 s)", "no video at 1666:40"]);
 
-    let colours = json!({ "you": "#00ff00", "allies": "#0000ff", "enemies": "#ff0000" });
-    put_preferences(&router, json!({ "language": "en", "minimap_colours": colours })).await?;
+    put_preferences(&router, json!({ "language": "en", "minimap_colours": six_colours() })).await?;
     let (kinds, texts) = first_blocks(client.call_tool(frames("A", json!([2, 100000]))).await?)?;
     assert_eq!(kinds, ["text", "text", "image", "text"]);
-    assert_eq!(
-        texts,
-        ["minimap colours: you #00ff00, allies #0000ff, enemies #ff0000", "match 0:02 (2 s)", "no video at 1666:40"]
-    );
+    assert_eq!(texts, [UNKNOWN_FORMAT_LEGEND, "match 0:02 (2 s)", "no video at 1666:40"]);
 
     put_preferences(&router, json!({ "language": "en", "minimap_colours": null })).await?;
     let (_, texts) = first_blocks(client.call_tool(frames("A", json!([2]))).await?)?;
     assert_eq!(texts[0], NO_COLOURS);
+    Ok(())
+}
+
+fn six_colours() -> Value {
+    json!({ "you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"] })
+}
+
+/// A match of `players`, `(user id, team)`, whose recording is the local player's `local`, if any.
+async fn ingest_match(router: &Router, session: &str, players: &[(&str, &str)], local: Option<&str>) -> Result {
+    let list = players
+        .iter()
+        .enumerate()
+        .map(|(slot, (id, team))| {
+            format!(
+                r#"{{"UserId":"{id}","SlotOrderId":{slot},"IsAi":false,"Properties":{{"Team":"{team}","Faction":"1"}}}}"#
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    let who = local.map(|id| format!(r#""PlayerId":"{id}","#)).unwrap_or_default();
+    let log = format!(
+        "x Telemetry Event sent: multiplayer_game_started\n{{\"GameSessionId\":\"{session}\",\"Timestamp\":\"12/05/2026 10:00:00\",{who}\"Players\":[{list}]}}\n"
+    );
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/v1/logs/dow4")
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .body(Body::from(log))?;
+    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_minimap_legend_uses_the_colours_the_match_format_needs() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (router, addr, dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    put_preferences(&router, json!({ "language": "en", "minimap_colours": six_colours() })).await?;
+
+    let one_v_one = [("p1", "1"), ("p2", "2")];
+    let two_v_two = [("p1", "1"), ("p2", "1"), ("p3", "2"), ("p4", "2")];
+    let three_v_three = [("p1", "1"), ("p2", "1"), ("p3", "1"), ("p4", "2"), ("p5", "2"), ("p6", "2")];
+    let second_team_local = [("p1", "1"), ("p2", "2"), ("p3", "2"), ("p4", "1")];
+    let cases = [
+        ("V1", &one_v_one[..], Some("p1"), "minimap colours: you #00ff00, allies none, enemies #ff0000"),
+        ("V2", &two_v_two[..], Some("p1"), "minimap colours: you #00ff00, allies #0000ff, enemies #ff0000 #ffff00"),
+        (
+            "V3",
+            &three_v_three[..],
+            Some("p1"),
+            "minimap colours: you #00ff00, allies #0000ff #00ffff, enemies #ff0000 #ffff00 #ff00ff",
+        ),
+        (
+            "V4",
+            &second_team_local[..],
+            Some("p3"),
+            "minimap colours: you #00ff00, allies #0000ff, enemies #ff0000 #ffff00",
+        ),
+        (
+            "V5",
+            &two_v_two[..],
+            None,
+            "minimap colours: you #00ff00, allies #0000ff #00ffff, enemies #ff0000 #ffff00 #ff00ff (match format unknown: the colours that show are the ones in use)",
+        ),
+    ];
+    for (at, (session, players, local, legend)) in cases.into_iter().enumerate() {
+        ingest_match(&router, session, players, local).await?;
+        upload(&router, session, &test_video(dir.path(), 10 + u32::try_from(at)?)?).await?;
+        let reply = client.call_tool(frames(session, json!([2]))).await?;
+        let blocks = serde_json::to_value(&reply.content)?;
+        assert_eq!(blocks[0]["text"], legend, "{session}");
+        assert_eq!(blocks[1]["text"], "match 0:02 (2 s)", "{session}");
+    }
     Ok(())
 }

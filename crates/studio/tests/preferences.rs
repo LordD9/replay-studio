@@ -54,21 +54,48 @@ fn a_colour_is_six_lowercase_hex_digits_after_a_hash() {
 }
 
 #[test]
-fn minimap_colours_roundtrip_as_hex_strings_and_json_cannot_build_a_bad_one() {
-    let text = r##"{"language":"en","minimap_colours":{"you":"#00ff00","allies":"#0000ff","enemies":"#ff0000"}}"##;
+fn minimap_colours_roundtrip_as_hex_strings_in_six_fixed_slots() {
+    let text = r##"{"language":"en","minimap_colours":{"you":"#00ff00","allies":["#0000ff","#00ffff"],"enemies":["#ff0000","#ffff00","#ff00ff"]}}"##;
     let prefs: Preferences = serde_json::from_str(text).unwrap();
     let colours = MinimapColours {
         you: Rgb { r: 0, g: 255, b: 0 },
-        allies: Rgb { r: 0, g: 0, b: 255 },
-        enemies: Rgb { r: 255, g: 0, b: 0 },
+        allies: [Rgb { r: 0, g: 0, b: 255 }, Rgb { r: 0, g: 255, b: 255 }],
+        enemies: [Rgb { r: 255, g: 0, b: 0 }, Rgb { r: 255, g: 255, b: 0 }, Rgb { r: 255, g: 0, b: 255 }],
     };
     assert_eq!(prefs.minimap_colours, Some(colours));
-    assert_eq!(serde_json::to_value(prefs).unwrap()["minimap_colours"]["enemies"], "#ff0000");
+    let json = serde_json::to_value(prefs).unwrap();
+    assert_eq!(json["minimap_colours"]["allies"], serde_json::json!(["#0000ff", "#00ffff"]));
+    assert_eq!(json["minimap_colours"]["enemies"], serde_json::json!(["#ff0000", "#ffff00", "#ff00ff"]));
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap_colours, None);
+}
 
-    let err = serde_json::from_str::<Preferences>(
-        r##"{"language":"en","minimap_colours":{"you":"red","allies":"#0000ff","enemies":"#ff0000"}}"##,
-    )
-    .unwrap_err();
-    assert!(err.to_string().contains("six lowercase hexadecimal digits"), "{err}");
+#[test]
+fn minimap_colours_without_all_six_slots_or_with_a_bad_code_cannot_be_built() {
+    let parse = |colours: &str| {
+        serde_json::from_str::<Preferences>(&format!(r#"{{"language":"en","minimap_colours":{colours}}}"#))
+            .unwrap_err()
+            .to_string()
+    };
+    let (a, b, c) = (r##""#010203""##, r##""#040506""##, r##""#070809""##);
+    assert!(parse(&format!(r#"{{"allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#)).contains("missing field `you`"));
+    assert!(parse(&format!(r#"{{"you":{a},"enemies":[{a},{b},{c}]}}"#)).contains("missing field `allies`"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a},{b}]}}"#)).contains("missing field `enemies`"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a}],"enemies":[{a},{b},{c}]}}"#)).contains("invalid length 1"));
+    assert!(parse(&format!(r#"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b}]}}"#)).contains("invalid length 2"));
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},{b},{c}],"enemies":[{a},{b},{c}]}}"#))
+            .contains("trailing characters")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b},{c},{c}]}}"#))
+            .contains("trailing characters")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":{a},"allies":[{a},"red"],"enemies":[{a},{b},{c}]}}"#))
+            .contains("six lowercase hexadecimal digits")
+    );
+    assert!(
+        parse(&format!(r#"{{"you":"red","allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#))
+            .contains("six lowercase hexadecimal digits")
+    );
 }

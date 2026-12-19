@@ -137,16 +137,18 @@ impl<'de> Deserialize<'de> for Rgb {
     }
 }
 
-/// The fixed team colours the player set in the game's options, as they show on the minimap.
+/// The team colours the player fixed in the game's options, as they show on the minimap: the game gives the
+/// player their own, then up to two allies and up to three enemies, whatever the match format. The server
+/// picks the ones a match uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct MinimapColours {
     #[ts(type = "string")]
     pub you: Rgb,
-    #[ts(type = "string")]
-    pub allies: Rgb,
-    #[ts(type = "string")]
-    pub enemies: Rgb,
+    #[ts(type = "[string, string]")]
+    pub allies: [Rgb; 2],
+    #[ts(type = "[string, string, string]")]
+    pub enemies: [Rgb; 3],
 }
 
 /// Settings of the whole server, shared by the web UI and the MCP agents.

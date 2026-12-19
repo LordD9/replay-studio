@@ -237,7 +237,9 @@ async fn the_minimap_colours_are_stored_and_a_full_replace_clears_them() -> Resu
     let coloured = json!({
         "language": "fr",
         "minimap": null,
-        "minimap_colours": { "you": "#00ff00", "allies": "#0000ff", "enemies": "#ff0000" }
+        "minimap_colours": {
+            "you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]
+        }
     });
 
     let put = preferences(&app, Method::PUT, None, &coloured.to_string()).await?;
@@ -255,12 +257,15 @@ async fn invalid_minimap_colours_are_refused_and_change_nothing() -> Result {
     let kept = json!({
         "language": "en",
         "minimap": null,
-        "minimap_colours": { "you": "#010203", "allies": "#040506", "enemies": "#070809" }
+        "minimap_colours": {
+            "you": "#010203", "allies": ["#040506", "#0a0b0c"], "enemies": ["#070809", "#0d0e0f", "#101112"]
+        }
     });
     preferences(&app, Method::PUT, None, &kept.to_string()).await?;
 
     for bad in ["red", "#12345", "#GGGGGG", "#FF2FD6", "ff2fd6", "12"] {
-        let colours = format!(r##"{{"you":"{bad}","allies":"#040506","enemies":"#070809"}}"##);
+        let colours =
+            format!(r##"{{"you":"{bad}","allies":["#040506","#0a0b0c"],"enemies":["#070809","#0d0e0f","#101112"]}}"##);
         let req = Request::builder()
             .method(Method::PUT)
             .uri("/api/v1/preferences")
@@ -271,12 +276,28 @@ async fn invalid_minimap_colours_are_refused_and_change_nothing() -> Result {
         let text = String::from_utf8(res.into_body().collect().await?.to_bytes().to_vec())?;
         assert!(text.contains("six lowercase hexadecimal digits"), "{bad}: {text}");
     }
-    let number = Request::builder()
-        .method(Method::PUT)
-        .uri("/api/v1/preferences")
-        .header(header::CONTENT_TYPE, "application/json")
-        .body(Body::from(r##"{"language":"en","minimap_colours":{"you":"#010203","allies":"#040506"}}"##))?;
-    assert_eq!(app.clone().oneshot(number).await?.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let (a, b, c) = (r##""#010203""##, r##""#040506""##, r##""#070809""##);
+    for (colours, message) in [
+        (format!(r#"{{"allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#), "missing field `you`"),
+        (format!(r#"{{"you":{a},"allies":[{a},{b}]}}"#), "missing field `enemies`"),
+        (format!(r#"{{"you":{a},"allies":[{a}],"enemies":[{a},{b},{c}]}}"#), "invalid length 1"),
+        (format!(r#"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b}]}}"#), "invalid length 2"),
+        (format!(r#"{{"you":{a},"allies":[{a},"blue"],"enemies":[{a},{b},{c}]}}"#), "six lowercase hexadecimal digits"),
+        (
+            format!(r##"{{"you":{a},"allies":[{a},{b}],"enemies":[{a},{b},"#0A0B0C"]}}"##),
+            "six lowercase hexadecimal digits",
+        ),
+    ] {
+        let req = Request::builder()
+            .method(Method::PUT)
+            .uri("/api/v1/preferences")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(format!(r#"{{"language":"en","minimap_colours":{colours}}}"#)))?;
+        let res = app.clone().oneshot(req).await?;
+        assert_eq!(res.status(), StatusCode::UNPROCESSABLE_ENTITY, "{colours}");
+        let text = String::from_utf8(res.into_body().collect().await?.to_bytes().to_vec())?;
+        assert!(text.contains(message), "{colours}: {text}");
+    }
     assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, kept));
     Ok(())
 }

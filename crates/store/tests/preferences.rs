@@ -89,8 +89,8 @@ fn a_database_without_the_minimap_row_reads_none() {
 fn colours() -> Option<MinimapColours> {
     Some(MinimapColours {
         you: Rgb { r: 0, g: 255, b: 0 },
-        allies: Rgb { r: 0, g: 0, b: 255 },
-        enemies: Rgb { r: 255, g: 0, b: 0 },
+        allies: [Rgb { r: 0, g: 0, b: 255 }, Rgb { r: 0, g: 255, b: 255 }],
+        enemies: [Rgb { r: 255, g: 0, b: 0 }, Rgb { r: 255, g: 255, b: 0 }, Rgb { r: 255, g: 0, b: 255 }],
     })
 }
 

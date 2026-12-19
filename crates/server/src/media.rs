@@ -90,10 +90,12 @@ impl Ffmpeg {
             .output()
             .await
             .map_err(|e| format!("cannot run ffmpeg at `{}`: {e}", self.ffmpeg.display()))?;
-        if !out.status.success() {
+        // FFmpeg 7 and later fail with "received no packets" on a seek past the end, older ones write nothing.
+        let past_end = String::from_utf8_lossy(&out.stderr).contains("received no packets");
+        if !out.status.success() && !past_end {
             return Err(format!("ffmpeg failed ({}): {}", out.status, last_line(&out.stderr)));
         }
-        Ok((!out.stdout.is_empty()).then_some(out.stdout))
+        Ok((out.status.success() && !out.stdout.is_empty()).then_some(out.stdout))
     }
 
     async fn probe(&self, file: &Path) -> Result<Probe, String> {

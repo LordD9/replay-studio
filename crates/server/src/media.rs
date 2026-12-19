@@ -76,14 +76,14 @@ impl Ffmpeg {
 
     /// A JPEG of the frame at `video_s` of `input`, at most `max_width` pixels wide. `None` when `input`
     /// ends before `video_s`.
-    pub async fn frame(&self, input: &Path, video_s: f64, max_width: u32) -> Result<Option<Vec<u8>>, String> {
+    pub async fn frame(&self, input: &Path, video_s: f64, filter: &str) -> Result<Option<Vec<u8>>, String> {
         let out = command(&self.ffmpeg)
             .args(["-nostdin", "-v", "error", "-ss"])
             .arg(format!("{video_s:.3}"))
             .arg("-i")
             .arg(input)
             .args(["-frames:v", "1", "-vf"])
-            .arg(format!("scale=w='min({max_width},iw)':h=-2"))
+            .arg(filter)
             .args(["-q:v", "4", "-f", "image2pipe", "-c:v", "mjpeg", "pipe:1"])
             .stdin(Stdio::null())
             .kill_on_drop(true)

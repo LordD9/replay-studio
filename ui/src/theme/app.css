@@ -691,6 +691,12 @@
   gap: var(--space-4);
 }
 
+.player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* A touch screen has no keyboard to use them with. */
 @media (pointer: coarse) {
   .player-keys {
@@ -764,6 +770,48 @@ kbd {
   stroke: var(--annotation-halo-color);
   stroke-width: var(--annotation-halo);
   dominant-baseline: middle;
+}
+
+.minimap-frame {
+  position: absolute;
+  pointer-events: none;
+}
+
+.minimap-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: var(--border-thick) solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  cursor: move;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.minimap-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--size-minimap-handle);
+  height: var(--size-minimap-handle);
+  background: var(--accent);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.minimap-panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.minimap-panel p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.minimap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 /* Timeline */

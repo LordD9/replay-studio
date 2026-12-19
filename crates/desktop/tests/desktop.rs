@@ -164,7 +164,7 @@ async fn the_proxy_lets_the_window_write_to_a_server_without_token() -> Result<(
     request.headers_mut().insert("origin", http::HeaderValue::from_static("http://tauri.localhost"));
     let response = upstream.forward(request).await?;
     assert_eq!(response.status(), StatusCode::OK, "{:?}", body_json(&response));
-    assert_eq!(body_json(&response)?, serde_json::json!({ "language": "fr" }));
+    assert_eq!(body_json(&response)?, serde_json::json!({ "language": "fr", "minimap": null }));
     Ok(())
 }
 
@@ -759,7 +759,9 @@ async fn the_uploads_page_lists_pauses_and_removes_jobs_and_keeps_the_video() ->
     let again = http::Request::builder().method("DELETE").uri(&path).body(Vec::new())?;
     assert_eq!(desk.call(again).await.status(), StatusCode::NOT_FOUND);
 
-    let language = desk.call(json("PUT", "/desktop/language", &serde_json::json!({ "language": "fr" }))).await;
+    let preferences =
+        serde_json::json!({ "language": "fr", "minimap": { "left": 0, "top": 60, "width": 30, "height": 40 } });
+    let language = desk.call(json("PUT", "/desktop/language", &preferences)).await;
     assert_eq!(language.status(), StatusCode::NO_CONTENT);
     assert_eq!(desk.app.language(), studio::Language::Fr);
     Ok(())

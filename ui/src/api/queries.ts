@@ -7,6 +7,7 @@ import {
   fetchDevices,
   fetchMatch,
   fetchMatches,
+  fetchPreferences,
   fetchProcessing,
   fetchReceptions,
   fetchRecordBaselines,
@@ -101,6 +102,12 @@ export function signedOut(queryClient: QueryClient, why: SignOut): void {
 /** True when the last sign out was not the player's choice, so the login page says why. */
 export function sessionEnded(queryClient: QueryClient): boolean {
   return queryClient.getQueryData<boolean>(SESSION_ENDED) === true;
+}
+
+export const PREFERENCES = ["preferences"] as const;
+
+export function usePreferences() {
+  return useQuery({ queryKey: PREFERENCES, queryFn: fetchPreferences });
 }
 
 export const DEVICES = ["devices"] as const;

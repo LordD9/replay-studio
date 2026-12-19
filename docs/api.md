@@ -59,14 +59,16 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:17420/api/v1/matches?li
 
 ## Preferences
 
-TypeScript types: `Preferences` and `Language` in `ui/src/api/generated/`.
+TypeScript types: `Preferences`, `Language` and `MinimapBox` in `ui/src/api/generated/`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `GET /api/v1/preferences` | | `{"language": "en"}`. `en` until a language is set |
-| `PUT /api/v1/preferences` | `{"language": "fr"}` | The stored preferences. `422` for a language other than `en` or `fr` |
+| `GET /api/v1/preferences` | | `{"language": "en", "minimap": null}`. `en` and no box until set |
+| `PUT /api/v1/preferences` | `{"language": "fr", "minimap": {"left": 0, "top": 60, "width": 22.5, "height": 40}}` | The stored preferences. It replaces them all: a body without `minimap`, or with `null`, goes back to the default crop. `422` for a language other than `en` or `fr`, or a box that is not valid (see below) |
 
-The preferences belong to the server, not to an account. The web UI sets the language and MCP agents read it, see [MCP](#mcp).
+`minimap` is where the game's minimap sits in the player's recordings, in percent of the video frame (0 to 100, origin top left, like the coaching annotations). It is valid when the four numbers are finite, `left` and `top` are 0 or more, `width` and `height` are above 0, and `left + width` and `top + height` are 100 or less. The match page draws it over the video (*Calibrate the minimap*), and `get_frames` crops it. `null` is the built-in crop, a square of 0.4 screen heights at the bottom left, measured at the Medium HUD Scale. A player who changes the HUD Scale or the resolution draws the box again.
+
+The preferences belong to the server, not to an account. The web UI sets the language and the box, and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
 
 ## Analysis agent
 
@@ -180,6 +182,6 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 
 - `list_matches`: recent matches, optionally for one game. Each summary has the local player's `progression`: `tiers` only for a faction with tiers (Necrons), else `milestones`, the first production or research building of each kind in build order.
 - `get_match`: one match with its full detail and past reviews.
-- `get_frames(game, match_id, times_s)`: stills of the match video at 1 to 6 match seconds, on the same clock as the fights and markers of `get_match`. Each time gives a text block `match m:ss (<s> s)` then a JPEG image block (at most 1280 px wide), or the text `no video at m:ss` when no recording covers that second. A match with no recording is a tool error, `no recording for this match`. A frame shows what was on the player's screen, so off-screen units are not visible. Needs FFmpeg, like the media worker.
+- `get_frames(game, match_id, times_s, view?)`: stills of the match video at 1 to 6 match seconds, on the same clock as the fights and markers of `get_match`. `view` is `minimap` (default), a crop of the DoW4 minimap at most 480 px a side, or `screen`, the whole screen at most 1280 px wide, where off-screen units are not visible. The minimap crop is the player's `minimap` box from the preferences, read at each call, and the Medium HUD Scale default without one: a 480 px square, or the box's own shape fitted in 480 x 480. Each time gives a text block `match m:ss (<s> s)` then a JPEG image block, or the text `no video at m:ss` when no recording covers that second. A match with no recording is a tool error, `no recording for this match`. Needs FFmpeg, like the media worker.
 - `get_knowledge`: coaching notes for a match's matchup, with the patch they follow. The answer has a `language` field, `en` or `fr`, the player's language from the preferences.
 - `save_coaching`: store a review with timed chapters, drawings over the video and diagrams. Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.

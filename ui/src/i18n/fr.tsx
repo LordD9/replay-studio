@@ -346,6 +346,18 @@ export const fr: Messages = {
     },
     drawings: (titles: string) => `Annotations${NBSP}: ${titles}`,
   },
+  minimap: {
+    calibrate: "Calibrer la minimap",
+    region: "Calibrage de la minimap",
+    help: "Cadrez la minimap du jeu : déplacez le cadre, tirez son coin pour le redimensionner. Les images de minimap du coach utilisent ce cadrage. À refaire après un changement d’échelle du HUD ou de résolution.",
+    box: "Cadre de la minimap",
+    handle: "Redimensionner le cadre de la minimap",
+    save: "Enregistrer",
+    reset: "Revenir au réglage par défaut",
+    cancel: "Annuler",
+    saved: "Minimap enregistrée",
+    resetDone: "Minimap revenue au cadrage par défaut",
+  },
   attach: {
     action: "Associer une vidéo",
     suggested: (folder: ReactNode) => (

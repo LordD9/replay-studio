@@ -311,6 +311,54 @@ async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
 
     let jpeg = BASE64.decode(blocks[2]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg[..2], [0xFF, 0xD8]);
+    assert_eq!(jpeg_size(&jpeg), Some((480, 480)));
+
+    let mut screen = frames("A", json!([2]));
+    screen.arguments.get_or_insert_default().insert("view".into(), json!("screen"));
+    let reply = client.call_tool(screen).await?;
+    let blocks = serde_json::to_value(&reply.content)?;
+    let jpeg = BASE64.decode(blocks[1]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg_size(&jpeg), Some((1280, 720)));
+    Ok(())
+}
+
+async fn put_preferences(router: &Router, body: Value) -> Result {
+    let req = Request::builder()
+        .method(Method::PUT)
+        .uri("/api/v1/preferences")
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))?;
+    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
+    Ok(())
+}
+
+async fn minimap_size(client: &rmcp::service::RunningService<rmcp::RoleClient, ()>) -> Result<Option<(u16, u16)>> {
+    let reply = client.call_tool(frames("A", json!([2]))).await?;
+    let blocks = serde_json::to_value(&reply.content)?;
+    let jpeg = BASE64.decode(blocks[1]["data"].as_str().ok_or("no image data")?)?;
+    Ok(jpeg_size(&jpeg))
+}
+
+#[tokio::test]
+async fn the_minimap_follows_the_box_the_player_saved() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (router, addr, dir) = started().await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    assert_eq!(minimap_size(&client).await?, Some((480, 480)));
+
+    let half = json!({ "left": 0, "top": 50, "width": 50, "height": 50 });
+    put_preferences(&router, json!({ "language": "en", "minimap": half })).await?;
+    assert_eq!(minimap_size(&client).await?, Some((480, 270)));
+
+    let tall = json!({ "left": 10, "top": 10, "width": 10, "height": 40 });
+    put_preferences(&router, json!({ "language": "en", "minimap": tall })).await?;
+    assert_eq!(minimap_size(&client).await?, Some((213, 480)));
+
+    put_preferences(&router, json!({ "language": "en", "minimap": null })).await?;
+    assert_eq!(minimap_size(&client).await?, Some((480, 480)));
     Ok(())
 }

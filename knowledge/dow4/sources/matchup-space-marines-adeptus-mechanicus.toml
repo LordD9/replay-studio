@@ -1,0 +1,76 @@
+[[source]]
+id = "sma-match-1ormdwvx"
+kind = "match"
+title = "dow4central.com replay 1OrmDwvX, Space Marines vs Adeptus Mechanicus, Barren Frontline"
+url = "https://dow4central.com/r/1OrmDwvX"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 1.0.8 (7153). Roboute Guilliman (Space Marines, chips #2,989 #493) vs Monsieur Nathan (Adeptus Mechanicus, chips #3,075 #5). Length 1:02:37. Result UNKNOWN (the site does not know). Space Marines queue seven squads and a Redemptor by 1:48, more than the 400 Requisition ranked start allows: not a standard 1v1 start, so the game is excluded from counts. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "sma-match-kybfjk82"
+kind = "match"
+title = "dow4central.com replay kyBfjk82, Space Marines vs Adeptus Mechanicus, High Stratum"
+url = "https://dow4central.com/r/kyBfjk82"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 1.0.8 (7153). ANGRY KOREA MAN (Space Marines, chips #18,019 #259) vs Demosthenenes212 (Adeptus Mechanicus, chips #17,986 #2,205). Result: ANGRY KOREA MAN won. Length 18:40. Space Marines built only Intercessor Squads and a Chaplain. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "sma-match-bqnyw45i"
+kind = "match"
+title = "dow4central.com replay bQNYW45i, Space Marines vs Adeptus Mechanicus, Desert Industries"
+url = "https://dow4central.com/r/bQNYW45i"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 1.0.8 (7153). Demosthenenes212 (Adeptus Mechanicus, chips #17,986 #2,205) vs Diretlan (Space Marines, chips #19,202 #2,816). Result: Demosthenenes212 won. Length 16:40. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "sma-match-9dgabild"
+kind = "match"
+title = "dow4central.com replay 9DGaBilD, Space Marines vs Adeptus Mechanicus, Barren Frontline"
+url = "https://dow4central.com/r/9DGaBilD"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 1.0.8 (7153). Orangepest (Space Marines, chips #110 #21) vs alunicat (Adeptus Mechanicus, chips #950 #148). Result: Orangepest won. Length 20:57. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "sma-academix-sm-vs-am"
+kind = "pro"
+title = "Space Marines vs Adeptus Mechanicus, Space Marines side"
+url = "https://dow4academix.com/en/matchups/space-marines/adeptus-mechanicus"
+author = "DoW4 Academix (VortiX's videos)"
+published = "2026-12-19"
+patch = 0
+accessed = "2026-12-19"
+note = "VortiX (top-50 ladder player) as Space Marines, digested by the site from his videos on game version 6822 (launch build). The page shows no date; published is the access date."
+
+[[source]]
+id = "sma-academix-am-vs-sm"
+kind = "pro"
+title = "Adeptus Mechanicus vs Space Marines, Adeptus Mechanicus side"
+url = "https://dow4academix.com/en/matchups/adeptus-mechanicus/space-marines"
+author = "DoW4 Academix (VortiX's videos)"
+published = "2026-12-19"
+patch = 0
+accessed = "2026-12-19"
+note = "VortiX (top-50 ladder player) as Adeptus Mechanicus, digested by the site from his videos on game version 6822 (launch build). The page shows no date; published is the access date. Its last four bullets are the site's generic notes for the matchup, not VortiX's words."
+
+[[source]]
+id = "sma-anthonyontv-admech-builds"
+kind = "pro"
+title = "Every Build Order You Need To Know For Adeptus Mechanicus | DoW4"
+url = "https://www.youtube.com/watch?v=tRYrU9-v1MU"
+author = "Anthonyontv"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-19"
+note = "Anthonyontv, Adeptus Mechanicus streamer who runs a 'Rank 1 Adeptus Mechanicus' video series (dow4codex calls him top-ranked; the transcript states no rank). The Space Marines section runs 17:13 to 21:19. Whisper machine transcript: Electro-Priests, Breachers and Ironstriders are misheard as 'electroprease', 'breaches' and 'chicken striders' and are corrected here."

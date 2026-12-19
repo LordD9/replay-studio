@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- `get_frames` returns the minimap by default, about five times cheaper than the whole screen and showing both armies. `view: "screen"` gives the old frame. The review method opens the video only for the fight that turned the match, and only when the telemetry cannot explain it, then requires a diagram of that fight.
+
 ## [0.3.7] - 2026-12-19
 
 ### Added

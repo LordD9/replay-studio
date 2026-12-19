@@ -311,6 +311,13 @@ async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
 
     let jpeg = BASE64.decode(blocks[2]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg[..2], [0xFF, 0xD8]);
+    assert_eq!(jpeg_size(&jpeg), Some((480, 480)));
+
+    let mut screen = frames("A", json!([2]));
+    screen.arguments.get_or_insert_default().insert("view".into(), json!("screen"));
+    let reply = client.call_tool(screen).await?;
+    let blocks = serde_json::to_value(&reply.content)?;
+    let jpeg = BASE64.decode(blocks[1]["data"].as_str().ok_or("no image data")?)?;
     assert_eq!(jpeg_size(&jpeg), Some((1280, 720)));
     Ok(())
 }

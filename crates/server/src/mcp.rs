@@ -13,7 +13,28 @@ use crate::api::{ApiError, AppState, Limit};
 
 /// A call returns at most this many frames, so an answer stays small enough for a model to read.
 const MAX_FRAMES: usize = 6;
-const MAX_FRAME_WIDTH: u32 = 1280;
+
+/// What part of the screen a frame shows.
+#[derive(Debug, Clone, Copy, Default, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum FrameView {
+    /// The minimap alone, 480 px square: every visible unit and structure by team colour, and the camera box.
+    #[default]
+    Minimap,
+    /// The whole screen, at most 1280 px wide.
+    Screen,
+}
+
+impl FrameView {
+    fn filter(self) -> &'static str {
+        match self {
+            // The DoW4 HUD draws the minimap as a square of 0.4 screen heights in the bottom-left corner at the
+            // default UI scale, whatever the aspect ratio.
+            Self::Minimap => "crop=ih*0.4:ih*0.4:0:ih*0.6,scale=480:-2",
+            Self::Screen => "scale=w='min(1280,iw)':h=-2",
+        }
+    }
+}
 
 const INSTRUCTIONS: &str = "Match history of a competitive game player, read only. \
 Call list_matches to see recent matches, then get_match for one match in depth. \
@@ -78,6 +99,9 @@ pub(crate) struct GetFramesParams {
     match_id: String,
     /// Match seconds to look at, 1 to 6 of them, in the order you want them back.
     times_s: Vec<f64>,
+    /// `minimap` (the default) or `screen`.
+    #[serde(default)]
+    view: FrameView,
 }
 
 #[derive(Serialize)]
@@ -130,11 +154,13 @@ impl StudioMcp {
     }
 
     #[tool(description = "Get still frames of the match video at the match seconds you give, on the same clock \
-        as the fights and markers of get_match. Use it to see positions and army compositions during a fight, \
-        for example to judge whether it was winnable or what to do instead. Frames show what is on the player's \
-        screen, so units outside the view are not visible. Give 1 to 6 times in `times_s`. For each, in order, \
-        you get a text block `match m:ss (<seconds> s)` then a JPEG image at most 1280 px wide, or the text \
-        `no video at m:ss` when no recording covers that second. A match with no recording is an error.")]
+        as the fights and markers of get_match. Use it to see where the armies stand during a fight, for example \
+        to judge whether it was winnable or what to do instead. `view` picks what you see: `minimap` (the \
+        default, small and cheap) shows every visible unit and structure of both teams by colour and the camera \
+        box; `screen` shows the player's whole screen, with unit models and the HUD, but only where the camera \
+        looks, and costs about five times more. Give 1 to 6 times in `times_s`. For each, in order, you get a \
+        text block `match m:ss (<seconds> s)` then a JPEG image, or the text `no video at m:ss` when no \
+        recording covers that second. A match with no recording is an error.")]
     async fn get_frames(&self, Parameters(p): Parameters<GetFramesParams>) -> Result<CallToolResult, ErrorData> {
         let framed = async {
             let game: Game = p.game.parse()?;
@@ -161,7 +187,7 @@ impl StudioMcp {
                 let id = p.match_id.clone();
                 let source = self.state.with_store(move |s| s.frame_source(game, &id, t)).await?;
                 let frame = match source {
-                    Some((file, video_s)) => self.state.ffmpeg().frame(&file, video_s, MAX_FRAME_WIDTH).await,
+                    Some((file, video_s)) => self.state.ffmpeg().frame(&file, video_s, p.view.filter()).await,
                     None => Ok(None),
                 };
                 match frame {

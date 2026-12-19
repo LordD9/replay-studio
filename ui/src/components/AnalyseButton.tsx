@@ -5,6 +5,7 @@ import type { AnalysisStatus } from "../api/generated/AnalysisStatus";
 import type { Game } from "../api/generated/Game";
 import { analysisKey, matchKey, useAgent, useAnalysis } from "../api/queries";
 import { failureText } from "../auth/failure";
+import { formatCount } from "../format";
 import { isDesktop } from "../desktop/api";
 import { useI18n } from "../i18n";
 import { Button, Message, useToast } from "../primitives";
@@ -54,6 +55,14 @@ function Analysis({ game, id }: { game: Game; id: string }) {
       >
         {running ? m.analysis.running : m.analysis.button}
       </Button>
+      {status.data?.state === "done" && (
+        <span className="muted">
+          {m.analysis.cost(
+            formatCount(status.data.usage.prompt_tokens, locale),
+            formatCount(status.data.usage.completion_tokens, locale),
+          )}
+        </span>
+      )}
       {status.data?.state === "failed" && !running && (
         <Message tone="critical" role="alert">
           {m.analysis.failed(status.data.reason)}
@@ -69,7 +78,7 @@ function Analysis({ game, id }: { game: Game; id: string }) {
 }
 
 /**
- * Asks the agent set up on the AI assistant page to review the match. Absent without one, and in the
+ * Asks the review model set up on the AI assistant page to review the match. Absent without one, and in the
  * Windows app, whose window calls the server with a device token that the server refuses for this.
  */
 export function AnalyseButton({ game, id }: { game: Game; id: string }) {

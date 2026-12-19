@@ -44,6 +44,10 @@ export function formatSavedAt(createdAt: string, locale: Locale, timeZone?: stri
   }).format(new Date(`${createdAt.replace(" ", "T")}Z`));
 }
 
+export function formatCount(count: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale).format(count);
+}
+
 export function formatPercent(ratio: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(
     ratio,

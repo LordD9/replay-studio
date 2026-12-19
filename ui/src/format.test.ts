@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatBytes,
   formatDateTime,
+  formatCount,
   formatDay,
   formatDuration,
   formatPercent,
@@ -53,6 +54,13 @@ describe("formatDateTime", () => {
 describe("formatSavedAt", () => {
   it("reads the UTC save time and shows it in the given zone", () => {
     expect(formatSavedAt("2026-12-04 09:30:00", "fr", "Europe/Paris")).toBe("4 déc. 2026, 10:30");
+  });
+});
+
+describe("formatCount", () => {
+  it("groups thousands with the language's separator", () => {
+    expect(formatCount(52_300, "en")).toBe("52,300");
+    expect(formatCount(52_300, "fr")).toBe("52\u202f300");
   });
 });
 

@@ -646,3 +646,69 @@ published = "2026-12-06"
 patch = 0
 accessed = "2026-12-19"
 note = "SargeGG (Ork-focused ranked ladder player, no rank claim in the transcript) queues a 3v3 with two friends and wins after about 36 minutes; first-time play of the mode by his own words. Whisper machine transcript with three voices mixed, so the speaker of a given line is often unclear and the enemy composition is only partly named (Orks, Space Marines with Terminators and Hammerfall Bunkers). Recorded before Patch 1."
+
+[[source]]
+id = "mt-hippie-ork-mirror"
+kind = "match"
+title = "NEW Dawn of War 4 1v1 Ranked Multiplayer - Orks vs Orks"
+url = "https://www.youtube.com/watch?v=0lB3ZrJQG5A"
+author = "Dr. Hippie (PhD)"
+published = "2026-12-02"
+patch = 0
+accessed = "2026-12-19"
+note = "Ranked 1v1 Orks mirror, launch build, won by Dr. Hippie (all points but one captured by 12:37; he had to find a further enemy headquarters at 15:55 to 16:16; 'we did it' at 17:09). A new player by his own words ('I don't know what I'm doing', compares the game with the campaign, opponent also learning), so these are one weak-level game's observations, not pro reasoning. Whisper machine transcript, unit names are rarely said, timestamps are video time. Much of the commentary is chat and jokes."
+
+[[source]]
+id = "mt-ironinit-p2-orks"
+kind = "guide"
+title = "Dawn of War IV Patch 2 Breakdown: Orks & Squigosaur Impact"
+url = "https://www.youtube.com/watch?v=wfA4zSetwnM"
+author = "Iron Initiative"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-19"
+note = "Patch 2 Ork change walkthrough with Beastboss on Squigosaur advice from play after the patch; he says he went 5 and 0 with that commander (3:37), no opponent factions, ranks or replays given, so the plan is a self-reported record and not tested here. Not specific to any matchup, though he names Skitarii, Ruststalkers and Space Marines as targets for Stormboyz (1:24). Whisper machine transcript: 'squeak hold riders' is Squighog Riders, 'storm boys' Stormboyz, 'def copters' Deffkoptas, 'Mega knobs' Mega Nobz, 'Dev treads' Deff Dread, 'gore cannot' Gorkanaut, 'war boys' Wurrboy (the video's own description lists these names), 'the old ways' Da Old Ways. Timestamps are video time."
+
+[[source]]
+id = "mt-woolyo-2v2-necrons"
+kind = "match"
+title = "Wie stoppt man Necrons im 2v2? (Rangliste) - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=PniX2KSRVtY"
+author = "Woolyo"
+published = "2026-12-02"
+patch = 0
+accessed = "2026-12-19"
+note = "German-language ranked 2v2 ('Rangliste'): Woolyo (Space Marines, German content creator; no ladder rank claimed in the transcript) with a Necron ally against a Space Marine and a Necron; the enemy gives up at 18:55. Commentary is his own, so his reasons are one player's reading of one game he won. Whisper machine transcript in German, claims in team-games.md are English paraphrase with the video timestamp. The game starts at about 0:13 (a cold open runs first). Names heard: 'Kapellenkaserne' Chapel Barracks, 'Sturmtrupp' Assault squad, 'Sprungmodul' jump pack, 'Arsenal' Armoury, 'verstärktes Bollwerk' Reinforced Bulwarks, 'Terrantergeschütz' unclear (read only as a turret), 'Geschütz' turret. Recorded before Patch 1."
+
+[[source]]
+id = "mt-milk-2v2-necron-tanks"
+kind = "match"
+title = "Dawn of War 4 Massive Multiplayer 2v2 - Necron Heavy Destroyers vs. Space Marines Tank Spam"
+url = "https://www.youtube.com/watch?v=pqXDWBgkaGA"
+author = "milkandcookiesTW"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-19"
+note = "2v2 with voice chat, about 33 minutes: Necrons (Lokhust Heavy Destroyers and a Void Dragon C'tan shard by the title and description) against Space Marines massing tanks including Repulsor Executioners. No rank claimed. Whisper machine transcript with several voices and no speaker labels: which side a line comes from is often unclear, and the transcript states no result. Recorded before Patch 1. 'Turrets' are most likely the Convergence of Dominion (necrons.md says transcripts call it tower or turret)."
+
+[[source]]
+id = "mt-grudges-3v3-intense"
+kind = "match"
+title = "My Most INTENSE Game - Dawn of War 4 - Multiplayer 3v3"
+url = "https://www.youtube.com/watch?v=re-94nMwzXc"
+author = "The Great Book of Grudges"
+published = "2026-12-03"
+patch = 0
+accessed = "2026-12-19"
+note = "3v3 against the community, about 44 minutes, streamed with chat. The Great Book of Grudges is a Warhammer content channel; the player says in the video he has not won on this map before (9:59) and no rank is claimed, so this is one casual game. Adeptus Mechanicus voice lines (Cogitator, 'the cog turns') with Knights called in; the description says 'spamming out Knights'. Whisper machine transcript, much of it unit voice lines and chat: 'night' is Knight, 'eliminated' may be Eliminators or Eradicators. Teams are only partly named; no result in the transcript. Recorded before Patch 1."
+
+[[source]]
+id = "mt-grudges-3v3-dreadnoughts"
+kind = "match"
+title = "I REALLY Like Dreadnoughts - Dawn of War 4 - Multiplayer 3v3"
+url = "https://www.youtube.com/watch?v=wSbCg5nzFiA"
+author = "The Great Book of Grudges"
+published = "2026-12-01"
+patch = 0
+accessed = "2026-12-19"
+note = "13-minute 3v3 cut from a stream against the community (per the description); the player is on Space Marines (Chapel Barracks 0:56, Infiltrators 1:55). Same casual channel as mt-grudges-3v3-intense, no rank claimed. Whisper machine transcript, sparse, with chat answers mixed in; team sides and result are not stated. Recorded before Patch 1."

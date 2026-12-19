@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-19
+
 ### Added
 
 - MCP tool `get_frames`: still frames of a match's video at up to 6 match seconds, so the coach can see positions and army compositions during a fight instead of judging from telemetry alone. The review method now asks the coach to open the fight that turned the match on video, say whether it was winnable, and draw what to do instead.

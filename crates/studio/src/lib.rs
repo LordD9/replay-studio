@@ -9,7 +9,7 @@ mod record;
 mod retention;
 mod throughput;
 
-pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus};
+pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus, TokenUsage};
 pub use coaching::{Annotation, Chapter, Coaching, Diagram, InvalidCoaching, Point, Tone};
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};

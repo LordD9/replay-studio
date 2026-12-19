@@ -3,12 +3,12 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-/// The agent that analyses matches when the player asks from the web UI, as `GET /api/v1/agent` shows it.
-/// The token is write-only: only `token_set` says one is stored.
+/// The review model that analyses matches when the player asks from the web UI, as `GET /api/v1/agent` shows
+/// it. The token is write-only: only `token_set` says one is stored.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct AgentConfig {
-    /// Base of an OpenAI-compatible API, like `http://friday:8642/v1`.
+    /// Base of an OpenAI-compatible API that accepts images, like `https://api.openai.com/v1`.
     pub url: String,
     pub model: String,
     pub token_set: bool,
@@ -36,6 +36,25 @@ impl fmt::Debug for AgentConfigUpdate {
     }
 }
 
+/// What a review cost, as the model's `usage` reports it, summed over the calls of one analysis. A model
+/// that reports none counts as 0.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TokenUsage {
+    pub prompt_tokens: u32,
+    pub completion_tokens: u32,
+}
+
+impl TokenUsage {
+    #[must_use]
+    pub fn plus(self, other: TokenUsage) -> TokenUsage {
+        TokenUsage {
+            prompt_tokens: self.prompt_tokens.saturating_add(other.prompt_tokens),
+            completion_tokens: self.completion_tokens.saturating_add(other.completion_tokens),
+        }
+    }
+}
+
 /// Where the analysis the player asked for stands, for one match. It lives in server memory, so a restart
 /// forgets it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -51,10 +70,13 @@ pub enum AnalysisStatus {
     Done {
         /// Unix seconds.
         finished_at: i64,
+        usage: TokenUsage,
     },
     Failed {
         /// Unix seconds.
         finished_at: i64,
         reason: String,
+        /// Spent before it failed.
+        usage: TokenUsage,
     },
 }

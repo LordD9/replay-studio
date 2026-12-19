@@ -1,8 +1,8 @@
 mod common;
+#[path = "common/recording.rs"]
+mod recording;
 
 use std::net::SocketAddr;
-use std::path::Path;
-use std::process::Command;
 
 use axum::Router;
 use axum::body::Body;
@@ -11,12 +11,12 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{TOKEN, app, log_a_b};
 use http_body_util::BodyExt;
+use recording::{ffmpeg_on_path, test_video, upload};
 use rmcp::ServiceExt;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use tokio::net::TcpListener;
 use tower::ServiceExt as _;
 
@@ -242,53 +242,6 @@ async fn frames_reject_a_bad_request_and_a_match_without_recording() -> Result {
     Ok(())
 }
 
-fn ffmpeg_on_path() -> bool {
-    let found = Command::new("ffmpeg").arg("-version").output().is_ok_and(|o| o.status.success());
-    if !found {
-        eprintln!("note: ffmpeg is not on PATH, skipping this test");
-    }
-    found
-}
-
-/// A `secs` long 1920x1080 test pattern.
-fn test_video(dir: &Path, secs: u32) -> Result<Vec<u8>> {
-    let path = dir.join("pattern.mkv");
-    let out = Command::new("ffmpeg")
-        .args(["-v", "error", "-y", "-f", "lavfi", "-i"])
-        .arg(format!("testsrc=size=1920x1080:rate=10:duration={secs}"))
-        .args(["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"])
-        .arg(&path)
-        .output()?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr).into_owned().into());
-    }
-    Ok(std::fs::read(&path)?)
-}
-
-async fn upload(router: &Router, match_id: &str, bytes: &[u8]) -> Result {
-    let sha: String = Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect();
-    let send = |method: Method, uri: String, headers: Vec<(&str, String)>, body: Vec<u8>| {
-        let mut req =
-            Request::builder().method(method).uri(uri).header(header::AUTHORIZATION, format!("Bearer {TOKEN}"));
-        for (name, value) in headers {
-            req = req.header(name, value);
-        }
-        req.body(Body::from(body))
-    };
-    let begin =
-        json!({ "game": "dow4", "match_id": match_id, "kind": "recording", "sha256": sha, "size": bytes.len() });
-    let req = send(
-        Method::POST,
-        "/api/v1/media".into(),
-        vec![("content-type", "application/json".into())],
-        begin.to_string().into_bytes(),
-    )?;
-    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
-    let req = send(Method::PATCH, format!("/api/v1/media/{sha}"), vec![("upload-offset", "0".into())], bytes.to_vec())?;
-    assert_eq!(router.clone().oneshot(req).await?.status(), StatusCode::OK);
-    Ok(())
-}
-
 /// `(width, height)` from the start-of-frame marker of a baseline or progressive JPEG.
 fn jpeg_size(jpeg: &[u8]) -> Option<(u16, u16)> {
     let at = jpeg.windows(2).position(|w| w[0] == 0xFF && (w[1] == 0xC0 || w[1] == 0xC2))?;
@@ -302,7 +255,7 @@ async fn frames_come_back_as_text_then_jpeg_in_the_order_asked() -> Result {
         return Ok(());
     }
     let (router, addr, dir) = started().await?;
-    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?, Some(TOKEN)).await?;
     let client = ().serve(transport(addr, TOKEN)).await?;
 
     let reply = client.call_tool(frames("A", json!([65.5, 2, 100000]))).await?;
@@ -355,7 +308,7 @@ async fn the_minimap_follows_the_box_the_player_saved() -> Result {
         return Ok(());
     }
     let (router, addr, dir) = started().await?;
-    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?, Some(TOKEN)).await?;
     let client = ().serve(transport(addr, TOKEN)).await?;
     assert_eq!(minimap_size(&client).await?, Some((480, 480)));
 
@@ -378,7 +331,7 @@ async fn the_minimap_legend_comes_first_with_the_colours_the_player_saved() -> R
         return Ok(());
     }
     let (router, addr, dir) = started().await?;
-    upload(&router, "A", &test_video(dir.path(), 10)?).await?;
+    upload(&router, "A", &test_video(dir.path(), 10)?, Some(TOKEN)).await?;
     let client = ().serve(transport(addr, TOKEN)).await?;
 
     let first_blocks = |reply: CallToolResult| -> Result<(Vec<String>, Vec<String>)> {
@@ -470,7 +423,7 @@ async fn the_minimap_legend_uses_the_colours_the_match_format_needs() -> Result 
     ];
     for (at, (session, players, local, legend)) in cases.into_iter().enumerate() {
         ingest_match(&router, session, players, local).await?;
-        upload(&router, session, &test_video(dir.path(), 10 + u32::try_from(at)?)?).await?;
+        upload(&router, session, &test_video(dir.path(), 10 + u32::try_from(at)?)?, Some(TOKEN)).await?;
         let reply = client.call_tool(frames(session, json!([2]))).await?;
         let blocks = serde_json::to_value(&reply.content)?;
         assert_eq!(blocks[0]["text"], legend, "{session}");

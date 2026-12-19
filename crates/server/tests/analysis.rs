@@ -1,20 +1,18 @@
 mod common;
+#[path = "common/model.rs"]
+mod model;
 
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode, Uri, header};
-use axum::routing::post;
-use axum::{Json, http::Request};
+use axum::http::{Request, StatusCode, header};
 use common::{TOKEN, app, log_a_b};
 use http_body_util::BodyExt;
+use model::{completion, fake_model};
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
-use tokio::sync::Notify;
 use tower::ServiceExt;
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -22,59 +20,6 @@ type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 const HOST: &str = "studio.test";
 const SAME_ORIGIN: &str = "http://studio.test";
 const PASSWORD: &str = "correct horse battery";
-
-/// What the fake agent received.
-#[derive(Debug)]
-struct Seen {
-    path: String,
-    authorization: Option<String>,
-    body: Value,
-}
-
-/// An OpenAI-compatible API that records each request and answers once released.
-#[derive(Clone)]
-struct Fake {
-    seen: Arc<Mutex<Vec<Seen>>>,
-    release: Arc<Notify>,
-    status: StatusCode,
-    reply: &'static str,
-}
-
-impl Fake {
-    fn seen(&self) -> MutexGuard<'_, Vec<Seen>> {
-        self.seen.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn requests(&self) -> usize {
-        self.seen().len()
-    }
-}
-
-async fn answer(
-    State(fake): State<Fake>,
-    uri: Uri,
-    headers: HeaderMap,
-    Json(body): Json<Value>,
-) -> (StatusCode, String) {
-    fake.seen().push(Seen {
-        path: uri.path().to_owned(),
-        authorization: headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).map(str::to_owned),
-        body,
-    });
-    fake.release.notified().await;
-    (fake.status, fake.reply.to_owned())
-}
-
-async fn fake_agent(status: StatusCode, reply: &'static str) -> Result<(Fake, SocketAddr)> {
-    let fake = Fake { seen: Arc::default(), release: Arc::default(), status, reply };
-    let listener = TcpListener::bind("127.0.0.1:0").await?;
-    let addr = listener.local_addr()?;
-    let router = Router::new().route("/v1/chat/completions", post(answer)).with_state(fake.clone());
-    tokio::spawn(async move {
-        let _ = axum::serve(listener, router).await;
-    });
-    Ok((fake, addr))
-}
 
 struct Answer {
     status: StatusCode,
@@ -148,6 +93,11 @@ async fn device_token(app: &Router, cookie: &str) -> Result<String> {
     Ok(created.body["token"].as_str().unwrap_or_default().to_owned())
 }
 
+/// What a model answers to a dossier of a match with no fight: a review that asks for no video.
+fn a_review() -> Value {
+    json!({ "summary": "Lost the economy race.", "chapters": [], "diagrams": [], "video": null })
+}
+
 fn agent_at(addr: SocketAddr) -> Value {
     json!({ "url": format!("http://{addr}/v1/"), "model": "hermes-agent", "token": "sk-test" })
 }
@@ -165,10 +115,11 @@ async fn settled(app: &Router, cookie: &str, id: &str) -> Result<Value> {
 }
 
 #[tokio::test]
-async fn the_agent_gets_the_request_and_the_analysis_goes_from_running_to_done() -> Result {
+async fn the_model_gets_the_dossier_and_the_analysis_goes_from_running_to_done_with_its_cost() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     let cookie = signed_in_with_matches(&app).await?;
-    let (fake, addr) = fake_agent(StatusCode::OK, r#"{"choices":[]}"#).await?;
+    let (fake, addr) = fake_model(vec![completion(a_review(), 1200, 300)], true).await?;
+    let release = fake.release.clone().ok_or("the fake model is not held")?;
 
     let saved = send(&app, call("PUT", "/api/v1/agent").session(&cookie).json(agent_at(addr))).await?;
     let shown = json!({ "url": format!("http://{addr}/v1"), "model": "hermes-agent", "token_set": true });
@@ -187,55 +138,49 @@ async fn the_agent_gets_the_request_and_the_analysis_goes_from_running_to_done()
     let other = send(&app, call("GET", "/api/v1/matches/dow4/B/analysis").session(&cookie)).await?;
     assert_eq!(other.body, json!({ "state": "idle" }));
 
-    fake.release.notify_one();
+    release.notify_one();
     let done = settled(&app, &cookie, "A").await?;
     assert_eq!(done["state"], "done");
+    assert_eq!(done["usage"], json!({ "prompt_tokens": 1200, "completion_tokens": 300 }));
     assert!(done["finished_at"].as_i64() >= started.body["started_at"].as_i64());
 
     assert_eq!(fake.requests(), 1);
     let seen = fake.seen();
     assert_eq!(seen[0].path, "/v1/chat/completions");
+    assert_eq!(seen[0].path, "/v1/chat/completions");
     assert_eq!(seen[0].authorization.as_deref(), Some("Bearer sk-test"));
-    assert_eq!(
-        seen[0].body,
-        json!({
-            "model": "hermes-agent",
-            "stream": false,
-            "messages": [{
-                "role": "user",
-                "content": "Replay Studio asks for a coaching review of match dow4/A. Use the Replay Studio MCP tools: get_match for this match, get_knowledge for its matchup, then save_coaching with your review. Reply with one line once the review is saved."
-            }],
-        })
-    );
+    assert_eq!(seen[0].body["model"], "hermes-agent");
+    let m = send(&app, call("GET", "/api/v1/matches/dow4/A").session(&cookie)).await?;
+    assert_eq!(m.body["coaching"][0]["summary"], "Lost the economy race.");
     Ok(())
 }
 
 #[tokio::test]
-async fn an_agent_error_fails_the_analysis_with_the_status_and_the_start_of_the_body() -> Result {
+async fn a_model_error_fails_the_analysis_with_the_status_and_the_start_of_the_body() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     let cookie = signed_in_with_matches(&app).await?;
-    let (fake, addr) = fake_agent(StatusCode::INTERNAL_SERVER_ERROR, "model exploded").await?;
+    let (_fake, addr) =
+        fake_model(vec![(StatusCode::INTERNAL_SERVER_ERROR, "model exploded".to_owned())], false).await?;
     send(&app, call("PUT", "/api/v1/agent").session(&cookie).json(agent_at(addr))).await?;
 
     send(&app, call("POST", "/api/v1/matches/dow4/B/analysis").session(&cookie)).await?;
-    fake.release.notify_one();
 
     let failed = settled(&app, &cookie, "B").await?;
     assert_eq!(failed["state"], "failed");
     assert_eq!(failed["reason"], "HTTP 500 Internal Server Error: model exploded");
+    assert_eq!(failed["usage"], json!({ "prompt_tokens": 0, "completion_tokens": 0 }));
     assert!(failed["finished_at"].as_i64().is_some());
 
-    let (fake_ok, addr) = fake_agent(StatusCode::OK, "{}").await?;
+    let (_fake_ok, addr) = fake_model(vec![completion(a_review(), 10, 5)], false).await?;
     send(&app, call("PUT", "/api/v1/agent").session(&cookie).json(agent_at(addr))).await?;
     let retried = send(&app, call("POST", "/api/v1/matches/dow4/B/analysis").session(&cookie)).await?;
     assert_eq!(retried.body["state"], "running");
-    fake_ok.release.notify_one();
     assert_eq!(settled(&app, &cookie, "B").await?["state"], "done");
     Ok(())
 }
 
 #[tokio::test]
-async fn an_unreachable_agent_fails_the_analysis() -> Result {
+async fn an_unreachable_model_fails_the_analysis() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     let cookie = signed_in_with_matches(&app).await?;
     let closed = TcpListener::bind("127.0.0.1:0").await?.local_addr()?;
@@ -253,7 +198,7 @@ async fn an_unreachable_agent_fails_the_analysis() -> Result {
 async fn a_device_token_cannot_set_the_agent_or_start_an_analysis() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     let cookie = signed_in_with_matches(&app).await?;
-    let (fake, addr) = fake_agent(StatusCode::OK, "{}").await?;
+    let (fake, addr) = fake_model(vec![], false).await?;
     send(&app, call("PUT", "/api/v1/agent").session(&cookie).json(agent_at(addr))).await?;
     let device = device_token(&app, &cookie).await?;
     let refused = |a: &Answer| (a.status, a.body.clone());

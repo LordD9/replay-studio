@@ -34,7 +34,7 @@ Start with the minimap, the default view of `get_frames`. It shows every visible
 
 From the frames, write down what you see: where each army stands, how big it is, the terrain or choke it fights in, who engaged first, and where the ally was. Keep that apart from what you infer. A colour on the minimap tells you the team, not the unit type.
 
-The first block of a minimap answer is the colour legend. When it names the colours of you, allies and enemies, name the sides in the review. When it says the colours are not set, describe the groups by colour and say the sides could not be identified.
+The first block of a minimap answer is the colour legend. When it names the colours of you, allies and enemies, name the sides in the review: a colour listed under `enemies` is an enemy, one under `allies` is an ally, and a colour that is not listed belongs to no player of this match. When it ends with `match format unknown`, the colours that show on the minimap are the ones in use. When it says the colours are not set, describe the groups by colour and say the sides could not be identified.
 
 Then answer one question: was this fight winnable? If it was, say what would have won it: a different angle, a focus target, a retreat and re-engage, an upgrade or ability that was ready, the ally's army. If it was not, say what the player should have done instead: refuse it, trade elsewhere, wait for a unit or a timing, or cut losses early. Ground the answer in the telemetry: army value and losses from the fight, bank and production before it. Use the docs for the units involved.
 

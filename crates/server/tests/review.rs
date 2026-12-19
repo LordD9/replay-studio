@@ -129,6 +129,9 @@ async fn run_with(app: &Router, script: Vec<(StatusCode, String)>) -> Result<(Fa
 
 #[tokio::test]
 async fn an_answer_that_asks_for_no_video_is_saved_after_one_text_call() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
     let (app, _dir) = studio(true).await?;
 
     let (fake, outcome) =

@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-19
+
 ### Added
 
 - DoW4 matchup notes for all ten faction pairings, mirrors included, and a team-games note. The coach gets a matchup note only when both factions are in the match, and the team note only with more than two players. Each note is built from Patch 2 replays (timed build orders, and results where the replay site knows them), VortiX's matchup pages and transcripts of strong players' videos.

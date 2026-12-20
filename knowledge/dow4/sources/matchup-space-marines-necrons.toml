@@ -217,3 +217,47 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-19"
 note = "Gaming_Teleport plays Space Marines vs Necrons in a ranked 1v1 on what he calls a pretty big map (0:14). The transcript is mostly in-game voice lines with about thirty lines of commentary; the result is not stated. He gives his Space Marine ladder spot as about 378 to 395 with 27 wins and 16 losses (13:35 to 14:03), so he is not a top player: single-game evidence. The Whisper transcript is poor ('neck runs' is read as Necrons). Video time of a 14-minute video."
+
+[[source]]
+id = "smn-r-yzqwymbf"
+kind = "match"
+title = "dow4central replay yzqwymbF: Space Marines vs Necrons on Jungle Edge"
+url = "https://dow4central.com/r/yzqwymbF"
+author = "dow4central.com"
+published = "2026-12-20"
+patch = 2
+accessed = "2026-12-20"
+note = "Ranked 1v1 on Jungle Edge, length 12:26. Chuma (Space Marines, chips #2,245 #1,720) against Orangepest (Necrons, #112 #25). Result UNKNOWN: dow4central does not know the winner, so use this game for openings and timings only, never for outcomes. Commanders: Chaplain, Chronomancer. Game 1.0.8 (7153) = Patch 2. The site shows no upload date, so published is the access date. Fan site with few uploaders; ladder chips are best effort."
+
+[[source]]
+id = "smn-r-z0vriu2x"
+kind = "match"
+title = "dow4central replay z0VRiU2X: Space Marines vs Necrons on Scrapyard"
+url = "https://dow4central.com/r/z0VRiU2X"
+author = "dow4central.com"
+published = "2026-12-20"
+patch = 2
+accessed = "2026-12-20"
+note = "Ranked 1v1 on Scrapyard, length 6:58. TTV_Hatsimale (Space Marines, #20 #743) beat AgentOG (Necrons, #134 #8). Commanders: Captain, Chronomancer. Game 1.0.8 (7153) = Patch 2. The site shows no upload date, so published is the access date. Fan site with few uploaders; ladder chips are best effort."
+
+[[source]]
+id = "smn-singletrack-changed-build"
+kind = "match"
+title = "Necrons Kept Beating Me, So I Changed My Build | Dawn of War 4 Ranked Stream"
+url = "https://www.youtube.com/watch?v=yrc3UIvScac"
+author = "singletrack"
+published = "2026-12-13"
+patch = 1
+accessed = "2026-12-20"
+note = "Singletrack's 124-minute ranked stream (Space Marines). Necron games used: game 2 (12:45 to 25:05, Armoury straight to tanks, given up at about 24:51), game 3 (26:30 to 43:38, Intercessor and Infiltrator split push into Repulsors, won), game 4 (45:26 to 57:10, Chapel Barracks and three Intercessors into the Armoury; he never states the result but his commander dies at 56:32, he says he is not liking his chances at 57:00 and then drops the matchup, so it appears lost), game 6 (1:08:50 to 1:35:10, split push and Hammerfall Bunkers on the Galleries, won; the same game as smn-singletrack-necron-rage) and game 7 (1:36:20 to 1:54:40, won). Game 1 is a Marine mirror, game 5 a Mechanicus game and game 8 (from 1:58:30, lost) has no stated opponent faction, so those are not used. No rank is stated here: he calls his own Space Marine play 'medium to average' (1:09:21). He says game 3 is the first Necron win against a similarly skilled player (45:10). Uploaded 2026-12-13, so Patch 1: before the Patch 2 Deathmark, Captain, Redemptor and Invictor changes. Whisper machine transcript, noisy: 'arthritis' and 'rates' are unreadable, 'Victor war suits' is Invictor Warsuits, 'Locus' is probably Lokhust. Video time."
+
+[[source]]
+id = "smn-singletrack-necron-rage"
+kind = "match"
+title = "Salty Necron Player Raged at Me in French | Dawn of War 4"
+url = "https://www.youtube.com/watch?v=Gz5WcpKqJv8"
+author = "singletrack"
+published = "2026-12-13"
+patch = 1
+accessed = "2026-12-20"
+note = "27-minute cut of one game from the stream in smn-singletrack-changed-build: game 6 (stream time 1:08:50 to 1:35:10), a ranked 1v1 as Space Marines against a Necron, won; the title says the Necron raged in French in chat, and Singletrack reads the chat out at the end (25:51 to 27:13). Because it is the same game as the stream, cite one of the two for a point, never both as two games. Patch 1. Singletrack calls his own play 'medium to average' on Space Marines (0:45 to 0:53); no rank stated. Whisper machine transcript, noisy: 'death mocks' is Deathmarks, 'hammer full bonka' Hammerfall Bunker. Video time of the cut."

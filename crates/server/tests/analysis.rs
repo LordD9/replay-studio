@@ -253,7 +253,7 @@ async fn an_analysis_needs_a_match_and_an_agent() -> Result {
     assert_eq!(no_agent.status, StatusCode::CONFLICT);
     assert_eq!(
         no_agent.body,
-        json!({ "error": "no analysis agent is configured, set one up on the AI assistant page" })
+        json!({ "error": "no review model is configured: the player sets one in the Studio settings" })
     );
 
     send(&app, call("PUT", "/api/v1/agent").session(&cookie).json(json!({ "url": "http://a.test/v1", "model": "x" })))

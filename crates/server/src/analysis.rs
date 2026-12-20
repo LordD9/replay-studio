@@ -15,6 +15,8 @@ use crate::api::{ApiError, AppState};
 use crate::auth::{Caller, now_unix};
 use crate::review::{Reviewed, review};
 
+const NO_REVIEW_MODEL: &str = "no review model is configured: the player sets one in the Studio settings";
+
 /// The analyses asked since the server started, newest status per match.
 /// Held in memory, so a restart forgets a run in flight and the UI shows `Idle`.
 #[derive(Debug, Clone, Default)]
@@ -25,7 +27,7 @@ impl Analyses {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn status(&self, game: Game, id: &str) -> AnalysisStatus {
+    pub(crate) fn status(&self, game: Game, id: &str) -> AnalysisStatus {
         self.all().get(&(game, id.to_owned())).cloned().unwrap_or(AnalysisStatus::Idle)
     }
 
@@ -120,12 +122,16 @@ pub(crate) async fn start(
     Path((game, id)): Path<(String, String)>,
 ) -> Result<(StatusCode, Json<AnalysisStatus>), ApiError> {
     require_person(&caller)?;
-    let game: Game = game.parse()?;
+    let status = begin_review(&state, game.parse()?, id).await?;
+    Ok((StatusCode::ACCEPTED, Json(status)))
+}
+
+/// Starts the review of a match in the background and returns its running status. A review already running
+/// is returned as is, not started twice. Both the HTTP route and the MCP tool call it, after their own
+/// caller check.
+pub(crate) async fn begin_review(state: &AppState, game: Game, id: String) -> Result<AnalysisStatus, ApiError> {
     state.get(game, id.clone()).await?;
-    let agent = state
-        .with_store(|s| s.agent())
-        .await?
-        .ok_or(ApiError::Conflict("no analysis agent is configured, set one up on the AI assistant page"))?;
+    let agent = state.with_store(|s| s.agent()).await?.ok_or(ApiError::Conflict(NO_REVIEW_MODEL))?;
     let (status, started) = state.analyses().begin(game, &id);
     if started {
         let state = state.clone();
@@ -141,7 +147,7 @@ pub(crate) async fn start(
             state.analyses().end(game, id, status);
         });
     }
-    Ok((StatusCode::ACCEPTED, Json(status)))
+    Ok(status)
 }
 
 pub(crate) async fn status(

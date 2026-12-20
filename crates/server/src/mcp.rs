@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use studio::{Coaching, Game, Knowledge, Language};
 
+use crate::analysis::begin_review;
 use crate::api::{ApiError, AppState, Limit};
 use crate::frames::{FrameView, clock, colour_legend, frame_at, is_recorded};
 
@@ -19,7 +20,9 @@ Call list_matches to see recent matches, then get_match for one match in depth. 
 Before coaching a match, call get_knowledge with its game and id and ground your advice in those notes. \
 Compare the notes' game_version with the match's version: if the match is newer, or the notes are more \
 than 14 days older than the match, tell the player the notes may be out of date before any patch-sensitive advice. \
-Write what you save in the `language` that get_knowledge returns.";
+Write what you save in the `language` that get_knowledge returns. \
+When the player asks for a review of a match, prefer start_review: the Studio runs it with the player's own \
+review model, then read it with get_match once review_status says done.";
 
 #[derive(Clone)]
 pub(crate) struct StudioMcp {
@@ -80,6 +83,14 @@ pub(crate) struct GetFramesParams {
     /// `minimap` (the default) or `screen`.
     #[serde(default)]
     view: FrameView,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct ReviewParams {
+    /// Game id of the match, for example `dow4`.
+    game: String,
+    /// Match id from list_matches.
+    match_id: String,
 }
 
 #[derive(Serialize)]
@@ -202,6 +213,33 @@ impl StudioMcp {
             let roles: Vec<&str> = roles.iter().map(String::as_str).collect();
             let language = self.state.preferences().await?.language;
             Ok::<_, ApiError>(KnowledgeAnswer { language, knowledge: game.knowledge().select(&roles) })
+        };
+        reply(found.await)
+    }
+
+    #[tool(description = "Ask Replay Studio to review a match with the player's own review model: it builds a \
+        dossier of the match, and looks at minimap frames of the turning-point fight only if the model asks for \
+        them. The review runs in the background for a minute or a few and costs the player's model tokens, so \
+        call this once per match and only when the player asks for a review. Then poll `review_status` until it \
+        is `done` or `failed`, and read the saved review with `get_match`, under `coaching`. Returns the status \
+        as a JSON object: `running` with `started_at`, which a review already running also returns. Without a \
+        review model, it is an error: the player sets one in the Studio settings.")]
+    async fn start_review(&self, Parameters(p): Parameters<ReviewParams>) -> Result<CallToolResult, ErrorData> {
+        let started = async { begin_review(&self.state, p.game.parse()?, p.match_id).await };
+        reply(started.await)
+    }
+
+    #[tool(description = "Get the state of the review of a match, started by `start_review`: `{\"state\": \
+        \"idle\"}` when none ran since the server started, `{\"state\": \"running\", \"started_at\"}`, \
+        `{\"state\": \"done\", \"finished_at\", \"usage\"}` or `{\"state\": \"failed\", \"finished_at\", \
+        \"reason\", \"usage\"}`, where `usage` is the `prompt_tokens` and `completion_tokens` the model used. \
+        Times are Unix seconds. Poll it every 15 seconds or so; when `done`, the review is saved on the match. \
+        Returns a JSON object.")]
+    async fn review_status(&self, Parameters(p): Parameters<ReviewParams>) -> Result<CallToolResult, ErrorData> {
+        let found = async {
+            let game: Game = p.game.parse()?;
+            self.state.get(game, p.match_id.clone()).await?;
+            Ok::<_, ApiError>(self.state.analyses().status(game, &p.match_id))
         };
         reply(found.await)
     }

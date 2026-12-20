@@ -46,9 +46,10 @@ impl Analyses {
     }
 }
 
-/// Only a person in a browser may point the Studio at an agent or send it to work. A device token belongs
-/// to an MCP agent, which must not redirect the stored agent token to another URL or loop the agent on
-/// itself. A server with no account and no bootstrap token guards nothing and has no caller.
+/// Only a person in a browser may set the review model or start a review over HTTP. A device token belongs
+/// to an MCP agent, which must not redirect the stored model token to another URL. MCP starts a review
+/// itself, since the review model has no tools and cannot loop back. A server with no account and no
+/// bootstrap token guards nothing and has no caller.
 fn require_person(caller: &Option<Extension<Caller>>) -> Result<(), ApiError> {
     match caller {
         None | Some(Extension(Caller::Session { .. })) => Ok(()),

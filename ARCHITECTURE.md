@@ -103,6 +103,8 @@ Everything game specific (process names, log path, which matches count and when 
 1. The server builds a `Dossier`: the match's telemetry as the game crate reads it (players by side, fights, KPIs, the player's own timeline and bank per 30 s), whether a recording exists, the language, and the coaching notes of the matchup. It sends it with the reviewer instructions and the JSON Schema of `ReviewAnswer`, generated from the types. The model answers with the coaching and an optional `video` request for one fight.
 2. Only when the model asks for that fight and the match is recorded, the server cuts 4 minimap frames of it (just before, twice during, at its end) with the player's colour legend, and asks again. The final answer must cover the fight with a chapter and draw it in a diagram.
 
+A person in the web UI starts a review over HTTP, an MCP client with a device token through MCP. The review model has no tools, so an MCP client starting it cannot loop back into itself. Setting or removing the model stays with a session, so a device never repoints the stored key.
+
 Each answer is checked like a coaching saved over MCP. A refused answer gets one retry with the reason; a second refusal fails the run. The status keeps the tokens the calls used.
 
 ## Updates

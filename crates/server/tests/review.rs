@@ -144,7 +144,7 @@ async fn an_answer_that_asks_for_no_video_is_saved_after_one_text_call() -> Resu
     assert_eq!(seen[0].path, "/v1/chat/completions");
     assert_eq!(seen[0].authorization.as_deref(), Some("Bearer sk-test"));
     assert_eq!(seen[0].body["model"], "reviewer");
-    assert_eq!(seen[0].body["max_tokens"], 16_000);
+    assert_eq!(seen[0].body["max_tokens"], 64_000);
     assert_eq!(seen[0].body["response_format"], json!({ "type": "json_object" }));
     let sent = messages(&seen[0]);
     assert_eq!(sent.len(), 2);

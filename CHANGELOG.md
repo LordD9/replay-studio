@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-20
+
 ### Fixed
 
 - The review gives the model 64,000 tokens and 15 minutes per call: reasoning over 4 minimap frames needs more than 16,000. The ceiling only caps a runaway answer; the model is billed for what it writes.

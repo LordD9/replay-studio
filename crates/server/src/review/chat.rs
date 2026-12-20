@@ -10,8 +10,8 @@ use studio::TokenUsage;
 
 /// A review answer is a few chapters and a diagram, plus the reasoning of models that count it in the same
 /// budget (Mistral 5 Flash). It keeps a runaway answer from costing more.
-const MAX_TOKENS: u32 = 16_000;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+const MAX_TOKENS: u32 = 64_000;
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Enough of an error body to say why the model refused, short enough for the UI.
 const MAX_REASON_CHARS: usize = 400;
 

@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
 ### Added
 
 - MCP tools `start_review` and `review_status`. An assistant connected with a device token can ask the server to review a match with the player's review model, then poll the status and read the saved review with `get_match`, instead of reviewing it itself with 2 to 10 million tokens and no guaranteed verdict or diagram. The HTTP route to start an analysis stays signed-in-only, and so does setting the review model.

@@ -8,8 +8,9 @@ use serde_json::json;
 use store::Agent;
 use studio::TokenUsage;
 
-/// A review answer is a few chapters and a diagram, so this is generous. It keeps a runaway answer from costing more.
-const MAX_TOKENS: u32 = 6000;
+/// A review answer is a few chapters and a diagram, plus the reasoning of models that count it in the same
+/// budget (Mistral 5 Flash). It keeps a runaway answer from costing more.
+const MAX_TOKENS: u32 = 16_000;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// Enough of an error body to say why the model refused, short enough for the UI.
 const MAX_REASON_CHARS: usize = 400;
@@ -96,7 +97,44 @@ struct Choice {
 
 #[derive(Deserialize)]
 struct Answer {
-    content: Option<String>,
+    content: Option<AnswerContent>,
+}
+
+/// Reasoning models such as Mistral 5 Flash answer with a list of parts, their `thinking` first, then the
+/// `text`; the others with a string.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum AnswerContent {
+    Text(String),
+    Parts(Vec<AnswerPart>),
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum AnswerPart {
+    Text {
+        text: String,
+    },
+    #[serde(other)]
+    Other,
+}
+
+impl AnswerContent {
+    fn text(self) -> Option<String> {
+        match self {
+            AnswerContent::Text(text) => Some(text),
+            AnswerContent::Parts(parts) => {
+                let text: String = parts
+                    .into_iter()
+                    .filter_map(|p| match p {
+                        AnswerPart::Text { text } => Some(text),
+                        AnswerPart::Other => None,
+                    })
+                    .collect();
+                (!text.is_empty()).then_some(text)
+            }
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -157,6 +195,7 @@ impl Chat {
             .into_iter()
             .next()
             .and_then(|c| c.message.content)
+            .and_then(AnswerContent::text)
             .ok_or_else(|| "the model answered with no content".to_owned())?;
         let usage = completion
             .usage

@@ -144,7 +144,7 @@ async fn an_answer_that_asks_for_no_video_is_saved_after_one_text_call() -> Resu
     assert_eq!(seen[0].path, "/v1/chat/completions");
     assert_eq!(seen[0].authorization.as_deref(), Some("Bearer sk-test"));
     assert_eq!(seen[0].body["model"], "reviewer");
-    assert_eq!(seen[0].body["max_tokens"], 6000);
+    assert_eq!(seen[0].body["max_tokens"], 16_000);
     assert_eq!(seen[0].body["response_format"], json!({ "type": "json_object" }));
     let sent = messages(&seen[0]);
     assert_eq!(sent.len(), 2);
@@ -156,6 +156,29 @@ async fn an_answer_that_asks_for_no_video_is_saved_after_one_text_call() -> Resu
     assert!(user.contains(r#""recorded":true"#), "{user}");
     assert!(user.contains(r#""fight_index""#), "the schema of the answer is missing");
     assert_eq!(images(&seen[0]), 0);
+    assert_eq!(saved_summaries(&app).await?, ["Lost on economy."]);
+    Ok(())
+}
+
+/// The shape of a Mistral 5 Flash answer, its reasoning first.
+#[tokio::test]
+async fn an_answer_in_thinking_and_text_parts_is_read_from_its_text() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (app, _dir) = studio(true).await?;
+    let answer = first_answer("Lost on economy.", Value::Null).to_string();
+    let body = json!({
+        "choices": [{ "message": { "role": "assistant", "content": [
+            { "type": "thinking", "thinking": [{ "type": "text", "text": "The bank stays low." }] },
+            { "type": "text", "text": answer },
+        ] } }],
+        "usage": { "prompt_tokens": 900, "completion_tokens": 200 },
+    });
+
+    let (_fake, outcome) = run_with(&app, vec![(StatusCode::OK, body.to_string())]).await?;
+
+    assert_eq!(outcome["state"], "done", "{outcome}");
     assert_eq!(saved_summaries(&app).await?, ["Lost on economy."]);
     Ok(())
 }

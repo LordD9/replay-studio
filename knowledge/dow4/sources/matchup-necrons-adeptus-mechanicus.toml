@@ -206,3 +206,113 @@ published = "2026-12-09"
 patch = 0
 accessed = "2026-12-19"
 note = "Whisper transcript, video time. Three-minute voice-over summary of VortiX's Adeptus Mechanicus plan on the launch build; VortiX is named in the title only, the voice-over does not name him. The Academix matchup pages (na-academix-admech) digest the same videos, so the Necron line at 2:38 to 2:47 is the same position from the video itself. Unit names are misheard: 'Iron Striders' are Ironstriders, 'Cataphron' Kataphron, 'Rust Stalkers' Ruststalkers."
+
+[[source]]
+id = "na-r-pbg72u52"
+kind = "match"
+title = "dow4central.com replay PbG72U52, Necrons vs Adeptus Mechanicus, Jungle Edge"
+url = "https://dow4central.com/r/PbG72U52"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Grimmy (Adeptus Mechanicus, chips #169 #222) vs Bikerushownz (Necrons, #6 #173). Necrons won. Map Jungle Edge, length 23:00. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-3uurdbze"
+kind = "match"
+title = "dow4central.com replay 3UuRdBZE, Necrons vs Adeptus Mechanicus, Jungle Edge"
+url = "https://dow4central.com/r/3UuRdBZE"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Orangepest (Necrons, chips #112 #25) vs Alastor (Adeptus Mechanicus, #87 #36). Necrons won. Map Jungle Edge, length 29:39. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-gxlmhmhh"
+kind = "match"
+title = "dow4central.com replay gxlmhMHH, Necrons vs Adeptus Mechanicus, Desert Industries"
+url = "https://dow4central.com/r/gxlmhMHH"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). DumpsterDefender (Adeptus Mechanicus, chips #355 #34) vs AgentOG (Necrons, #134 #8). Necrons won. Map Desert Industries, length 29:22. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-ngk3wkuw"
+kind = "match"
+title = "dow4central.com replay ngk3wKUw, Necrons vs Adeptus Mechanicus, High Stratum"
+url = "https://dow4central.com/r/ngk3wKUw"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Orangepest (Adeptus Mechanicus, chips #112 #25) vs AgentOG (Necrons, #134 #8). Necrons won. Map High Stratum, length 15:19. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-poy35yet"
+kind = "match"
+title = "dow4central.com replay POy35yEt, Necrons vs Adeptus Mechanicus, an unnamed 2-player map (listed as 2p)"
+url = "https://dow4central.com/r/POy35yEt"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Slime (Adeptus Mechanicus, chips #176 #29) vs AgentOG (Necrons, #134 #8). Necrons won. Map an unnamed 2-player map (listed as 2p), length 14:08. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-lqncp6ez"
+kind = "match"
+title = "dow4central.com replay LqNcp6Ez, Necrons vs Adeptus Mechanicus, Frozen Tombs"
+url = "https://dow4central.com/r/LqNcp6Ez"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Orangepest (Adeptus Mechanicus, chips #112 #25) vs Unko daisuki (Necrons, #2,360 #486). Adeptus Mechanicus won. Map Frozen Tombs, length 9:06. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-r-a6fzt5kd"
+kind = "match"
+title = "dow4central.com replay A6fzt5KD, Necrons vs Adeptus Mechanicus, Scrapyard"
+url = "https://dow4central.com/r/A6fzt5KD"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). AgentOG (Necrons, chips #134 #8) vs Anthonyontv (Adeptus Mechanicus, #558 #1). Adeptus Mechanicus won. Map Scrapyard, length 12:24. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "na-anthonyontv-1213"
+kind = "pro"
+title = "Rank 1 Adeptus Mechanicus Dawn Of War 4 (stream of 2026-12-13)"
+url = "https://www.youtube.com/watch?v=Iul56AP7Xo8"
+author = "Anthonyontv"
+published = "2026-12-13"
+patch = 1
+accessed = "2026-12-20"
+note = "About 410 minutes of ranked streaming, Whisper machine transcript, video time (a stream with much unit voice-line text in it). Uploaded three days after Patch 1 and before Patch 2, so Ruststalkers are already nerfed. Rank: he answers a chat question at 5:40:43 with about 2000 overall 'or whatever' and number one in his faction (heard as 'adapters'); the title says Rank 1 Adeptus Mechanicus; replay chips for him are #455 #1 and #558 #1. He says he is tilted and calls Necrons overpowered, so his wording on Necrons is strong. Necron material is at about 22:00 to 25:20, 52:40, 1:42:30 to 1:44:45, 3:03:00 to 3:07:00, 5:00:00 to 5:03:00, 5:14:55 to 5:18:20 and 5:39:50 to 5:41:00; the Adeptus Mechanicus mirror game is at 6:37:35 to 6:48:00. Names are misheard: restockers, rustockers and rust doctors are Ruststalkers, iron shredders and iron striders are Ironstrider Ballistarius, neck run or neck round is Necron, space brains is Space Marines, Edmek is Adeptus Mechanicus, electro preachers are Electro-priests. A speaker other than him (chat or a guest) answers some questions; only lines that are clearly his are cited."
+
+[[source]]
+id = "na-anthonyontv-1212"
+kind = "pro"
+title = "Rank 1 Adeptus Mechanicus Dawn Of War 4 (stream of 2026-12-12)"
+url = "https://www.youtube.com/watch?v=akLyrubJ_bA"
+author = "Anthonyontv"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-20"
+note = "About 352 minutes of ranked streaming, Whisper machine transcript, video time. Two days after Patch 1 (he says 'we just got a patch', 0:21). He is tilted and says so (1:32:45, 5:10:00). Rank: titled Rank 1 Adeptus Mechanicus; a viewer asks how he can be number one Adeptus Mechanicus at 'rank three thousand' and he answers that the ladder looks odd (15 wins and 3 losses can be top 10) and that he has the most games and hours of anyone (5:39:09 to 5:39:34); the transcript gives no rank number for him. Necron material at 1:24 to 1:37, 14:00 to 24:10, 1:12:00 to 1:22:10, 3:25:10 to 3:25:40, 3:40:00 to 3:56:00, 4:05:40 to 4:08:50, 4:26:00 to 4:30:00 and 5:11:55 to 5:14:20; mirror remarks at 26:07 and 4:50:00. Same mishearings as na-anthonyontv-1213 ('neck run' is Necron, 'restockers' Ruststalkers, 'dominion' is the Necron Convergence of Dominion network). Chat messages are read aloud inside the audio and cannot always be told from him; only lines that are clearly his are cited."
+
+[[source]]
+id = "na-anthonyontv-1211"
+kind = "pro"
+title = "Rank 1 Adeptus Mechanicus Labbing New Build Dawn Of War 4 (stream of 2026-12-11)"
+url = "https://www.youtube.com/watch?v=3DkCQKCPAxA"
+author = "Anthonyontv"
+published = "2026-12-11"
+patch = 1
+accessed = "2026-12-20"
+note = "About 354 minutes, Whisper machine transcript, video time. The day after Patch 1: the first 30 minutes are labbing a post-nerf Adeptus Mechanicus build against the very easy AI (0:16), not against a Necron, then ranked games. Rank: titled Rank 1 Adeptus Mechanicus; at 1:48:19 he reads that an opponent is 'number two' Adeptus Mechanicus; he does not state his own rank number. Necron lines are few (8:21 to 8:38, 1:49:10 to 1:49:49); the Adeptus Mechanicus mirror is discussed at 1:38:51, 2:00:14 to 2:10:11 and 5:05:18 to 5:12:17. Same mishearings as the other two streams ('Technomancer' ability is a commander ability he does not name; at 5:11:57 he says he picked the Technoarcheologist; the Necron network is 'creep', 1:50:13)."

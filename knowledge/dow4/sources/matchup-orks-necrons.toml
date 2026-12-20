@@ -162,3 +162,36 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-19"
 note = "Patch 2 build proposal, not matchup specific. Alex KGB reads unit cards in a custom game vs easy AI (his words, loaded for speed) and says the build order is his prediction for normal games; his ladder rank is not stated, so treat it as low-confidence reasoning. No Necron content. Whisper transcript: Boyz Fort heard as were boy, Mega Nobz as megan obs, Gorkanaut as gorka knot."
+
+[[source]]
+id = "on-match-vn3cguzw"
+kind = "match"
+title = "dow4central.com replay vn3cGUZw, Orks vs Necrons, Manufactorum"
+url = "https://dow4central.com/r/vn3cGUZw"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). NIDAVELLIR (Orks, chips #20,992 #1) vs RobotOtaku (Necrons, chips #4,491 #108). Map Manufactorum, length 14:07, result: RobotOtaku won (Necrons). The digest holds each side's full production, research and stratagem log. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on. Chips are best effort."
+
+[[source]]
+id = "on-match-k9ax0p9b"
+kind = "match"
+title = "dow4central.com replay K9ax0P9b, Orks vs Necrons, an unnamed 2-player map"
+url = "https://dow4central.com/r/K9ax0P9b"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). 백여백 (Orks, chips #695 #11) vs AgentOG (Necrons, chips #134 #8). Map an unnamed 2-player map, length 12:09, result UNKNOWN (dow4central does not know). The digest holds each side's full production, research and stratagem log. Upload date not on the digest; Patch 2 replays are from 2026-12-17 on. Chips are best effort."
+
+[[source]]
+id = "on-salty-scarab-stream"
+kind = "pro"
+title = "Dawn of War 4 TOP 20 NECRON RANKED PVP!"
+url = "https://www.youtube.com/watch?v=12KF2oFLeIo"
+author = "The Salty Scarab"
+published = "2026-12-07"
+patch = 0
+accessed = "2026-12-20"
+note = "Six-hour Necron ranked stream (373 min) on the launch build (before Patch 1 on 2026-12-10). Strong player: he says he was rank 7 on the Necron ladder on day one, 14 to 25 after, and 37 at 5:17:01, aiming for the Necron top 10; the title says top 20. Ork games in it: two ranked games against Inaqura (he calls him the world's second-best player; Salty lost both, 1:36 to 1:43 and 1:46 to 2:06), an unnamed ranked Ork (3:45 to 4:08, lost) and a custom game against Aspect (rank 48 in his words; 6:03 to 6:12, won). The rest of the stream is other matchups. Whisper transcript: Beast Snagga Boyz heard as Beast Nagas, B-snaggas or V-snaggas, Orks as orcs, Thump Gun as thumb gun, Immortals as mortals, Wraiths as rates or raids, Skorpekh as Scorpics, Gunwagon as battle wagon or gun wagon, Meganobz as Mega-Nobs or Mega-Dogs, Boyz as boys or war boys."

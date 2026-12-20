@@ -712,3 +712,80 @@ published = "2026-12-01"
 patch = 0
 accessed = "2026-12-19"
 note = "13-minute 3v3 cut from a stream against the community (per the description); the player is on Space Marines (Chapel Barracks 0:56, Infiltrators 1:55). Same casual channel as mt-grudges-3v3-intense, no rank claimed. Whisper machine transcript, sparse, with chat answers mixed in; team sides and result are not stated. Recorded before Patch 1."
+
+[[source]]
+id = "mt-dc-oyxsbnxp"
+kind = "match"
+title = "dow4central replay oyxSBnxP: 3v3 on Manufactorum"
+url = "https://dow4central.com/r/oyxSBnxP"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Sides read from listing order: RocK2K86 (Space Marines) + donalddawkins (Orks) + Simus (Adeptus Mechanicus) vs RokenJSausage (Orks) + Jahnar (Space Marines) + Smiley (Space Marines). Result: UNKNOWN (dow4central does not know the winner). Map Manufactorum, length 38:54. Full build log for each player. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on. The side split rests on listing order alone. donalddawkins and RokenJSausage, listed on opposite sides, share 119 identical timed log entries (about 215 each); RocK2K86 and Smiley share 6 (0:23 Infiltrator Squad, 5:32 Assault Intercessor Squad among them). Jahnar's log starts at 4:28. The longest team game in the digest."
+
+[[source]]
+id = "mt-dc-p1firoqu"
+kind = "match"
+title = "dow4central replay P1FIroQU: 3v3 on Prism Site"
+url = "https://dow4central.com/r/P1FIroQU"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Sides read from listing order: varios1 (Necrons) + bjornvic98 (Adeptus Mechanicus) + RokenJSausage (Orks) vs SpartanB32C (Space Marines) + Armerdin (Adeptus Mechanicus) + pzzyah (Space Marines). Result: varios1, bjornvic98, RokenJSausage won. Map Prism Site, length 18:46. Full build log for each player. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on. The winners fill one half of the listing, which matches the side split. bjornvic98 and Armerdin (listed on opposite sides) share 14 identical entries, among them Skitarii Vanguards at 2:14 and 3:20; SpartanB32C and pzzyah (same side) share 8."
+
+[[source]]
+id = "mt-dc-h0wsaa7i"
+kind = "match"
+title = "dow4central replay H0wSaA7i: 3v3 on Prism Site"
+url = "https://dow4central.com/r/H0wSaA7i"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Sides read from listing order: Trens Den 45 (Space Marines) + Sheik_Jabooti (Orks) + LittleChow123 (Space Marines) vs RokenJSausage (Orks) + peporro (Space Marines) + Hendy (Space Marines). Result: UNKNOWN (dow4central does not know the winner). Map Prism Site, length 15:17. Full build log for each player. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on. The side split rests on listing order alone. The two Ork logs share no entry."
+
+[[source]]
+id = "mt-dc-sbmy8yna"
+kind = "match"
+title = "dow4central replay sBmy8YNA: 2v2 on Ruined Forest"
+url = "https://dow4central.com/r/sBmy8YNA"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Sides read from listing order: Boomagak Knows (Orks) + Tesseract (Space Marines) vs Bikerushownz (Orks) + =]I[= N E (Adeptus Mechanicus). Result: UNKNOWN (dow4central does not know the winner). Map Ruined Forest, length 22:54. Full build log for each player. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on. The side split rests on listing order alone; Bikerushownz and N E are partners in 10 of his other 11 games. Boomagak Knows and Bikerushownz, listed on opposite sides, share 37 identical timed entries (85 and 93 entries), among them 1:50 Stormboyz and 2:00 Squighog Boyz."
+
+[[source]]
+id = "mt-turin-2v2-ffa"
+kind = "match"
+title = "Dawn of War 4 Multiplayer: Balance Patch Waiting Room - 2v2, FFA & More!"
+url = "https://www.youtube.com/watch?v=tHXQYTLU5O8"
+author = "Turin"
+published = "2026-12-10"
+patch = 0
+accessed = "2026-12-20"
+note = "Turin (long-time RTS streamer and caster, same channel as the other Turin entries; no ladder rank stated in this stream) plays six team games with a partner heard as Pwn, Pon or Pone in a 102-minute stream; he says he enjoys 2v2 and not 1v1. Uploaded 2026-12-10 but recorded about 1 a.m. UK while 'still in the waiting room for the patch' (0:56, 1:01), so the games predate Patch 1: patch = 0 by content, not by upload date. No FFA game is played. Whisper machine transcript without speaker labels, so which player says a line is often unclear; 'Space brains' is Space Marines, 'Beast Naga' Beast Snagga Boyz, 'restockers' and 'rest talkers' Ruststalkers, 'turret' the Necron Convergence of Dominion. Times are video times (h:mm:ss after one hour)."
+
+[[source]]
+id = "mt-iron-gaming-3v3"
+kind = "match"
+title = "DAWN OF WAR 4 \u2014 MASSIVE 3v3 BATTLE! Space Marines vs Orks [4K, Insane]"
+url = "https://www.youtube.com/watch?v=9iexXnExFes"
+author = "IRON GAMING 40K | RTS Battles"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "30-minute 3v3 against AI: by the description, Blood Angels, Adeptus Mechanicus and Blood Ravens face three Ork forces on an Armageddon-inspired map on Insane difficulty with standard resources; the creator plays their own game with cinematic camera work and states no rank. The Whisper transcript is unit voice lines only, with no commentary and no result, so it supports the composition and a few siege events (base under siege, a Hammerfall bunker destroyed) and nothing about human team play. Uploaded on the Patch 2 date, so patch = 2; the game version is not stated."
+
+[[source]]
+id = "mt-dc-xwvsxm6h"
+kind = "match"
+title = "dow4central replay xWVsXM6h: Bikerushownz vs blue13241 (Adeptus Mechanicus mirror)"
+url = "https://dow4central.com/r/xWVsXM6h"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-20"
+note = "Patch 1.0.8 (7153). Bikerushownz (Adeptus Mechanicus, chips #6 #173) vs blue13241 (Adeptus Mechanicus, #1,960 #352). Result: UNKNOWN (dow4central does not know the winner). Map Ruined Forest, length 3:53. Full build log for each player: squads, research and stratagems, no structures. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."

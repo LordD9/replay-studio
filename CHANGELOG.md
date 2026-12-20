@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Fixed
+
+- The review reads the answer of reasoning models such as Mistral 5 Flash, which send their thinking and their text as a list of parts, and gives them 16,000 tokens, since their reasoning counts in the same budget.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added

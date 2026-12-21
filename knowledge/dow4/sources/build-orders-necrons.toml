@@ -41,3 +41,25 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-21"
 note = "Aggregate of the 17 Patch 2 (1.0.8) 1v1 replays of Necrons against Adeptus Mechanicus on dow4central.com (17 Necron sides), each in its own match source (ids na-r-<replay id>, in matchup-necrons-adeptus-mechanicus.toml). Each Necron player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only some games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "bonec-blueinferno-advanced-bo"
+kind = "pro"
+title = "Crush Your Enemies: Advanced Necron Build Order Dawn of War 4"
+url = "https://www.youtube.com/watch?v=OwNNjSQNPqs"
+author = "BlueInferno"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-21"
+note = "Guide of 32 minutes (play style, a Warrior and Deathmark build, matchup threats, a Skorpekh Destroyer, Lokhust and Monolith build) followed by two commentated games, of which only the Orks game is used. Whisper transcript: unit names corrected only where certain (Tomb Spider, Canoptic Spider = Canoptek Spyder; scorepeck = Skorpekh; locust = Lokhust; Treyarch Stalker = Triarch Stalker; lich guard = Lychguard). Ladder rank not stated; he also made an advanced Adeptus Mechanicus guide and says he risks his Elo to find new paths, so read his reasoning as L3 and his costs and counts as from memory. Gives step order, no clock times."
+
+[[source]]
+id = "bonec-yeertski-complaints"
+kind = "community"
+title = "ADDRESSING THE COMPLAINTS (Dawn of War 4 Discussion) Patch 2"
+url = "https://www.youtube.com/watch?v=iIkeJ1k8KC0"
+author = "Yeertski"
+published = "2026-12-19"
+patch = 2
+accessed = "2026-12-21"
+note = "Commentator reading Reddit and Steam posts, not a top player; Whisper transcript. Used only for the quoted Steam post title about Necron snowballing by 6 minutes and the host's reaction."

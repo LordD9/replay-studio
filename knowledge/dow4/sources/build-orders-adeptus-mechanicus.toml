@@ -30,3 +30,25 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-21"
 note = "Aggregate of the 5 Patch 2 (1.0.8) 1v1 replays in matchup-space-marines-adeptus-mechanicus.toml (replay 1OrmDwvX left out as in that doc) (ids sma-match-<replay id>), each Adeptus Mechanicus player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "boadm-anthonyontv-bo-part1"
+kind = "pro"
+title = "Adeptus Mechanicus Build Order Guide Part 1 | DoW4"
+url = "https://www.youtube.com/watch?v=HfjF90J9iis"
+author = "Anthonyontv"
+published = "2026-12-11"
+patch = 1
+accessed = "2026-12-21"
+note = "Offline guide of about 18 minutes against the easy AI, played slowly to explain each step, the day after Patch 1; the offline Space Marine game is part 1 of four (Space Marines, Orks, Necrons, mirror), so no opponent pressure shapes it. Anthonyontv titles his streams Rank 1 Adeptus Mechanicus (his channel's claim; a Patch 2 replay shows him with the faction chip #1). Times are video time, not game clock. Whisper machine transcript: 'iron shredders' and 'chicken striders' read as Ironstrider Ballistarius, 'breaches' as Breachers, 'cult factory' is his name for the Omnissian Cult, 'racks' is the Altar, 'reference' is probably Requisition, and the commander he says outranges Breachers is heard as 'Cyber commander'."
+
+[[source]]
+id = "boadm-turin-mechanicus-pvp"
+kind = "pro"
+title = "Dawn of War 4 Multiplayer: Input Lag Fixed? Mechanicus PVP STREAM"
+url = "https://www.youtube.com/watch?v=OgWA4lM3vxw"
+author = "Turin"
+published = "2026-12-12"
+patch = 1
+accessed = "2026-12-21"
+note = "Stream of 4 h 47, two days after Patch 1. Turin is a long-time Dawn of War caster; by his own account his ladder rank is about 1000 after dropping from about 50 by playing Space Marines (0:24, 4:42), he plays at mid Diamond (2:08:13) and has 28 wins and 13 losses with Adeptus Mechanicus (3:07:38). Opponents are mostly viewers of unknown level, and many games are free-for-all, capture-the-flag or other modes, so only games he names as 1v1 (the Necron game from 33:59, lost; the Beast Snagga game from about 58:30, won) are cited as 1v1. Whisper machine transcript, video time: Ruststalkers heard as 'restockers' or 'rusties', Ironstriders as 'chicken walkers' (the unit with the Lascannon, 7:33), Noosphere as 'new sphere', Onager Dunecrawlers as 'Dune Crawler', Kastelans as 'castlin robots', Omnissian Cult as 'Omnicycle', Electro-priests probably as 'Electromancers' at 1:08:01 to 1:10:00, Beast Snaggas as 'Beast Nagas', Plasma Calibers as 'Calibers'. The game start used for estimates is where he first gives orders: about 59:30 for the Beast Snagga game, 34:20 to 35:10 for the Necron game."

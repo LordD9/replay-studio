@@ -41,3 +41,58 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-19"
 note = "Aggregate of the 9 Patch 2 (1.0.8) mirror replays in mirrors-and-teams.toml (ids mt-dc-<replay id>), each Marine side's timed squad, research and stratagem log (18 logs), counted by script. Two games have a known winner. Buildings are not in the logs."
+
+[[source]]
+id = "bosm-turin-gameday-p2"
+kind = "match"
+title = "Dawn of War 4 Multiplayer: Multiplayer Gameday - Ranked PVP & MORE!"
+url = "https://www.youtube.com/watch?v=s4UYFmkxOYA"
+author = "Turin"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-21"
+note = "Turin's 5 h ranked stream on Patch 2 day. Used: a casted best of five, Orangepest (Marines) vs Hupsaiya (Orks) with Orangepest's spectator mod (games 1 to 3 read: 1:43:48 to 2:45:52; Turin calls Hupsaiya a StarCraft II grandmaster and Orangepest a Company of Heroes champion, both top 1 to 2% of the ladder, 2:06:12 to 2:06:27 and 2:46:23 to 2:46:25); Turin's own ranked Marine game vs an Ork (4:36:05 to 4:53:42, won); Turin as Mechanicus vs a Marine (51:08 to 59:47); two chat answers (17:29, 36:46). Whisper machine transcript, 'space brains' is Space Marines, 'chicken walkers' Ironstriders, 'Hapsiah'/'Hubsai' Hupsaiya, 'Orange Best' Orangepest. Stream clock: game start is not shown, so game times in the doc are the stream clock minus the game's start read from the transcript, plus or minus a minute."
+
+[[source]]
+id = "bosm-costin-sm-guide"
+kind = "guide"
+title = "Essential Guide to Space Marines - Warhammer 40K: Dawn of War 4"
+url = "https://www.youtube.com/watch?v=2sdgjl6Ovig"
+author = "Costin Gaming"
+published = "2026-12-11"
+patch = 1
+accessed = "2026-12-21"
+note = "Costin demonstrates against the skirmish AI with high resources; no ladder rank given. Also says he played Mechanicus against Marines (16:19 to 16:36). Opinions (dislikes Eliminators, Invictor, early Thunderhawk Relay) are his own. Whisper machine transcript, 'Cosine' is Costin, 'Blade Guard', 'Terminator' names kept. Uploaded before Patch 2: unit costs and the walker view predate the walker buffs. Treated as a guide, L4."
+
+[[source]]
+id = "bosm-zen-sm-admech-outriders"
+kind = "guide"
+title = "Dawn of War 4: Space Marines vs Mechanicus (Outrider Flanks)"
+url = "https://www.youtube.com/watch?v=CX_1P7Bht5M"
+author = "ZenOvermind"
+published = "2026-12-19"
+patch = 2
+accessed = "2026-12-21"
+note = "Ranked game vs a Mechanicus ('Lifer') on a huge map, won at 13 minutes by his count (the win is at video 14:52, so game time is video time minus about 1:50). He says he is back up in silver league at 1,409 MMR (0:15, 18:35), 32 wins and 38 losses, and that he is not good at micro (15:41): a weak-player source, so L4 only. Whisper machine transcript: 'Cataphram breaches' is Kataphron Breachers, 'Onagur Doomcrawler' Onager Dunecrawler, 'Scorpious disintegrators' Scorpius Disintegrators."
+
+[[source]]
+id = "bosm-papercut-p2-reaction"
+kind = "guide"
+title = "PATCH REACTION - Orks Reworked, Space Marines Buffed, Necrons Still Broken (Dawn of War 4)"
+url = "https://www.youtube.com/watch?v=1d8RONgTd1c"
+author = "RTS_Papercut"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Papercut reads the Patch 2 notes live on release day; the numbers were not in the notes, so most of it is prediction (he says most of his predictions will probably be wrong, 0:09). He plays Mechanicus. No ladder rank claimed. Whisper machine transcript. Used only for what Marines players did with walkers before the patch (1:14, 9:02)."
+
+[[source]]
+id = "bosm-stateofwar-p2-meta"
+kind = "guide"
+title = "Dawn of War IV Patch 2: Ork Nerfs, Walker Buffs & Competitive Meta Analysis"
+url = "https://www.youtube.com/watch?v=bj0xYm6PFts"
+author = "State of War"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "State of War (host named Morlezan in the transcript) analyses the Patch 2 notes on release day and says the notes give no exact values (0:47 to 1:07), so it is analysis, not testing. The host plays Mechanicus and reports one Patch 2 2v2 against Cyrus (7:34); no ladder rank claimed. Whisper machine transcript."

@@ -8,3 +8,14 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-19"
 note = "Aggregate of the 85 Patch 2 (1.0.8) 1v1 replays with an Ork player: 56 against Space Marines (smo-<replay id> in matchup-space-marines-orks.toml), 13 against Necrons (on-match-<id> in matchup-orks-necrons.toml) and 16 against Adeptus Mechanicus (oa-m-<id> in matchup-orks-adeptus-mechanicus.toml). Each Ork player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Beast Snagga Boyz and Squighog Boyz logged within 2 s of Beastly Intervention or Feral Intervention are counted as the free squad of the stratagem. Team games and the absent 1v1 Ork mirror are not in the counts. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "boork-sarge-meganobz-bladeguard"
+kind = "match"
+title = "Can Buffed Meganobz Break Bladeguard Veterans? New Patch - Dawn of War 4"
+url = "https://www.youtube.com/watch?v=1krxKKEpYkM"
+author = "SargeGG"
+published = "2026-12-19"
+patch = 2
+accessed = "2026-12-21"
+note = "Two Patch 2 ranked 1v1s, Orks (Boyz Fort build) vs Space Marines, back to back, with commentary. Game 1 on Manufactorum ends in a clip with no result; game 2 (Whisper reads Stealed Edge) is lost by his own account (GG at 26:20). Whisper transcript with no game clock: timestamps are video offsets. Unit names corrected only where certain (Mega Knobs = Meganobz, Mech Workshop = Mekboy Workshop, scrappy = Scrap 'Eap, flash skits = Flash Gitz). Trust: ranked Ork player who says he is still testing and struggling with the tech transitions; no rank claim."

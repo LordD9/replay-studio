@@ -22,6 +22,8 @@ export interface Playback {
   /** Match second under the playhead. */
   playheadS: number;
   onSeek: (matchS: number) => void;
+  /** Seeks like `onSeek`, then plays and brings the video into view. */
+  onWatch: (matchS: number) => void;
 }
 
 export function Timeline({

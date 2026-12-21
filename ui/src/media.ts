@@ -1,4 +1,5 @@
 import type { Chapter } from "./api/generated/Chapter";
+import type { Game } from "./api/generated/Game";
 import type { Marker } from "./api/generated/Marker";
 import type { MediaInfo } from "./api/generated/MediaInfo";
 import type { MediaState } from "./api/generated/MediaState";
@@ -48,6 +49,11 @@ export function thumbnailUrl(shot: Shot): string {
 /** The session cookie, or the Windows app's proxy, authorises it: no `?token=`. */
 export function mediaUrl(media: MediaInfo): string {
   return `/api/v1/media/${encodeURIComponent(media.sha256)}/content`;
+}
+
+/** The whole screen of the recording at a match second. The session cookie authorises it, like the video. */
+export function frameUrl(game: Game, matchId: string, matchS: number): string {
+  return `/api/v1/matches/${game}/${encodeURIComponent(matchId)}/frame?t=${String(matchS)}`;
 }
 
 /** A match second the thinned file no longer holds plays from the next span it holds. */

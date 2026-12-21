@@ -563,6 +563,8 @@ export const en = {
       attack: "Attack",
       legend: "Legend",
       locator: "Part of the map shown",
+      frame: (at: string) => `Video frame at ${at}`,
+      watch: (at: string) => `Play the video from ${at}`,
       summary: (title: string, groups: string, arrows: number, zones: number) =>
         `${title}. Map with ${String(zones)} ${zones === 1 ? "zone" : "zones"}, ${String(arrows)} ${arrows === 1 ? "arrow" : "arrows"}. Groups: ${groups}.`,
       groupOf: (label: string, side: string) => `${label} (${side})`,

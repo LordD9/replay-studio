@@ -17,6 +17,7 @@ import {
   Tabs,
   useToast,
 } from "../primitives";
+import { DiagramFrame } from "./DiagramFrame";
 import { DiagramImage } from "./DiagramImage";
 import { TacticalDiagramView } from "./TacticalDiagramView";
 import type { Playback } from "./Timeline";
@@ -81,7 +82,15 @@ function Review({ review, playback }: { review: StoredCoaching; playback?: Playb
   );
 }
 
-function Diagrams({ review }: { review: StoredCoaching }) {
+function Diagrams({
+  review,
+  match,
+  playback,
+}: {
+  review: StoredCoaching;
+  match: MatchSummary;
+  playback?: Playback;
+}) {
   const { m } = useI18n();
   const colours = usePreferences().data?.minimap_colours ?? null;
   if (review.diagrams.length === 0) {
@@ -91,6 +100,14 @@ function Diagrams({ review }: { review: StoredCoaching }) {
     <div className="diagrams">
       {review.diagrams.map((diagram, i) => (
         <figure key={`${String(i)}-${diagram.title}`} className="diagram-figure">
+          {diagram.kind === "tactical" && playback && diagram.at_s !== undefined && (
+            <DiagramFrame
+              game={match.game}
+              matchId={match.id}
+              atS={diagram.at_s}
+              onWatch={playback.onWatch}
+            />
+          )}
           {diagram.kind === "tactical" ? (
             <TacticalDiagramView diagram={diagram} colours={colours} />
           ) : (
@@ -171,7 +188,13 @@ export function CoachingPanel({ match, playback }: { match: StoredMatch; playbac
               id: "diagrams",
               label: m.coaching.diagrams,
               extra: <Num>{newest.diagrams.length}</Num>,
-              panel: <Diagrams review={newest} />,
+              panel: (
+                <Diagrams
+                  review={newest}
+                  match={summary}
+                  {...(playback === undefined ? {} : { playback })}
+                />
+              ),
             },
             {
               id: "history",

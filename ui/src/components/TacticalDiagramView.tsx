@@ -1,13 +1,32 @@
-import type { CSSProperties } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import type { ArrowKind } from "../api/generated/ArrowKind";
 import type { DiagramSide } from "../api/generated/DiagramSide";
 import type { MinimapColours } from "../api/generated/MinimapColours";
 import type { TacticalDiagram } from "../api/generated/TacticalDiagram";
-import { FONT, LABEL_PAD, MAP, baseline, layout, type PlacedLabel } from "../diagram";
+import {
+  DEFAULT_WIDTH_PX,
+  MAP,
+  frameOf,
+  laidArrow,
+  layout,
+  type Frame,
+  type LaidArrow,
+  type PlacedLabel,
+} from "../diagram";
 import { useI18n } from "../i18n";
 
 const SIDES: DiagramSide[] = ["you", "ally", "enemy"];
 const KINDS: ArrowKind[] = ["move", "retreat", "attack"];
+
+/** The legend's samples are drawn in this box of pixels, with the styles of the map at one unit per pixel. */
+const SAMPLE = { width: 28, height: 16 };
 
 /** The player's minimap colours for each side, when set. The first ally and the first enemy stand for all. */
 function sideColours(colours: MinimapColours | null): CSSProperties {
@@ -21,6 +40,34 @@ function sideColours(colours: MinimapColours | null): CSSProperties {
   } as CSSProperties;
 }
 
+/** The width the map is drawn at, in pixels, kept up to date as the page resizes. */
+function useWidth(): [RefObject<SVGSVGElement | null>, number] {
+  const ref = useRef<SVGSVGElement | null>(null);
+  const [width, setWidth] = useState(DEFAULT_WIDTH_PX);
+  useLayoutEffect(() => {
+    const map = ref.current;
+    if (map === null) {
+      return undefined;
+    }
+    const read = () => {
+      const measured = Math.round(map.getBoundingClientRect().width);
+      if (measured > 0) {
+        setWidth(measured);
+      }
+    };
+    read();
+    if (!("ResizeObserver" in window)) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(read);
+    observer.observe(map);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  return [ref, width];
+}
+
 function Label({ label, className }: { label: PlacedLabel; className: string }) {
   return (
     <g className={className} data-clear={label.clear}>
@@ -29,12 +76,12 @@ function Label({ label, className }: { label: PlacedLabel; className: string }) 
         y={label.y}
         width={label.w}
         height={label.h}
-        rx={LABEL_PAD}
+        rx={label.pad}
         data-testid="label-box"
       />
-      <text fontSize={FONT}>
+      <text fontSize={label.font}>
         {label.lines.map((line, i) => (
-          <tspan key={line} x={label.x + LABEL_PAD} y={baseline(label, i)}>
+          <tspan key={line} x={label.x + label.pad} y={label.baselines[i]}>
             {line}
           </tspan>
         ))}
@@ -43,17 +90,69 @@ function Label({ label, className }: { label: PlacedLabel; className: string }) 
   );
 }
 
-function LegendLine({ kind }: { kind: ArrowKind }) {
+/** A shaft and a head in the style of the arrow's kind, which the map and the legend both draw. */
+function ArrowShape({ laid, neutral = false }: { laid: LaidArrow; neutral?: boolean }) {
+  const { arrow, shaftEnd, head } = laid;
   return (
-    <svg className="tactical-legend-line" viewBox="0 0 10 4" aria-hidden="true">
-      <g className="tactical-arrow" data-kind={kind}>
-        <line x1={0} y1={2} x2={10} y2={2} />
-      </g>
+    <g
+      className="tactical-arrow"
+      data-side={neutral ? undefined : arrow.side}
+      data-kind={arrow.kind}
+    >
+      <line
+        x1={arrow.from.x}
+        y1={arrow.from.y}
+        x2={shaftEnd.x}
+        y2={shaftEnd.y}
+        strokeWidth={laid.stroke}
+        strokeDasharray={laid.dash.length === 0 ? undefined : laid.dash.join(" ")}
+      />
+      <polygon points={head.map((p) => `${String(p.x)},${String(p.y)}`).join(" ")} />
+    </g>
+  );
+}
+
+function LegendLine({ kind }: { kind: ArrowKind }) {
+  const middle = SAMPLE.height / 2;
+  const sample = laidArrow(
+    { side: "you", kind, from: { x: 1, y: middle }, to: { x: SAMPLE.width - 1, y: middle } },
+    1,
+  );
+  return (
+    <svg
+      className="tactical-legend-line"
+      viewBox={`0 0 ${String(SAMPLE.width)} ${String(SAMPLE.height)}`}
+      aria-hidden="true"
+    >
+      <ArrowShape laid={sample} neutral />
     </svg>
   );
 }
 
-/** A fight drawn from data with the Studio's own tokens, on the player's minimap colours when they set them. */
+/** A small square of the whole map with the part shown outlined. */
+function Locator({ frame, label }: { frame: Frame; label: string }) {
+  return (
+    <svg
+      className="tactical-locator"
+      viewBox={`0 0 ${String(MAP)} ${String(MAP)}`}
+      role="img"
+      aria-label={label}
+    >
+      <rect
+        className="tactical-locator-frame"
+        x={frame.x}
+        y={frame.y}
+        width={frame.size}
+        height={frame.size}
+      />
+    </svg>
+  );
+}
+
+/**
+ * A fight drawn from data with the Studio's own tokens, on the player's minimap colours when they set them. It
+ * shows the part of the map the diagram uses, and a small map telling which part that is.
+ */
 export function TacticalDiagramView({
   diagram,
   colours,
@@ -62,7 +161,9 @@ export function TacticalDiagramView({
   colours: MinimapColours | null;
 }) {
   const { m } = useI18n();
-  const laid = layout(diagram);
+  const [ref, widthPx] = useWidth();
+  const frame = useMemo(() => frameOf(diagram), [diagram]);
+  const laid = useMemo(() => layout(diagram, { frame, widthPx }), [diagram, frame, widthPx]);
   const sides = SIDES.filter(
     (side) =>
       diagram.groups.some((g) => g.side === side) || diagram.arrows.some((a) => a.side === side),
@@ -77,14 +178,10 @@ export function TacticalDiagramView({
     diagram.arrows.length,
     diagram.zones.length,
   );
+  const viewBox = [frame.x, frame.y, frame.size, frame.size].map(String).join(" ");
   return (
     <div className="tactical-diagram" style={sideColours(colours)}>
-      <svg
-        className="tactical-map"
-        viewBox={`0 0 ${String(MAP)} ${String(MAP)}`}
-        role="img"
-        aria-label={summary}
-      >
+      <svg ref={ref} className="tactical-map" viewBox={viewBox} role="img" aria-label={summary}>
         <title>{diagram.title}</title>
         {laid.zones.map(({ zone }, i) => (
           <rect
@@ -96,11 +193,8 @@ export function TacticalDiagramView({
             height={zone.h}
           />
         ))}
-        {laid.arrows.map(({ arrow, shaftEnd, head }, i) => (
-          <g key={i} className="tactical-arrow" data-side={arrow.side} data-kind={arrow.kind}>
-            <line x1={arrow.from.x} y1={arrow.from.y} x2={shaftEnd.x} y2={shaftEnd.y} />
-            <polygon points={head.map((p) => `${String(p.x)},${String(p.y)}`).join(" ")} />
-          </g>
+        {laid.arrows.map((arrow, i) => (
+          <ArrowShape key={i} laid={arrow} />
         ))}
         {laid.groups.map(({ group, r }, i) => (
           <circle
@@ -120,20 +214,23 @@ export function TacticalDiagramView({
           <Label key={i} label={label} className="tactical-label tactical-group-label" />
         ))}
       </svg>
-      <ul className="tactical-legend" aria-label={m.coaching.diagram.legend}>
-        {sides.map((side) => (
-          <li key={side} data-side={side}>
-            <span className="tactical-swatch" aria-hidden="true" />
-            {m.coaching.diagram[side]}
-          </li>
-        ))}
-        {kinds.map((kind) => (
-          <li key={kind}>
-            <LegendLine kind={kind} />
-            {m.coaching.diagram[kind]}
-          </li>
-        ))}
-      </ul>
+      <div className="tactical-footer">
+        <ul className="tactical-legend" aria-label={m.coaching.diagram.legend}>
+          {sides.map((side) => (
+            <li key={side} data-side={side}>
+              <span className="tactical-swatch" aria-hidden="true" />
+              {m.coaching.diagram[side]}
+            </li>
+          ))}
+          {kinds.map((kind) => (
+            <li key={kind}>
+              <LegendLine kind={kind} />
+              {m.coaching.diagram[kind]}
+            </li>
+          ))}
+        </ul>
+        {frame.size < MAP && <Locator frame={frame} label={m.coaching.diagram.locator} />}
+      </div>
       {diagram.notes.length > 0 && (
         <ul className="tactical-notes">
           {diagram.notes.map((note) => (

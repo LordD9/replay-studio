@@ -562,6 +562,7 @@ export const en = {
       retreat: "Retreat",
       attack: "Attack",
       legend: "Legend",
+      locator: "Part of the map shown",
       summary: (title: string, groups: string, arrows: number, zones: number) =>
         `${title}. Map with ${String(zones)} ${zones === 1 ? "zone" : "zones"}, ${String(arrows)} ${arrows === 1 ? "arrow" : "arrows"}. Groups: ${groups}.`,
       groupOf: (label: string, side: string) => `${label} (${side})`,

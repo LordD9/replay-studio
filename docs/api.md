@@ -44,6 +44,7 @@ curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "
 | `GET /api/v1/matches?game=&limit=` | | Match summaries, newest first. `limit` 1 to 500, default 50. |
 | `GET /api/v1/matches/{game}/{id}` | | `{"summary", "detail", "coaching", "media", "pins"}`. `media` lists the fully uploaded recordings, see below. `pins` lists the pins, oldest first. |
 | `POST /api/v1/matches/{game}/{id}/coaching` | A review, see `crates/studio/src/coaching.rs` | `{"id"}` |
+| `GET /api/v1/matches/{game}/{id}/frame?t=<match s>` | | `image/jpeg`: the whole screen of the newest recording that covers match second `t`, at most 1280 px wide, with `Cache-Control: private, max-age=86400`. `t` is rounded to a tenth. `404` when the match has no recording or none covers `t`, `400` when `t` is missing or not a number, `422` when it is negative or not finite. Same credentials as the other match reads. Cut by FFmpeg, then kept in the frame cache, see [media.md](media.md#on-disk). |
 | `POST /api/v1/matches/{game}/{id}/pins` | `{"span": {"start_s", "end_s"}}` in match seconds, or `{"span": null}` for the whole match | `201`, `{"id", "span", "created_at"}`. Pinning the whole match again returns the first pin. `422` for a span past the end of the match |
 | `DELETE /api/v1/matches/{game}/{id}/pins/{pin}` | | `204`. `404` for a pin this match does not have |
 
@@ -61,10 +62,11 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:17420/api/v1/matches?li
 
 TypeScript types: `Diagram`, `TacticalDiagram`, `SvgDiagram` and the types they use in `ui/src/api/generated/`. `diagrams` of a review holds objects with a `kind`:
 
-- `{"kind": "tactical", "title", "zones", "groups", "arrows", "notes"}`: a sketch of a fight as data. The Studio draws it with its own colours and label layout, and takes the side colours from the player's `minimap_colours` when set.
+- `{"kind": "tactical", "title", "at_s", "zones", "groups", "arrows", "notes"}`: a sketch of a fight as data. The Studio draws it with its own colours and label layout, and takes the side colours from the player's `minimap_colours` when set.
   - `zones`: `{"label", "x", "y", "w", "h"}`, a rectangle from its top left corner. It must lie inside the map.
   - `groups`: `{"side", "label", "x", "y", "size"}`. `side` is `you`, `ally` or `enemy`, `size` is `small`, `medium` or `large`.
   - `arrows`: `{"side", "from": {"x", "y"}, "to": {"x", "y"}, "kind"}`. `kind` is `move`, `retreat` or `attack`. `from` and `to` differ.
+  - `at_s`: the match second the diagram depicts, 0 to the match's duration. Optional for a review saved over HTTP or MCP, and absent on reviews saved before it existed. The match page shows the video frame of that second above the diagram, see `GET .../frame`. The server's own review must set it.
   - Every coordinate is a percent of the map, 0 to 100, origin top left, as on the minimap.
   - Caps: title 80 characters, labels 40, notes 200. At most 8 zones, 16 groups (at least 1), 16 arrows and 6 notes. A review holds at most 10 diagrams.
 - `{"kind": "svg", "title", "svg"}`: a self-contained `<svg>` document of at most 200 KiB, shown as an image. An object with an `svg` field and no `kind`, as reviews saved before tactical diagrams have, reads as this.
@@ -101,7 +103,7 @@ The Studio runs no model. A player can set up a review model, an OpenAI-compatib
 - Only a session, a browser with a signed-in person, can set or remove the agent, or start an analysis over HTTP. A device token, which MCP agents use, and the bootstrap token get `403` on these routes: a device must never repoint the stored token at another address. A server with no account and no `REPLAY_STUDIO_TOKEN` guards nothing, so it accepts these calls without credentials.
 - An MCP client with a device token may start the same analysis through MCP. The review model has no tools, so starting it cannot loop back into an MCP client. It still cannot set or remove the model.
 - The run `POST`s `{url}/chat/completions` with `{"model", "stream": false, "max_tokens": 64000, "response_format": {"type": "json_object"}, "messages"}` and `Authorization: Bearer <token>` when a token is set, at most 15 minutes per call. The first call holds the dossier as text. A second call, only when the model asks for the video of one fight and the match is recorded, adds 4 minimap frames as `image_url` parts (`data:image/jpeg;base64,...`) and the colour legend. Redirects are not followed.
-- Each answer is parsed and validated like `save_coaching`. The model's schema allows tactical diagrams only. The second answer must also cover the fight with a chapter and hold at least one tactical diagram. A refused answer is retried once with the reason. A saved review is `done`. An HTTP or transport error, or a second refusal, is `failed` with a one-line `reason`.
+- Each answer is parsed and validated like `save_coaching`. The model's schema allows tactical diagrams only. Every diagram of the model's schema requires `at_s`. The second answer must also cover the fight with a chapter, hold at least one tactical diagram, and every `at_s` must lie within the fight, 5 s of margin each side. A refused answer is retried once with the reason. A saved review is `done`. An HTTP or transport error, or a second refusal, is `failed` with a one-line `reason`.
 - The status of each match lives in server memory: a restart forgets it, and the match page shows `idle`.
 - The review model needs no MCP. An MCP client asks for a review with `start_review`, or still reviews itself through `get_match`, `get_knowledge`, `get_frames` and `save_coaching`, which costs far more tokens.
 

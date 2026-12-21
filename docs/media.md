@@ -52,9 +52,10 @@ The server's data folder (`serve --data-dir`, `<data-dir>/server` with `run`) ha
 <data>/games/<game id>/media/ab/<sha256>         recordings, one file per stage
 <data>/games/<game id>/media/partial/<sha256>    uploads in progress
 <data>/games/<game id>/media/work/               step outputs before their check
+<data>/frame-cache/<recording sha256>/<n>.jpg    screen stills of `GET .../frame`, n in tenths of a video second
 ```
 
-`<game id>` is the game's API id (`dow4`). `ab` is the first two hex digits of the hash. Every file of a game lives under its folder, so the disk use a game's quota counts is the size of `games/<game id>/`.
+`<game id>` is the game's API id (`dow4`). `ab` is the first two hex digits of the hash. Every file of a game lives under its folder, so the disk use a game's quota counts is the size of `games/<game id>/`. `frame-cache/` is outside the game folders, so quotas do not count it. It holds at most 500 stills, the oldest written going first, and the server fills it again on demand.
 
 A data folder from an earlier build, with `sources/` and `media/` at the top, is moved into this tree the first time the server opens it. Each file is renamed on its own, so an interrupted move resumes at the next start. Step outputs in progress are dropped and run again. A file no database row knows stays where it was.
 

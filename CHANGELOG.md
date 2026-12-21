@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- A frame of the match video above each review diagram (#141). A tactical diagram has `at_s`, the match second it depicts: required of the server's own review, which refuses one outside the fight it was shown, 5 s of margin each side, and optional elsewhere. `GET /api/v1/matches/{game}/{id}/frame?t=` returns the full screen at that second as a JPEG, at most 1280 px wide, kept on disk in a bounded cache. The match page shows it above the diagram with its time, and a tap plays the video from there. Without a recording or a frame, the diagram stands alone.
+
 ### Changed
 
 - The notes sent with a review follow the match's sides (#140). Measured on the 2v2 of match 6b2580c16b1d865f5e952074 (local Space Marines with a Necron ally against Necrons and Space Marines): the notes go from 421,334 to 300,254 bytes of text, and the dossier of the first pass, notes included, from 430,927 to 309,206 bytes of JSON. Build-order docs keep only their `## Against` sections for the opponents' factions (-90,465 bytes), matchup docs keep only the local faction against each opposing faction, so the Necron mirror of the two allies' side is gone (-19,246), and the patch notes lose the sections of factions not in the match and those of Patch 1, the hotfixes and earlier updates (-11,369). `get_knowledge` with a `match_id` gives the same notes as the review. Without a known local player, or without opponents, nothing is cut.

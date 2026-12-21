@@ -14,6 +14,11 @@ export type TacticalDiagram = {
  */
 title: string, 
 /**
+ * The match time in seconds of the moment the diagram depicts, shown with the video frame of that instant.
+ * Absent on reviews saved before it existed.
+ */
+at_s?: number, 
+/**
  * Areas that matter: a base, a choke point, an enemy matrix. At most 8.
  */
 zones: Array<Zone>, 

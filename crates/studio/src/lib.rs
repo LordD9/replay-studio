@@ -12,7 +12,7 @@ mod throughput;
 pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus, TokenUsage};
 pub use coaching::{
     Annotation, Arrow, ArrowKind, Chapter, Coaching, Diagram, DiagramSide, Group, GroupSize, InvalidCoaching, MapPoint,
-    Point, SvgDiagram, TacticalCoaching, TacticalDiagram, Tone, Zone,
+    Point, ReviewDiagram, SvgDiagram, TacticalCoaching, TacticalDiagram, Tone, Zone,
 };
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Scope, retain_sections};

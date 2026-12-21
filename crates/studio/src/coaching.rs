@@ -135,6 +135,11 @@ pub struct SvgDiagram {
 pub struct TacticalDiagram {
     /// What the diagram shows, at most 80 characters.
     pub title: String,
+    /// The match time in seconds of the moment the diagram depicts, shown with the video frame of that instant.
+    /// Absent on reviews saved before it existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub at_s: Option<f64>,
     /// Areas that matter: a base, a choke point, an enemy matrix. At most 8.
     #[serde(default)]
     pub zones: Vec<Zone>,
@@ -222,6 +227,31 @@ pub enum ArrowKind {
     Attack,
 }
 
+/// A tactical diagram as the server's model writes it: [`TacticalDiagram`] with `at_s` required, so the model
+/// cannot leave it out.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(transform = require_at_s)]
+pub struct ReviewDiagram {
+    /// The match time in seconds of the moment the diagram depicts: the frame time it is drawn from.
+    pub at_s: f64,
+    #[serde(flatten)]
+    pub diagram: TacticalDiagram,
+}
+
+/// The flattened [`TacticalDiagram`] brings its own optional `at_s` into the schema, over this one.
+fn require_at_s(schema: &mut schemars::Schema) {
+    if let Some(at_s) = schema.get_mut("properties").and_then(|p| p.get_mut("at_s")).and_then(|a| a.as_object_mut()) {
+        at_s.insert("type".to_owned(), "number".into());
+        at_s.remove("default");
+    }
+}
+
+impl From<ReviewDiagram> for TacticalDiagram {
+    fn from(d: ReviewDiagram) -> Self {
+        TacticalDiagram { at_s: Some(d.at_s), ..d.diagram }
+    }
+}
+
 /// A review as the server's model writes it: the same as [`Coaching`], with tactical diagrams only.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TacticalCoaching {
@@ -232,7 +262,7 @@ pub struct TacticalCoaching {
     pub chapters: Vec<Chapter>,
     /// Tactical diagrams, for positioning or matchup plans.
     #[serde(default)]
-    pub diagrams: Vec<TacticalDiagram>,
+    pub diagrams: Vec<ReviewDiagram>,
 }
 
 impl From<TacticalCoaching> for Coaching {
@@ -240,7 +270,7 @@ impl From<TacticalCoaching> for Coaching {
         Coaching {
             summary: c.summary,
             chapters: c.chapters,
-            diagrams: c.diagrams.into_iter().map(Diagram::Tactical).collect(),
+            diagrams: c.diagrams.into_iter().map(|d| Diagram::Tactical(d.into())).collect(),
         }
     }
 }
@@ -274,7 +304,7 @@ impl Coaching {
         }
         for (i, d) in self.diagrams.iter().enumerate() {
             let checked = match d {
-                Diagram::Tactical(d) => d.validate(),
+                Diagram::Tactical(d) => d.validate(Some(duration_s)),
                 Diagram::Svg(d) => d.validate(),
             };
             if let Err(m) = checked {
@@ -295,9 +325,18 @@ impl SvgDiagram {
 }
 
 impl TacticalDiagram {
-    /// Checks what the types cannot: ranges, sizes and counts.
-    pub fn validate(&self) -> Result<(), String> {
+    /// Checks what the types cannot: ranges, sizes and counts. `duration_s` is the match's length when known.
+    pub fn validate(&self, duration_s: Option<f64>) -> Result<(), String> {
         label("title", &self.title, MAX_TITLE_CHARS)?;
+        if let Some(at_s) = self.at_s {
+            let latest = duration_s.unwrap_or(f64::INFINITY);
+            if !at_s.is_finite() || !(0.0..=latest).contains(&at_s) {
+                return Err(match duration_s {
+                    Some(d) => format!("at_s is {at_s}, outside the match 0..={d} s"),
+                    None => format!("at_s is {at_s}, needs a finite time of at least 0 s"),
+                });
+            }
+        }
         count("zones", self.zones.len(), 0, MAX_ZONES)?;
         count("groups", self.groups.len(), 1, MAX_GROUPS)?;
         count("arrows", self.arrows.len(), 0, MAX_ARROWS)?;

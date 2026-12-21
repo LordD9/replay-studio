@@ -15,7 +15,7 @@ pub use coaching::{
     Point, SvgDiagram, TacticalCoaching, TacticalDiagram, Tone, Zone,
 };
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
-pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
+pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Scope, retain_sections};
 pub use preferences::{InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, Preferences, Rgb};
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};

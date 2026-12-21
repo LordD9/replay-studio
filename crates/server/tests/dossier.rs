@@ -127,6 +127,41 @@ fn the_notes_are_those_of_the_matchup() -> Result {
 }
 
 #[test]
+fn the_notes_keep_the_local_players_opponents_only() -> Result {
+    let dossier = dossier_of(&match_log("M", 120, &[]), "M")?;
+
+    let files: Vec<&str> = dossier.knowledge.docs.iter().map(|d| d.file).collect();
+    assert_eq!(
+        files,
+        [
+            "patches.md",
+            "core-mechanics.md",
+            "maps.md",
+            "replay-rubric.md",
+            "necrons.md",
+            "necrons-units.md",
+            "build-orders-necrons.md",
+            "orks.md",
+            "orks-units.md",
+            "build-orders-orks.md",
+            "space-marines.md",
+            "space-marines-units.md",
+            "build-orders-space-marines.md",
+            "adeptus-mechanicus.md",
+            "adeptus-mechanicus-units.md",
+            "build-orders-adeptus-mechanicus.md",
+            "matchup-orks-necrons.md",
+            "matchup-necrons-adeptus-mechanicus.md",
+            "team-games.md"
+        ]
+    );
+    let builds = dossier.knowledge.docs.iter().find(|d| d.file == "build-orders-space-marines.md");
+    let against: Vec<&str> = builds.iter().flat_map(|d| d.text.lines()).filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(against, ["## Against Orks", "## Against Adeptus Mechanicus"]);
+    Ok(())
+}
+
+#[test]
 fn a_fifteen_minute_two_v_two_stays_under_60_kb_and_is_deterministic() -> Result {
     let log = match_log("L", 900, &[(300, 3), (600, 6), (840, 2)]);
     let first = dossier_of(&log, "L")?;

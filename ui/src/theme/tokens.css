@@ -135,11 +135,20 @@
   --size-video-min: 220px;
   --size-video-max: 70svh;
   --size-diagram-max: 800px;
+  --size-diagram-map-max: 640px;
+  --size-legend-line: 28px;
   --size-empty-icon: 44px;
   --size-field-min: 180px;
   --page-gutter: var(--space-6);
   /* Centres a full-bleed bar's content on the page column. */
   --page-inset: max(var(--page-gutter), calc((100% - var(--size-page)) / 2 + var(--page-gutter)));
+
+  --color-side-you: var(--color-win);
+  --color-side-ally: var(--color-info);
+  --color-side-enemy: var(--color-loss);
+  --diagram-stroke-move: 0.8;
+  --diagram-stroke-attack: 1.6;
+  --diagram-dash: 2 1.4;
 
   --annotation-stroke: 0.45;
   --annotation-halo: 0.35;

@@ -554,6 +554,18 @@ export const en = {
     noChapters: "This review has no timed chapters.",
     noDiagrams: "This review has no diagram.",
     noHistory: "No earlier review.",
+    diagram: {
+      you: "You",
+      ally: "Ally",
+      enemy: "Enemy",
+      move: "Move",
+      retreat: "Retreat",
+      attack: "Attack",
+      legend: "Legend",
+      summary: (title: string, groups: string, arrows: number, zones: number) =>
+        `${title}. Map with ${String(zones)} ${zones === 1 ? "zone" : "zones"}, ${String(arrows)} ${arrows === 1 ? "arrow" : "arrows"}. Groups: ${groups}.`,
+      groupOf: (label: string, side: string) => `${label} (${side})`,
+    },
   },
   desktop: {
     welcome: "Welcome to Replay Studio",

@@ -1381,6 +1381,121 @@ kbd {
   background: var(--diagram-surface);
 }
 
+.tactical-diagram {
+  --side-you: var(--color-side-you);
+  --side-ally: var(--color-side-ally);
+  --side-enemy: var(--color-side-enemy);
+
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--size-diagram-map-max);
+}
+
+.tactical-diagram [data-side="you"] {
+  --side: var(--side-you);
+}
+
+.tactical-diagram [data-side="ally"] {
+  --side: var(--side-ally);
+}
+
+.tactical-diagram [data-side="enemy"] {
+  --side: var(--side-enemy);
+}
+
+.tactical-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--diagram-surface);
+  font-family: var(--font-body);
+}
+
+.tactical-zone {
+  fill: var(--tint-accent);
+  stroke: var(--accent);
+  stroke-width: 0.3;
+  stroke-opacity: 0.6;
+}
+
+.tactical-arrow {
+  fill: var(--side, var(--color-text-muted));
+  stroke: var(--side, var(--color-text-muted));
+  stroke-width: var(--diagram-stroke-move);
+  stroke-linecap: round;
+}
+
+.tactical-arrow polygon {
+  stroke: none;
+}
+
+.tactical-arrow[data-kind="retreat"] line {
+  stroke-dasharray: var(--diagram-dash);
+}
+
+.tactical-arrow[data-kind="attack"] {
+  stroke-width: var(--diagram-stroke-attack);
+}
+
+.tactical-group {
+  fill: color-mix(in srgb, var(--side) 55%, var(--color-surface));
+  stroke: var(--side);
+  stroke-width: 0.6;
+}
+
+.tactical-label rect {
+  fill: var(--color-surface-2);
+  fill-opacity: 0.88;
+  stroke: var(--color-border-strong);
+  stroke-width: 0.2;
+}
+
+.tactical-label text {
+  fill: var(--color-text);
+}
+
+.tactical-zone-label text {
+  fill: var(--color-text-muted);
+}
+
+.tactical-legend,
+.tactical-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.tactical-notes {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.tactical-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tactical-swatch {
+  width: var(--size-legend-dot);
+  height: var(--size-legend-dot);
+  border-radius: var(--radius-pill);
+  background: var(--side);
+}
+
+.tactical-legend-line {
+  width: var(--size-legend-line);
+  overflow: visible;
+}
+
 /* Desktop setup and settings */
 
 .setup-head {

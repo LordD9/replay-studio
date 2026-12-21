@@ -72,7 +72,7 @@ describe("MatchPage", () => {
     expect(coaching).toHaveTextContent("POST /api/v1/matches/dow4/S1/coaching");
   });
 
-  it("shows the newest review first with its chapters, diagrams as images and older reviews", async () => {
+  it("shows the newest review first with its chapters, svg diagrams as images, tactical diagrams drawn and older reviews", async () => {
     stubApi(() => json(REVIEWED));
     const { container } = renderApp("/matches/dow4/S1");
 
@@ -92,13 +92,17 @@ describe("MatchPage", () => {
     expect(chapters[1]).toHaveTextContent("Good15:00 to 16:50Clean engage");
     expect(chapters[1]).toHaveClass("tone-good");
 
-    await userEvent.click(within(section).getByRole("tab", { name: "Diagrams 1" }));
+    await userEvent.click(within(section).getByRole("tab", { name: "Diagrams 2" }));
     const diagram = within(section).getByRole("img", { name: "Opening positions" });
     expect(diagram.getAttribute("src")).toBe(
       "data:image/svg+xml;utf8," + encodeURIComponent(SVG_WITH_SCRIPT),
     );
     expect(container.querySelector('svg[viewBox="0 0 800 460"]')).toBeNull();
     expect(container.querySelector("script")).toBeNull();
+
+    const tactical = within(section).getByRole("img", { name: /^Retreat from the matrix\./ });
+    expect(tactical.tagName.toLowerCase()).toBe("svg");
+    expect(tactical.querySelectorAll("circle.tactical-group")).toHaveLength(3);
 
     await userEvent.click(within(section).getByRole("tab", { name: "History 1" }));
     expect(within(section).getByRole("article")).toHaveTextContent("First review.");

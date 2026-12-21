@@ -105,14 +105,20 @@ The starting win/loss record a player enters from the in-game profile, for match
 
 ## Storage
 
-What each game keeps of its recordings as they age, and how much disk they may take. TypeScript types: `StorageReport`, `RetentionPolicy` and `PlannedStep` in `ui/src/api/generated/`.
+What each game keeps of its recordings as they age, and how much disk they may take. TypeScript types: `StorageReport`, `GlobalStorageReport`, `GlobalStoragePolicy`, `RetentionPolicy` and `PlannedStep` in `ui/src/api/generated/`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `GET /api/v1/storage` | | One report per game: `{"game", "policy", "usage_bytes", "next_pass", "frees_bytes", "over_quota"}` |
+| `GET /api/v1/storage` | | One report per game: `{"game", "policy", "usage_bytes", "next_pass", "frees_bytes", "over_quota", "uploaded_bytes", "recordings_bytes"}` |
+| `GET /api/v1/storage/global` | | The quota across games: `{"policy": {"quota_bytes"}, "usage_bytes", "frees_bytes", "over_quota"}` |
+| `PUT /api/v1/storage/global` | `{"quota_bytes"}`, `null` for no quota | The new global report. The worker runs a pass at once. `422` for a negative or fractional number |
 | `PUT /api/v1/storage/{game}` | A policy: `{"full_days", "spans_days", "spans_importance", "late_importance", "quota_bytes"}` | The game's new report. The worker runs a pass at once. `422` when `spans_days < full_days`, or when `late_importance` keeps more than `spans_importance` |
 
 `next_pass` lists what the next pass does, oldest recording first: `{"sha256", "match_id", "action", "reason", "frees_bytes"}`. `action` is `thin` or `drop`. `reason` is `{"rule": "age", "days"}` or `{"rule": "quota", "quota_bytes"}`. `frees_bytes` is an estimate. `over_quota` is true when the folder stays over its quota after that pass, because what is left is pinned, recent or a match log. See [media.md](media.md#retention).
+
+`reason` is also `{"rule": "global_quota", "quota_bytes"}` for a step taken because every game's folder together is over the global quota. Those steps appear in the `next_pass` of the game they belong to. In the global report, `usage_bytes` is the sum of the games' folders (`studio.db` is not counted), `frees_bytes` is the estimate of the global quota steps only, and `over_quota` is true when the folders stay over the quota after that pass. The route is additive: an older UI ignores it, and a newer UI shows no *All games* block against a server without it.
+
+Each game's report also carries `uploaded_bytes`, the size of its complete uploads (a file that is the video of several matches counts once), and `recordings_bytes`, what its recordings and their frames take now (a shared file counts once). The UI shows their difference as the space saved.
 
 ## Media monitoring
 

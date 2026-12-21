@@ -24,7 +24,7 @@ Raw ──▶ Cut ──▶ Compressed ──▶ Thinned ──▶ Dropped
 
 ### What the server does today
 
-Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins and a quota per game. The global quota is not built yet (#5).
+Raw, Cut, Compressed, Thinned and Dropped are built, with retention by age, pins, a quota per game and a global quota across games.
 
 - A worker in the server runs one step at a time, oldest recording first. It starts on the next step as soon as an upload completes, and resumes pending work when the server starts.
 - Each file is stored under the SHA-256 of its bytes. The recording keeps the hash of the uploaded file as its name, and points at the file of its current stage.
@@ -92,11 +92,13 @@ These are the defaults. The user changes them in the app settings: both delays, 
 
 A span is **pinned** when the user pins it on the match page or a coaching chapter covers it. A whole match can be pinned too. Pinned spans never go below `Compressed`, whatever their age and whatever the quota.
 
-Disk quotas come on top of the ages: one optional quota per game, plus an optional global one (not built yet). Over a game's quota, the worker first thins its oldest recordings to their important fights, oldest first, then down to their pins, again oldest first, until the folder fits. It never thins a pinned span and never deletes a match log. If what is left is pinned, a log or kept by age, the worker stops there and the settings page shows the overrun instead of deleting anything.
+Disk quotas come on top of the ages: one optional quota per game, plus an optional global one across games. Over a game's quota, the worker first thins its oldest recordings to their important fights, oldest first, then down to their pins, again oldest first, until the folder fits. It never thins a pinned span and never deletes a match log. If what is left is pinned, a log or kept by age, the worker stops there and the settings page shows the overrun instead of deleting anything.
+
+The global quota counts the size of every game's folder added together. `studio.db` is not counted. Each game's pass runs first: its age steps, then its own quota. If the folders together still exceed the global quota, the worker keeps thinning across all games. It goes down the same two levels, the important fights first, then the pins only. Within a level it takes the recordings of all games merged, oldest upload first, and each recording goes down the levels of its own game. It stops as soon as the total fits. The guarantees are the same: no pinned span is thinned and no match log is deleted. If what is left is pinned, a log or kept by age, the settings page shows the overrun. Steps taken for the global quota carry the reason `over the {n} bytes global quota`.
 
 ### How it is built
 
-- The policy is per game and lives in the store (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`, see [docs/api.md](api.md#storage)). Its fields are `full_days` (7), `spans_days` (90), `spans_importance` (`medium`: medium and high fights are kept), `late_importance` (`null`: only the pins are kept after `spans_days`) and `quota_bytes` (`null`: no quota). The defaults come from the game (`Game::retention_defaults` in `crates/studio`), and so do the fight importances, from the match markers.
+- The policy is per game and lives in the store (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`, see [docs/api.md](api.md#storage)). The global quota is one more setting, `quota_bytes` (`null`: no quota), under `retention.global` (`GET` and `PUT /api/v1/storage/global`). Its fields are `full_days` (7), `spans_days` (90), `spans_importance` (`medium`: medium and high fights are kept), `late_importance` (`null`: only the pins are kept after `spans_days`) and `quota_bytes` (`null`: no quota). The defaults come from the game (`Game::retention_defaults` in `crates/studio`), and so do the fight importances, from the match markers.
 - Age counts from the upload. A recording is thinned once the next pass finds it past a delay, so a pass that runs late thins it late, never early.
 - A thinning that would free less than 1 s of video is skipped.
 - **Thinned** cuts the kept spans out of the current file and joins them with FFmpeg (`trim`, `concat`), re-encoded with the game's profile. The check: the output's duration is within 1 s of the kept spans. The match answer then lists the kept spans in `kept`, and the player maps match seconds onto them.
@@ -104,7 +106,8 @@ Disk quotas come on top of the ages: one optional quota per game, plus an option
 - **Dropped** deletes the file once its frames are written. The match log is never touched.
 - A failed step keeps the previous file and records the reason. The media waits for the next start, like the other steps.
 - Each step logs the media, the match, the action, the reason (`8 days old`, `over the 10000000000 bytes quota`), the bytes freed and the time spent. Each pass logs its total.
-- The settings page shows each game's usage, its quota, and what the next pass will thin or remove, with an estimate of the bytes it frees. The estimate is the share of video seconds removed.
+- One plan covers all games, so the settings page and the worker never disagree: `Store::storage_report` and the next job both read it.
+- The settings page shows each game's usage, its quota, and what the next pass will thin or remove, with an estimate of the bytes it frees. The estimate is the share of video seconds removed. An *All games* block shows the total usage, the global quota and whether the games stay over it.
 
 ## Where it runs
 
@@ -126,4 +129,10 @@ When the recorder missed a match, the Windows app attaches a video to it afterwa
 
 ## Proof
 
-Every step logs bytes in, bytes out and the time spent. The UI shows the space saved per game, so each setting rests on a measured number.
+Every step logs bytes in, bytes out and the time spent. The UI shows the space saved per game, so each setting rests on a measured number. It shows three figures for each game:
+
+- **Uploaded.** The size of every complete upload of the game's recordings. A file that is the video of several matches counts once.
+- **Kept now.** The size of the files the recordings point at now, plus their frames. A file shared by several matches counts once, and a dropped recording counts only its frames.
+- **Saved.** Uploaded minus kept now, and its share of the upload in percent.
+
+Nothing is stored for this: the server derives the figures from the media it already records (`uploaded_bytes` and `recordings_bytes` in `GET /api/v1/storage`). The match logs are not in these figures, since they are not recordings.

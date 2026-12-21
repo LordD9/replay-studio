@@ -17,6 +17,7 @@ This repository is private. Players download from, and binaries update from, the
    - it pushes `ghcr.io/lordd9/replay-studio:<version>` and `:latest`, labelled with the feed as source. A package created by a workflow with `GITHUB_TOKEN` takes the visibility of its repository, so the image is public and Watchtower pulls it without `docker login`;
    - it creates the GitHub Release `v<version>` on the feed's `main`, with the files of `dist/` and `notes.md` as notes;
    - it deletes the `incoming-v<version>` tag. The commit is then unreferenced and leaves the clones; GitHub may still serve it by its hash until it collects it.
+4. Back here, once the feed push is done, `release.yml` creates the GitHub Release `v<version>` on this repository with the same notes and a link to the feed's downloads. It attaches no file: binaries are only published on the feed.
 
 A version with a hyphen (`0.4.0-rc.1`) becomes a GitHub pre-release and gets no `:latest`. The updater installs only the release GitHub marks as latest, which is never a pre-release, so no installed binary picks it up.
 

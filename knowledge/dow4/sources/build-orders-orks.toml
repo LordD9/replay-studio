@@ -1,0 +1,10 @@
+[[source]]
+id = "boork-central-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Orks vs Space Marines, Necrons and Adeptus Mechanicus, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the 85 Patch 2 (1.0.8) 1v1 replays with an Ork player: 56 against Space Marines (smo-<replay id> in matchup-space-marines-orks.toml), 13 against Necrons (on-match-<id> in matchup-orks-necrons.toml) and 16 against Adeptus Mechanicus (oa-m-<id> in matchup-orks-adeptus-mechanicus.toml). Each Ork player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Beast Snagga Boyz and Squighog Boyz logged within 2 s of Beastly Intervention or Feral Intervention are counted as the free squad of the stratagem. Team games and the absent 1v1 Ork mirror are not in the counts. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."

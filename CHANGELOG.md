@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- DoW4 build-order references, one doc per faction with a section per opponent: the standard opening, the tech paths actually played with their record, reference timings (median, range, games) and what to check in a replay. Built from the Patch 2 replays, with pros' reasons cited from the matchup notes.
+
 ### Changed
 
 - DoW4 matchup and team notes are recounted on 178 Patch 2 replays (was 137), and claims the new games contradict are rewritten. They also add 12 long streams: Singletrack, Turin, The Salty Scarab, Anthonyontv (rank 1 Mechanicus), Hupsaiya, uThermal.

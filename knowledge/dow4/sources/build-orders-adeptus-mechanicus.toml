@@ -1,0 +1,32 @@
+[[source]]
+id = "boadm-central-necrons-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Adeptus Mechanicus vs Necrons, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 17 Patch 2 (1.0.8) 1v1 replays in matchup-necrons-adeptus-mechanicus.toml (ids na-r-<replay id>), each Adeptus Mechanicus player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "boadm-central-orks-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Adeptus Mechanicus vs Orks, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 16 Patch 2 (1.0.8) 1v1 replays in matchup-orks-adeptus-mechanicus.toml (ids oa-m-<replay id>), each Adeptus Mechanicus player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "boadm-central-sm-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Adeptus Mechanicus vs Space Marines, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 5 Patch 2 (1.0.8) 1v1 replays in matchup-space-marines-adeptus-mechanicus.toml (replay 1OrmDwvX left out as in that doc) (ids sma-match-<replay id>), each Adeptus Mechanicus player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."

@@ -1,0 +1,43 @@
+[[source]]
+id = "bosm-central-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Space Marines vs Orks, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the 56 Patch 2 (1.0.8) replays in matchup-space-marines-orks.toml (ids smo-<replay id>), each Marine player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "bosm-central-necrons-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Space Marines vs Necrons, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the Patch 2 (1.0.8) replays in matchup-space-marines-necrons.toml (ids smn-r-<replay id>), each Marine player's timed squad, research and stratagem log, counted by script. Left out: QKmgGeTA (Human Player against an AI Player, 3:29, not in the per-game sources) and lNMTSWIN (Roboute Guilliman, 1:32:57, log with four squads by 1:16), which leaves 15 games. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; a tag that lists only some games stands for the counted set."
+
+[[source]]
+id = "bosm-central-admech-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Space Marines vs Adeptus Mechanicus, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the Patch 2 (1.0.8) replays in matchup-space-marines-adeptus-mechanicus.toml (ids sma-match-<replay id>), each Marine player's timed squad, research and stratagem log, counted by script. Left out: 1OrmDwvX (1:02:37, seven squads by 1:48), which leaves 5 games. Buildings are not in the logs."
+
+[[source]]
+id = "bosm-central-mirror-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Space Marines mirrors, counted per side"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the 9 Patch 2 (1.0.8) mirror replays in mirrors-and-teams.toml (ids mt-dc-<replay id>), each Marine side's timed squad, research and stratagem log (18 logs), counted by script. Two games have a known winner. Buildings are not in the logs."

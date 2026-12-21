@@ -44,12 +44,14 @@ fn a_matchup_gets_shared_docs_both_factions_and_their_matchup_only() {
             "replay-rubric.md",
             "necrons.md",
             "necrons-units.md",
+            "build-orders-necrons.md",
             "orks.md",
             "orks-units.md",
+            "build-orders-orks.md",
             "matchup-orks-necrons.md"
         ]
     );
-    assert_eq!(files(&[]).len(), 23);
+    assert_eq!(files(&[]).len(), 27);
     let k = Game::Dow4.knowledge().select(&["orks"]);
     assert_eq!((k.game_version, k.build), ("1.0.8", "27447005"));
 }

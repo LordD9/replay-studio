@@ -118,8 +118,10 @@ async fn knowledge_follows_the_matchup() -> Result {
             "replay-rubric.md",
             "necrons.md",
             "necrons-units.md",
+            "build-orders-necrons.md",
             "orks.md",
             "orks-units.md",
+            "build-orders-orks.md",
             "matchup-orks-necrons.md"
         ]
     );

@@ -1,0 +1,43 @@
+[[source]]
+id = "bonec-central-sm-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Necrons vs Space Marines, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 16 Patch 2 (1.0.8) 1v1 replays of Necrons against Space Marines on dow4central.com (16 Necron sides), each in its own match source (ids smn-r-<replay id>, in matchup-space-marines-necrons.toml). Each Necron player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only some games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "bonec-central-orks-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Necrons vs Orks, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 13 Patch 2 (1.0.8) 1v1 replays of Necrons against Orks on dow4central.com (13 Necron sides), each in its own match source (ids on-match-<replay id>, in matchup-orks-necrons.toml). Each Necron player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only some games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "bonec-central-nec-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Necrons vs Necrons, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 3 Patch 2 (1.0.8) 1v1 replays of Necrons against Necrons on dow4central.com (6 Necron sides), each in its own match source (ids mt-dc-<replay id>, in mirrors-and-teams.toml). Each Necron player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only some games, the counted set is larger and is every game that matches the sentence."
+
+[[source]]
+id = "bonec-central-am-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Necrons vs Adeptus Mechanicus, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Aggregate of the 17 Patch 2 (1.0.8) 1v1 replays of Necrons against Adeptus Mechanicus on dow4central.com (17 Necron sides), each in its own match source (ids na-r-<replay id>, in matchup-necrons-adeptus-mechanicus.toml). Each Necron player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only some games, the counted set is larger and is every game that matches the sentence."

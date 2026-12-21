@@ -185,6 +185,36 @@ async fn storage_settings_start_at_the_game_defaults_and_refuse_a_late_rule_that
 }
 
 #[tokio::test]
+async fn the_global_quota_starts_unset_and_is_saved_next_to_the_game_routes() -> Result {
+    let server = Server::new()?;
+    let (status, report) = server.json(Method::GET, "/api/v1/storage/global", None).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(report["policy"], json!({ "quota_bytes": null }));
+    assert_eq!((&report["frees_bytes"], &report["over_quota"]), (&json!(0), &json!(false)));
+    assert!(report["usage_bytes"].is_u64());
+
+    let (status, report) =
+        server.json(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": 5_000_000_000_u64 }))).await?;
+    assert_eq!((status, &report["policy"]), (StatusCode::OK, &json!({ "quota_bytes": 5_000_000_000_u64 })));
+    let (_, again) = server.json(Method::GET, "/api/v1/storage/global", None).await?;
+    assert_eq!(again["policy"], json!({ "quota_bytes": 5_000_000_000_u64 }));
+
+    let (status, reports) = server.json(Method::GET, "/api/v1/storage", None).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(reports[0]["policy"], defaults());
+    assert_eq!((&reports[0]["uploaded_bytes"], &reports[0]["recordings_bytes"]), (&json!(0), &json!(0)));
+
+    let (status, report) =
+        server.json(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": null }))).await?;
+    assert_eq!((status, &report["policy"]), (StatusCode::OK, &json!({ "quota_bytes": null })));
+    assert_eq!(
+        server.call(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": -1 }))).await?.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn the_worker_waits_while_the_game_runs() -> Result {
     let server = Server::new()?;
     let (game_running, gate) = tokio::sync::watch::channel(true);

@@ -2,7 +2,7 @@
 mod synthetic;
 
 use serde_json::{Value, json};
-use server::review::Dossier;
+use server::review::{Dossier, Window};
 use store::Store;
 use studio::{Game, Language};
 use synthetic::match_log;
@@ -35,6 +35,7 @@ fn a_two_minute_match_is_projected_field_by_field() -> Result {
     assert_eq!(json["outcome"], "loss");
     assert_eq!(json["mode"], "annihilation");
     assert_eq!(json["duration_s"], 120.0);
+    assert_eq!(json["duration"], "2:00");
     assert_eq!(json["recorded"], false);
     assert_eq!(
         json["players"],
@@ -48,7 +49,7 @@ fn a_two_minute_match_is_projected_field_by_field() -> Result {
     assert_eq!(
         json["fights"],
         json!([{
-            "index": 1, "start_s": 46.0, "end_s": 72.0, "severity": "major", "units_lost": 3, "buildings_lost": 0,
+            "index": 1, "start_s": 46.0, "end_s": 72.0, "start": "0:46", "end": "1:12", "severity": "major", "units_lost": 3, "buildings_lost": 0,
             "total_rating": 12.0,
             "lost": [
                 { "id": "unit_nec_warrior_gaussflayer_default", "n": 2 },
@@ -72,7 +73,7 @@ fn the_timeline_groups_what_the_player_did_per_half_minute() -> Result {
     assert_eq!(timeline.len(), 5);
     assert_eq!(
         timeline[0],
-        json!({ "t_s": 0, "produced": [
+        json!({ "t_s": 0, "t": "0:00", "produced": [
             { "id": "unit_nec_deathmark_default", "n": 1 },
             { "id": "unit_nec_immortal_default", "n": 1 },
         ] })
@@ -81,6 +82,7 @@ fn the_timeline_groups_what_the_player_did_per_half_minute() -> Result {
         timeline[3],
         json!({
             "t_s": 90,
+            "t": "1:30",
             "produced": [
                 { "id": "unit_nec_immortal_default", "n": 1 },
                 { "id": "unit_nec_lord_default", "n": 1 },
@@ -93,6 +95,7 @@ fn the_timeline_groups_what_the_player_did_per_half_minute() -> Result {
         timeline[4],
         json!({
             "t_s": 120,
+            "t": "2:00",
             "produced": [{ "id": "unit_nec_deathmark_default", "n": 1 }],
             "built": [{ "id": "bdg_nec_production1", "n": 1 }],
             "captures": 1,
@@ -101,11 +104,11 @@ fn the_timeline_groups_what_the_player_did_per_half_minute() -> Result {
     assert_eq!(
         json["resources"],
         json!([
-            { "t_s": 5, "req": 15, "pow": 5, "dom": 0, "waaagh": 0, "cp": 1 },
-            { "t_s": 30, "req": 90, "pow": 30, "dom": 0, "waaagh": 0, "cp": 1 },
-            { "t_s": 60, "req": 180, "pow": 60, "dom": 0, "waaagh": 0, "cp": 1 },
-            { "t_s": 90, "req": 270, "pow": 90, "dom": 0, "waaagh": 0, "cp": 1 },
-            { "t_s": 120, "req": 360, "pow": 120, "dom": 0, "waaagh": 0, "cp": 1 },
+            { "t_s": 5, "t": "0:05", "req": 15, "pow": 5, "dom": 0, "waaagh": 0, "cp": 1 },
+            { "t_s": 30, "t": "0:30", "req": 90, "pow": 30, "dom": 0, "waaagh": 0, "cp": 1 },
+            { "t_s": 60, "t": "1:00", "req": 180, "pow": 60, "dom": 0, "waaagh": 0, "cp": 1 },
+            { "t_s": 90, "t": "1:30", "req": 270, "pow": 90, "dom": 0, "waaagh": 0, "cp": 1 },
+            { "t_s": 120, "t": "2:00", "req": 360, "pow": 120, "dom": 0, "waaagh": 0, "cp": 1 },
         ])
     );
     Ok(())
@@ -136,5 +139,16 @@ fn a_fifteen_minute_two_v_two_stays_under_60_kb_and_is_deterministic() -> Result
     let severities: Vec<Value> =
         without_notes(&first)?["fights"].as_array().ok_or("no fights")?.iter().map(|f| f["severity"].clone()).collect();
     assert_eq!(severities, [json!("major"), json!("critical"), json!("major")]);
+    Ok(())
+}
+
+#[test]
+fn a_banking_window_carries_its_times_as_m_ss_next_to_its_seconds() -> Result {
+    let window = Window { start_s: 816.1875, end_s: 852.6875 };
+
+    assert_eq!(
+        serde_json::to_value(&window)?,
+        json!({ "start_s": 816.1875, "end_s": 852.6875, "start": "13:36", "end": "14:12" })
+    );
     Ok(())
 }

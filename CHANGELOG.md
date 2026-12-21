@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- Each version now also gets a GitHub Release on this repository, with its notes and a link to the downloads, instead of a bare tag.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added

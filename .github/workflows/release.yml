@@ -237,3 +237,27 @@ jobs:
           git tag "incoming-v$VERSION"
           git push origin "incoming-v$VERSION"
           rm "$key"
+
+  # The tag alone shows no notes here; the binaries stay on the feed, this release links to them.
+  github-release:
+    needs: [preflight, feed]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: notes
+      - name: Release on this repository
+        run: |
+          {
+            echo "Downloads: https://github.com/LordD9/replay-studio-releases/releases/tag/v$VERSION"
+            echo
+            cat notes.md
+          } > body.md
+          set -- --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$VERSION" --notes-file body.md
+          case "$VERSION" in *-*) set -- "$@" --prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" "$@"

@@ -23,4 +23,13 @@ frees_bytes: number,
  * After the next pass the folder is still over its quota, because what is left is pinned, kept by
  * age, or a match log.
  */
-over_quota: boolean, };
+over_quota: boolean, 
+/**
+ * Bytes the player uploaded for this game's recordings. A file that is the video of several matches
+ * counts once.
+ */
+uploaded_bytes: number, 
+/**
+ * Bytes the recordings and their thumbnails hold now. A file shared by several matches counts once.
+ */
+recordings_bytes: number, };

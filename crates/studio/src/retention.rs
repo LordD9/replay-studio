@@ -232,6 +232,14 @@ impl RetentionPolicy {
     }
 }
 
+/// The disk quota that spans every game. User setting.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GlobalStoragePolicy {
+    /// Most bytes all the games' folders may hold together, `studio.db` not counted. `None` is no quota.
+    pub quota_bytes: Option<u64>,
+}
+
 pub(crate) const DOW4_RETENTION: RetentionPolicy = RetentionPolicy {
     full_days: 7,
     spans_days: 90,

@@ -26,8 +26,8 @@ pub use media::{
 };
 pub use reception::{PendingStep, Reception, ReceptionState, STALLED_AFTER_S, WorkKind};
 pub use retention::{
-    Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
-    StorageReport, ThumbnailShot,
+    Clock, GlobalStorageReport, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput,
+    RetentionReason, StorageReport, ThumbnailShot,
 };
 
 #[derive(Debug, thiserror::Error)]

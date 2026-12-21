@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- DoW4 build-order references now carry what strong players say about their builds, from 15 transcribed videos (SargeGG, Turin, BlueInferno, Anthonyontv, Costin, ZenOvermind and Patch 2 analyses): why a path wins or loses, the building timings the replay logs do not show, and Patch 2 openings. Where a pro disagrees with the replay counts, both are written.
+
 ## [0.5.1] - 2026-12-21
 
 ### Changed

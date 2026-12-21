@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use studio::{ArrowKind, Coaching, Diagram, DiagramSide, GroupSize, SvgDiagram, TacticalCoaching};
+use studio::{ArrowKind, Coaching, Diagram, DiagramSide, GroupSize, SvgDiagram, TacticalCoaching, TacticalDiagram};
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -74,7 +74,7 @@ fn a_bad_side_is_refused_when_reading() {
 #[test]
 fn the_server_model_cannot_write_svg() -> Result {
     let read: TacticalCoaching =
-        serde_json::from_value(json!({ "summary": "x", "diagrams": [{ "title": "t", "svg": "<svg/>" }] }))?;
+        serde_json::from_value(json!({ "summary": "x", "diagrams": [{ "title": "t", "at_s": 1, "svg": "<svg/>" }] }))?;
     let err = Coaching::from(read).validate(600.0).err().map(|e| e.0);
     assert_eq!(err, Some("diagram 0: 0 groups, needs 1 to 16".to_owned()));
     Ok(())
@@ -153,5 +153,56 @@ fn counts_are_bounded() -> Result {
 fn an_svg_diagram_still_needs_an_svg_document() -> Result {
     let err = coaching(json!([{ "title": "t", "svg": "<script>" }]))?.validate(600.0).err().map(|e| e.0);
     assert_eq!(err, Some("diagram 0: needs an <svg> document under 204800 bytes".to_owned()));
+    Ok(())
+}
+
+#[test]
+fn a_diagram_saved_without_at_s_reads_and_validates() -> Result {
+    let diagram: TacticalDiagram = serde_json::from_value(tactical())?;
+    assert_eq!(diagram.at_s, None);
+    assert_eq!(diagram.validate(Some(600.0)), Ok(()));
+    Ok(())
+}
+
+#[test]
+fn at_s_must_lie_inside_the_match() -> Result {
+    let at = |at_s: Value| refused(tactical(), |d| d["at_s"] = at_s);
+    assert_eq!(at(json!(0))?, "");
+    assert_eq!(at(json!(600))?, "");
+    assert_eq!(at(json!(600.5))?, "diagram 0: at_s is 600.5, outside the match 0..=600 s");
+    assert_eq!(at(json!(-1))?, "diagram 0: at_s is -1, outside the match 0..=600 s");
+    Ok(())
+}
+
+#[test]
+fn without_a_known_duration_at_s_only_has_to_be_a_finite_time_from_zero() -> Result {
+    let at = |at_s: f64| -> Result<std::result::Result<(), String>> {
+        let mut d: TacticalDiagram = serde_json::from_value(tactical())?;
+        d.at_s = Some(at_s);
+        Ok(d.validate(None))
+    };
+    assert_eq!(at(5000.0)?, Ok(()));
+    assert_eq!(at(-0.5)?, Err("at_s is -0.5, needs a finite time of at least 0 s".to_owned()));
+    assert_eq!(at(f64::INFINITY)?, Err("at_s is inf, needs a finite time of at least 0 s".to_owned()));
+    Ok(())
+}
+
+#[test]
+fn the_server_models_diagram_cannot_leave_at_s_out() -> Result {
+    let schema = serde_json::to_value(schemars::schema_for!(TacticalCoaching))?;
+    let diagram = &schema["$defs"]["ReviewDiagram"];
+    assert_eq!(diagram["properties"]["at_s"]["type"], "number", "{diagram}");
+    let required: Vec<&str> = diagram["required"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    assert!(required.contains(&"at_s"), "{diagram}");
+
+    let without = json!({ "summary": "x", "diagrams": [tactical()] });
+    assert!(serde_json::from_value::<TacticalCoaching>(without).is_err_and(|e| e.to_string().contains("at_s")));
+    let mut with = tactical();
+    with["at_s"] = json!(12.5);
+    let read: TacticalCoaching = serde_json::from_value(json!({ "summary": "x", "diagrams": [with] }))?;
+    let Some(Diagram::Tactical(d)) = Coaching::from(read).diagrams.into_iter().next() else {
+        return Err("no tactical diagram".into());
+    };
+    assert_eq!(d.at_s, Some(12.5));
     Ok(())
 }

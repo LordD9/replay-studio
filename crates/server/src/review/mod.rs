@@ -11,7 +11,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use rmcp::schemars;
 use serde::{Deserialize, Serialize};
 use store::{Agent, StoredMatch};
-use studio::{Coaching, Diagram, Game, TacticalCoaching, TokenUsage};
+use studio::{Coaching, Diagram, Game, TacticalCoaching, TacticalDiagram, TokenUsage};
 
 use self::chat::{Chat, Message, Part};
 pub use self::dossier::{
@@ -25,6 +25,9 @@ const INSTRUCTIONS: &str = include_str!("instructions.md");
 
 /// A model gets one chance to fix an answer the Studio refused.
 const ATTEMPTS: usize = 2;
+
+/// How far from the fight a diagram's `at_s` may lie: the first frame shown is 5 s before it starts.
+const AT_TOLERANCE_S: f64 = 5.0;
 
 /// The model's request to see the fight that decided the match.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -188,7 +191,7 @@ async fn second_pass(
             "Here are minimap frames of fight {} ({} to {}), the one you asked to see. Judge it from them: was it winnable, \
              and how, or what should the player have done instead. Then answer again, with the whole review as one JSON \
              object that follows this JSON Schema, nothing else. Put the verdict in the chapter of that fight and draw a \
-             tactical diagram of it. Leave `video` out.\n\n{}",
+             tactical diagram of it, with `at_s` the time of the frame it depicts. Leave `video` out.\n\n{}",
             fight.index,
             fight.start,
             fight.end,
@@ -224,6 +227,15 @@ fn final_answer(text: &str, fight: &DossierFight, dossier: &MatchFacts) -> Resul
     }
     if !coaching.diagrams.iter().any(|d| matches!(d, Diagram::Tactical(_))) {
         return Err("no diagram of the fight: add one tactical diagram of it to `diagrams`".to_owned());
+    }
+    for (i, diagram) in coaching.diagrams.iter().enumerate() {
+        let Diagram::Tactical(TacticalDiagram { at_s: Some(at_s), .. }) = diagram else { continue };
+        if !(fight.start_s - AT_TOLERANCE_S..=fight.end_s + AT_TOLERANCE_S).contains(at_s) {
+            return Err(format!(
+                "diagram {i}: at_s {at_s} is outside fight {} ({} to {}): set at_s to the time of a frame of that fight",
+                fight.index, fight.start, fight.end
+            ));
+        }
     }
     Ok(coaching)
 }

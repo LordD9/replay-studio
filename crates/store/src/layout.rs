@@ -50,6 +50,10 @@ impl Layout {
         self.work_dir(game).join(name)
     }
 
+    pub(crate) fn frame_cache(&self) -> PathBuf {
+        self.root.join("frame-cache")
+    }
+
     pub(crate) fn game_dir(&self, game: Game) -> PathBuf {
         self.game(game)
     }

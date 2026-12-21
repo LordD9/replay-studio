@@ -576,6 +576,11 @@ impl Store {
         Ok(None)
     }
 
+    /// Where the server keeps the stills it cut. Outside the game folders, so retention does not count them.
+    pub fn frame_cache_dir(&self) -> PathBuf {
+        self.layout.frame_cache()
+    }
+
     fn drop_retention_outputs(&self, job: &RetentionJob) -> Result<()> {
         if let RetentionCut::Thin { output, .. } = &job.cut {
             remove_if_present(output)?;

@@ -44,13 +44,18 @@ async fn call(app: &Router, method: Method, uri: &str, body: Option<Value>) -> R
 
 /// A server that guards nothing, holding match `R` (20 s, a fight at 4 s) with a 20 s recording if `recorded`.
 async fn studio(recorded: bool) -> Result<(Router, tempfile::TempDir)> {
+    studio_of(recorded, 20).await
+}
+
+/// Like [`studio`], for a match and a recording of `secs`. Its fight spans 0 to 16 s.
+async fn studio_of(recorded: bool, secs: u32) -> Result<(Router, tempfile::TempDir)> {
     let dir = tempfile::tempdir()?;
     let app = router(AppState::new(Store::open(dir.path())?, None)?);
     let request =
-        Request::builder().method("POST").uri("/api/v1/logs/dow4").body(Body::from(match_log("R", 20, &[(4, 3)])))?;
+        Request::builder().method("POST").uri("/api/v1/logs/dow4").body(Body::from(match_log("R", secs, &[(4, 3)])))?;
     assert_eq!(app.clone().oneshot(request).await?.status(), StatusCode::OK);
     if recorded {
-        upload(&app, "R", &test_video(dir.path(), 20)?, None).await?;
+        upload(&app, "R", &test_video(dir.path(), secs)?, None).await?;
     }
     Ok((app, dir))
 }
@@ -101,8 +106,13 @@ fn want_video() -> Value {
 }
 
 fn diagram() -> Value {
+    diagram_at(5.0)
+}
+
+fn diagram_at(at_s: f64) -> Value {
     json!([{
         "title": "The fight",
+        "at_s": at_s,
         "zones": [{ "label": "Enemy matrix", "x": 60, "y": 10, "w": 30, "h": 30 }],
         "groups": [
             { "side": "you", "label": "Your army", "x": 30, "y": 60, "size": "large" },
@@ -114,7 +124,7 @@ fn diagram() -> Value {
 }
 
 fn svg_diagram() -> Value {
-    json!([{ "title": "The fight", "svg": SVG }])
+    json!([{ "title": "The fight", "at_s": 5.0, "svg": SVG }])
 }
 
 fn messages(seen: &Seen) -> Vec<Value> {
@@ -320,6 +330,52 @@ async fn a_pass_two_with_only_an_svg_diagram_is_refused_then_a_tactical_one_is_s
     assert_eq!(saved_summaries(&app).await?, ["Typed."]);
     let (_, found) = call(&app, Method::GET, "/api/v1/matches/dow4/R", None).await?;
     assert_eq!(found["coaching"][0]["diagrams"][0]["kind"], "tactical");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_pass_two_diagram_depicting_a_moment_outside_the_fight_is_refused_once_then_saved_with_its_time() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (app, _dir) = studio_of(true, 40).await?;
+    let script = vec![
+        completion(first_answer("First look.", want_video()), 100, 10),
+        completion(final_answer("Too late.", diagram_at(30.0)), 100, 10),
+        completion(final_answer("In the fight.", diagram_at(5.0)), 100, 10),
+    ];
+
+    let (fake, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "done");
+    assert_eq!(fake.requests(), 3);
+    let refusal = text_of(&messages(&fake.seen()[2])[5]);
+    assert!(refusal.contains("diagram 0: at_s 30 is outside fight 1"), "{refusal}");
+    assert_eq!(saved_summaries(&app).await?, ["In the fight."]);
+    let (_, found) = call(&app, Method::GET, "/api/v1/matches/dow4/R", None).await?;
+    assert_eq!(found["coaching"][0]["diagrams"][0]["at_s"], 5.0);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_diagram_without_at_s_is_refused_and_one_outside_the_match_too() -> Result {
+    let (app, _dir) = studio(false).await?;
+    let mut missing = diagram();
+    missing[0].as_object_mut().map(|d| d.remove("at_s"));
+    let script = vec![
+        completion(final_answer("No time.", missing), 100, 10),
+        completion(final_answer("After the end.", diagram_at(21.0)), 100, 10),
+    ];
+
+    let (fake, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "failed");
+    assert_eq!(fake.requests(), 2);
+    let first_refusal = text_of(&messages(&fake.seen()[1])[3]);
+    assert!(first_refusal.contains("at_s"), "{first_refusal}");
+    let reason = outcome["reason"].as_str().unwrap_or_default();
+    assert!(reason.contains("diagram 0: at_s is 21, outside the match 0..=20 s"), "{reason}");
+    assert!(saved_summaries(&app).await?.is_empty());
     Ok(())
 }
 

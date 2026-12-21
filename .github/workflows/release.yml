@@ -258,6 +258,6 @@ jobs:
             echo
             cat notes.md
           } > body.md
-          prerelease=$([ "${VERSION#*-}" != "$VERSION" ] && echo --prerelease || true)
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "v$VERSION" --notes-file body.md $prerelease
+          set -- --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$VERSION" --notes-file body.md
+          case "$VERSION" in *-*) set -- "$@" --prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" "$@"

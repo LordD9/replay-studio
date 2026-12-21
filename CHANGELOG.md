@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-21
+
 ### Changed
 
 - Review polish after review 15 (#139). Times: the dossier now gives every time as `m:ss` next to its seconds (`start` and `end` of a fight and a banking window, `t` of a timeline step, a bank sample, a tier or a milestone, `duration`), and the instructions ask for `m:ss` in prose. A review whose summary, chapter titles and notes, annotation labels or diagram titles, labels and notes write decimal seconds (`816,1875 s`) or seconds above 59 (`100 s`) is refused with the place and the text, and gets the usual one retry. The second pass no longer prints seconds beside a frame's time.

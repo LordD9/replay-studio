@@ -159,6 +159,19 @@ fn the_scope_drops_at_least_120_kb_on_a_two_v_two() {
 }
 
 #[test]
+fn team_notes_keep_only_the_faction_sets_of_the_match() {
+    let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two()));
+    let team = k.docs.iter().find(|d| d.file == "team-games.md").map(|d| d.text.as_ref()).unwrap_or_default();
+    let mut sets = headings(team, 3);
+    sets.sort_unstable();
+    sets.dedup();
+    assert_eq!(sets, ["### Necrons", "### Space Marines", "### Space Marines and Necrons"]);
+    let whole = Game::Dow4.knowledge().select(&[]);
+    let all = whole.docs.iter().find(|d| d.file == "team-games.md").map(|d| d.text.as_ref()).unwrap_or_default();
+    assert!(headings(all, 3).contains(&"### Orks"), "{:?}", headings(all, 3));
+}
+
+#[test]
 fn a_mirror_keeps_its_matchup_and_the_build_orders_against_itself() {
     let players = [player("me", "1", "necrons", true), player("foe", "2", "necrons", false)];
     let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&players));

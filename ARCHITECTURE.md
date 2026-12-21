@@ -119,3 +119,12 @@ Each answer is checked like a coaching saved over MCP, and then for its prose (`
 
 `knowledge/<game>/` holds markdown files with a front-matter of `patch`, `factions` and `topics`. The MCP tool `get_knowledge(game, patch, matchup)` returns only the matching sections, so an agent never loads the whole base. Tags first, embeddings only if tags stop being enough.
 
+A match's notes follow its sides, `MatchScope` in `crates/studio/src/knowledge.rs`, read once from the players: the local player's faction, their allies' and their opponents'. With a known local player and at least one opponent:
+
+- Faction docs, unit docs and `team-games.md` stay as for any match of those factions.
+- A matchup doc stays when the local player's faction faces it: the local faction against each opposing faction, a mirror only when an opponent plays the local faction. Allied pairs and ally-versus-opponent pairs are dropped.
+- A build-order doc (`Scope::RoleVsOpponents`) keeps what precedes its first `## Against` section and the sections against the factions of the opponents.
+- `patches.md` (`Scope::Patches`) drops the `###` sections of factions not in the match and the `##` sections of earlier patches, hotfixes and earlier updates.
+
+Without a local player, or with nobody on another team, every player's role counts as before. `get_knowledge` with a `match_id` and the dossier use the same selection, `get_knowledge` with `roles` does not cut.
+

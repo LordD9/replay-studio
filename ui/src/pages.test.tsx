@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./api/generated/AuthState";
 import type { DesktopState } from "./api/generated/DesktopState";
 import type { MediaInfo } from "./api/generated/MediaInfo";
+import type { GlobalStorageReport } from "./api/generated/GlobalStorageReport";
 import type { StorageReport } from "./api/generated/StorageReport";
 import type { StoredMatch } from "./api/generated/StoredMatch";
 import { type Call, json, renderApp, stubApi } from "./test/api";
@@ -92,7 +93,21 @@ const STORAGE: StorageReport = {
   ],
   frees_bytes: 700_000_000,
   over_quota: false,
+  uploaded_bytes: 20_000_000_000,
+  recordings_bytes: 8_000_000_000,
 };
+
+const GLOBAL_STORAGE: GlobalStorageReport = {
+  policy: { quota_bytes: 30e9 },
+  usage_bytes: 12_400_000_000,
+  frees_bytes: 0,
+  over_quota: false,
+};
+
+/** The route of `GET /api/v1/storage/global`, which answers apart from the per-game reports. */
+function storage(reports: StorageReport[], global: GlobalStorageReport = GLOBAL_STORAGE) {
+  return ({ url }: Call) => json(url === "/api/v1/storage/global" ? global : reports);
+}
 
 const PAGES: Page[] = [
   { name: "match list", route: "/", answer: () => json([WIN, LOSS]) },
@@ -132,12 +147,14 @@ const PAGES: Page[] = [
         media: [{ ...THINNED, state: { stage: "dropped" }, kept: [] }],
       }),
   },
-  { name: "storage", route: "/storage", answer: () => json([STORAGE]) },
+  { name: "storage", route: "/storage", answer: storage([STORAGE]) },
   {
     name: "storage over its quota",
     route: "/storage",
-    answer: () =>
-      json([{ ...STORAGE, policy: { ...STORAGE.policy, quota_bytes: 1e9 }, over_quota: true }]),
+    answer: storage(
+      [{ ...STORAGE, policy: { ...STORAGE.policy, quota_bytes: 1e9 }, over_quota: true }],
+      { ...GLOBAL_STORAGE, policy: { quota_bytes: 10e9 }, over_quota: true },
+    ),
   },
   { name: "missing page", route: "/nowhere", answer: () => json([]) },
   {

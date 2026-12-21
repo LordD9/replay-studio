@@ -4,6 +4,7 @@ import type { Device } from "../src/api/generated/Device";
 import type { MatchSummary } from "../src/api/generated/MatchSummary";
 import type { Processing } from "../src/api/generated/Processing";
 import type { Reception } from "../src/api/generated/Reception";
+import type { GlobalStorageReport } from "../src/api/generated/GlobalStorageReport";
 import type { StorageReport } from "../src/api/generated/StorageReport";
 import type { StoredMatch } from "../src/api/generated/StoredMatch";
 import { LOSS, recording, REVIEWED, WIN } from "../src/test/fixtures";
@@ -75,8 +76,17 @@ const STORAGE: StorageReport[] = [
     ],
     frees_bytes: 700_000_000,
     over_quota: false,
+    uploaded_bytes: 20_000_000_000,
+    recordings_bytes: 8_000_000_000,
   },
 ];
+
+const GLOBAL_STORAGE: GlobalStorageReport = {
+  policy: { quota_bytes: 100e9 },
+  usage_bytes: 12_400_000_000,
+  frees_bytes: 0,
+  over_quota: false,
+};
 
 const RECEPTIONS: Reception[] = [
   {
@@ -132,6 +142,7 @@ export async function mockApi(page: Page, auth: AuthState = LOGGED_IN): Promise<
     if (path.startsWith("/api/v1/matches/")) return fulfil(route, MATCH);
     if (path === "/api/v1/auth/devices") return fulfil(route, DEVICES);
     if (path === "/api/v1/storage") return fulfil(route, STORAGE);
+    if (path === "/api/v1/storage/global") return fulfil(route, GLOBAL_STORAGE);
     if (path === "/api/v1/media/receptions") return fulfil(route, RECEPTIONS);
     if (path === "/api/v1/media/processing") return fulfil(route, PROCESSING);
     if (path.endsWith("/content")) return route.fulfill({ status: 404 });

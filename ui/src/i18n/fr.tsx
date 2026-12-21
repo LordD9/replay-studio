@@ -423,6 +423,10 @@ export const fr: Messages = {
   storage: {
     hint: "Les enregistrements rapetissent avec l’âge. Les moments épinglés et les journaux de partie ne sont jamais supprimés.",
     usage: "Utilisé",
+    uploaded: "Envoyé",
+    kept: "Gardé",
+    savedBytes: "Économisé",
+    savedShare: (share) => `${share} de l’envoi`,
     ofQuota: (quota) => <>sur {quota}</>,
     retention: "Rétention",
     fullDays: "Vidéo entière pendant",
@@ -445,6 +449,14 @@ export const fr: Messages = {
       order: "Le second délai ne doit pas être plus court que le premier.",
       quota: "Le quota est un nombre positif de Go, ou vide pour aucun.",
     },
+    globalTitle: "Tous les jeux",
+    globalHint: `Un seul quota pour les dossiers de tous les jeux ensemble${NBSP}: enregistrements, images et journaux de partie. La base de données n’est pas comptée.`,
+    globalQuotaLabel: "Quota disque de tous les jeux en Go",
+    globalQuotaHint:
+      "Vide pour aucun. Quota dépassé, les enregistrements non épinglés les plus anciens, tous jeux confondus, sont réduits d’abord, puis supprimés.",
+    globalOverQuota:
+      "Au-delà du quota global même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
+    globalSaved: "Réglages de stockage enregistrés pour tous les jeux.",
     save: "Enregistrer",
     saving: "Enregistrement",
     saved: (game: string) => `Réglages de stockage enregistrés pour ${game}.`,
@@ -458,8 +470,12 @@ export const fr: Messages = {
     overQuota:
       "Au-delà du quota même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
     action: { thin: "Réduire", drop: "Supprimer" },
-    reason: (rule: "age" | "quota", days: number) =>
-      rule === "age" ? `${String(days)}${NBSP}jours` : "au-delà du quota",
+    reason: (rule: "age" | "quota" | "global_quota", days: number) =>
+      rule === "age"
+        ? `${String(days)}${NBSP}jours`
+        : rule === "quota"
+          ? "au-delà du quota"
+          : "au-delà du quota global",
     match: (id: string) => `Partie ${id}`,
   },
   media: {

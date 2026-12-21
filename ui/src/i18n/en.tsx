@@ -398,6 +398,10 @@ export const en = {
   storage: {
     hint: "Recordings get smaller as they age. Pinned moments and match logs are never deleted.",
     usage: "Used",
+    uploaded: "Uploaded",
+    kept: "Kept now",
+    savedBytes: "Saved",
+    savedShare: (share: string) => `${share} of the upload`,
     ofQuota: (quota: ReactNode) => <>of {quota}</>,
     retention: "Retention",
     fullDays: "Whole video for",
@@ -420,6 +424,15 @@ export const en = {
       order: "The second delay must not be shorter than the first.",
       quota: "The quota is a positive number of GB, or empty for none.",
     },
+    globalTitle: "All games",
+    globalHint:
+      "One quota for the folders of every game together: recordings, frames and match logs. The database is not counted.",
+    globalQuotaLabel: "Disk quota for all games in GB",
+    globalQuotaHint:
+      "Empty for none. Once it is exceeded, the oldest unpinned recordings of any game are thinned first, then removed.",
+    globalOverQuota:
+      "Over the global quota even after the next pass. What is left is pinned, recent or a match log, so nothing more is deleted.",
+    globalSaved: "Storage settings saved for all games.",
     save: "Save",
     saving: "Saving",
     saved: (game: string) => `Storage settings saved for ${game}.`,
@@ -429,8 +442,12 @@ export const en = {
     overQuota:
       "Over the quota even after the next pass. What is left is pinned, recent or a match log, so nothing more is deleted.",
     action: { thin: "Thin", drop: "Remove" },
-    reason: (rule: "age" | "quota", days: number) =>
-      rule === "age" ? `${String(days)} days old` : "over the quota",
+    reason: (rule: "age" | "quota" | "global_quota", days: number) =>
+      rule === "age"
+        ? `${String(days)} days old`
+        : rule === "quota"
+          ? "over the quota"
+          : "over the global quota",
     match: (id: string) => `Match ${id}`,
   },
   media: {

@@ -38,7 +38,7 @@ The first block of a minimap answer is the colour legend. When it names the colo
 
 Then answer one question: was this fight winnable? If it was, say what would have won it: a different angle, a focus target, a retreat and re-engage, an upgrade or ability that was ready, the ally's army. If it was not, say what the player should have done instead: refuse it, trade elsewhere, wait for a unit or a timing, or cut losses early. Ground the answer in the telemetry: army value and losses from the fight, bank and production before it. Use the docs for the units involved.
 
-Once you opened the video, draw the answer. Add a diagram to that chapter: a top-down sketch of the fight from the minimap, with each army as labelled shapes, the terrain that mattered, and arrows for what should have happened. Add annotations over the video at the frame times, pointing at the units and places the note talks about. Draw only positions the frames show.
+Once you opened the video, draw the answer. Add a tactical diagram to that chapter: a top-down sketch of the fight from the minimap, with each army as a labelled group, the terrain that mattered as zones, and arrows for what should have happened. Add annotations over the video at the frame times, pointing at the units and places the note talks about. Draw only positions the frames show.
 
 Without a recording, say the fight could not be checked on video, and judge it from the telemetry alone.
 

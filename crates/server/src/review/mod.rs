@@ -10,7 +10,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use rmcp::schemars;
 use serde::{Deserialize, Serialize};
 use store::{Agent, StoredMatch};
-use studio::{Coaching, Game, TokenUsage};
+use studio::{Coaching, Diagram, Game, TacticalCoaching, TokenUsage};
 
 use self::chat::{Chat, Message, Part};
 pub use self::dossier::{
@@ -21,9 +21,6 @@ use crate::api::AppState;
 use crate::frames::{FrameView, clock, colour_legend, frame_at};
 
 const INSTRUCTIONS: &str = include_str!("instructions.md");
-
-/// The SVG size of a diagram, as the coaching types document it.
-const DIAGRAM_VIEW_BOX: &str = "viewBox=\"0 0 800 460\"";
 
 /// A model gets one chance to fix an answer the Studio refused.
 const ATTEMPTS: usize = 2;
@@ -41,7 +38,7 @@ pub struct VideoRequest {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct ReviewAnswer {
     #[serde(flatten)]
-    pub coaching: Coaching,
+    pub coaching: TacticalCoaching,
     /// Null, unless the telemetry cannot explain the turning-point fight and the match is recorded.
     #[serde(default)]
     pub video: Option<VideoRequest>,
@@ -73,9 +70,9 @@ async fn run(state: &AppState, agent: &Agent, game: Game, id: &str, usage: &mut 
     let coaching = match first.video.as_ref().filter(|_| facts.recorded) {
         Some(video) => match second_pass(state, &chat, usage, (&found, facts, first_text.as_str()), video).await? {
             Some(coaching) => coaching,
-            None => first.coaching,
+            None => first.coaching.into(),
         },
-        None => first.coaching,
+        None => first.coaching.into(),
     };
     state.save_coaching(game, id.to_owned(), coaching).await.map_err(|e| e.message())?;
     Ok(())
@@ -131,7 +128,7 @@ fn second_request(facts: &MatchFacts) -> Result<String, String> {
 
 fn first_answer(text: &str, dossier: &MatchFacts) -> Result<ReviewAnswer, String> {
     let answer: ReviewAnswer = serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
-    answer.coaching.validate(dossier.duration_s).map_err(|e| e.to_string())?;
+    Coaching::from(answer.coaching.clone()).validate(dossier.duration_s).map_err(|e| e.to_string())?;
     if let Some(video) = &answer.video {
         fight_named(dossier, video.fight_index)?;
     }
@@ -188,11 +185,11 @@ async fn second_pass(
             "Here are minimap frames of fight {} ({} to {}), the one you asked to see. Judge it from them: was it winnable, \
              and how, or what should the player have done instead. Then answer again, with the whole review as one JSON \
              object that follows this JSON Schema, nothing else. Put the verdict in the chapter of that fight and draw a \
-             diagram of it, a top-down sketch with `{DIAGRAM_VIEW_BOX}`. Leave `video` out.\n\n{}",
+             tactical diagram of it. Leave `video` out.\n\n{}",
             fight.index,
             clock(fight.start_s),
             clock(fight.end_s),
-            serde_json::to_string(&schemars::schema_for!(Coaching)).map_err(|e| e.to_string())?,
+            serde_json::to_string(&schemars::schema_for!(TacticalCoaching)).map_err(|e| e.to_string())?,
         )),
         Part::text(legend),
     ];
@@ -212,7 +209,9 @@ async fn second_pass(
 }
 
 fn final_answer(text: &str, fight: &DossierFight, duration_s: f64) -> Result<Coaching, String> {
-    let coaching: Coaching = serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
+    let coaching: TacticalCoaching =
+        serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
+    let coaching = Coaching::from(coaching);
     coaching.validate(duration_s).map_err(|e| e.to_string())?;
     if !coaching.chapters.iter().any(|c| c.start_s <= fight.end_s && c.end_s >= fight.start_s) {
         return Err(format!(
@@ -220,8 +219,8 @@ fn final_answer(text: &str, fight: &DossierFight, duration_s: f64) -> Result<Coa
             fight.index, fight.start_s, fight.end_s
         ));
     }
-    if !coaching.diagrams.iter().any(|d| d.svg.replace('\'', "\"").contains(DIAGRAM_VIEW_BOX)) {
-        return Err(format!("no diagram of the fight: add one `<svg {DIAGRAM_VIEW_BOX}>` document to `diagrams`"));
+    if !coaching.diagrams.iter().any(|d| matches!(d, Diagram::Tactical(_))) {
+        return Err("no diagram of the fight: add one tactical diagram of it to `diagrams`".to_owned());
     }
     Ok(coaching)
 }

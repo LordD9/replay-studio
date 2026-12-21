@@ -1,9 +1,17 @@
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
 const MAX_SVG_BYTES: usize = 200 * 1024;
 const MAX_CHAPTERS: usize = 50;
+const MAX_DIAGRAMS: usize = 10;
+const MAX_ZONES: usize = 8;
+const MAX_GROUPS: usize = 16;
+const MAX_ARROWS: usize = 16;
+const MAX_NOTES: usize = 6;
+const MAX_TITLE_CHARS: usize = 80;
+const MAX_LABEL_CHARS: usize = 40;
+const MAX_NOTE_CHARS: usize = 200;
 
 /// A coach's review of one match: a verdict, timed chapters with drawings over the video, and diagrams.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
@@ -80,13 +88,161 @@ pub enum Annotation {
     },
 }
 
+/// A diagram of a review. Reviews saved before tactical diagrams hold `Svg` ones, which the Studio still shows.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(export)]
+pub enum Diagram {
+    /// A sketch of a fight as data, drawn by the Studio in its own colours.
+    Tactical(TacticalDiagram),
+    /// A self-contained SVG document. Without `kind`, an object with an `svg` field reads as this.
+    Svg(SvgDiagram),
+}
+
+impl<'de> Deserialize<'de> for Diagram {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        use serde::de::Error;
+        let mut value = serde_json::Value::deserialize(d)?;
+        let kind = value.as_object_mut().and_then(|fields| fields.remove("kind"));
+        let svg = match kind.as_ref() {
+            None => value.get("svg").is_some(),
+            Some(serde_json::Value::String(kind)) if kind == "tactical" => false,
+            Some(serde_json::Value::String(kind)) if kind == "svg" => true,
+            Some(other) => return Err(Error::custom(format!("diagram kind {other} is not \"tactical\" or \"svg\""))),
+        };
+        if svg {
+            serde_json::from_value(value).map(Diagram::Svg).map_err(Error::custom)
+        } else {
+            serde_json::from_value(value).map(Diagram::Tactical).map_err(Error::custom)
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[ts(export)]
-pub struct Diagram {
+pub struct SvgDiagram {
     pub title: String,
     /// A self-contained `<svg viewBox="0 0 800 460">` document. Shown as an image, so scripts never run.
     /// Its background should be transparent: the Studio draws it on a dark surface.
     pub svg: String,
+}
+
+/// A top-down sketch of one fight on the map. Every coordinate is a percent of the map from 0 to 100, `x` to
+/// the right and `y` downward, origin at the top left, as on the minimap. The Studio draws it and places the
+/// labels itself, so give positions and meaning, not layout.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
+pub struct TacticalDiagram {
+    /// What the diagram shows, at most 80 characters.
+    pub title: String,
+    /// Areas that matter: a base, a choke point, an enemy matrix. At most 8.
+    #[serde(default)]
+    pub zones: Vec<Zone>,
+    /// The armies and squads, one entry per group of units. At least 1, at most 16.
+    #[serde(default)]
+    pub groups: Vec<Group>,
+    /// Moves, retreats and attacks. At most 16.
+    #[serde(default)]
+    pub arrows: Vec<Arrow>,
+    /// Short remarks shown under the diagram, at most 6 of 200 characters.
+    #[serde(default)]
+    pub notes: Vec<String>,
+}
+
+/// A rectangle of the map, from its top left corner. It must lie inside the map: `x + w` and `y + h` are at most 100.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
+pub struct Zone {
+    /// At most 40 characters.
+    pub label: String,
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+/// A group of units, drawn as a disc at its centre.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
+pub struct Group {
+    pub side: DiagramSide,
+    /// What it is, for example "Dreadnoughts". At most 40 characters.
+    pub label: String,
+    pub x: f64,
+    pub y: f64,
+    pub size: GroupSize,
+}
+
+/// A movement between two points of the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
+pub struct Arrow {
+    pub side: DiagramSide,
+    pub from: MapPoint,
+    /// Different from `from`.
+    pub to: MapPoint,
+    pub kind: ArrowKind,
+}
+
+/// A place on the map, percent from 0 to 100, origin top left.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[ts(export)]
+pub struct MapPoint {
+    pub x: f64,
+    pub y: f64,
+}
+
+/// Whose units: `you` is the player, `ally` shares their team, `enemy` does not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum DiagramSide {
+    You,
+    Ally,
+    Enemy,
+}
+
+/// How big the group is on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum GroupSize {
+    Small,
+    Medium,
+    Large,
+}
+
+/// What the movement is: `move` repositions, `retreat` falls back, `attack` engages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ArrowKind {
+    Move,
+    Retreat,
+    Attack,
+}
+
+/// A review as the server's model writes it: the same as [`Coaching`], with tactical diagrams only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct TacticalCoaching {
+    /// One or two sentences: the verdict of the match.
+    pub summary: String,
+    /// Timed coaching points, in match order.
+    #[serde(default)]
+    pub chapters: Vec<Chapter>,
+    /// Tactical diagrams, for positioning or matchup plans.
+    #[serde(default)]
+    pub diagrams: Vec<TacticalDiagram>,
+}
+
+impl From<TacticalCoaching> for Coaching {
+    fn from(c: TacticalCoaching) -> Self {
+        Coaching {
+            summary: c.summary,
+            chapters: c.chapters,
+            diagrams: c.diagrams.into_iter().map(Diagram::Tactical).collect(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -113,13 +269,87 @@ impl Coaching {
                 }
             }
         }
+        if self.diagrams.len() > MAX_DIAGRAMS {
+            return fail(format!("{} diagrams, at most {MAX_DIAGRAMS}", self.diagrams.len()));
+        }
         for (i, d) in self.diagrams.iter().enumerate() {
-            if d.svg.len() > MAX_SVG_BYTES || !d.svg.trim_start().starts_with("<svg") {
-                return fail(format!("diagram {i}: needs an <svg> document under {MAX_SVG_BYTES} bytes"));
+            let checked = match d {
+                Diagram::Tactical(d) => d.validate(),
+                Diagram::Svg(d) => d.validate(),
+            };
+            if let Err(m) = checked {
+                return fail(format!("diagram {i}: {m}"));
             }
         }
         Ok(())
     }
+}
+
+impl SvgDiagram {
+    fn validate(&self) -> Result<(), String> {
+        if self.svg.len() > MAX_SVG_BYTES || !self.svg.trim_start().starts_with("<svg") {
+            return Err(format!("needs an <svg> document under {MAX_SVG_BYTES} bytes"));
+        }
+        Ok(())
+    }
+}
+
+impl TacticalDiagram {
+    /// Checks what the types cannot: ranges, sizes and counts.
+    pub fn validate(&self) -> Result<(), String> {
+        label("title", &self.title, MAX_TITLE_CHARS)?;
+        count("zones", self.zones.len(), 0, MAX_ZONES)?;
+        count("groups", self.groups.len(), 1, MAX_GROUPS)?;
+        count("arrows", self.arrows.len(), 0, MAX_ARROWS)?;
+        count("notes", self.notes.len(), 0, MAX_NOTES)?;
+        for (i, z) in self.zones.iter().enumerate() {
+            let at = format!("zone {i}");
+            label(&format!("{at} label"), &z.label, MAX_LABEL_CHARS)?;
+            on_map(&format!("{at} x"), z.x)?;
+            on_map(&format!("{at} y"), z.y)?;
+            if !(z.w > 0.0 && z.h > 0.0 && z.x + z.w <= MAP_SIDE && z.y + z.h <= MAP_SIDE) {
+                return Err(format!(
+                    "{at} must have w and h above 0 and lie inside the map: x + w and y + h at most 100"
+                ));
+            }
+        }
+        for (i, g) in self.groups.iter().enumerate() {
+            label(&format!("group {i} label"), &g.label, MAX_LABEL_CHARS)?;
+            on_map(&format!("group {i} x"), g.x)?;
+            on_map(&format!("group {i} y"), g.y)?;
+        }
+        for (i, a) in self.arrows.iter().enumerate() {
+            on_map(&format!("arrow {i} from.x"), a.from.x)?;
+            on_map(&format!("arrow {i} from.y"), a.from.y)?;
+            on_map(&format!("arrow {i} to.x"), a.to.x)?;
+            on_map(&format!("arrow {i} to.y"), a.to.y)?;
+            if a.from == a.to {
+                return Err(format!("arrow {i} starts and ends at the same point"));
+            }
+        }
+        for (i, n) in self.notes.iter().enumerate() {
+            label(&format!("note {i}"), n, MAX_NOTE_CHARS)?;
+        }
+        Ok(())
+    }
+}
+
+const MAP_SIDE: f64 = 100.0;
+
+fn on_map(what: &str, value: f64) -> Result<(), String> {
+    if (0.0..=MAP_SIDE).contains(&value) { Ok(()) } else { Err(format!("{what} is {value}, outside the map 0..=100")) }
+}
+
+fn label(what: &str, text: &str, max: usize) -> Result<(), String> {
+    match text.trim().chars().count() {
+        0 => Err(format!("{what} is empty")),
+        n if n > max => Err(format!("{what} has {n} characters, at most {max}")),
+        _ => Ok(()),
+    }
+}
+
+fn count(what: &str, n: usize, min: usize, max: usize) -> Result<(), String> {
+    if (min..=max).contains(&n) { Ok(()) } else { Err(format!("{n} {what}, needs {min} to {max}")) }
 }
 
 impl Annotation {

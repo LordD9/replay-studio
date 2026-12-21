@@ -129,8 +129,12 @@ impl StudioMcp {
     #[tool(description = "Save your review of a match so the player sees it in the Studio, played over the \
         video. Give a short verdict, then chapters on the moments that decided the match: start_s and end_s are \
         match seconds, as in the fight markers of get_match. Annotations draw over the video in percent of the \
-        frame (0 to 100, origin top left). Diagrams are self-contained SVG documents (viewBox 0 0 800 460) with a transparent \
-        background: the Studio draws them on its own dark surface. \
+        frame (0 to 100, origin top left). Prefer tactical diagrams, `{ \"kind\": \"tactical\", \"title\", \"zones\", \"groups\", \"arrows\", \"notes\" }`: \
+        positions on the map in percent (0 to 100, origin top left), which the Studio draws in its own colours with \
+        its own label layout. Groups have a side (you, ally, enemy), a label and a size (small, medium, large); \
+        arrows have a side, from, to and a kind (move, retreat, attack); zones are rectangles inside the map. \
+        See the schema for the caps. `{ \"kind\": \"svg\", \"title\", \"svg\" }` still takes a self-contained SVG \
+        document (viewBox 0 0 800 460) with a transparent background. \
         Write the summary, chapter titles, notes, annotation labels and diagram titles in the `language` that \
         get_knowledge returns. \
         Every review is kept; get_match returns them under `coaching`, oldest first. Returns the new review id.")]

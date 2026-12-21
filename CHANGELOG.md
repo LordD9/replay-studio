@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Added
 
 - Optional global disk quota across games (`GET` and `PUT /api/v1/storage/global`). Over it, the worker thins recordings of all games, oldest upload first, with the same guarantees as a game's quota: no pinned span is thinned and no match log is deleted. The Storage tab has an *All games* block for it.

@@ -226,8 +226,8 @@ async fn a_video_request_sends_four_minimap_frames_and_saves_the_final_coaching(
     let last = parts(&second[3]);
     let texts: Vec<&str> = last.iter().filter_map(|p| p["text"].as_str()).collect();
     assert!(texts.contains(&"minimap colours: you #00ff00, allies #0000ff, enemies #ff0000 #ffff00"), "{texts:?}");
-    assert!(texts.contains(&"match 0:00 (0 s)"), "{texts:?}");
-    assert!(texts.contains(&"match 0:16 (16 s)"), "{texts:?}");
+    assert!(texts.contains(&"match 0:00"), "{texts:?}");
+    assert!(texts.contains(&"match 0:16"), "{texts:?}");
     let urls: Vec<&str> = last.iter().filter_map(|p| p["image_url"]["url"].as_str()).collect();
     assert_eq!(urls.len(), 4);
     assert!(urls.iter().all(|u| u.starts_with("data:image/jpeg;base64,/9j/")), "not JPEG data URLs");
@@ -452,5 +452,124 @@ async fn the_legend_tells_when_the_colours_are_not_set() -> Result {
     let second = messages(&fake.seen()[1]);
     let texts: Vec<String> = parts(&second[3]).iter().filter_map(|p| p["text"].as_str().map(str::to_owned)).collect();
     assert!(texts.iter().any(|t| t == NO_COLOURS), "{texts:?}");
+    Ok(())
+}
+
+async fn speak(app: &Router, language: &str) -> Result {
+    let body = json!({ "language": language });
+    assert_eq!(call(app, Method::PUT, "/api/v1/preferences", Some(body)).await?.0, StatusCode::OK);
+    Ok(())
+}
+
+fn with_note(note: &str) -> Value {
+    json!({
+        "summary": "Verdict.",
+        "chapters": [{ "start_s": 0.0, "end_s": 16.0, "title": "Le combat", "tone": "warn", "note": note }],
+        "diagrams": [],
+        "video": null
+    })
+}
+
+/// Runs a review whose first answer carries `note`, and gives the refusal the model was sent, if any.
+async fn refusal_of(app: &Router, note: &str) -> Result<Option<String>> {
+    let script = vec![completion(with_note(note), 100, 10), completion(first_answer("Corrigé.", Value::Null), 100, 10)];
+    let (fake, outcome) = run_with(app, script).await?;
+    assert_eq!(outcome["state"], "done");
+    Ok(fake.seen().get(1).map(|retry| text_of(&messages(retry)[3])))
+}
+
+#[tokio::test]
+async fn decimal_seconds_in_a_note_are_refused_once_with_the_place_and_the_text() -> Result {
+    let (app, _dir) = studio(false).await?;
+
+    let refusal = refusal_of(&app, "Une unité est perdue entre 767,125 et 789,125 s.").await?;
+
+    assert_eq!(
+        refusal.as_deref(),
+        Some(
+            "Your answer was refused: chapter 0 note writes \"789,125 s\": write match times as m:ss, for example 13:36, never as seconds. Answer again with the corrected JSON object only."
+        )
+    );
+    assert_eq!(saved_summaries(&app).await?, ["Corrigé."]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn seconds_above_59_are_refused_but_a_short_duration_and_m_ss_are_not() -> Result {
+    let (app, _dir) = studio(false).await?;
+
+    let long = refusal_of(&app, "Tu perds tout à 816 s.").await?;
+    assert!(long.is_some_and(|r| r.contains("chapter 0 note writes \"816 s\"")));
+    let (app, _dir) = studio(false).await?;
+    let clean = completion(with_note("À 13:36, tu bloques 30 s et 5\u{a0}s, puis 2 secondes."), 100, 10);
+    let (fake, outcome) = run_with(&app, vec![clean]).await?;
+
+    assert_eq!(outcome["state"], "done");
+    assert_eq!(fake.requests(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn seconds_in_a_diagram_note_or_a_label_are_refused_too() -> Result {
+    let (app, _dir) = studio(false).await?;
+    let mut answer = first_answer("Verdict.", Value::Null);
+    answer["diagrams"] = diagram();
+    answer["diagrams"][0]["notes"] = json!(["Repli à 12,5 s"]);
+    let script = vec![completion(answer, 100, 10), completion(first_answer("Corrigé.", Value::Null), 100, 10)];
+
+    let (fake, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "done");
+    let refusal = text_of(&messages(&fake.seen()[1])[3]);
+    assert!(refusal.contains("diagram 0 note 0 writes \"12,5 s\""), "{refusal}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_french_review_that_says_vous_is_refused_and_one_in_tu_is_saved() -> Result {
+    let (app, _dir) = studio(false).await?;
+    speak(&app, "fr").await?;
+
+    let refusal =
+        refusal_of(&app, "Ton Redemptor tombe, retirez le Maître de compagnie et vos deux Redemptors.").await?;
+
+    let refusal = refusal.ok_or("the model was not asked again")?;
+    assert!(
+        refusal.contains(
+            "chapter 0 note says \"vos\": a French review speaks to the player as tu, never vous, vos or votre"
+        ),
+        "{refusal}"
+    );
+    assert_eq!(saved_summaries(&app).await?, ["Corrigé."]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_english_review_may_use_the_word_vous_and_a_french_one_may_use_tu() -> Result {
+    let (app, _dir) = studio(false).await?;
+    let script = vec![completion(with_note("Say vous to the French."), 100, 10)];
+    let (_, outcome) = run_with(&app, script).await?;
+    assert_eq!(outcome["state"], "done");
+
+    let (app, _dir) = studio(false).await?;
+    speak(&app, "fr").await?;
+    let script = vec![completion(with_note("Tu retires le Maître de compagnie, puis tu te replies."), 100, 10)];
+    let (_, outcome) = run_with(&app, script).await?;
+    assert_eq!(outcome["state"], "done");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_second_answer_with_seconds_in_it_fails_the_review_with_the_reason() -> Result {
+    let (app, _dir) = studio(false).await?;
+    let script = vec![completion(with_note("À 100 s."), 100, 10), completion(with_note("Encore à 100 s."), 100, 10)];
+
+    let (_, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "failed");
+    assert_eq!(
+        outcome["reason"],
+        "the model's answer was not a valid review: chapter 0 note writes \"100 s\": write match times as m:ss, for example 13:36, never as seconds"
+    );
     Ok(())
 }

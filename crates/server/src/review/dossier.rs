@@ -3,11 +3,12 @@
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::ser::SerializeStruct;
+use serde::{Deserialize, Serialize, Serializer};
 use store::StoredMatch;
 use studio::{Game, Knowledge, Language, MatchSummary, Outcome, Progression};
 
-use crate::frames::is_recorded;
+use crate::frames::{clock, is_recorded};
 
 /// One timeline step and one resource sample cover this many match seconds.
 const WINDOW_S: f64 = 30.0;
@@ -34,17 +35,57 @@ pub struct MatchFacts {
     pub map: Option<String>,
     pub outcome: Outcome,
     pub duration_s: f64,
+    /// `duration_s` as `m:ss`, the form a review cites times in.
+    pub duration: String,
     /// A recording of the match is stored, so frames can be cut from it.
     pub recorded: bool,
     pub players: Vec<DossierPlayer>,
     pub kpis: Kpis,
-    pub progression: Option<Progression>,
+    pub progression: Option<DossierProgression>,
     /// In match order. `index` is what a video request names.
     pub fights: Vec<DossierFight>,
     /// What the local player produced, built, researched and captured, per 30 s of match time.
     pub timeline: Vec<TimelineStep>,
     /// The local player's bank, one sample per 30 s of match time.
     pub resources: Vec<ResourcePoint>,
+}
+
+/// [`Progression`] with each time also as `m:ss`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum DossierProgression {
+    Tiers { reached: Vec<DossierTier> },
+    Milestones { built: Vec<DossierMilestone> },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DossierTier {
+    pub tier: u8,
+    pub t_s: f64,
+    pub t: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DossierMilestone {
+    pub t_s: f64,
+    pub t: String,
+    pub building: String,
+}
+
+impl DossierProgression {
+    fn of(progression: &Progression) -> DossierProgression {
+        match progression {
+            Progression::Tiers { reached } => DossierProgression::Tiers {
+                reached: reached.iter().map(|r| DossierTier { tier: r.tier, t_s: r.t_s, t: clock(r.t_s) }).collect(),
+            },
+            Progression::Milestones { built } => DossierProgression::Milestones {
+                built: built
+                    .iter()
+                    .map(|m| DossierMilestone { t_s: m.t_s, t: clock(m.t_s), building: m.building.clone() })
+                    .collect(),
+            },
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -64,10 +105,22 @@ pub enum Side {
     Unknown,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// A span of match time. It reads from seconds and writes them with the same times as `m:ss`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Window {
     pub start_s: f64,
     pub end_s: f64,
+}
+
+impl Serialize for Window {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut window = serializer.serialize_struct("Window", 4)?;
+        window.serialize_field("start_s", &self.start_s)?;
+        window.serialize_field("end_s", &self.end_s)?;
+        window.serialize_field("start", &clock(self.start_s))?;
+        window.serialize_field("end", &clock(self.end_s))?;
+        window.end()
+    }
 }
 
 /// The game's own totals for the local player. `units_killed` and `vehicles_killed` are the enemy's losses, the
@@ -112,6 +165,10 @@ pub struct DossierFight {
     pub index: usize,
     pub start_s: f64,
     pub end_s: f64,
+    /// `start_s` as `m:ss`.
+    pub start: String,
+    /// `end_s` as `m:ss`.
+    pub end: String,
     pub severity: Severity,
     pub units_lost: usize,
     pub buildings_lost: usize,
@@ -125,6 +182,8 @@ pub struct DossierFight {
 pub struct TimelineStep {
     /// Start of the 30 s window.
     pub t_s: u32,
+    /// `t_s` as `m:ss`.
+    pub t: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub produced: Vec<Count>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -143,6 +202,8 @@ fn is_zero(n: &u32) -> bool {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ResourcePoint {
     pub t_s: u32,
+    /// `t_s` as `m:ss`.
+    pub t: String,
     pub req: u32,
     pub pow: u32,
     pub dom: u32,
@@ -269,9 +330,10 @@ impl Dossier {
             map: summary.map.clone(),
             outcome: summary.outcome,
             duration_s: summary.duration_s,
+            duration: clock(summary.duration_s),
             recorded: is_recorded(&found.media),
             players: players(summary),
-            progression: summary.progression.clone(),
+            progression: summary.progression.as_ref().map(DossierProgression::of),
             fights: fights(&detail),
             timeline: timeline(&detail.events),
             resources: resources(&detail.resources),
@@ -314,6 +376,8 @@ fn fights(detail: &Detail) -> Vec<DossierFight> {
                 index: f.index,
                 start_s: f.start_s,
                 end_s: f.end_s,
+                start: clock(f.start_s),
+                end: clock(f.end_s),
                 severity: f.severity,
                 units_lost: f.units_lost,
                 buildings_lost: f.buildings_lost,
@@ -340,6 +404,7 @@ fn timeline(events: &[Event]) -> Vec<TimelineStep> {
         .into_iter()
         .map(|(window, s)| TimelineStep {
             t_s: window * WINDOW_S as u32,
+            t: clock(f64::from(window * WINDOW_S as u32)),
             produced: s.produced.counts(),
             built: s.built.counts(),
             finished: s.finished.counts(),
@@ -362,6 +427,7 @@ fn resources(samples: &[Sample]) -> Vec<ResourcePoint> {
         })
         .map(|s| ResourcePoint {
             t_s: whole(s.t),
+            t: clock(f64::from(whole(s.t))),
             req: whole(s.current.req),
             pow: whole(s.current.pow),
             dom: whole(s.current.dom),

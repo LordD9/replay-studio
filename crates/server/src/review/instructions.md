@@ -8,8 +8,15 @@ The `replay-rubric.md` note in the dossier is your method. Follow it. Where it s
 - `fights` are clusters of losses in match order. `index` names a fight. `lost` counts only the player's own losses: the log has no per-fight figure for the other side. The enemy's total losses are `kpis.units_killed` and `kpis.vehicles_killed`.
 - `timeline` and `resources` are the player's own production, research, captures and bank, per 30 s of match time. An ally's or an enemy's production is not in the dossier. Do not describe it.
 - `recorded` says whether a recording of the match is stored.
-- Every time you write is in match seconds, within 0 and `duration_s`.
+- Every time in the dossier comes twice: in seconds (`start_s`, `t_s`, `duration_s`) and as `m:ss` (`start`, `t`, `duration`). The server refuses a review whose prose writes a time in seconds.
+- The numeric fields of your answer (`start_s`, `end_s` of a chapter) are match seconds, within 0 and `duration_s`.
+- In every text you write, cite times as `m:ss`, such as `13:36`, never as seconds, decimals or a range of seconds. Copy the dossier's `m:ss`. A duration is `m:ss` or whole minutes.
 - Write the summary, chapter titles, notes, annotation labels and diagram titles in `language`.
+
+## Voice
+
+- A French review addresses the player as `tu` throughout, with `ton`, `ta`, `tes` and verbs in the second person singular. Never `vous`, `vos` or `votre`, not even once, not for an imperative such as `retire` or `place`.
+- Write game terms in the review's language where the game's UI has one: in French `Maître de compagnie` for the Company Master, not the English word. Keep the names of units as the game writes them.
 
 ## Your answer
 

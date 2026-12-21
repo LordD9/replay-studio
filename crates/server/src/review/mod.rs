@@ -4,6 +4,7 @@
 
 mod chat;
 mod dossier;
+mod prose;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -14,8 +15,8 @@ use studio::{Coaching, Diagram, Game, TacticalCoaching, TokenUsage};
 
 use self::chat::{Chat, Message, Part};
 pub use self::dossier::{
-    Count, Dossier, DossierFight, DossierPlayer, Kpis, MatchFacts, ResourcePoint, Severity, Side, TimelineStep,
-    UnreadableDetail, Window,
+    Count, Dossier, DossierFight, DossierMilestone, DossierPlayer, DossierProgression, DossierTier, Kpis, MatchFacts,
+    ResourcePoint, Severity, Side, TimelineStep, UnreadableDetail, Window,
 };
 use crate::api::AppState;
 use crate::frames::{FrameView, clock, colour_legend, frame_at};
@@ -128,7 +129,9 @@ fn second_request(facts: &MatchFacts) -> Result<String, String> {
 
 fn first_answer(text: &str, dossier: &MatchFacts) -> Result<ReviewAnswer, String> {
     let answer: ReviewAnswer = serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
-    Coaching::from(answer.coaching.clone()).validate(dossier.duration_s).map_err(|e| e.to_string())?;
+    let coaching = Coaching::from(answer.coaching.clone());
+    coaching.validate(dossier.duration_s).map_err(|e| e.to_string())?;
+    prose::check(&coaching, dossier.language)?;
     if let Some(video) = &answer.video {
         fight_named(dossier, video.fight_index)?;
     }
@@ -187,14 +190,14 @@ async fn second_pass(
              object that follows this JSON Schema, nothing else. Put the verdict in the chapter of that fight and draw a \
              tactical diagram of it. Leave `video` out.\n\n{}",
             fight.index,
-            clock(fight.start_s),
-            clock(fight.end_s),
+            fight.start,
+            fight.end,
             serde_json::to_string(&schemars::schema_for!(TacticalCoaching)).map_err(|e| e.to_string())?,
         )),
         Part::text(legend),
     ];
     for (t, jpeg) in frames {
-        parts.push(Part::text(format!("match {} ({t} s)", clock(t))));
+        parts.push(Part::text(format!("match {}", clock(t))));
         parts.push(Part::jpeg(&BASE64.encode(jpeg)));
     }
     let mut messages = vec![
@@ -203,20 +206,20 @@ async fn second_pass(
         Message::assistant(first_text),
         Message::user_parts(parts),
     ];
-    let (coaching, _) =
-        converse(chat, &mut messages, usage, |text| final_answer(text, fight, dossier.duration_s)).await?;
+    let (coaching, _) = converse(chat, &mut messages, usage, |text| final_answer(text, fight, dossier)).await?;
     Ok(Some(coaching))
 }
 
-fn final_answer(text: &str, fight: &DossierFight, duration_s: f64) -> Result<Coaching, String> {
+fn final_answer(text: &str, fight: &DossierFight, dossier: &MatchFacts) -> Result<Coaching, String> {
     let coaching: TacticalCoaching =
         serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
     let coaching = Coaching::from(coaching);
-    coaching.validate(duration_s).map_err(|e| e.to_string())?;
+    coaching.validate(dossier.duration_s).map_err(|e| e.to_string())?;
+    prose::check(&coaching, dossier.language)?;
     if !coaching.chapters.iter().any(|c| c.start_s <= fight.end_s && c.end_s >= fight.start_s) {
         return Err(format!(
-            "no chapter covers fight {} ({} to {} s), where the verdict belongs",
-            fight.index, fight.start_s, fight.end_s
+            "no chapter covers fight {} ({} to {}), where the verdict belongs",
+            fight.index, fight.start, fight.end
         ));
     }
     if !coaching.diagrams.iter().any(|d| matches!(d, Diagram::Tactical(_))) {

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
 use store::StoredMatch;
-use studio::{Game, Knowledge, Language, MatchSummary, Outcome, Progression};
+use studio::{Game, Knowledge, Language, MatchScope, MatchSummary, Outcome, Progression};
 
 use crate::frames::{clock, is_recorded};
 
@@ -320,7 +320,6 @@ impl Dossier {
         let summary = &found.summary;
         let detail: Detail =
             serde_json::from_value(found.detail.clone()).map_err(|e| UnreadableDetail(e.to_string()))?;
-        let roles: Vec<&str> = summary.players.iter().map(|p| p.role.as_str()).collect();
         let facts = MatchFacts {
             language,
             game: summary.game,
@@ -339,7 +338,7 @@ impl Dossier {
             resources: resources(&detail.resources),
             kpis: detail.kpis,
         };
-        Ok(Dossier { knowledge: summary.game.knowledge().select(&roles), facts })
+        Ok(Dossier { knowledge: summary.game.knowledge().select_for(&MatchScope::of(&summary.players)), facts })
     }
 }
 

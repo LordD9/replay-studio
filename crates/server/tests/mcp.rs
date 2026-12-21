@@ -3,6 +3,8 @@ mod common;
 mod model;
 #[path = "common/recording.rs"]
 mod recording;
+#[path = "common/synthetic.rs"]
+mod synthetic;
 
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -21,6 +23,7 @@ use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use serde_json::{Value, json};
+use synthetic::match_log;
 use tokio::net::TcpListener;
 use tower::ServiceExt as _;
 
@@ -134,6 +137,38 @@ async fn knowledge_follows_the_matchup() -> Result {
         )
         .await?;
     assert_eq!(unknown_match.is_error, Some(true));
+    Ok(())
+}
+
+#[tokio::test]
+async fn knowledge_for_a_match_is_cut_to_the_local_players_opponents() -> Result {
+    let (router, addr, _dir) = started().await?;
+    let ingest = Request::builder()
+        .method("POST")
+        .uri("/api/v1/logs/dow4")
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .body(Body::from(match_log("M", 120, &[])))?;
+    router.clone().oneshot(ingest).await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    let files = |v: &Value| -> Vec<String> {
+        v["docs"].as_array().into_iter().flatten().filter_map(|d| d["file"].as_str().map(str::to_owned)).collect()
+    };
+    let matchups = |v: &Value| -> Vec<String> { files(v).into_iter().filter(|f| f.starts_with("matchup-")).collect() };
+
+    let by_match = client
+        .call_tool(
+            CallToolRequestParams::new("get_knowledge")
+                .with_arguments(arguments(json!({ "game": "dow4", "match_id": "M" }))),
+        )
+        .await?;
+    assert_eq!(matchups(&payload(&by_match)?), ["matchup-orks-necrons.md", "matchup-necrons-adeptus-mechanicus.md"]);
+
+    let by_roles = client
+        .call_tool(CallToolRequestParams::new("get_knowledge").with_arguments(arguments(
+            json!({ "game": "dow4", "roles": ["necrons", "space_marines", "orks", "adeptus_mechanicus"] }),
+        )))
+        .await?;
+    assert_eq!(files(&payload(&by_roles)?).iter().filter(|f| f.starts_with("matchup-")).count(), 6);
     Ok(())
 }
 

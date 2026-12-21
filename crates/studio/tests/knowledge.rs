@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use studio::{Game, Scope};
+use studio::{Game, MatchScope, PlayerSummary, Scope, retain_sections};
 
 const NOT_FOR_AGENTS: [&str; 2] = ["README.md", "SOURCES.md"];
 
@@ -24,7 +24,7 @@ fn every_role_scope_names_a_real_role() {
     for game in Game::ALL {
         let roles = game.roles();
         for doc in game.knowledge().docs {
-            if let Scope::Role(role) = doc.scope {
+            if let Some(role) = doc.scope.role() {
                 assert!(roles.contains(&role), "{}: unknown role `{role}`", doc.file);
             }
         }
@@ -76,4 +76,166 @@ fn matchup_and_team_scopes_follow_the_roles_present() {
     assert_eq!(files(&["necrons", "necrons"]), ["nec-nec.md"]);
     assert_eq!(files(&["necrons", "orks", "necrons", "space_marines"]), ["nec-ork.md", "nec-nec.md", "team.md"]);
     assert_eq!(files(&[]).len(), 3);
+}
+
+/// Synthetic players shaped like match 6b2580c16b1d865f5e952074, whose real telemetry is not committed (#140).
+fn player(id: &str, team: &str, role: &str, is_local: bool) -> PlayerSummary {
+    PlayerSummary { id: id.into(), team: team.into(), role: role.into(), is_local, is_ai: false }
+}
+
+fn two_v_two() -> Vec<PlayerSummary> {
+    vec![
+        player("me", "1", "space_marines", true),
+        player("ally", "1", "necrons", false),
+        player("foe1", "2", "necrons", false),
+        player("foe2", "2", "space_marines", false),
+    ]
+}
+
+fn headings(text: &str, level: usize) -> Vec<&str> {
+    let marks = "#".repeat(level);
+    text.lines().filter(|l| l.strip_prefix(marks.as_str()).is_some_and(|rest| rest.starts_with(' '))).collect()
+}
+
+fn bytes(k: &studio::Knowledge) -> usize {
+    k.docs.iter().map(|d| d.text.len()).sum()
+}
+
+#[test]
+fn a_two_v_two_keeps_what_the_local_player_faces() {
+    let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two()));
+    let files: Vec<&str> = k.docs.iter().map(|d| d.file).collect();
+    assert_eq!(
+        files,
+        [
+            "patches.md",
+            "core-mechanics.md",
+            "maps.md",
+            "replay-rubric.md",
+            "necrons.md",
+            "necrons-units.md",
+            "build-orders-necrons.md",
+            "space-marines.md",
+            "space-marines-units.md",
+            "build-orders-space-marines.md",
+            "matchup-space-marines-space-marines.md",
+            "matchup-space-marines-necrons.md",
+            "team-games.md"
+        ]
+    );
+    let text = |file: &str| k.docs.iter().find(|d| d.file == file).map(|d| d.text.as_ref()).unwrap_or_default();
+    for file in ["build-orders-necrons.md", "build-orders-space-marines.md"] {
+        let against = headings(text(file), 2);
+        assert_eq!(against.len(), 2, "{file}: {against:?}");
+        assert!(
+            against.contains(&"## Against Space Marines") && against.contains(&"## Against Necrons"),
+            "{against:?}"
+        );
+    }
+    assert!(text("build-orders-necrons.md").starts_with("# Necron build orders\n\nPatch 2 (1.0.8)."));
+    assert_eq!(
+        headings(text("patches.md"), 2),
+        [
+            "## Timeline, newest first",
+            "## Upcoming",
+            "## Patch 2 (17 December 2026, build 27447005)",
+            "## What Patch 2 changes for coaching"
+        ]
+    );
+    assert_eq!(
+        headings(text("patches.md"), 3),
+        ["### Space Marines", "### Necrons", "### Maelstrom", "### Other Patch 2 changes"]
+    );
+}
+
+#[test]
+fn the_scope_drops_at_least_120_kb_on_a_two_v_two() {
+    let roles = ["space_marines", "necrons", "necrons", "space_marines"];
+    let before = bytes(&Game::Dow4.knowledge().select(&roles));
+    let after = bytes(&Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two())));
+    assert_eq!(before, 421_334);
+    assert!(after < 301_000, "{after}");
+    assert!(before - after > 120_000, "{before} -> {after}");
+}
+
+#[test]
+fn a_mirror_keeps_its_matchup_and_the_build_orders_against_itself() {
+    let players = [player("me", "1", "necrons", true), player("foe", "2", "necrons", false)];
+    let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&players));
+    let files: Vec<&str> = k.docs.iter().map(|d| d.file).collect();
+    assert_eq!(
+        files,
+        [
+            "patches.md",
+            "core-mechanics.md",
+            "maps.md",
+            "replay-rubric.md",
+            "necrons.md",
+            "necrons-units.md",
+            "build-orders-necrons.md",
+            "matchup-necrons-necrons.md"
+        ]
+    );
+    let builds =
+        k.docs.iter().find(|d| d.file == "build-orders-necrons.md").map(|d| d.text.as_ref()).unwrap_or_default();
+    assert_eq!(headings(builds, 2), ["## Against Necrons"]);
+}
+
+#[test]
+fn an_ally_of_the_local_faction_makes_no_mirror() {
+    let players = [
+        player("me", "1", "orks", true),
+        player("ally", "1", "orks", false),
+        player("foe1", "2", "necrons", false),
+        player("foe2", "2", "necrons", false),
+    ];
+    let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&players));
+    let matchups: Vec<&str> = k.docs.iter().map(|d| d.file).filter(|f| f.starts_with("matchup-")).collect();
+    assert_eq!(matchups, ["matchup-orks-necrons.md"]);
+}
+
+#[test]
+fn without_a_local_player_the_selection_is_the_old_one() {
+    let mut players = two_v_two();
+    players[0].is_local = false;
+    let scope = MatchScope::of(&players);
+    assert_eq!(scope, MatchScope::from_roles(&["space_marines", "necrons", "necrons", "space_marines"]));
+    let kb = Game::Dow4.knowledge();
+    let old = kb.select(&["space_marines", "necrons", "necrons", "space_marines"]);
+    assert_eq!(kb.select_for(&scope), old);
+    assert_eq!(bytes(&old), 421_334);
+    let files: Vec<&str> = old.docs.iter().map(|d| d.file).collect();
+    assert!(files.contains(&"matchup-necrons-necrons.md"), "{files:?}");
+}
+
+#[test]
+fn a_local_player_with_no_opponent_keeps_the_old_selection() {
+    let players = [player("me", "1", "orks", true), player("ally", "1", "necrons", false)];
+    assert_eq!(MatchScope::of(&players), MatchScope::from_roles(&["orks", "necrons"]));
+}
+
+#[test]
+fn sides_are_the_local_players_team_and_the_others() {
+    assert_eq!(
+        MatchScope::of(&two_v_two()),
+        MatchScope::Sides {
+            local: "space_marines".into(),
+            allies: vec!["necrons".into()],
+            enemies: vec!["necrons".into(), "space_marines".into()],
+        }
+    );
+}
+
+#[test]
+fn retain_sections_cuts_a_refused_section_with_its_subsections() {
+    let text = "# Doc\nintro\n## Keep\nk1\n### Sub\ns1\n## Cut\nc1\n### Child\nc2\n## Back\nb1\n";
+    let cut = retain_sections(text, |_, title| title != "Cut");
+    assert_eq!(cut, "# Doc\nintro\n## Keep\nk1\n### Sub\ns1\n## Back\nb1\n");
+    let sub = retain_sections(text, |level, title| !(level == 3 && title == "Child"));
+    assert_eq!(sub, "# Doc\nintro\n## Keep\nk1\n### Sub\ns1\n## Cut\nc1\n## Back\nb1\n");
+    assert!(matches!(retain_sections(text, |_, _| true), std::borrow::Cow::Borrowed(_)));
+    let last = retain_sections("a\n## X\nx", |_, _| false);
+    assert_eq!(last, "a\n");
+    let unmarked = retain_sections("#not a heading\n#### deep\nz\n", |level, _| level != 4);
+    assert_eq!(unmarked, "#not a heading\n");
 }

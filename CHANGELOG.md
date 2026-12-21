@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-21
+
 ### Changed
 
 - A team-game review only receives the team notes about the factions in the match. `team-games.md` files each faction-specific note under a `###` heading naming the factions it needs (`### Space Marines and Necrons`), and that section is left out unless all of them are in the match. In the reference 2v2 (Space Marines and Necrons on both sides), this drops 23 KB of team notes. The size cap for that review goes from 301 KB to 335 KB: the new notes still take it to 330 KB.

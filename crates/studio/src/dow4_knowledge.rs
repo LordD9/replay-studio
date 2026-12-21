@@ -22,6 +22,7 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("orks-units.md", Scope::Role("orks")),
         doc!("space-marines.md", Scope::Role("space_marines")),
         doc!("space-marines-units.md", Scope::Role("space_marines")),
+        doc!("build-orders-space-marines.md", Scope::Role("space_marines")),
         doc!("adeptus-mechanicus.md", Scope::Role("adeptus_mechanicus")),
         doc!("adeptus-mechanicus-units.md", Scope::Role("adeptus_mechanicus")),
         doc!("matchup-space-marines-space-marines.md", Scope::Matchup("space_marines", "space_marines")),

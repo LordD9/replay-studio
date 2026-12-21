@@ -1,0 +1,10 @@
+[[source]]
+id = "bosm-central-p2"
+kind = "community"
+title = "dow4central.com Patch 2 replay logs, Space Marines vs Orks, counted per player"
+url = "https://dow4central.com/"
+author = "dow4central.com"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-19"
+note = "Aggregate of the 56 Patch 2 (1.0.8) replays in matchup-space-marines-orks.toml (ids smo-<replay id>), each Marine player's timed squad, research and stratagem log, counted by script. Buildings are not in the logs. Used next to the per-game sources for every count that spans many games; where a tag lists only three games, the counted set is larger and is every game that matches the sentence."

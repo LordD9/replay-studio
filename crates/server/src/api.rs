@@ -32,6 +32,7 @@ use tower_http::services::ServeFile;
 
 use crate::analysis::{self, Analyses};
 use crate::auth::{self, Attempts, Caller, SecretError};
+use crate::frames::screen_frame;
 use crate::mcp::StudioMcp;
 use crate::media::Ffmpeg;
 use crate::ui;
@@ -309,6 +310,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/matches", get(list))
         .route("/api/v1/matches/{game}/{id}", get(get_match))
         .route("/api/v1/matches/{game}/{id}/coaching", post(save_coaching))
+        .route("/api/v1/matches/{game}/{id}/frame", get(match_frame))
         .route("/api/v1/matches/{game}/{id}/pins", post(add_pin))
         .route("/api/v1/matches/{game}/{id}/pins/{pin}", delete(remove_pin))
         .route("/api/v1/matches/{game}/{id}/media", post(attach_media))
@@ -361,6 +363,31 @@ async fn get_match(
     Path((game, id)): Path<(String, String)>,
 ) -> Result<Json<StoredMatch>, ApiError> {
     Ok(Json(state.get(game.parse()?, id).await?))
+}
+
+#[derive(Deserialize)]
+struct FrameQuery {
+    /// Match seconds.
+    t: f64,
+}
+
+/// The whole screen of the recording at match second `t`, as the player saw it.
+async fn match_frame(
+    State(state): State<AppState>,
+    Path((game, id)): Path<(String, String)>,
+    Query(q): Query<FrameQuery>,
+) -> Result<Response, ApiError> {
+    if !q.t.is_finite() || q.t < 0.0 {
+        return Err(ApiError::Invalid("t must be a match time in seconds, 0 or more".to_owned()));
+    }
+    let jpeg = screen_frame(&state, game.parse()?, &id, q.t)
+        .await?
+        .ok_or(ApiError::Missing("no recording covers that second of the match"))?;
+    let headers = [
+        (header::CONTENT_TYPE, HeaderValue::from_static("image/jpeg")),
+        (header::CACHE_CONTROL, HeaderValue::from_static("private, max-age=86400")),
+    ];
+    Ok((headers, jpeg).into_response())
 }
 
 async fn save_coaching(

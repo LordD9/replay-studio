@@ -9,7 +9,7 @@ The `replay-rubric.md` note in the dossier is your method. Follow it. Where it s
 - `timeline` and `resources` are the player's own production, research, captures and bank, per 30 s of match time. An ally's or an enemy's production is not in the dossier. Do not describe it.
 - `recorded` says whether a recording of the match is stored.
 - Every time in the dossier comes twice: in seconds (`start_s`, `t_s`, `duration_s`) and as `m:ss` (`start`, `t`, `duration`). The server refuses a review whose prose writes a time in seconds.
-- The numeric fields of your answer (`start_s`, `end_s` of a chapter) are match seconds, within 0 and `duration_s`.
+- The numeric fields of your answer (`start_s`, `end_s` of a chapter, `at_s` of a diagram) are match seconds, within 0 and `duration_s`.
 - In every text you write, cite times as `m:ss`, such as `13:36`, never as seconds, decimals or a range of seconds. Copy the dossier's `m:ss`. A duration is `m:ss` or whole minutes.
 - Write the summary, chapter titles, notes, annotation labels and diagram titles in `language`.
 
@@ -26,15 +26,16 @@ Put in it the two or three decisions that decided the match, as chapters in matc
 
 ## Diagrams
 
-A diagram is data, not a drawing. Give `diagrams` entries of the schema's tactical shape: a `title`, `zones`, `groups`, `arrows` and `notes`. The Studio draws them in its own colours and places every label, so you never write SVG, colours or layout.
+A diagram is data, not a drawing. Give `diagrams` entries of the schema's tactical shape: a `title`, `at_s`, `zones`, `groups`, `arrows` and `notes`. The Studio draws them in its own colours and places every label, so you never write SVG, colours or layout.
 
+- `at_s` is required: the match time in seconds of the moment the diagram depicts. Give the time of the minimap frame you drew it from; the Studio shows the video screen of that instant above the diagram. Without frames, give the time of the moment the dossier describes.
 - Coordinates are percent of the map, 0 to 100, `x` to the right and `y` downward, origin top left, as on the minimap frames. Read positions off the frames. Draw only what they show.
 - `groups` are armies and squads, one entry per cluster, with a `side` (`you`, `ally`, `enemy`), a short `label` and a `size`. At least one, at most 16.
 - `zones` are rectangles that matter, such as a base, a choke point or an enemy matrix. They must lie inside the map. At most 8.
 - `arrows` are what happened or should have happened: `move`, `retreat` or `attack`, from one point to another. At most 16.
 - `notes` are at most 6 short remarks.
 - Labels are at most 40 characters, the title at most 80. Write them in `language`.
-- In the answer after the video, include one diagram of the fight you asked to see: what happened, and what should have happened.
+- In the answer after the video, include one diagram of the fight you asked to see: what happened, and what should have happened. Its `at_s` is within that fight, from 5 s before it starts to 5 s after it ends.
 
 ## The video request
 

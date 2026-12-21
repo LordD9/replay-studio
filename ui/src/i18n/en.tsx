@@ -433,6 +433,7 @@ export const en = {
     globalOverQuota:
       "Over the global quota even after the next pass. What is left is pinned, recent or a match log, so nothing more is deleted.",
     globalSaved: "Storage settings saved for all games.",
+    saveGlobal: "Save quota",
     save: "Save",
     saving: "Saving",
     saved: (game: string) => `Storage settings saved for ${game}.`,

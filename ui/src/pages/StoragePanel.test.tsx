@@ -233,7 +233,7 @@ describe("StoragePanel", () => {
     const all = await screen.findByRole("form", { name: "All games" });
 
     await userEvent.type(within(all).getByLabelText("Disk quota for all games in GB"), "100");
-    await userEvent.click(within(all).getByRole("button", { name: "Save" }));
+    await userEvent.click(within(all).getByRole("button", { name: "Save quota" }));
 
     expect(await screen.findByText("Storage settings saved for all games.")).toBeVisible();
     const puts = calls.filter((c) => c.method === "PUT");
@@ -256,7 +256,7 @@ describe("StoragePanel", () => {
     expect(quota).toHaveValue("20");
 
     await userEvent.clear(quota);
-    await userEvent.click(within(all).getByRole("button", { name: "Save" }));
+    await userEvent.click(within(all).getByRole("button", { name: "Save quota" }));
 
     await waitFor(() => {
       expect(calls.filter((c) => c.method === "PUT").map((c) => c.body)).toEqual([
@@ -271,7 +271,7 @@ describe("StoragePanel", () => {
     const all = await screen.findByRole("form", { name: "All games" });
 
     await userEvent.type(within(all).getByLabelText("Disk quota for all games in GB"), "abc");
-    await userEvent.click(within(all).getByRole("button", { name: "Save" }));
+    await userEvent.click(within(all).getByRole("button", { name: "Save quota" }));
 
     expect(within(all).getByRole("alert")).toHaveTextContent(
       "The quota is a positive number of GB, or empty for none.",

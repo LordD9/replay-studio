@@ -340,7 +340,7 @@ function GlobalStorage({ report }: { report: GlobalStorageReport }) {
       )}
       <div className="actions">
         <Button type="submit" variant="secondary" disabled={busy}>
-          {busy ? m.storage.saving : m.storage.save}
+          {busy ? m.storage.saving : m.storage.saveGlobal}
         </Button>
       </div>
       {report.frees_bytes > 0 && (

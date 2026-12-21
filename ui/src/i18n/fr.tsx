@@ -457,6 +457,7 @@ export const fr: Messages = {
     globalOverQuota:
       "Au-delà du quota global même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
     globalSaved: "Réglages de stockage enregistrés pour tous les jeux.",
+    saveGlobal: "Enregistrer le quota",
     save: "Enregistrer",
     saving: "Enregistrement",
     saved: (game: string) => `Réglages de stockage enregistrés pour ${game}.`,

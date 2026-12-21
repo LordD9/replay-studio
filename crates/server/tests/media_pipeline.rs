@@ -264,20 +264,43 @@ async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
     Ok(())
 }
 
-/// A stand-in FFmpeg that exits 0 but writes garbage, next to the real ffprobe.
+/// `dir/ffmpeg`, an executable with the shell script `body`, next to the real ffprobe.
 #[cfg(unix)]
-fn lying_ffmpeg(dir: &Path) -> Result<PathBuf> {
+fn ffmpeg_script(dir: &Path, body: &str) -> Result<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     let real_ffprobe = run(Command::new("sh").args(["-c", "command -v ffprobe"]))?;
     std::os::unix::fs::symlink(real_ffprobe.trim(), dir.join("ffprobe"))?;
     let ffmpeg = dir.join("ffmpeg");
-    std::fs::write(
-        &ffmpeg,
-        "#!/bin/sh\n[ \"$1\" = -version ] && { echo 'ffmpeg version lying'; exit 0; }\n\
-         for a; do out=$a; done\nprintf 'not a video' > \"$out\"\n",
-    )?;
+    std::fs::write(&ffmpeg, format!("#!/bin/sh\n{body}"))?;
     std::fs::set_permissions(&ffmpeg, std::fs::Permissions::from_mode(0o755))?;
     Ok(ffmpeg)
+}
+
+/// A stand-in FFmpeg that exits 0 but writes garbage, next to the real ffprobe.
+#[cfg(unix)]
+fn lying_ffmpeg(dir: &Path) -> Result<PathBuf> {
+    ffmpeg_script(
+        dir,
+        "[ \"$1\" = -version ] && { echo 'ffmpeg version lying'; exit 0; }\n\
+         for a; do out=$a; done\nprintf 'not a video' > \"$out\"\n",
+    )
+}
+
+/// A stand-in FFmpeg that runs the real one, then overwrites 400 bytes at a quarter, a half and three quarters
+/// of every AV1 output. The file still has a length and a header, so only a decode finds the damage.
+#[cfg(unix)]
+fn corrupting_ffmpeg(dir: &Path) -> Result<PathBuf> {
+    let real_ffmpeg = run(Command::new("sh").args(["-c", "command -v ffmpeg"]))?;
+    ffmpeg_script(
+        dir,
+        &format!(
+            "{} \"$@\" || exit $?\nfor a; do out=$a; done\n\
+             case \" $* \" in *libsvtav1*) size=$(wc -c < \"$out\")\n\
+             for n in 1 2 3; do yes 'not a video frame' | head -c 400 |\n\
+             dd of=\"$out\" bs=1 seek=$((size * n / 4)) conv=notrunc 2>/dev/null; done;; esac\n",
+            real_ffmpeg.trim()
+        ),
+    )
 }
 
 #[cfg(unix)]
@@ -570,5 +593,53 @@ async fn an_offset_past_the_end_of_the_recording_fails_the_cut_and_keeps_the_raw
     let reason = media["state"]["reason"].as_str().unwrap_or_default();
     assert!(reason.starts_with("the match window, 470 s to 550 s, is outside the recording"), "{reason}");
     assert_eq!(std::fs::read(stored_path(data.path(), &sha))?, raw);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_compressed_output_that_does_not_decode_fails_the_step_and_keeps_the_cut() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let tools = TempDir::new()?;
+    let raw = test_video(tools.path(), H264, 320, 240, 30, 10)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new(corrupting_ffmpeg(tools.path())?), Gate::open());
+
+    let id = upload(&app, &raw).await?;
+    let media = settled(&app, "A", "failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "cut");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.starts_with("output does not decode ("), "{reason}");
+    assert!(!stored_path(data.path(), &id).exists(), "the cut replaced the raw file");
+    let files = media_files(data.path())?;
+    assert_eq!(files.len(), 1, "only the cut is kept: {files:?}");
+    assert_eq!(std::fs::read_dir(data.path().join("games/dow4/media/work"))?.count(), 0);
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!((reply.status, reply.header(header::CONTENT_TYPE)), (StatusCode::OK, "video/mp4"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_clean_compressed_output_passes_the_decode() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), H264, 320, 240, 30, 10)?;
+    let (state, _data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+
+    upload(&app, &raw).await?;
+    let media = settled(&app, "A", "compressed").await?;
+    worker.abort();
+
+    assert_eq!(media["video"]["codec"], "av1");
     Ok(())
 }

@@ -789,3 +789,47 @@ published = "2026-12-17"
 patch = 2
 accessed = "2026-12-20"
 note = "Patch 1.0.8 (7153). Bikerushownz (Adeptus Mechanicus, chips #6 #173) vs blue13241 (Adeptus Mechanicus, #1,960 #352). Result: UNKNOWN (dow4central does not know the winner). Map Ruined Forest, length 3:53. Full build log for each player: squads, research and stratagems, no structures. Ladder chips are best effort. Upload date is not on the digest; Patch 2 replays are from 2026-12-17 on."
+
+[[source]]
+id = "mt-killerpigeon-economy-2v2"
+kind = "match"
+title = "Economy is BROKEN in Dawn of War 4 | 2v2"
+url = "https://www.youtube.com/watch?v=LY7PpBzAW24"
+author = "KillerPigeon"
+published = "2026-12-09"
+patch = 0
+accessed = "2026-12-21"
+note = "Commentated 2v2 Annihilation on Badzones, double Space Marines against a Necron and an Ork. By the description: KillerPigeon (Cyrus) + war cat (Primaris Captain) vs Burlaczech (Necrons, Skorpekh Lord) + Madcobra (Orks, Beastboss); the description calls it a 56-minute game and the video is cut to 38:42. The transcript does not say ranked or casual, does not state the result ('Finally, oh my god, what a game', 38:11) and gives no rank claim; KillerPigeon is a DoW4 content creator, so his reasoning is one player's view of one game. Burlaczech (Necrons) also appears in the Patch 2 replay mt-dc-zkkfocxi. Whisper machine transcript without speaker labels: 'hammer', 'tombs' and 'boys for' are unreliable; 'Resurrection chambers' and 'tombs' read as Resurrection Galleries. Recorded the day before Patch 1."
+
+[[source]]
+id = "mt-bikerushownz-rank1-2v2"
+kind = "match"
+title = "DAWN OF WAR 4 RANK 1 PLAYERS TEAM UP! NECRON & ORK 2v2 DOMINATION!"
+url = "https://www.youtube.com/watch?v=q7e-3ZwAc_E"
+author = "Bikerushownz"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-21"
+note = "Two-hour stream of 2v2s. The title claims a rank-1 Necron and Ork pair (not verified here); the transcript shows Bikerushownz on Orks and never names the partner or the opponents. Mostly chat, donations and tournament talk: the games are not delimited and no result is spoken before 'GG' at 54:22, 1:19:03 and 'The game's over already' at 1:34:16. Format (ranked or custom) not stated; he uses a custom gore-removal mod (0:00). Uploaded on the Patch 2 date; the game version is not stated, though he reads patch-note lines at 56:32. Whisper machine transcript, large silent stretches, garbled: use only the quoted lines."
+
+[[source]]
+id = "mt-turin-2v2-p2"
+kind = "match"
+title = "Dawn of War 4 Multiplayer: 2v2 Faction Wars & Ranked Games"
+url = "https://www.youtube.com/watch?v=aBt9ROb-Oqs"
+author = "Turin"
+published = "2026-12-21"
+patch = 2
+accessed = "2026-12-21"
+note = "Turin (RTS streamer; says he climbed 1v1 from 1827 to 1927 on Orks, 7:24 to 7:34 and 3:03:08 to 3:03:12; no team rank claimed) hosts friends in CUSTOM Faction Wars lobbies, about 4 h 8 min. Despite the title there is no ranked game and no 2v2: the games used are six 3v3 lobbies with one faction per team and one 2v3, all custom (2:20 'These are going to be custom lobbies'). Games used, video times: Orks vs Space Marines 3v3 (lobby 10:23, GG 45:35, result not stated); Necrons vs Adeptus Mechanicus six-player (46:40 to 1:02:31, result not stated); Orks vs Adeptus Mechanicus 3v3 on a small map, probably Shallow Crossing (1:04:50 to 1:20:34, result not stated); Space Marines vs Orks 3v3 (1:23:42 to 1:50:18, Marines apparently won); Orks vs Space Marines 3v3 (1:56:02 to 2:20:11, Marines apparently won); two Necrons vs three Marine-side players, 2v3 (2:20:41 to 2:44:27, Necron side apparently won); Space Marines vs Adeptus Mechanicus 3v3 (2:46:14 to 3:01:11, Marines won). A casted 1v1 best-of-three (3:05 to 4:04) is not used. Players: Turin, a partner heard as Pone or Pwn (probably Professor Poan), Orange Pest (Company of Heroes 3 pro, about 2100 in 1v1 by Turin at 3:04:24 to 3:04:26), Goji, Dave Ock, Indy, Davok and others; up to six voices, no speaker labels, so most lines cannot be tied to a player. Whisper machine transcript: 'Pone' is the partner, 'space brains' Space Marines, 'Waw' the Waaagh, 'flash gets' Flash Gitz, 'chicken walkers' Ironstrider Ballistarius, 'Rustockers' Ruststalkers, 'macarons' Necrons, 'B-Stags' Beast Snagga Boyz, 'Atmec' Adeptus Mechanicus, 'hammer falls' Hammerfall Bunkers. Upload date 2026-12-21; the talk about the 'recent patch' fixing Necron income (3:17 to 4:28) places it after Patch 2. Results are the transcript's tone, not a result screen."
+
+[[source]]
+id = "mt-alphareplay-2v2"
+kind = "match"
+title = "DAWN OF WAR 4 : SOIRÉE 2V2 AVEC MARINELORD ! - Live du 09/12/2026"
+url = "https://www.youtube.com/watch?v=CQpqaDTXig8"
+author = "AlphaReplay"
+published = "2026-12-14"
+patch = 0
+accessed = "2026-12-21"
+note = "French Twitch stream of 2026-12-09 (before Patch 1), uploaded 2026-12-14, 3 h 33. Host AlphaReplay plays 2v2 with MarineLord, introduced as a French RTS player with Starcraft 2 and Age of Empires 4 titles (0:30 to 1:12); no Dawn of War 4 rank is claimed: MarineLord says he does not win all his 1v1s (1:24), plays on a fresh account (2:48:00) and sits in placement games (2:55:00, 3 of 5). Format: ranked placement and quick-match 2v2 mixed, the transcript does not say which game was which (2:55:11 to 2:55:22). The transcript is YouTube's English auto-translation of French speech with both speakers merged, so every claim is L3 low and quotes only clear lines. Seven team games, video ranges and results as far as the transcript gives them: (1) 30:30 to 52:40, Alpha on Necrons (first Necron game, 20:00, 28:30) with MarineLord on Orks (Gorkanaut, 49:10) against a Mechanicus (Ruststalkers 38:46, Electro-priests 44:15) and a Necron (Scarabs 31:36), result not stated; (2) 55:30 to 1:14:35, against Mechanicus + Necron (56:49), won by sniping both enemy bases (1:13:59, 1:14:35); (3) 1:15:45 to 1:38:25, Space Marines x2 (1:16:30, 1:39:17) against a Ruststalker Mechanicus (1:19:17, 1:43:30) and a second player, lost (1:38:21); (4) about 1:43:30 to 2:07:35, Orks against a Necron (1:55:22), result not stated; (5) about 2:14:00 to 2:27:00, Necron + Mechanicus against Space Marines x2 (2:10:00, 2:15:00, 2:17:12), won ('we've ground them', 2:26:49); (6) about 2:32:45 to 2:44:20, Space Marines + Orks against Space Marines + Mechanicus (2:33:21), result not stated; (7) about 3:00:00 to 3:14:00, Necron x2 against Orks (2:59:30, 3:00:30, 3:10:30), result not stated. Claims in team-games.md are English paraphrase with the video time."

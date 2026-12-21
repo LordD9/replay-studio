@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- Team games notes (`team-games.md`) add what four more videos say about playing as a pair: KillerPigeon's and AlphaReplay's 2v2s of 9 December (P0), a Bikerushownz stream of 17 December and Turin's 21 December Faction Wars lobbies, which are custom 3v3 and 2v3 games, not 2v2 and not ranked, and are labelled so. 95 claims across the seven sections and four sources in `mirrors-and-teams.toml`. Ranked resource sharing stays undocumented; the videos give players' readings only.
+
 ## [0.5.4] - 2026-12-21
 
 ### Added

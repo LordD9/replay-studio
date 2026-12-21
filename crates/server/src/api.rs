@@ -19,11 +19,12 @@ use rmcp::transport::streamable_http_server::{
 use serde::Deserialize;
 use serde_json::json;
 use store::{
-    DeviceId, Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin, PinId, Reception,
-    Sha256Hex, StorageReport, Store, StoredMatch,
+    DeviceId, GlobalStorageReport, Ingested, InvalidSha256, MediaKind, MediaRequest, MediaStatus, OnExisting, Pin,
+    PinId, Reception, Sha256Hex, StorageReport, Store, StoredMatch,
 };
 use studio::{
-    BaselineScope, Coaching, Game, MatchSummary, Preferences, RecordBaseline, RetentionPolicy, Span, UnknownGame,
+    BaselineScope, Coaching, Game, GlobalStoragePolicy, MatchSummary, Preferences, RecordBaseline, RetentionPolicy,
+    Span, UnknownGame,
 };
 use tokio::sync::Notify;
 use tower::ServiceExt;
@@ -317,6 +318,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/record-baselines", get(get_record_baselines))
         .route("/api/v1/record-baselines/{scope}", put(put_record_baseline).delete(delete_record_baseline))
         .route("/api/v1/storage", get(storage))
+        .route("/api/v1/storage/global", get(global_storage).put(set_global_storage))
         .route("/api/v1/storage/{game}", put(set_storage))
         .route("/api/v1/media/receptions", get(receptions))
         .route("/api/v1/media/processing", get(processing))
@@ -394,7 +396,7 @@ async fn remove_pin(
 }
 
 async fn storage(State(state): State<AppState>) -> Result<Json<Vec<StorageReport>>, ApiError> {
-    let reports = state.with_store(|s| Game::ALL.into_iter().map(|g| s.storage_report(g)).collect()).await?;
+    let reports = state.with_store(|s| s.storage_reports()).await?;
     Ok(Json(reports))
 }
 
@@ -409,6 +411,25 @@ async fn set_storage(
         .with_store(move |s| {
             s.set_retention_policy(game, &policy)?;
             s.storage_report(game)
+        })
+        .await?;
+    state.media_ready.notify_one();
+    Ok(Json(report))
+}
+
+async fn global_storage(State(state): State<AppState>) -> Result<Json<GlobalStorageReport>, ApiError> {
+    Ok(Json(state.with_store(|s| s.global_storage_report()).await?))
+}
+
+/// Wakes the worker, so the new quota applies at once.
+async fn set_global_storage(
+    State(state): State<AppState>,
+    Json(policy): Json<GlobalStoragePolicy>,
+) -> Result<Json<GlobalStorageReport>, ApiError> {
+    let report = state
+        .with_store(move |s| {
+            s.set_global_storage_policy(&policy)?;
+            s.global_storage_report()
         })
         .await?;
     state.media_ready.notify_one();

@@ -264,20 +264,43 @@ async fn an_unreadable_recording_fails_and_keeps_the_raw_file() -> Result {
     Ok(())
 }
 
-/// A stand-in FFmpeg that exits 0 but writes garbage, next to the real ffprobe.
+/// `dir/ffmpeg`, an executable with the shell script `body`, next to the real ffprobe.
 #[cfg(unix)]
-fn lying_ffmpeg(dir: &Path) -> Result<PathBuf> {
+fn ffmpeg_script(dir: &Path, body: &str) -> Result<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     let real_ffprobe = run(Command::new("sh").args(["-c", "command -v ffprobe"]))?;
     std::os::unix::fs::symlink(real_ffprobe.trim(), dir.join("ffprobe"))?;
     let ffmpeg = dir.join("ffmpeg");
-    std::fs::write(
-        &ffmpeg,
-        "#!/bin/sh\n[ \"$1\" = -version ] && { echo 'ffmpeg version lying'; exit 0; }\n\
-         for a; do out=$a; done\nprintf 'not a video' > \"$out\"\n",
-    )?;
+    std::fs::write(&ffmpeg, format!("#!/bin/sh\n{body}"))?;
     std::fs::set_permissions(&ffmpeg, std::fs::Permissions::from_mode(0o755))?;
     Ok(ffmpeg)
+}
+
+/// A stand-in FFmpeg that exits 0 but writes garbage, next to the real ffprobe.
+#[cfg(unix)]
+fn lying_ffmpeg(dir: &Path) -> Result<PathBuf> {
+    ffmpeg_script(
+        dir,
+        "[ \"$1\" = -version ] && { echo 'ffmpeg version lying'; exit 0; }\n\
+         for a; do out=$a; done\nprintf 'not a video' > \"$out\"\n",
+    )
+}
+
+/// A stand-in FFmpeg that runs the real one, then overwrites 400 bytes at a quarter, a half and three quarters
+/// of every AV1 output. The file still has a length and a header, so only a decode finds the damage.
+#[cfg(unix)]
+fn corrupting_ffmpeg(dir: &Path) -> Result<PathBuf> {
+    let real_ffmpeg = run(Command::new("sh").args(["-c", "command -v ffmpeg"]))?;
+    ffmpeg_script(
+        dir,
+        &format!(
+            "{} \"$@\" || exit $?\nfor a; do out=$a; done\n\
+             case \" $* \" in *libsvtav1*) size=$(wc -c < \"$out\")\n\
+             for n in 1 2 3; do yes 'not a video frame' | head -c 400 |\n\
+             dd of=\"$out\" bs=1 seek=$((size * n / 4)) conv=notrunc 2>/dev/null; done;; esac\n",
+            real_ffmpeg.trim()
+        ),
+    )
 }
 
 #[cfg(unix)]
@@ -468,5 +491,155 @@ async fn one_recording_of_two_matches_is_cut_into_one_file_per_match() -> Result
     let files = media_files(data.path())?;
     assert_eq!(files.len(), 2, "one cut per match, the recording deleted: {files:?}");
     assert!(!stored_path(data.path(), &sha).exists());
+    Ok(())
+}
+
+/// Ingests matches A and B, then announces and uploads `raw` as the recording of A alone, with match second 0
+/// at video second `offset`, when given.
+async fn upload_one_match(app: &Router, raw: &[u8], offset: Option<f64>) -> Result<String> {
+    let auth = bearer();
+    let auth = ("authorization", auth.as_str());
+    let reply = call(app, Method::POST, "/api/v1/logs/dow4", &[auth], log_two_20_s_matches()).await?;
+    assert_eq!(reply.status, StatusCode::OK);
+    let sha = sha_hex(raw);
+    let mut body = json!({ "kind": "recording", "sha256": sha, "size": raw.len() });
+    if let Some(offset) = offset {
+        body["match_start_offset_s"] = json!(offset);
+    }
+    let headers = [auth, ("content-type", "application/json")];
+    let uri = "/api/v1/matches/dow4/A/media";
+    assert_eq!(call(app, Method::POST, uri, &headers, body.to_string().into_bytes()).await?.status, StatusCode::OK);
+    let uri = format!("/api/v1/media/{sha}");
+    let reply = call(app, Method::PATCH, &uri, &[auth, ("upload-offset", "0")], raw.to_vec()).await?;
+    assert_eq!(reply.json()?["complete"], json!(true));
+    Ok(sha)
+}
+
+#[tokio::test]
+async fn a_recording_of_one_match_with_an_offset_is_cut_to_its_window() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), AV1, 320, 240, 10, 120)?;
+    let input = videos.path().join("libsvtav1-320x240-10.mkv");
+    let auth = bearer();
+    let auth = ("authorization", auth.as_str());
+
+    // The window is 20 s to 100 s, from the offset 50 less 30 s to the offset plus 20 s and 30 s. The second
+    // case starts at 0 and runs past the 120 s file.
+    for (offset, cut_from, length, moved) in
+        [(50.0, 20.0, 80.0, 30.0), (100.0, 70.0, 50.0, 30.0), (10.0, 0.0, 60.0, 10.0)]
+    {
+        let (state, data) = state(Some(TOKEN))?;
+        let app = router(state.clone());
+        let sha = upload_one_match(&app, &raw, Some(offset)).await?;
+        let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+        let media = settled(&app, "A", "copied").await?;
+        worker.abort();
+
+        assert_eq!(media["match_start_offset_s"], json!(moved), "offset {offset}");
+        let duration = media["duration_s"].as_f64().ok_or("no duration")?;
+        assert!((duration - length).abs() <= 1.0, "offset {offset}: duration {duration}, expected {length}");
+        let id = media["sha256"].as_str().ok_or("no id")?;
+        let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[auth]).await?;
+        let served = videos.path().join(format!("{id}-{offset}.mp4"));
+        std::fs::write(&served, &reply.body)?;
+        let (_, _, secs) = probe(&served)?;
+        assert!((secs - length).abs() <= 1.0, "offset {offset}: served {secs} s, expected {length}");
+        let shown = moved + 0.05;
+        assert!(frame(&served, shown)? == frame(&input, cut_from + shown)?, "match start moved at offset {offset}");
+        assert_eq!(media_files(data.path())?.len(), 1, "the recording is deleted once cut");
+        assert!(!stored_path(data.path(), &sha).exists());
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_recording_of_one_match_without_an_offset_is_kept_whole() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), AV1, 320, 240, 10, 120)?;
+    let (state, _data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    upload_one_match(&app, &raw, None).await?;
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+    let media = settled(&app, "A", "copied").await?;
+    worker.abort();
+
+    assert_eq!(media["match_start_offset_s"], json!(0.0));
+    let duration = media["duration_s"].as_f64().ok_or("no duration")?;
+    assert!((duration - 120.0).abs() <= 1.0, "duration {duration}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_offset_past_the_end_of_the_recording_fails_the_cut_and_keeps_the_raw_file() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), H264, 320, 240, 30, 2)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let sha = upload_one_match(&app, &raw, Some(500.0)).await?;
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+    let media = settled(&app, "A", "failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "raw");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.starts_with("the match window, 470 s to 550 s, is outside the recording"), "{reason}");
+    assert_eq!(std::fs::read(stored_path(data.path(), &sha))?, raw);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_compressed_output_that_does_not_decode_fails_the_step_and_keeps_the_cut() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let tools = TempDir::new()?;
+    let raw = test_video(tools.path(), H264, 320, 240, 30, 10)?;
+    let (state, data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new(corrupting_ffmpeg(tools.path())?), Gate::open());
+
+    let id = upload(&app, &raw).await?;
+    let media = settled(&app, "A", "failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "cut");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.starts_with("output does not decode ("), "{reason}");
+    assert!(!stored_path(data.path(), &id).exists(), "the cut replaced the raw file");
+    let files = media_files(data.path())?;
+    assert_eq!(files.len(), 1, "only the cut is kept: {files:?}");
+    assert_eq!(std::fs::read_dir(data.path().join("games/dow4/media/work"))?.count(), 0);
+    let auth = bearer();
+    let reply = get(&app, &format!("/api/v1/media/{id}/content"), &[("authorization", auth.as_str())]).await?;
+    assert_eq!((reply.status, reply.header(header::CONTENT_TYPE)), (StatusCode::OK, "video/mp4"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_clean_compressed_output_passes_the_decode() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = test_video(videos.path(), H264, 320, 240, 30, 10)?;
+    let (state, _data) = state(Some(TOKEN))?;
+    let app = router(state.clone());
+    let worker = spawn_media_worker(state, Ffmpeg::new("ffmpeg"), Gate::open());
+
+    upload(&app, &raw).await?;
+    let media = settled(&app, "A", "compressed").await?;
+    worker.abort();
+
+    assert_eq!(media["video"]["codec"], "av1");
     Ok(())
 }

@@ -38,7 +38,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | `replay-studio` | CLI: `parse`, `serve`, `agent`, `run`, `send` | Done |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge, encode profile and retention defaults per game | Done |
-| `store` | SQLite index, content-addressed raw logs and media in one folder per game, resumable upload, media state, coaching history, pins, retention plan and quota per game | Done; global quota to come (#5) |
+| `store` | SQLite index, content-addressed raw logs and media in one folder per game, resumable upload, media state, coaching history, pins, retention plan, quota per game and global quota | Done |
 | `server` | axum: ingest, read, media upload, playback and coaching API, MCP (`rmcp`, streamable HTTP), accounts with browser sessions and per-device tokens (`Caller` in `auth.rs`), embedded UI, media worker (FFmpeg), Docker image with a static FFmpeg | Done |
 | `ui` (not a crate, `ui/`) | Web UI: React and TypeScript, built with Vite. Match list, match page with the video player, coaching drawn over the video. Types come from the Rust types (`ts-rs`). English and French, see [UI](#ui). | Done |
 | `agent` | Gaming PC side: log watcher, recorder control, durable upload queue that waits for the game to close, HTTP client | Done with NVIDIA App; OBS to come |

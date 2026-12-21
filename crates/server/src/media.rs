@@ -16,6 +16,8 @@ use crate::worker::{RunningStep, WorkerStatus};
 
 /// A step output may differ from its input by this much before it is refused.
 const MAX_DURATION_DRIFT_S: f64 = 1.0;
+/// A match window shorter than this inside the recording is a wrong offset, not a match.
+const MIN_TRIM_S: f64 = 1.0;
 /// Ages move on without any upload, so the worker looks for retention work at least this often.
 const PASS_INTERVAL: Duration = Duration::from_secs(60 * 60);
 /// Width of a thumbnail of a removed fight.
@@ -145,6 +147,19 @@ impl Ffmpeg {
         }
     }
 
+    /// Decodes every video and audio frame of `file` and throws them away. Fails on the first decode error.
+    async fn decode(&self, file: &Path, report: Report<'_>) -> Result<(), String> {
+        let mut cmd = command(&self.ffmpeg);
+        cmd.args(["-nostdin", "-v", "error", "-xerror"]).args(PROGRESS_ARGS);
+        cmd.arg("-i").arg(file).args(["-map", "0:v:0", "-map", "0:a?", "-f", "null", "-"]);
+        let out = run_reporting(cmd, Some(report)).await.map_err(|e| format!("cannot run ffmpeg: {e}"))?;
+        if out.status.success() {
+            Ok(())
+        } else {
+            Err(format!("output does not decode ({}): {}", out.status, last_line(&out.stderr)))
+        }
+    }
+
     /// Writes the thumbnails and the thinned file of `job`, and checks them. Leaves the input alone.
     async fn retain(&self, job: &RetentionJob, worker: &WorkerStatus) -> Result<RetentionOutput, String> {
         if !job.thumbnails.is_empty() || matches!(job.cut, RetentionCut::Thin { .. }) {
@@ -174,11 +189,13 @@ impl Ffmpeg {
         }
         args.extend(profile.encoder_args());
         let expected_s: f64 = segments.iter().map(|(start, end)| end - start).sum();
-        self.ffmpeg(args, output, Some(Report { expected_s, worker })).await?;
+        let report = Report::new(expected_s, worker);
+        self.ffmpeg(args, output, Some(report.between(0.0, ENCODE_SHARE))).await?;
         let Probe { duration_s, video } = self.probe(output).await.map_err(|e| format!("output unreadable, {e}"))?;
         if (duration_s - expected_s).abs() > MAX_DURATION_DRIFT_S {
             return Err(format!("output lasts {duration_s:.2} s but the kept spans {expected_s:.2} s"));
         }
+        self.decode(output, report.between(ENCODE_SHARE, 1.0)).await?;
         let sha256 = hash(output.clone()).await?;
         Ok(RetentionOutput { thinned: Some(StepOutput { sha256, duration_s, video }), thumbnails })
     }
@@ -192,7 +209,13 @@ impl Ffmpeg {
         let expected_s = match job.trim {
             Some(Trim { start_s, end_s }) => {
                 cmd.args(["-ss", &format!("{start_s:.3}"), "-t", &format!("{:.3}", end_s - start_s)]);
-                end_s.min(input_s) - start_s
+                let expected_s = end_s.min(input_s) - start_s;
+                if expected_s < MIN_TRIM_S {
+                    return Err(format!(
+                        "the match window, {start_s:.0} s to {end_s:.0} s, is outside the recording, which lasts {input_s:.0} s"
+                    ));
+                }
+                expected_s
             }
             None => input_s,
         };
@@ -202,9 +225,10 @@ impl Ffmpeg {
             MediaStep::Compress => cmd.args(job.game.encode_profile().ffmpeg_args()),
         };
         cmd.arg(&job.output);
-        let out = run_reporting(cmd, Some(Report { expected_s, worker }))
-            .await
-            .map_err(|e| format!("cannot run ffmpeg: {e}"))?;
+        let reencodes = job.step == MediaStep::Compress;
+        let report = Report::new(expected_s, worker);
+        let report = if reencodes { report.between(0.0, ENCODE_SHARE) } else { report };
+        let out = run_reporting(cmd, Some(report)).await.map_err(|e| format!("cannot run ffmpeg: {e}"))?;
         if !out.status.success() {
             return Err(format!("ffmpeg failed ({}): {}", out.status, last_line(&out.stderr)));
         }
@@ -212,6 +236,9 @@ impl Ffmpeg {
             self.probe(&job.output).await.map_err(|e| format!("output unreadable, {e}"))?;
         if (output_s - expected_s).abs() > MAX_DURATION_DRIFT_S {
             return Err(format!("output lasts {output_s:.2} s but should last {expected_s:.2} s"));
+        }
+        if reencodes {
+            self.decode(&job.output, report.between(ENCODE_SHARE, 1.0)).await?;
         }
         let (input, output) = (job.input.clone(), job.output.clone());
         tokio::task::spawn_blocking(move || {
@@ -229,11 +256,28 @@ impl Ffmpeg {
     }
 }
 
-/// Where a step reports how far FFmpeg got, for an output of `expected_s` seconds.
+/// Where a step reports how far FFmpeg got, for an output of `expected_s` seconds. The share it reports
+/// goes from `from` to `to` of the step, so the phases of one step add up to a single bar.
 #[derive(Clone, Copy)]
 struct Report<'a> {
     expected_s: f64,
     worker: &'a WorkerStatus,
+    from: f64,
+    to: f64,
+}
+
+/// Share of a re-encoding step taken by writing its output. The full decode that checks it takes the rest.
+const ENCODE_SHARE: f64 = 0.8;
+
+impl<'a> Report<'a> {
+    fn new(expected_s: f64, worker: &'a WorkerStatus) -> Self {
+        Self { expected_s, worker, from: 0.0, to: 1.0 }
+    }
+
+    /// The same report, squeezed into the part of the step from `from` to `to`.
+    fn between(self, from: f64, to: f64) -> Self {
+        Self { from, to, ..self }
+    }
 }
 
 /// Global options, so they go before the output file: FFmpeg ignores options that trail it.
@@ -250,7 +294,7 @@ async fn run_reporting(mut cmd: Command, report: Option<Report<'_>>) -> std::io:
         let mut lines = BufReader::new(stdout).lines();
         while let Ok(Some(line)) = lines.next_line().await {
             if let Some(share) = progress_share(&line, report.expected_s) {
-                report.worker.progress(share);
+                report.worker.progress(report.from + share * (report.to - report.from));
             }
         }
     };

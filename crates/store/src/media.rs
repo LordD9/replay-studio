@@ -278,7 +278,8 @@ pub struct MediaRequest {
     pub kind: MediaKind,
     pub sha256: Sha256Hex,
     pub size: u64,
-    /// Video second at which match second 0 happens. `None` when the recorder could not tell, read as 0.
+    /// Video second at which match second 0 happens. `None` when the recorder could not tell: the store reads
+    /// it as 0 and never trims the recording of a single match around it.
     #[serde(default)]
     pub match_start_offset_s: Option<f64>,
 }
@@ -401,8 +402,8 @@ impl Store {
         };
         self.db.execute(
             "INSERT INTO media (sha256, upload_sha256, game, match_id, kind, size, file_sha256, file_size, complete,
-                created_at, match_start_offset_s, replaces_others)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime(?10, 'unixepoch'), ?11, ?12)",
+                created_at, match_start_offset_s, replaces_others, match_start_offset_known)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime(?10, 'unixepoch'), ?11, ?12, ?13)",
             params![
                 id.as_str(),
                 req.sha256.as_str(),
@@ -416,6 +417,7 @@ impl Store {
                 self.clock.now(),
                 req.match_start_offset_s.unwrap_or(0.0),
                 replaces_others,
+                req.match_start_offset_s.is_some(),
             ],
         )?;
         if shared.is_none() {
@@ -609,12 +611,13 @@ impl Store {
     }
 
     /// The oldest fully uploaded media with a step left and no failure, if any. A recording shared by
-    /// several matches is cut down to each one.
+    /// several matches is cut down to each one. A recording of one match is cut down to it only when its
+    /// offset was announced, since an offset read as 0 could cut real footage.
     pub fn next_media_job(&self) -> Result<Option<MediaJob>> {
         let mut stmt = self.db.prepare(&format!(
             "SELECT m.sha256, m.game, m.stage, m.file_sha256, m.match_start_offset_s, x.summary,
                 EXISTS (SELECT 1 FROM media o WHERE o.upload_sha256 = m.upload_sha256 AND o.sha256 != m.sha256),
-                {VIDEO_COLUMNS}
+                m.match_start_offset_known, {VIDEO_COLUMNS}
              FROM media m LEFT JOIN matches x ON x.game = m.game AND x.id = m.match_id
              WHERE m.complete = 1 AND m.stage != 'compressed' AND m.failure IS NULL AND m.kept_spans IS NULL
              ORDER BY m.created_at, m.rowid",
@@ -628,11 +631,12 @@ impl Store {
                 r.get::<_, f64>(4)?,
                 r.get::<_, Option<String>>(5)?,
                 r.get::<_, bool>(6)?,
-                video_columns(r, 7)?,
+                r.get::<_, bool>(7)?,
+                video_columns(r, 8)?,
             ))
         })?;
         for row in rows {
-            let (sha256, game, stage, file, offset_s, summary, shared, video) = row?;
+            let (sha256, game, stage, file, offset_s, summary, shared, offset_known, video) = row?;
             let game: Game = game.parse()?;
             let Some(step) = MediaStage::from_sql(&stage)?.next_step(game, video_from_sql(video)?.as_ref()) else {
                 continue;
@@ -641,7 +645,7 @@ impl Store {
             let file: Sha256Hex = file.parse().map_err(|_| Error::Corrupt("invalid media hash"))?;
             let summary: Option<MatchSummary> = summary.map(|json| serde_json::from_str(&json)).transpose()?;
             let trim = summary
-                .filter(|_| shared && step == MediaStep::Cut)
+                .filter(|_| step == MediaStep::Cut && (shared || offset_known))
                 .map(|summary| Trim::around(offset_s, summary.duration_s));
             fs::create_dir_all(self.layout.work_dir(game))?;
             return Ok(Some(MediaJob {

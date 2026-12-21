@@ -11,6 +11,7 @@ import {
   fetchProcessing,
   fetchReceptions,
   fetchRecordBaselines,
+  fetchGlobalStorage,
   fetchStorage,
 } from "./client";
 import type { Account } from "./generated/Account";
@@ -44,6 +45,12 @@ export const STORAGE = ["storage"] as const;
 
 export function useStorage() {
   return useQuery({ queryKey: STORAGE, queryFn: fetchStorage });
+}
+
+export const GLOBAL_STORAGE = [...STORAGE, "global"] as const;
+
+export function useGlobalStorage() {
+  return useQuery({ queryKey: GLOBAL_STORAGE, queryFn: fetchGlobalStorage });
 }
 
 /** While a transfer or a step runs, the page follows it every 2 s. */

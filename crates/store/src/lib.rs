@@ -26,8 +26,8 @@ pub use media::{
 };
 pub use reception::{PendingStep, Reception, ReceptionState, STALLED_AFTER_S, WorkKind};
 pub use retention::{
-    Clock, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput, RetentionReason,
-    StorageReport, ThumbnailShot,
+    Clock, GlobalStorageReport, Pin, PinId, PlannedStep, RetentionAction, RetentionCut, RetentionJob, RetentionOutput,
+    RetentionReason, StorageReport, ThumbnailShot,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -204,6 +204,9 @@ const MIGRATIONS: &[&str] = &[
         finished_at INTEGER,
         failure TEXT
     );
+",
+    "
+    ALTER TABLE media ADD COLUMN match_start_offset_known INTEGER NOT NULL DEFAULT 0;
 ",
 ];
 
@@ -516,7 +519,8 @@ mod tests {
                 "ecd91e2f2d679c9ae65a528cb3814888f99f9ac48688c773fea1eb6730f0a4f2",
                 "1bcce6aa346568ee221d236ca9a19dbeeef9ab3f608629bf1fbdb2e33a2055de",
                 "d2eae70fa667b480fd6d554522efb2ef949b709a369d0c2acc1f24c68213e4f0",
-                "d8101c05bc65bdf208e0ef258b6c57fef8b21f105b0f6aa5ed04e91b979c791f"
+                "d8101c05bc65bdf208e0ef258b6c57fef8b21f105b0f6aa5ed04e91b979c791f",
+                "dada0c81ae804c64d14ce0934bcc4e9694df27e9333f962f2f7b700a5d613dfa"
             ],
             "append a new migration instead of editing a shipped one"
         );

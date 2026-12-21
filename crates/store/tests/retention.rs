@@ -5,10 +5,10 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use sha2::{Digest, Sha256};
 use store::{
-    Clock, MediaKind, MediaRequest, MediaState, PlannedStep, RetentionAction, RetentionCut, RetentionJob,
-    RetentionOutput, RetentionReason, Sha256Hex, StepOutput, Store,
+    Clock, GlobalStorageReport, MediaKind, MediaRequest, MediaState, PlannedStep, RetentionAction, RetentionCut,
+    RetentionJob, RetentionOutput, RetentionReason, Sha256Hex, StepOutput, Store,
 };
-use studio::{Game, Importance, RetentionPolicy, Span, VideoStream};
+use studio::{Game, GlobalStoragePolicy, Importance, RetentionPolicy, Span, VideoStream};
 use tempfile::TempDir;
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -138,6 +138,32 @@ impl Fixture {
     fn set_quota(&mut self, quota_bytes: Option<u64>) -> Result {
         let policy = RetentionPolicy { quota_bytes, ..Game::Dow4.retention_defaults() };
         Ok(self.store.set_retention_policy(Game::Dow4, &policy)?)
+    }
+
+    fn set_global_quota(&mut self, quota_bytes: Option<u64>) -> Result {
+        Ok(self.store.set_global_storage_policy(&GlobalStoragePolicy { quota_bytes })?)
+    }
+
+    /// One upload that is the video of both matches, cut into a file of its own for each.
+    fn recorded_together(&mut self, raw: &[u8], cuts: [(&str, &[u8]); 2]) -> Result {
+        for (match_id, _) in cuts {
+            let req = MediaRequest {
+                game: Game::Dow4,
+                match_id: match_id.into(),
+                kind: MediaKind::Recording,
+                sha256: sha(raw)?,
+                size: raw.len() as u64,
+                match_start_offset_s: None,
+            };
+            self.store.begin_media(&req)?;
+        }
+        self.store.append_media(&sha(raw)?, 0, raw)?;
+        for (_, bytes) in cuts {
+            let job = self.store.next_media_job()?.ok_or("no cut job")?;
+            std::fs::write(&job.output, bytes)?;
+            self.store.finish_media_step(&job, &StepOutput { sha256: sha(bytes)?, duration_s: 600.0, video: av1() })?;
+        }
+        Ok(())
     }
 
     fn log_files(&self) -> Result<usize> {
@@ -478,5 +504,167 @@ fn a_frame_of_a_recording_no_step_has_probed_has_no_end() -> Result {
     let file = f.store.media_file(&req.sha256)?.ok_or("no file")?;
 
     assert_eq!(f.store.frame_source(Game::Dow4, "A", 1000.0)?, Some((file, 1005.0)));
+    Ok(())
+}
+
+fn global(f: &Fixture) -> Result<GlobalStorageReport> {
+    Ok(f.store.global_storage_report()?)
+}
+
+#[test]
+fn there_is_no_global_quota_until_the_user_sets_one() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    assert_eq!(f.store.global_storage_policy()?, GlobalStoragePolicy { quota_bytes: None });
+    let report = global(&f)?;
+    assert_eq!((report.frees_bytes, report.over_quota), (0, false));
+    assert_eq!(report.usage_bytes, f.store.usage(Game::Dow4)?);
+
+    f.set_global_quota(Some(5_000_000_000))?;
+    assert_eq!(f.store.global_storage_policy()?, GlobalStoragePolicy { quota_bytes: Some(5_000_000_000) });
+    assert_eq!(f.store.retention_policy(Game::Dow4)?, Game::Dow4.retention_defaults());
+    f.set_global_quota(None)?;
+    assert_eq!(f.store.global_storage_policy()?, GlobalStoragePolicy { quota_bytes: None });
+    Ok(())
+}
+
+#[test]
+fn over_the_global_quota_the_oldest_unpinned_recording_goes_first() -> Result {
+    let mut f = Fixture::new(&["A", "B", "C"])?;
+    for (n, id) in ["A", "B", "C"].into_iter().enumerate() {
+        f.at(T0 + n as i64 * DAY);
+        f.recorded(id, &[id.as_bytes()[0]; 1000])?;
+    }
+    f.at(T0 + 3 * DAY);
+    let usage = f.store.storage_report(Game::Dow4)?.usage_bytes;
+
+    f.set_global_quota(Some(usage - 500))?;
+    let quota = RetentionReason::GlobalQuota { quota_bytes: usage - 500 };
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!(steps(&report.next_pass), [("A", RetentionAction::Thin, quota, 885)]);
+    assert_eq!((report.frees_bytes, report.over_quota), (885, false));
+    let report = global(&f)?;
+    assert_eq!((report.usage_bytes, report.frees_bytes, report.over_quota), (usage, 885, false));
+    assert_eq!(f.store.next_retention_job()?.ok_or("no job")?.reason, quota);
+
+    f.set_global_quota(Some(usage - 2700))?;
+    let quota = RetentionReason::GlobalQuota { quota_bytes: usage - 2700 };
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!(
+        steps(&report.next_pass),
+        [
+            ("A", RetentionAction::Thin, quota, 885),
+            ("B", RetentionAction::Thin, quota, 885),
+            ("C", RetentionAction::Thin, quota, 885),
+            ("A", RetentionAction::Drop, quota, 115),
+        ]
+    );
+    assert_eq!(global(&f)?.frees_bytes, 2770);
+    Ok(())
+}
+
+#[test]
+fn a_game_quota_runs_first_and_the_global_quota_thins_what_is_left() -> Result {
+    let mut f = Fixture::new(&["A", "B", "C"])?;
+    for (n, id) in ["A", "B", "C"].into_iter().enumerate() {
+        f.at(T0 + n as i64 * DAY);
+        f.recorded(id, &[id.as_bytes()[0]; 1000])?;
+    }
+    f.at(T0 + 3 * DAY);
+    let usage = f.store.storage_report(Game::Dow4)?.usage_bytes;
+    f.set_quota(Some(usage - 500))?;
+    f.set_global_quota(Some(usage - 1800))?;
+
+    let game = RetentionReason::Quota { quota_bytes: usage - 500 };
+    let all = RetentionReason::GlobalQuota { quota_bytes: usage - 1800 };
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!(
+        steps(&report.next_pass),
+        [
+            ("A", RetentionAction::Thin, game, 885),
+            ("B", RetentionAction::Thin, all, 885),
+            ("C", RetentionAction::Thin, all, 885),
+        ]
+    );
+    assert_eq!(global(&f)?.frees_bytes, 1770);
+    assert!(!report.over_quota);
+    Ok(())
+}
+
+#[test]
+fn the_global_quota_never_goes_below_a_pin_and_reports_what_it_cannot_free() -> Result {
+    let mut f = Fixture::new(&["A", "B"])?;
+    f.recorded("A", &[b'a'; 6000])?;
+    f.at(T0 + DAY);
+    f.recorded("B", &[b'b'; 6000])?;
+    f.store.add_pin(Game::Dow4, "A", None)?;
+    f.store.add_pin(Game::Dow4, "B", Some(span(390.0, 400.0)?))?;
+    f.set_global_quota(Some(0))?;
+
+    f.at(T0 + 2 * DAY);
+    let quota = RetentionReason::GlobalQuota { quota_bytes: 0 };
+    assert_eq!(
+        f.run_all()?,
+        [("B".to_owned(), RetentionAction::Thin, quota), ("B".to_owned(), RetentionAction::Thin, quota)]
+    );
+    assert_eq!((f.state("A")?, f.state("B")?), (MediaState::Copied, MediaState::Thinned));
+    assert_eq!(f.store.match_media(Game::Dow4, "B")?[0].kept, Some(vec![span(390.0, 400.0)?]));
+
+    let report = global(&f)?;
+    assert_eq!((report.frees_bytes, report.over_quota), (0, true));
+    assert!(report.usage_bytes > 0);
+    let game = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((game.next_pass.len(), game.over_quota), (0, false));
+    assert_eq!(f.log_files()?, 1);
+    Ok(())
+}
+
+#[test]
+fn the_global_quota_never_deletes_a_match_log() -> Result {
+    let mut f = Fixture::new(&["A"])?;
+    f.recorded("A", &[b'a'; 1000])?;
+    f.set_global_quota(Some(0))?;
+    f.run_all()?;
+
+    assert_eq!(f.state("A")?, MediaState::Dropped);
+    assert_eq!(f.log_files()?, 1);
+    assert!(global(&f)?.over_quota);
+    assert_eq!(f.store.list_matches(Some(Game::Dow4), 10)?.len(), 1);
+    Ok(())
+}
+
+#[test]
+fn a_file_uploaded_for_two_matches_counts_once_in_the_bytes_uploaded_and_kept() -> Result {
+    let mut f = Fixture::new(&["A", "B", "C"])?;
+    assert_eq!(f.store.storage_report(Game::Dow4)?.uploaded_bytes, 0);
+
+    f.recorded_together(&[b'r'; 1000], [("A", &[b'a'; 600]), ("B", &[b'b'; 300])])?;
+    f.recorded("C", &[b'c'; 200])?;
+    let report = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((report.uploaded_bytes, report.recordings_bytes), (1000 + 5, 600 + 300 + 200));
+    Ok(())
+}
+
+#[test]
+fn bytes_kept_follow_the_thinning_and_a_dropped_recording_keeps_only_its_frames() -> Result {
+    let mut f = Fixture::new(&["A", "B"])?;
+    f.recorded_together(&[b'r'; 1000], [("A", &[b'a'; 600]), ("B", &[b'b'; 300])])?;
+    let before = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((before.uploaded_bytes, before.recordings_bytes), (1000, 900));
+
+    f.set_quota(Some(0))?;
+    f.run_all()?;
+    assert_eq!((f.state("A")?, f.state("B")?), (MediaState::Dropped, MediaState::Dropped));
+    let mut frames = 0;
+    for id in ["A", "B"] {
+        for media in f.store.match_media(Game::Dow4, id)? {
+            for t in media.thumbnails {
+                frames +=
+                    std::fs::metadata(f.store.thumbnail_file(&media.sha256, &t.sha256)?.ok_or("no frame")?)?.len();
+            }
+        }
+    }
+    assert!(frames > 0);
+    let after = f.store.storage_report(Game::Dow4)?;
+    assert_eq!((after.uploaded_bytes, after.recordings_bytes), (1000, frames));
     Ok(())
 }

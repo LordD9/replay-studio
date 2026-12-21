@@ -7,7 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use studio::{Game, Keep, Marker, MatchSummary, Pins, RetentionPolicy, Span, Spans};
+use studio::{Game, GlobalStoragePolicy, Keep, Marker, MatchSummary, Pins, RetentionPolicy, Span, Spans};
 use ts_rs::TS;
 
 use crate::media::{from_sql, remove_if_present, to_sql};
@@ -67,6 +67,8 @@ pub enum RetentionReason {
     Age { days: u32 },
     /// The game's folder is over its quota.
     Quota { quota_bytes: u64 },
+    /// The folders of all games together are over the global quota.
+    GlobalQuota { quota_bytes: u64 },
 }
 
 impl fmt::Display for RetentionReason {
@@ -74,6 +76,7 @@ impl fmt::Display for RetentionReason {
         match self {
             RetentionReason::Age { days } => write!(f, "{days} days old"),
             RetentionReason::Quota { quota_bytes } => write!(f, "over the {quota_bytes} bytes quota"),
+            RetentionReason::GlobalQuota { quota_bytes } => write!(f, "over the {quota_bytes} bytes global quota"),
         }
     }
 }
@@ -115,6 +118,25 @@ pub struct StorageReport {
     pub frees_bytes: u64,
     /// After the next pass the folder is still over its quota, because what is left is pinned, kept by
     /// age, or a match log.
+    pub over_quota: bool,
+    /// Bytes the player uploaded for this game's recordings. A file that is the video of several matches
+    /// counts once.
+    pub uploaded_bytes: u64,
+    /// Bytes the recordings and their thumbnails hold now. A file shared by several matches counts once.
+    pub recordings_bytes: u64,
+}
+
+/// The disk the games share, as the settings page shows it.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct GlobalStorageReport {
+    pub policy: GlobalStoragePolicy,
+    /// Bytes under every game's folder. `studio.db` is not counted.
+    pub usage_bytes: u64,
+    /// Estimated sum of the steps `next_pass` of the games holds for the global quota.
+    pub frees_bytes: u64,
+    /// After the next pass the folders are still over the global quota, because what is left is pinned,
+    /// kept by age, or a match log.
     pub over_quota: bool,
 }
 
@@ -266,11 +288,50 @@ impl Planned {
     }
 }
 
-struct Plan {
+struct GamePlan {
+    game: Game,
+    policy: RetentionPolicy,
+    /// The media as they stand, before any step. A job is cut from these.
     candidates: Vec<Candidate>,
+    /// The media as they stand once every step planned so far has run.
+    reduced: Vec<Candidate>,
     steps: Vec<Planned>,
     usage_bytes: u64,
-    over_quota: bool,
+    /// Bytes under the game's folder once the steps have run.
+    left_bytes: u64,
+}
+
+impl GamePlan {
+    fn over_quota(&self) -> bool {
+        self.policy.quota_bytes.is_some_and(|quota| self.left_bytes > quota)
+    }
+}
+
+/// The next pass over every game at once, so the reports and the worker agree.
+struct Plans {
+    games: Vec<GamePlan>,
+    global: GlobalStoragePolicy,
+    usage_bytes: u64,
+    left_bytes: u64,
+}
+
+impl Plans {
+    fn game(&self, game: Game) -> Result<&GamePlan> {
+        self.games.iter().find(|p| p.game == game).ok_or(Error::Corrupt("game missing from the plan"))
+    }
+
+    fn over_quota(&self) -> bool {
+        self.global.quota_bytes.is_some_and(|quota| self.left_bytes > quota)
+    }
+
+    fn global_frees_bytes(&self) -> u64 {
+        self.games
+            .iter()
+            .flat_map(|p| &p.steps)
+            .filter(|s| matches!(s.reason, RetentionReason::GlobalQuota { .. }))
+            .map(|s| s.frees_bytes)
+            .sum()
+    }
 }
 
 impl Store {
@@ -289,6 +350,25 @@ impl Store {
             "INSERT INTO preferences (key, value) VALUES (?1, ?2)
              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
             [policy_key(game), serde_json::to_string(policy)?],
+        )?;
+        Ok(())
+    }
+
+    /// The quota across games the user set, else none.
+    pub fn global_storage_policy(&self) -> Result<GlobalStoragePolicy> {
+        let json: Option<String> = self
+            .db
+            .query_row("SELECT value FROM preferences WHERE key = ?1", [GLOBAL_POLICY_KEY], |r| r.get(0))
+            .optional()?;
+        Ok(json.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default())
+    }
+
+    /// Applies at the next pass, like a game's policy.
+    pub fn set_global_storage_policy(&mut self, policy: &GlobalStoragePolicy) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO preferences (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [GLOBAL_POLICY_KEY.to_owned(), serde_json::to_string(policy)?],
         )?;
         Ok(())
     }
@@ -351,26 +431,33 @@ impl Store {
 
     /// What the next pass would do for `game`, without doing it.
     pub fn storage_report(&self, game: Game) -> Result<StorageReport> {
-        let policy = self.retention_policy(game)?;
-        let plan = self.plan(game, &policy)?;
-        Ok(StorageReport {
-            game,
-            policy,
-            usage_bytes: plan.usage_bytes,
-            frees_bytes: plan.steps.iter().map(|s| s.frees_bytes).sum(),
-            next_pass: plan.steps.iter().map(Planned::step).collect(),
-            over_quota: plan.over_quota,
+        self.report(&self.plan_all()?, game)
+    }
+
+    /// One report per game, from one plan.
+    pub fn storage_reports(&self) -> Result<Vec<StorageReport>> {
+        let plans = self.plan_all()?;
+        Game::ALL.into_iter().map(|game| self.report(&plans, game)).collect()
+    }
+
+    /// What the next pass would do about the quota across games, without doing it.
+    pub fn global_storage_report(&self) -> Result<GlobalStorageReport> {
+        let plans = self.plan_all()?;
+        Ok(GlobalStorageReport {
+            policy: plans.global,
+            usage_bytes: plans.usage_bytes,
+            frees_bytes: plans.global_frees_bytes(),
+            over_quota: plans.over_quota(),
         })
     }
 
     /// The first step of the next pass over every game, if any.
     pub fn next_retention_job(&self) -> Result<Option<RetentionJob>> {
-        for game in Game::ALL {
-            let policy = self.retention_policy(game)?;
-            let plan = self.plan(game, &policy)?;
+        let plans = self.plan_all()?;
+        for plan in &plans.games {
             let Some(step) = plan.steps.first() else { continue };
             let Some(candidate) = plan.candidates.iter().find(|c| c.sha256 == step.sha256) else { continue };
-            return Ok(Some(self.job(game, candidate, step)?));
+            return Ok(Some(self.job(plan.game, candidate, step)?));
         }
         Ok(None)
     }
@@ -537,11 +624,90 @@ impl Store {
         Ok(n > 0)
     }
 
-    fn plan(&self, game: Game, policy: &RetentionPolicy) -> Result<Plan> {
+    fn report(&self, plans: &Plans, game: Game) -> Result<StorageReport> {
+        let plan = plans.game(game)?;
+        let (uploaded_bytes, recordings_bytes) = self.recording_bytes(game)?;
+        Ok(StorageReport {
+            game,
+            policy: plan.policy,
+            usage_bytes: plan.usage_bytes,
+            frees_bytes: plan.steps.iter().map(|s| s.frees_bytes).sum(),
+            next_pass: plan.steps.iter().map(Planned::step).collect(),
+            over_quota: plan.over_quota(),
+            uploaded_bytes,
+            recordings_bytes,
+        })
+    }
+
+    /// `(uploaded, kept now)` for `game`. A file uploaded as the video of several matches has a row per
+    /// match, each with the full upload size, and so does a file several matches still share: each counts
+    /// once. A dropped media has no file left.
+    fn recording_bytes(&self, game: Game) -> Result<(u64, u64)> {
+        let (uploaded, kept): (i64, i64) = self.db.query_row(
+            "SELECT
+                (SELECT COALESCE(SUM(size), 0) FROM
+                    (SELECT MAX(size) AS size FROM media WHERE game = ?1 AND complete = 1 GROUP BY upload_sha256)),
+                (SELECT COALESCE(SUM(file_size), 0) FROM
+                    (SELECT MAX(file_size) AS file_size FROM media WHERE game = ?1 AND complete = 1
+                     GROUP BY file_sha256))",
+            [game.as_str()],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let mut stmt = self.db.prepare(
+            "SELECT DISTINCT t.file_sha256 FROM thumbnails t JOIN media m ON m.sha256 = t.media_sha256
+             WHERE m.game = ?1",
+        )?;
+        let files = stmt.query_map([game.as_str()], |r| r.get::<_, String>(0))?;
+        let mut thumbnails = 0;
+        for file in files {
+            thumbnails += match fs::metadata(self.layout.media(game, &parse_sha(&file?)?)) {
+                Ok(meta) => meta.len(),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => 0,
+                Err(e) => return Err(e.into()),
+            };
+        }
+        Ok((from_sql(uploaded)?, from_sql(kept)? + thumbnails))
+    }
+
+    /// Every game's age steps and quota steps, then the steps of the global quota across all of them.
+    fn plan_all(&self) -> Result<Plans> {
+        let mut games = Vec::with_capacity(Game::ALL.len());
+        for game in Game::ALL {
+            games.push(self.plan(game, self.retention_policy(game)?)?);
+        }
+        let global = self.global_storage_policy()?;
+        let usage_bytes = games.iter().map(|p| p.usage_bytes).sum();
+        let mut left_bytes: u64 = games.iter().map(|p| p.left_bytes).sum();
+        if let Some(quota_bytes) = global.quota_bytes {
+            // Like a game's quota: the least kept level first, the oldest upload first within it. The
+            // oldest is the oldest of all games, each media going down its own game's levels.
+            'levels: for level in 0..2 {
+                let mut order: Vec<(usize, usize)> =
+                    games.iter().enumerate().flat_map(|(g, p)| (0..p.reduced.len()).map(move |c| (g, c))).collect();
+                order.sort_by_key(|&(g, c)| games[g].reduced[c].uploaded_at);
+                for (g, c) in order {
+                    if left_bytes <= quota_bytes {
+                        break 'levels;
+                    }
+                    let plan = &mut games[g];
+                    let keep = plan.policy.quota_levels()[level].keep(plan.reduced[c].markers(), &plan.reduced[c].pins);
+                    if let Some(step) = plan.reduced[c].reduce(keep, RetentionReason::GlobalQuota { quota_bytes }) {
+                        left_bytes = left_bytes.saturating_sub(step.frees_bytes);
+                        plan.left_bytes = plan.left_bytes.saturating_sub(step.frees_bytes);
+                        plan.steps.push(step);
+                    }
+                }
+            }
+        }
+        Ok(Plans { games, global, usage_bytes, left_bytes })
+    }
+
+    fn plan(&self, game: Game, policy: RetentionPolicy) -> Result<GamePlan> {
         let now = self.clock.now();
-        let mut candidates = self.candidates(game)?;
+        let candidates = self.candidates(game)?;
+        let mut reduced = candidates.clone();
         let mut steps = Vec::new();
-        for c in &mut candidates {
+        for c in &mut reduced {
             let Some(summary) = &c.summary else { continue };
             let age_s = now - c.uploaded_at;
             let keep = policy.level_at(age_s).keep(&summary.markers, &c.pins);
@@ -550,23 +716,22 @@ impl Store {
         }
 
         let usage_bytes = self.usage(game)?;
-        let mut left = usage_bytes.saturating_sub(steps.iter().map(|s| s.frees_bytes).sum());
+        let mut left_bytes = usage_bytes.saturating_sub(steps.iter().map(|s| s.frees_bytes).sum());
         if let Some(quota_bytes) = policy.quota_bytes {
             'levels: for level in policy.quota_levels() {
-                for c in &mut candidates {
-                    if left <= quota_bytes {
+                for c in &mut reduced {
+                    if left_bytes <= quota_bytes {
                         break 'levels;
                     }
                     let keep = level.keep(c.markers(), &c.pins);
                     if let Some(step) = c.reduce(keep, RetentionReason::Quota { quota_bytes }) {
-                        left = left.saturating_sub(step.frees_bytes);
+                        left_bytes = left_bytes.saturating_sub(step.frees_bytes);
                         steps.push(step);
                     }
                 }
             }
         }
-        let over_quota = policy.quota_bytes.is_some_and(|quota| left > quota);
-        Ok(Plan { candidates: self.candidates(game)?, steps, usage_bytes, over_quota })
+        Ok(GamePlan { game, policy, candidates, reduced, steps, usage_bytes, left_bytes })
     }
 
     /// Final, unfailed, not dropped media of `game`, oldest upload first.
@@ -700,6 +865,8 @@ impl Store {
 fn policy_key(game: Game) -> String {
     format!("retention.{game}")
 }
+
+const GLOBAL_POLICY_KEY: &str = "retention.global";
 
 fn parse_sha(s: &str) -> Result<Sha256Hex> {
     s.parse().map_err(|_| Error::Corrupt("invalid media hash"))

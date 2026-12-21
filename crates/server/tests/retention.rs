@@ -185,6 +185,36 @@ async fn storage_settings_start_at_the_game_defaults_and_refuse_a_late_rule_that
 }
 
 #[tokio::test]
+async fn the_global_quota_starts_unset_and_is_saved_next_to_the_game_routes() -> Result {
+    let server = Server::new()?;
+    let (status, report) = server.json(Method::GET, "/api/v1/storage/global", None).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(report["policy"], json!({ "quota_bytes": null }));
+    assert_eq!((&report["frees_bytes"], &report["over_quota"]), (&json!(0), &json!(false)));
+    assert!(report["usage_bytes"].is_u64());
+
+    let (status, report) =
+        server.json(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": 5_000_000_000_u64 }))).await?;
+    assert_eq!((status, &report["policy"]), (StatusCode::OK, &json!({ "quota_bytes": 5_000_000_000_u64 })));
+    let (_, again) = server.json(Method::GET, "/api/v1/storage/global", None).await?;
+    assert_eq!(again["policy"], json!({ "quota_bytes": 5_000_000_000_u64 }));
+
+    let (status, reports) = server.json(Method::GET, "/api/v1/storage", None).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(reports[0]["policy"], defaults());
+    assert_eq!((&reports[0]["uploaded_bytes"], &reports[0]["recordings_bytes"]), (&json!(0), &json!(0)));
+
+    let (status, report) =
+        server.json(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": null }))).await?;
+    assert_eq!((status, &report["policy"]), (StatusCode::OK, &json!({ "quota_bytes": null })));
+    assert_eq!(
+        server.call(Method::PUT, "/api/v1/storage/global", Some(json!({ "quota_bytes": -1 }))).await?.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn the_worker_waits_while_the_game_runs() -> Result {
     let server = Server::new()?;
     let (game_running, gate) = tokio::sync::watch::channel(true);
@@ -286,5 +316,56 @@ async fn after_seven_days_the_recording_is_thinned_to_its_medium_fight_with_ffmp
     assert_eq!((res.status(), res.headers()[header::CONTENT_TYPE].to_str()?), (StatusCode::OK, "image/jpeg"));
     let jpeg = res.into_body().collect().await?.to_bytes();
     assert_eq!(jpeg.get(..2), Some([0xff, 0xd8].as_slice()));
+    Ok(())
+}
+
+/// A stand-in FFmpeg that runs the real one, then overwrites 400 bytes at a quarter, a half and three quarters
+/// of every AV1 output. The file still has a length and a header, so only a decode finds the damage.
+#[cfg(unix)]
+fn corrupting_ffmpeg(dir: &Path) -> Result<std::path::PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let real_ffmpeg = run(Command::new("sh").args(["-c", "command -v ffmpeg"]))?;
+    let real_ffprobe = run(Command::new("sh").args(["-c", "command -v ffprobe"]))?;
+    std::os::unix::fs::symlink(real_ffprobe.trim(), dir.join("ffprobe"))?;
+    let ffmpeg = dir.join("ffmpeg");
+    std::fs::write(
+        &ffmpeg,
+        format!(
+            "#!/bin/sh\n{} \"$@\" || exit $?\nfor a; do out=$a; done\n\
+             case \" $* \" in *libsvtav1*) size=$(wc -c < \"$out\")\n\
+             for n in 1 2 3; do yes 'not a video frame' | head -c 400 |\n\
+             dd of=\"$out\" bs=1 seek=$((size * n / 4)) conv=notrunc 2>/dev/null; done;; esac\n",
+            real_ffmpeg.trim()
+        ),
+    )?;
+    std::fs::set_permissions(&ffmpeg, std::fs::Permissions::from_mode(0o755))?;
+    Ok(ffmpeg)
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_thinned_output_that_does_not_decode_fails_the_step_and_keeps_the_file() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let videos = TempDir::new()?;
+    let raw = av1_video(videos.path())?;
+    let server = Server::new()?;
+    let worker = spawn_media_worker(server.state.clone(), Ffmpeg::new(corrupting_ffmpeg(videos.path())?), Gate::open());
+    let id = server.upload(&raw).await?;
+    let cut = server.settled("copied").await?;
+
+    server.now.store(T0 + 8 * DAY, Ordering::SeqCst);
+    let (status, _) = server.json(Method::PUT, "/api/v1/storage/dow4", Some(defaults())).await?;
+    assert_eq!(status, StatusCode::OK);
+    let media = server.settled("failed").await?;
+    worker.abort();
+
+    assert_eq!(media["state"]["kept"], "cut");
+    let reason = media["state"]["reason"].as_str().unwrap_or_default();
+    assert!(reason.contains("output does not decode ("), "{reason}");
+    assert_eq!((media["kept"].clone(), media["size"].clone()), (Value::Null, cut["size"].clone()));
+    let (status, played) = server.call(Method::GET, &format!("/api/v1/media/{id}/content"), None).await?;
+    assert_eq!((status, played.len() as u64), (StatusCode::OK, cut["size"].as_u64().ok_or("no size")?));
     Ok(())
 }

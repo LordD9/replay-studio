@@ -3,4 +3,4 @@
 /**
  * Why the worker thins or deletes a recording.
  */
-export type RetentionReason = { "rule": "age", days: number, } | { "rule": "quota", quota_bytes: number, };
+export type RetentionReason = { "rule": "age", days: number, } | { "rule": "quota", quota_bytes: number, } | { "rule": "global_quota", quota_bytes: number, };

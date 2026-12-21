@@ -15,7 +15,7 @@ pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, Vid
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope};
 pub use preferences::{InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, Preferences, Rgb};
 pub use record::{BaselineScope, RecordBaseline};
-pub use retention::{InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
+pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
 
 use std::fmt;

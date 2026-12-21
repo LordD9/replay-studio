@@ -6,6 +6,8 @@ import type { AuthState } from "./generated/AuthState";
 import type { Device } from "./generated/Device";
 import type { DeviceId } from "./generated/DeviceId";
 import type { Game } from "./generated/Game";
+import type { GlobalStoragePolicy } from "./generated/GlobalStoragePolicy";
+import type { GlobalStorageReport } from "./generated/GlobalStorageReport";
 import type { Language } from "./generated/Language";
 import type { MinimapBox } from "./generated/MinimapBox";
 import type { MinimapColours } from "./generated/MinimapColours";
@@ -160,6 +162,10 @@ export async function fetchStorage(): Promise<StorageReport[]> {
   return (await send("GET", "/api/v1/storage")) as StorageReport[];
 }
 
+export async function fetchGlobalStorage(): Promise<GlobalStorageReport> {
+  return (await send("GET", "/api/v1/storage/global")) as GlobalStorageReport;
+}
+
 export async function fetchReceptions(): Promise<Reception[]> {
   return (await send("GET", "/api/v1/media/receptions")) as Reception[];
 }
@@ -170,6 +176,10 @@ export async function fetchProcessing(): Promise<Processing> {
 
 export async function saveStorage(game: Game, policy: RetentionPolicy): Promise<StorageReport> {
   return (await send("PUT", `/api/v1/storage/${game}`, { body: policy })) as StorageReport;
+}
+
+export async function saveGlobalStorage(policy: GlobalStoragePolicy): Promise<GlobalStorageReport> {
+  return (await send("PUT", "/api/v1/storage/global", { body: policy })) as GlobalStorageReport;
 }
 
 export async function fetchPreferences(): Promise<Preferences> {

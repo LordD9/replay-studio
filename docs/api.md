@@ -57,6 +57,20 @@ curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:17420/api/v1/matches?limit=10"
 ```
 
+## Coaching diagrams
+
+TypeScript types: `Diagram`, `TacticalDiagram`, `SvgDiagram` and the types they use in `ui/src/api/generated/`. `diagrams` of a review holds objects with a `kind`:
+
+- `{"kind": "tactical", "title", "zones", "groups", "arrows", "notes"}`: a sketch of a fight as data. The Studio draws it with its own colours and label layout, and takes the side colours from the player's `minimap_colours` when set.
+  - `zones`: `{"label", "x", "y", "w", "h"}`, a rectangle from its top left corner. It must lie inside the map.
+  - `groups`: `{"side", "label", "x", "y", "size"}`. `side` is `you`, `ally` or `enemy`, `size` is `small`, `medium` or `large`.
+  - `arrows`: `{"side", "from": {"x", "y"}, "to": {"x", "y"}, "kind"}`. `kind` is `move`, `retreat` or `attack`. `from` and `to` differ.
+  - Every coordinate is a percent of the map, 0 to 100, origin top left, as on the minimap.
+  - Caps: title 80 characters, labels 40, notes 200. At most 8 zones, 16 groups (at least 1), 16 arrows and 6 notes. A review holds at most 10 diagrams.
+- `{"kind": "svg", "title", "svg"}`: a self-contained `<svg>` document of at most 200 KiB, shown as an image. An object with an `svg` field and no `kind`, as reviews saved before tactical diagrams have, reads as this.
+
+A diagram that breaks a cap or a range is refused with `422` over HTTP and as a tool error over MCP, naming the diagram and the field. The server's own review (see [Review model](#review-model)) can only write tactical diagrams.
+
 ## Preferences
 
 TypeScript types: `Preferences`, `Language`, `MinimapBox` and `MinimapColours` in `ui/src/api/generated/`.
@@ -87,7 +101,7 @@ The Studio runs no model. A player can set up a review model, an OpenAI-compatib
 - Only a session, a browser with a signed-in person, can set or remove the agent, or start an analysis over HTTP. A device token, which MCP agents use, and the bootstrap token get `403` on these routes: a device must never repoint the stored token at another address. A server with no account and no `REPLAY_STUDIO_TOKEN` guards nothing, so it accepts these calls without credentials.
 - An MCP client with a device token may start the same analysis through MCP. The review model has no tools, so starting it cannot loop back into an MCP client. It still cannot set or remove the model.
 - The run `POST`s `{url}/chat/completions` with `{"model", "stream": false, "max_tokens": 64000, "response_format": {"type": "json_object"}, "messages"}` and `Authorization: Bearer <token>` when a token is set, at most 15 minutes per call. The first call holds the dossier as text. A second call, only when the model asks for the video of one fight and the match is recorded, adds 4 minimap frames as `image_url` parts (`data:image/jpeg;base64,...`) and the colour legend. Redirects are not followed.
-- Each answer is parsed and validated like `save_coaching`. The second must also cover the fight with a chapter and hold a `viewBox="0 0 800 460"` diagram. A refused answer is retried once with the reason. A saved review is `done`. An HTTP or transport error, or a second refusal, is `failed` with a one-line `reason`.
+- Each answer is parsed and validated like `save_coaching`. The model's schema allows tactical diagrams only. The second answer must also cover the fight with a chapter and hold at least one tactical diagram. A refused answer is retried once with the reason. A saved review is `done`. An HTTP or transport error, or a second refusal, is `failed` with a one-line `reason`.
 - The status of each match lives in server memory: a restart forgets it, and the match page shows `idle`.
 - The review model needs no MCP. An MCP client asks for a review with `start_review`, or still reviews itself through `get_match`, `get_knowledge`, `get_frames` and `save_coaching`, which costs far more tokens.
 
@@ -194,6 +208,6 @@ Streamable HTTP at `/mcp`, with a device token as bearer token. Tools:
 - `get_match`: one match with its full detail and past reviews.
 - `get_frames(game, match_id, times_s, view?)`: stills of the match video at 1 to 6 match seconds, on the same clock as the fights and markers of `get_match`. `view` is `minimap` (default), a crop of the DoW4 minimap at most 480 px a side, or `screen`, the whole screen at most 1280 px wide, where off-screen units are not visible. The minimap crop is the player's `minimap` box from the preferences, read at each call, and the Medium HUD Scale default without one: a 480 px square, or the box's own shape fitted in 480 x 480. With `minimap`, the first block of the answer is a text legend of the team colours from the preferences' `minimap_colours`, cut to the match's format: the allies are the other players on the local player's team, the enemies the players of the other teams, from the match's `players`. A 2v2 gives `minimap colours: you #rrggbb, allies #rrggbb, enemies #rrggbb #rrggbb`, a 1v1 `minimap colours: you #rrggbb, allies none, enemies #rrggbb`. When no player is marked local, the legend lists all six colours and ends with `(match format unknown: the colours that show are the ones in use)`. Without colours it is `minimap colours not set: tell groups apart by colour but do not say which side is the player's`. `screen` has no legend block. Each time then gives a text block `match m:ss (<s> s)` then a JPEG image block, or the text `no video at m:ss` when no recording covers that second. A match with no recording is a tool error, `no recording for this match`. Needs FFmpeg, like the media worker.
 - `get_knowledge`: coaching notes for a match's matchup, with the patch they follow. The answer has a `language` field, `en` or `fr`, the player's language from the preferences.
-- `save_coaching`: store a review with timed chapters, drawings over the video and diagrams. Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.
+- `save_coaching`: store a review with timed chapters, drawings over the video and diagrams, see [Coaching diagrams](#coaching-diagrams). Agents write the summary, titles, notes and labels in the `language` that `get_knowledge` returns. Reviews already saved stay as they are.
 - `start_review(game, match_id)`: asks the server to review the match with the player's review model, see [Review model](#review-model), instead of the agent reviewing it with its own tools. It runs in the background for a minute or a few and costs the player's model tokens, so call it once per match and only when the player asks. Returns the `AnalysisStatus`, `running` with `started_at`, also when a review of that match is already running (nothing starts twice). Without a review model it is a tool error, `no review model is configured: the player sets one in the Studio settings`, and an unknown match gets the error of `get_match`.
 - `review_status(game, match_id)`: the `AnalysisStatus` of the match, `idle`, `running`, `done` with `usage` or `failed` with `reason` and `usage`, the same JSON as `GET /api/v1/matches/{game}/{id}/analysis`. An unknown match gets the error of `get_match`. Poll it after `start_review`, then read the saved review under `coaching` with `get_match`.

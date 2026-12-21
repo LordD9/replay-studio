@@ -101,6 +101,19 @@ fn want_video() -> Value {
 }
 
 fn diagram() -> Value {
+    json!([{
+        "title": "The fight",
+        "zones": [{ "label": "Enemy matrix", "x": 60, "y": 10, "w": 30, "h": 30 }],
+        "groups": [
+            { "side": "you", "label": "Your army", "x": 30, "y": 60, "size": "large" },
+            { "side": "enemy", "label": "Dreadnoughts", "x": 70, "y": 30, "size": "medium" }
+        ],
+        "arrows": [{ "side": "you", "from": { "x": 30, "y": 60 }, "to": { "x": 10, "y": 80 }, "kind": "retreat" }],
+        "notes": ["Fall back before the matrix fires."]
+    }])
+}
+
+fn svg_diagram() -> Value {
     json!([{ "title": "The fight", "svg": SVG }])
 }
 
@@ -283,6 +296,30 @@ async fn a_pass_two_without_a_diagram_is_refused_once_with_the_reason() -> Resul
     let refusal = text_of(&retry[5]);
     assert!(refusal.contains("no diagram of the fight"), "{refusal}");
     assert_eq!(saved_summaries(&app).await?, ["With a sketch."]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_pass_two_with_only_an_svg_diagram_is_refused_then_a_tactical_one_is_saved() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (app, _dir) = studio(true).await?;
+    let script = vec![
+        completion(first_answer("First look.", want_video()), 100, 10),
+        completion(final_answer("Free SVG.", svg_diagram()), 100, 10),
+        completion(final_answer("Typed.", diagram()), 100, 10),
+    ];
+
+    let (fake, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "done");
+    assert_eq!(fake.requests(), 3);
+    let refusal = text_of(&messages(&fake.seen()[2])[5]);
+    assert!(refusal.contains("diagram 0"), "{refusal}");
+    assert_eq!(saved_summaries(&app).await?, ["Typed."]);
+    let (_, found) = call(&app, Method::GET, "/api/v1/matches/dow4/R", None).await?;
+    assert_eq!(found["coaching"][0]["diagrams"][0]["kind"], "tactical");
     Ok(())
 }
 

@@ -10,6 +10,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - Each version now also gets a GitHub Release on this repository, with its notes and a link to the downloads, instead of a bare tag.
 - The review's second pass no longer resends the matchup notes. It sends the reviewer instructions, the dossier without `knowledge`, the first answer, the colour legend and the frames. Review 12 used 163,545 prompt tokens because the second call replayed the whole first conversation, notes included. The first pass and its retry still carry the notes. (#134)
+- Review diagrams are typed data, not free SVG (#133). A diagram has zones, groups (you, ally, enemy), arrows (move, retreat, attack) and notes on a 0 to 100 map grid. The Studio draws it itself, in its own colours and the player's minimap colours when set, with labels placed so they never cross an arrow, each other or the frame, and a generated legend. The server review can only write this type, and its second answer is refused without one. `save_coaching` accepts it with `kind: "tactical"`; SVG diagrams, old and new (`kind: "svg"`), stay readable.
 
 ## [0.5.0] - 2026-12-21
 

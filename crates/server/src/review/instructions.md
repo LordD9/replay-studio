@@ -17,6 +17,18 @@ Answer with one JSON object that follows the schema given with the dossier, and 
 
 Put in it the two or three decisions that decided the match, as chapters in match order. Each chapter anchors on telemetry: a time, what was built or banked, what was lost. Name the class of each error as the rubric does. Say what to do next time. Wins get the same review.
 
+## Diagrams
+
+A diagram is data, not a drawing. Give `diagrams` entries of the schema's tactical shape: a `title`, `zones`, `groups`, `arrows` and `notes`. The Studio draws them in its own colours and places every label, so you never write SVG, colours or layout.
+
+- Coordinates are percent of the map, 0 to 100, `x` to the right and `y` downward, origin top left, as on the minimap frames. Read positions off the frames. Draw only what they show.
+- `groups` are armies and squads, one entry per cluster, with a `side` (`you`, `ally`, `enemy`), a short `label` and a `size`. At least one, at most 16.
+- `zones` are rectangles that matter, such as a base, a choke point or an enemy matrix. They must lie inside the map. At most 8.
+- `arrows` are what happened or should have happened: `move`, `retreat` or `attack`, from one point to another. At most 16.
+- `notes` are at most 6 short remarks.
+- Labels are at most 40 characters, the title at most 80. Write them in `language`.
+- In the answer after the video, include one diagram of the fight you asked to see: what happened, and what should have happened.
+
 ## The video request
 
 The video is the costly part. Ask for it with `video`, `{ "fight_index": n, "reason": "..." }`, only when all of these hold:

@@ -153,9 +153,22 @@ fn the_scope_drops_at_least_120_kb_on_a_two_v_two() {
     let roles = ["space_marines", "necrons", "necrons", "space_marines"];
     let before = bytes(&Game::Dow4.knowledge().select(&roles));
     let after = bytes(&Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two())));
-    assert_eq!(before, 421_334);
-    assert!(after < 301_000, "{after}");
+    assert_eq!(before, 472_573);
+    assert!(after < 335_000, "{after}");
     assert!(before - after > 120_000, "{before} -> {after}");
+}
+
+#[test]
+fn team_notes_keep_only_the_faction_sets_of_the_match() {
+    let k = Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two()));
+    let team = k.docs.iter().find(|d| d.file == "team-games.md").map(|d| d.text.as_ref()).unwrap_or_default();
+    let mut sets = headings(team, 3);
+    sets.sort_unstable();
+    sets.dedup();
+    assert_eq!(sets, ["### Necrons", "### Space Marines", "### Space Marines and Necrons"]);
+    let whole = Game::Dow4.knowledge().select(&[]);
+    let all = whole.docs.iter().find(|d| d.file == "team-games.md").map(|d| d.text.as_ref()).unwrap_or_default();
+    assert!(headings(all, 3).contains(&"### Orks"), "{:?}", headings(all, 3));
 }
 
 #[test]
@@ -203,7 +216,7 @@ fn without_a_local_player_the_selection_is_the_old_one() {
     let kb = Game::Dow4.knowledge();
     let old = kb.select(&["space_marines", "necrons", "necrons", "space_marines"]);
     assert_eq!(kb.select_for(&scope), old);
-    assert_eq!(bytes(&old), 421_334);
+    assert_eq!(bytes(&old), 472_573);
     let files: Vec<&str> = old.docs.iter().map(|d| d.file).collect();
     assert!(files.contains(&"matchup-necrons-necrons.md"), "{files:?}");
 }

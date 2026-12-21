@@ -33,7 +33,8 @@ pub enum Scope {
     /// When the sides are known: the local player's role against an opponent's, a mirror when an opponent plays
     /// the local player's role. Otherwise both roles are in the match, a mirror needs the role twice.
     Matchup(&'static str, &'static str),
-    /// More than two players.
+    /// More than two players. When the sides are known, a `###` section titled with factions (`Orks and Necrons`)
+    /// is cut unless every one of them is in the match.
     Team,
     /// Like `Always`. When the sides are known, the `###` sections of factions not in the match are cut, and so are
     /// the `##` sections of other patches than `KnowledgeBase::patch`: `Patch N`, `Hotfix`, `Earlier`.
@@ -182,6 +183,11 @@ impl KnowledgeBase {
             return Cow::Borrowed(doc.text);
         }
         let roles = scope.roles();
+        let factions: Vec<&str> = self.docs.iter().filter_map(|d| d.scope.role()).collect();
+        let factions_in_match = |title: &str| {
+            let named: Vec<String> = title.split(" and ").map(role_of).collect();
+            !named.iter().all(|r| factions.contains(&r.as_str())) || named.iter().all(|r| roles.contains(&r.as_str()))
+        };
         match doc.scope {
             Scope::RoleVsOpponents(_) => {
                 let MatchScope::Sides { enemies, .. } = scope else {
@@ -193,20 +199,17 @@ impl KnowledgeBase {
                 })
             }
             Scope::Patches => {
-                let factions: Vec<&str> = self.docs.iter().filter_map(|d| d.scope.role()).collect();
                 let current = format!("{} ", self.patch);
                 retain_sections(doc.text, |level, title| match level {
                     2 => {
                         let older = title.starts_with("Patch ") && title != self.patch && !title.starts_with(&current);
                         !(older || title.starts_with("Hotfix") || title.starts_with("Earlier"))
                     }
-                    3 => {
-                        let role = role_of(title);
-                        !factions.contains(&role.as_str()) || roles.contains(&role.as_str())
-                    }
+                    3 => factions_in_match(title),
                     _ => true,
                 })
             }
+            Scope::Team => retain_sections(doc.text, |level, title| level != 3 || factions_in_match(title)),
             _ => Cow::Borrowed(doc.text),
         }
     }

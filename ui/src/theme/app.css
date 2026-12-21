@@ -1416,40 +1416,37 @@ kbd {
 .tactical-zone {
   fill: var(--tint-accent);
   stroke: var(--accent);
-  stroke-width: 0.3;
+  stroke-width: var(--diagram-stroke-zone);
   stroke-opacity: 0.6;
+  vector-effect: non-scaling-stroke;
 }
 
 .tactical-arrow {
   fill: var(--side, var(--color-text-muted));
   stroke: var(--side, var(--color-text-muted));
-  stroke-width: var(--diagram-stroke-move);
-  stroke-linecap: round;
+}
+
+.tactical-arrow line {
+  stroke-linecap: butt;
 }
 
 .tactical-arrow polygon {
   stroke: none;
 }
 
-.tactical-arrow[data-kind="retreat"] line {
-  stroke-dasharray: var(--diagram-dash);
-}
-
-.tactical-arrow[data-kind="attack"] {
-  stroke-width: var(--diagram-stroke-attack);
-}
-
 .tactical-group {
   fill: color-mix(in srgb, var(--side) 55%, var(--color-surface));
   stroke: var(--side);
-  stroke-width: 0.6;
+  stroke-width: var(--diagram-stroke-group);
+  vector-effect: non-scaling-stroke;
 }
 
 .tactical-label rect {
   fill: var(--color-surface-2);
   fill-opacity: 0.88;
   stroke: var(--color-border-strong);
-  stroke-width: 0.2;
+  stroke-width: var(--diagram-stroke-label);
+  vector-effect: non-scaling-stroke;
 }
 
 .tactical-label text {
@@ -1458,6 +1455,29 @@ kbd {
 
 .tactical-zone-label text {
   fill: var(--color-text-muted);
+}
+
+.tactical-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.tactical-locator {
+  flex: none;
+  width: var(--size-locator);
+  aspect-ratio: 1;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--diagram-surface);
+}
+
+.tactical-locator-frame {
+  fill: var(--tint-accent);
+  stroke: var(--accent);
+  stroke-width: var(--diagram-stroke-zone);
+  vector-effect: non-scaling-stroke;
 }
 
 .tactical-legend,

@@ -588,13 +588,14 @@ export const fr: Messages = {
     noDiagrams: "Cette analyse n’a pas de schéma.",
     noHistory: "Aucune analyse précédente.",
     diagram: {
-      you: "Vous",
+      you: "Toi",
       ally: "Allié",
       enemy: "Ennemi",
       move: "Déplacement",
       retreat: "Repli",
       attack: "Attaque",
       legend: "Légende",
+      locator: "Partie de la carte affichée",
       summary: (title: string, groups: string, arrows: number, zones: number) =>
         `${title}. Carte avec ${String(zones)} ${zones > 1 ? "zones" : "zone"}, ${String(arrows)} ${arrows > 1 ? "flèches" : "flèche"}. Groupes${NBSP}: ${groups}.`,
       groupOf: (label: string, side: string) => `${label} (${side})`,

@@ -129,3 +129,29 @@ export function recording(sha256: string, state: MediaState): MediaInfo {
     thumbnails: [],
   };
 }
+
+/** The diagram review 15 gave for a fight in the middle of the map (#139): everything sits within x 39 to 65 and y 30 to 60. */
+export const REVIEW_15: TacticalDiagram = {
+  title: "Combat final : attaque du nœud central-nord et repli conseillé",
+  zones: [
+    { label: "HQ / nœud central-nord", x: 46.0, y: 40.0, w: 13.0, h: 14.0 },
+    { label: "Approche nord", x: 39.0, y: 30.0, w: 14.0, h: 12.0 },
+    { label: "Repli hors du nœud", x: 55.0, y: 51.0, w: 10.0, h: 9.0 },
+  ],
+  groups: [
+    { side: "enemy", label: "Colonne adverse visible", x: 45.0, y: 38.0, size: "small" },
+    { side: "you", label: "Défense SM au HQ", x: 52.0, y: 46.0, size: "small" },
+    { side: "ally", label: "Alliés visibles au nord", x: 47.0, y: 33.0, size: "small" },
+  ],
+  arrows: [
+    { side: "enemy", from: { x: 45.0, y: 38.0 }, to: { x: 51.0, y: 45.0 }, kind: "attack" },
+    { side: "ally", from: { x: 47.0, y: 33.0 }, to: { x: 48.0, y: 39.0 }, kind: "move" },
+    { side: "you", from: { x: 52.0, y: 46.0 }, to: { x: 58.0, y: 54.0 }, kind: "retreat" },
+  ],
+  notes: [
+    "Attaque et positions d’après les frames ; le repli est la correction recommandée, pas un mouvement observé.",
+    "Les points alliés au nord ne forment pas un renfort engagé au contact.",
+    "Seul le commander devait se replier ; les Redemptors restaient groupés en écran sur l’approche.",
+    "L’engagement devait être coordonné avec l’allié, pas accepté pièce par pièce.",
+  ],
+};

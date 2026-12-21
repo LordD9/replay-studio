@@ -4,7 +4,7 @@ members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
-version = "0.5.4"
+version = "0.5.5"
 publish = false
 license = "PolyForm-Noncommercial-1.0.0"
 

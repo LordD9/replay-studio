@@ -12,10 +12,18 @@ use crate::frames::is_recorded;
 /// One timeline step and one resource sample cover this many match seconds.
 const WINDOW_S: f64 = 30.0;
 
+/// What the first pass sends: the notes of the matchup, then the facts of the match.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Dossier {
     /// Coaching notes of the matchup, first so that reviews of one matchup share the start of their prompt.
     pub knowledge: Knowledge,
+    #[serde(flatten)]
+    pub facts: MatchFacts,
+}
+
+/// The dossier without the notes, which the second pass sends: the first answer already applied them.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct MatchFacts {
     /// The language the review is written in.
     pub language: Language,
     pub game: Game,
@@ -252,8 +260,7 @@ impl Dossier {
         let detail: Detail =
             serde_json::from_value(found.detail.clone()).map_err(|e| UnreadableDetail(e.to_string()))?;
         let roles: Vec<&str> = summary.players.iter().map(|p| p.role.as_str()).collect();
-        Ok(Dossier {
-            knowledge: summary.game.knowledge().select(&roles),
+        let facts = MatchFacts {
             language,
             game: summary.game,
             match_id: summary.id.clone(),
@@ -269,7 +276,8 @@ impl Dossier {
             timeline: timeline(&detail.events),
             resources: resources(&detail.resources),
             kpis: detail.kpis,
-        })
+        };
+        Ok(Dossier { knowledge: summary.game.knowledge().select(&roles), facts })
     }
 }
 

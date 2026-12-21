@@ -9,6 +9,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Changed
 
 - Each version now also gets a GitHub Release on this repository, with its notes and a link to the downloads, instead of a bare tag.
+- The review's second pass no longer resends the matchup notes. It sends the reviewer instructions, the dossier without `knowledge`, the first answer, the colour legend and the frames. Review 12 used 163,545 prompt tokens because the second call replayed the whole first conversation, notes included. The first pass and its retry still carry the notes. (#134)
 
 ## [0.5.0] - 2026-12-21
 

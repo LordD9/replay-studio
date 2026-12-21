@@ -222,6 +222,44 @@ async fn a_video_request_sends_four_minimap_frames_and_saves_the_final_coaching(
     Ok(())
 }
 
+/// A sentence of `knowledge/dow4/replay-rubric.md`, which every DoW4 dossier carries in its notes.
+const NOTES_MARKER: &str = "This doc is method, not game knowledge";
+
+#[tokio::test]
+async fn pass_two_does_not_resend_the_matchup_notes_but_pass_one_and_its_retry_do() -> Result {
+    if !ffmpeg_on_path() {
+        return Ok(());
+    }
+    let (app, _dir) = studio(true).await?;
+    let script = vec![
+        completion("not json", 100, 10),
+        completion(first_answer("First look.", want_video()), 100, 10),
+        completion(final_answer("No sketch.", json!([])), 100, 10),
+        completion(final_answer("With a sketch.", diagram()), 100, 10),
+    ];
+
+    let (fake, outcome) = run_with(&app, script).await?;
+
+    assert_eq!(outcome["state"], "done", "{outcome}");
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 4);
+    let sent = |i: usize| seen[i].body["messages"].to_string();
+    assert!(sent(0).contains(NOTES_MARKER), "pass 1 lost the notes");
+    assert!(sent(1).contains(NOTES_MARKER), "the pass-1 retry lost the notes");
+    for pass_two in [2, 3] {
+        let body = sent(pass_two);
+        assert!(!body.contains(NOTES_MARKER), "request {pass_two} resent the notes");
+    }
+    let second = messages(&seen[2]);
+    assert!(text_of(&second[1]).contains(r#""match_id":"R""#), "pass 2 lost the dossier");
+    let roles: Vec<&str> = second.iter().filter_map(|m| m["role"].as_str()).collect();
+    assert_eq!(roles, ["system", "user", "assistant", "user"]);
+    assert!(text_of(&second[2]).contains("First look."));
+    assert!(!text_of(&second[2]).contains("not json"));
+    assert_eq!(images(&seen[2]), 4);
+    Ok(())
+}
+
 #[tokio::test]
 async fn a_pass_two_without_a_diagram_is_refused_once_with_the_reason() -> Result {
     if !ffmpeg_on_path() {

@@ -14,8 +14,8 @@ use studio::{Coaching, Game, TokenUsage};
 
 use self::chat::{Chat, Message, Part};
 pub use self::dossier::{
-    Count, Dossier, DossierFight, DossierPlayer, Kpis, ResourcePoint, Severity, Side, TimelineStep, UnreadableDetail,
-    Window,
+    Count, Dossier, DossierFight, DossierPlayer, Kpis, MatchFacts, ResourcePoint, Severity, Side, TimelineStep,
+    UnreadableDetail, Window,
 };
 use crate::api::AppState;
 use crate::frames::{FrameView, clock, colour_legend, frame_at};
@@ -66,11 +66,12 @@ async fn run(state: &AppState, agent: &Agent, game: Game, id: &str, usage: &mut 
     let dossier = Dossier::of(&found, language).map_err(|e| e.to_string())?;
     let chat = Chat::new(agent)?;
 
+    let facts = &dossier.facts;
     let mut messages = vec![Message::system(INSTRUCTIONS), Message::user(first_request(&dossier)?)];
-    let first = converse(&chat, &mut messages, usage, |text| first_answer(text, &dossier)).await?;
+    let (first, first_text) = converse(&chat, &mut messages, usage, |text| first_answer(text, facts)).await?;
 
-    let coaching = match first.video.as_ref().filter(|_| dossier.recorded) {
-        Some(video) => match second_pass(state, &chat, &mut messages, usage, (&found, &dossier), video).await? {
+    let coaching = match first.video.as_ref().filter(|_| facts.recorded) {
+        Some(video) => match second_pass(state, &chat, usage, (&found, facts, first_text.as_str()), video).await? {
             Some(coaching) => coaching,
             None => first.coaching,
         },
@@ -80,22 +81,19 @@ async fn run(state: &AppState, agent: &Agent, game: Game, id: &str, usage: &mut 
     Ok(())
 }
 
-/// Sends `messages`, and while the answer fails `check`, once more with the refusal appended. On success the
-/// accepted answer ends `messages`, so the next call continues the conversation.
+/// Sends `messages`, and while the answer fails `check`, once more with the refusal appended. Returns the
+/// accepted answer with the text it was read from.
 async fn converse<T>(
     chat: &Chat,
     messages: &mut Vec<Message>,
     usage: &mut TokenUsage,
     check: impl Fn(&str) -> Result<T, String>,
-) -> Result<T, String> {
+) -> Result<(T, String), String> {
     for attempt in 1..=ATTEMPTS {
         let reply = chat.complete(messages).await?;
         *usage = usage.plus(reply.usage);
         match check(&reply.content) {
-            Ok(accepted) => {
-                messages.push(Message::assistant(reply.content));
-                return Ok(accepted);
-            }
+            Ok(accepted) => return Ok((accepted, reply.content)),
             Err(refusal) if attempt < ATTEMPTS => {
                 messages.push(Message::assistant(reply.content));
                 messages.push(Message::user(format!(
@@ -124,7 +122,14 @@ fn json_object(text: &str) -> Result<&str, String> {
     }
 }
 
-fn first_answer(text: &str, dossier: &Dossier) -> Result<ReviewAnswer, String> {
+fn second_request(facts: &MatchFacts) -> Result<String, String> {
+    Ok(format!(
+        "Review this match. The matchup notes you applied in your first answer are left out. The dossier, as JSON:\n\n{}",
+        serde_json::to_string(facts).map_err(|e| e.to_string())?,
+    ))
+}
+
+fn first_answer(text: &str, dossier: &MatchFacts) -> Result<ReviewAnswer, String> {
     let answer: ReviewAnswer = serde_json::from_str(json_object(text)?).map_err(|e| format!("invalid JSON: {e}"))?;
     answer.coaching.validate(dossier.duration_s).map_err(|e| e.to_string())?;
     if let Some(video) = &answer.video {
@@ -133,7 +138,7 @@ fn first_answer(text: &str, dossier: &Dossier) -> Result<ReviewAnswer, String> {
     Ok(answer)
 }
 
-fn fight_named(dossier: &Dossier, index: usize) -> Result<&DossierFight, String> {
+fn fight_named(dossier: &MatchFacts, index: usize) -> Result<&DossierFight, String> {
     dossier.fights.iter().find(|f| f.index == index).ok_or_else(|| {
         let known: Vec<String> = dossier.fights.iter().map(|f| f.index.to_string()).collect();
         format!("video.fight_index {index} is not a fight of the dossier (fights: [{}])", known.join(", "))
@@ -153,13 +158,13 @@ fn frame_times(fight: &DossierFight, duration_s: f64) -> Vec<f64> {
 }
 
 /// The final coaching, once the model has seen the fight. `None` when no frame could be cut, so the first
-/// answer stands.
+/// answer stands. The conversation restarts from the instructions, the dossier without the notes and the
+/// first answer's text, so the notes are not paid for twice.
 async fn second_pass(
     state: &AppState,
     chat: &Chat,
-    messages: &mut Vec<Message>,
     usage: &mut TokenUsage,
-    (found, dossier): (&StoredMatch, &Dossier),
+    (found, dossier, first_text): (&StoredMatch, &MatchFacts, &str),
     video: &VideoRequest,
 ) -> Result<Option<Coaching>, String> {
     let fight = fight_named(dossier, video.fight_index)?;
@@ -195,8 +200,14 @@ async fn second_pass(
         parts.push(Part::text(format!("match {} ({t} s)", clock(t))));
         parts.push(Part::jpeg(&BASE64.encode(jpeg)));
     }
-    messages.push(Message::user_parts(parts));
-    let coaching = converse(chat, messages, usage, |text| final_answer(text, fight, dossier.duration_s)).await?;
+    let mut messages = vec![
+        Message::system(INSTRUCTIONS),
+        Message::user(second_request(dossier)?),
+        Message::assistant(first_text),
+        Message::user_parts(parts),
+    ];
+    let (coaching, _) =
+        converse(chat, &mut messages, usage, |text| final_answer(text, fight, dossier.duration_s)).await?;
     Ok(Some(coaching))
 }
 

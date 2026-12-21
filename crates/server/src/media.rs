@@ -16,6 +16,8 @@ use crate::worker::{RunningStep, WorkerStatus};
 
 /// A step output may differ from its input by this much before it is refused.
 const MAX_DURATION_DRIFT_S: f64 = 1.0;
+/// A match window shorter than this inside the recording is a wrong offset, not a match.
+const MIN_TRIM_S: f64 = 1.0;
 /// Ages move on without any upload, so the worker looks for retention work at least this often.
 const PASS_INTERVAL: Duration = Duration::from_secs(60 * 60);
 /// Width of a thumbnail of a removed fight.
@@ -192,7 +194,13 @@ impl Ffmpeg {
         let expected_s = match job.trim {
             Some(Trim { start_s, end_s }) => {
                 cmd.args(["-ss", &format!("{start_s:.3}"), "-t", &format!("{:.3}", end_s - start_s)]);
-                end_s.min(input_s) - start_s
+                let expected_s = end_s.min(input_s) - start_s;
+                if expected_s < MIN_TRIM_S {
+                    return Err(format!(
+                        "the match window, {start_s:.0} s to {end_s:.0} s, is outside the recording, which lasts {input_s:.0} s"
+                    ));
+                }
+                expected_s
             }
             None => input_s,
         };

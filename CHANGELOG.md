@@ -10,6 +10,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - Optional global disk quota across games (`GET` and `PUT /api/v1/storage/global`). Over it, the worker thins recordings of all games, oldest upload first, with the same guarantees as a game's quota: no pinned span is thinned and no match log is deleted. The Storage tab has an *All games* block for it.
 - Bytes saved per game in the Storage tab: uploaded, kept now, saved and the share saved. `GET /api/v1/storage` gives `uploaded_bytes` and `recordings_bytes` for each game.
+- A recording of a single match is cut down to the match, with 30 s on each side, when the agent sent its offset. Without an offset the recording stays whole, since an unknown offset is stored as 0 and could cut real footage. Recordings already stored count as unknown.
 - DoW4 build-order references, one doc per faction with a section per opponent: the standard opening, the tech paths actually played with their record, reference timings (median, range, games) and what to check in a replay. Built from the Patch 2 replays, with pros' reasons cited from the matchup notes.
 
 ### Changed

@@ -142,7 +142,7 @@ Each reception is `{"sha256", "game", "match_ids", "device", "size", "received",
 
 Uploads resume after any interruption.
 
-1. `POST /api/v1/media` with `{"game", "match_id", "kind": "recording", "sha256", "size", "match_start_offset_s"}`. The answer holds `offset`, the bytes the server already has. `match_start_offset_s` is optional, 0 when absent.
+1. `POST /api/v1/media` with `{"game", "match_id", "kind": "recording", "sha256", "size", "match_start_offset_s"}`. The answer holds `offset`, the bytes the server already has. `match_start_offset_s` is optional, 0 when absent. When present, the media worker cuts the recording down to the match with 30 s of padding on each side and moves the offset with it. When absent, the recording is kept whole, unless it is shared by several matches.
 2. `PATCH /api/v1/media/{sha256}` with header `Upload-Offset: <offset>` and up to 32 MiB, until `complete` is true.
    - A wrong offset gets `409` with `expected_offset`.
    - The server checks the SHA-256 on the last chunk. On a mismatch it answers `422` and the upload restarts at 0.

@@ -1381,6 +1381,33 @@ kbd {
   background: var(--diagram-surface);
 }
 
+.diagram-frame {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: var(--size-diagram-map-max);
+  padding: 0;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-video);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.diagram-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.diagram-frame-time {
+  padding: 0 var(--space-2) var(--space-1);
+  text-align: left;
+}
+
 .tactical-diagram {
   --side-you: var(--color-side-you);
   --side-ally: var(--color-side-ally);

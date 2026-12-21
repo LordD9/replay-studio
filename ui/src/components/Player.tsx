@@ -149,7 +149,12 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
   const seekMatch = (seconds: number) => {
     seekVideo(toVideoS(seconds, media));
   };
-  const playback: Playback = { playheadS: matchS, onSeek: seekMatch };
+  const watchMatch = (seconds: number) => {
+    seekMatch(seconds);
+    void videoRef.current?.play();
+    stageRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  const playback: Playback = { playheadS: matchS, onSeek: seekMatch, onWatch: watchMatch };
 
   useEffect(() => {
     const measure = () => {

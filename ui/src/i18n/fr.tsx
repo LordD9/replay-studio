@@ -596,6 +596,8 @@ export const fr: Messages = {
       attack: "Attaque",
       legend: "Légende",
       locator: "Partie de la carte affichée",
+      frame: (at: string) => `Image de la vidéo à ${at}`,
+      watch: (at: string) => `Lire la vidéo à partir de ${at}`,
       summary: (title: string, groups: string, arrows: number, zones: number) =>
         `${title}. Carte avec ${String(zones)} ${zones > 1 ? "zones" : "zone"}, ${String(arrows)} ${arrows > 1 ? "flèches" : "flèche"}. Groupes${NBSP}: ${groups}.`,
       groupOf: (label: string, side: string) => `${label} (${side})`,

@@ -6,6 +6,13 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- Review polish after review 15 (#139). Times: the dossier now gives every time as `m:ss` next to its seconds (`start` and `end` of a fight and a banking window, `t` of a timeline step, a bank sample, a tier or a milestone, `duration`), and the instructions ask for `m:ss` in prose. A review whose summary, chapter titles and notes, annotation labels or diagram titles, labels and notes write decimal seconds (`816,1875 s`) or seconds above 59 (`100 s`) is refused with the place and the text, and gets the usual one retry. The second pass no longer prints seconds beside a frame's time.
+- Voice: the instructions say a French review uses *tu* throughout and writes game terms in the review's language (*Maître de compagnie*). A French review that says *vous*, *vos* or *votre* is refused and retried the same way.
+- A tactical diagram is drawn on the part of the map it uses: the box of its zones, groups and arrows, a margin, at least 30 % of the map, as a square. A small map beside the legend shows which part that is. Labels, strokes and discs keep their size on screen, so text stays at the 12 px small size on a phone instead of shrinking with the map.
+- Zone labels are placed before group labels, so a group label gives way to a zone's, and no label sits on a group's disc. The three arrow kinds differ at a glance, on the map and in the legend: a move is thin with a small head, a retreat is dashed, an attack is thick with a large head. The French legend says *Toi*, not *Vous*.
+
 ## [0.5.2] - 2026-12-21
 
 ### Changed

@@ -2,6 +2,7 @@ import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { MediaInfo } from "../api/generated/MediaInfo";
 import type { MediaState } from "../api/generated/MediaState";
 import type { StoredMatch } from "../api/generated/StoredMatch";
+import type { TacticalDiagram } from "../api/generated/TacticalDiagram";
 
 export const WIN: MatchSummary = {
   game: "dow4",
@@ -46,6 +47,22 @@ export const LOSS: MatchSummary = {
 export const SVG_WITH_SCRIPT =
   '<svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><circle cx="10" cy="10" r="5"/></svg>';
 
+export const TACTICAL: TacticalDiagram = {
+  title: "Retreat from the matrix",
+  zones: [{ label: "Enemy matrix", x: 60, y: 10, w: 30, h: 30 }],
+  groups: [
+    { side: "you", label: "Your army", x: 30, y: 60, size: "large" },
+    { side: "ally", label: "Ally", x: 80, y: 80, size: "medium" },
+    { side: "enemy", label: "Dreadnoughts", x: 70, y: 30, size: "medium" },
+  ],
+  arrows: [
+    { side: "you", from: { x: 30, y: 60 }, to: { x: 10, y: 80 }, kind: "retreat" },
+    { side: "ally", from: { x: 80, y: 80 }, to: { x: 50, y: 65 }, kind: "move" },
+    { side: "enemy", from: { x: 70, y: 30 }, to: { x: 40, y: 55 }, kind: "attack" },
+  ],
+  notes: ["Fall back before the matrix fires."],
+};
+
 export const REVIEWED: StoredMatch = {
   summary: WIN,
   detail: { session_id: "S1" },
@@ -89,7 +106,10 @@ export const REVIEWED: StoredMatch = {
           annotations: [],
         },
       ],
-      diagrams: [{ title: "Opening positions", svg: SVG_WITH_SCRIPT }],
+      diagrams: [
+        { kind: "svg", title: "Opening positions", svg: SVG_WITH_SCRIPT },
+        { kind: "tactical", ...TACTICAL },
+      ],
     },
   ],
   media: [],

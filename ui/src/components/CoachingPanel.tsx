@@ -2,6 +2,7 @@ import type { Chapter } from "../api/generated/Chapter";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { StoredCoaching } from "../api/generated/StoredCoaching";
 import type { StoredMatch } from "../api/generated/StoredMatch";
+import { usePreferences } from "../api/queries";
 import { formatDuration, formatSavedAt } from "../format";
 import { gameLabel } from "../games";
 import { useI18n } from "../i18n";
@@ -17,6 +18,7 @@ import {
   useToast,
 } from "../primitives";
 import { DiagramImage } from "./DiagramImage";
+import { TacticalDiagramView } from "./TacticalDiagramView";
 import type { Playback } from "./Timeline";
 
 function ChapterItem({ chapter, playback }: { chapter: Chapter; playback?: Playback }) {
@@ -81,14 +83,19 @@ function Review({ review, playback }: { review: StoredCoaching; playback?: Playb
 
 function Diagrams({ review }: { review: StoredCoaching }) {
   const { m } = useI18n();
+  const colours = usePreferences().data?.minimap_colours ?? null;
   if (review.diagrams.length === 0) {
     return <p className="muted">{m.coaching.noDiagrams}</p>;
   }
   return (
     <div className="diagrams">
-      {review.diagrams.map((diagram) => (
-        <figure key={diagram.title} className="diagram-figure">
-          <DiagramImage diagram={diagram} />
+      {review.diagrams.map((diagram, i) => (
+        <figure key={`${String(i)}-${diagram.title}`} className="diagram-figure">
+          {diagram.kind === "tactical" ? (
+            <TacticalDiagramView diagram={diagram} colours={colours} />
+          ) : (
+            <DiagramImage diagram={diagram} />
+          )}
           <figcaption>{diagram.title}</figcaption>
         </figure>
       ))}

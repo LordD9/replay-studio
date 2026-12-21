@@ -587,6 +587,18 @@ export const fr: Messages = {
     noChapters: "Cette analyse n’a pas de chapitre minuté.",
     noDiagrams: "Cette analyse n’a pas de schéma.",
     noHistory: "Aucune analyse précédente.",
+    diagram: {
+      you: "Vous",
+      ally: "Allié",
+      enemy: "Ennemi",
+      move: "Déplacement",
+      retreat: "Repli",
+      attack: "Attaque",
+      legend: "Légende",
+      summary: (title: string, groups: string, arrows: number, zones: number) =>
+        `${title}. Carte avec ${String(zones)} ${zones > 1 ? "zones" : "zone"}, ${String(arrows)} ${arrows > 1 ? "flèches" : "flèche"}. Groupes${NBSP}: ${groups}.`,
+      groupOf: (label: string, side: string) => `${label} (${side})`,
+    },
   },
   desktop: {
     welcome: "Bienvenue dans Replay Studio",

@@ -1,0 +1,201 @@
+# Sources for knowledge/wow/death-knight-unholy.md. Patch values are WoW patch strings, not integers (see the report: validator change needed).
+# Forbidden for this knowledge base: archon.gg, Warcraft Logs and any site that redistributes their data.
+# Cached copies of every page and transcript: ~/.hermes/profiles/code/cache/wowkb/ (index.tsv lists url -> path).
+
+[[source]]
+id = "wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Unholy Death Knight section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-22"
+note = "Blizzard's patch notes reposted by Wowhead News, which says Blizzard posted them. Blizzard's own page was not found at a stable URL. Used for the Army of the Dead, Soul Reaper, Lord of the Dead, Dread Plague and Commander of the Dead changes and the developer note on summon density. Values are 12.1.0 launch values; later hotfixes may have moved them."
+
+[[source]]
+id = "wow-12-1-5-live"
+kind = "official"
+title = "Midnight's 12.1.5 Content Update is Now Live"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307306"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-22"
+note = "Date taken from the post header in a search result (October 13th); the cached text itself lacks the header. Cited only for Season 2 and its mid-season refresh."
+
+[[source]]
+id = "wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News, 'Posted 21 days ago' on 2026-12-22, so about 1 December; PatchSum gives 1 December as the live date. The fetched copy has no Death Knight or Unholy entry."
+
+[[source]]
+id = "wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Newest Blizzard hotfix post at the time of writing; it refers to 12.1.7 tuning. The only Death Knight line is a Runeforge fix."
+
+[[source]]
+id = "wowhead-unholy-mplus"
+kind = "pro"
+title = "Unholy Death Knight Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/mythic-plus-dungeon-tips"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Taeznak is Method's Death Knight analyst. Page says 'Updated 2026/12/17' and Season 2 but prints no patch number; 12.1.7 has been live since 1 December. The fetched HTML drops the dynamic blocks (strengths, builds, affix table), so those were read from the search engine's text excerpts of the live page, cached in excerpts/wowhead-search-excerpts.json."
+
+[[source]]
+id = "wowhead-unholy-overview"
+kind = "pro"
+title = "Unholy Death Knight DPS Guide - Midnight (overview)"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/overview-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same author and caveats as wowhead-unholy-mplus. Read from the fetched page (Season 2 changes, hero talent comparison)."
+
+[[source]]
+id = "wowhead-unholy-rotation"
+kind = "pro"
+title = "Unholy Death Knight Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/rotation-cooldowns-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Priority lists are dynamic and absent from the fetched HTML; read from the search engine's text excerpts of the live page. Reader comments on the page are not used."
+
+[[source]]
+id = "wowhead-unholy-talents"
+kind = "pro"
+title = "Best Unholy Death Knight Talent Tree Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/talent-builds-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Build tables read from the search engine's text excerpts of the live page. Reader comments are not used."
+
+[[source]]
+id = "wowhead-unholy-abilities"
+kind = "pro"
+title = "Unholy Death Knight Abilities and Talents Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/abilities-talents-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Read from the search engine's text excerpts of the live page (the page itself was not fetched). Tooltip-style descriptions; the Lichborne and Icebound Fortitude numbers differ from Icy Veins."
+
+[[source]]
+id = "icyveins-unholy-mplus"
+kind = "pro"
+title = "Unholy Death Knight DPS Mythic+ Tips - 12.1.7"
+url = "https://www.icy-veins.com/wow/unholy-death-knight-pve-dps-mythic-plus-tips"
+author = "Taeznak (Icy Veins)"
+published = "2026-11-30"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Changelog: 'Reviewed for Patch 12.1.7' on 30 Nov 2026, 'Reviewed for Patch 12.1.5' on 12 Oct 2026. The site is behind a Cloudflare check, so the text was read from the search engine's excerpts of the live page (cached)."
+
+[[source]]
+id = "icyveins-unholy-rotation"
+kind = "pro"
+title = "Unholy Death Knight DPS Rotation, Cooldowns, and Abilities - 12.1.7"
+url = "https://www.icy-veins.com/wow/unholy-death-knight-pve-dps-rotation-cooldowns-abilities"
+author = "Taeznak (Icy Veins)"
+published = "2026-11-30"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same access route as icyveins-unholy-mplus. The page contradicts itself in places (Army of the Dead 45 or 90 seconds, ghoul duration 15 or 30 seconds, Epidemic target counts); each is written as a disagreement."
+
+[[source]]
+id = "icyveins-unholy-spells"
+kind = "pro"
+title = "Unholy Death Knight DPS Spell List and Glossary - 12.1.7"
+url = "https://www.icy-veins.com/wow/unholy-death-knight-pve-dps-spell-summary"
+author = "Taeznak (Icy Veins)"
+published = "2026-11-30"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same access route as icyveins-unholy-mplus. Tooltip-style descriptions of every ability, with numbers."
+
+[[source]]
+id = "icyveins-unholy-guide"
+kind = "pro"
+title = "Unholy Death Knight DPS Guide - 12.1.7 (overview)"
+url = "https://www.icy-veins.com/wow/unholy-death-knight-pve-dps-guide"
+author = "Taeznak (Icy Veins)"
+published = "2026-11-30"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same access route as icyveins-unholy-mplus. The page title carries 12.1.7; the overview text is general, not raid or M+ specific."
+
+[[source]]
+id = "method-unholy-intro"
+kind = "pro"
+title = "Method Unholy Death Knight Guide - Introduction (12.1 changes)"
+url = "https://www.method.gg/guides/unholy-death-knight"
+author = "Taeznak (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Page header: Patch 12.1.7, last updated 2 December 2026. Cited for the 12.1 change list and the dating."
+
+[[source]]
+id = "method-unholy-playstyle"
+kind = "pro"
+title = "Method Unholy Death Knight Guide - Playstyle and Rotation"
+url = "https://www.method.gg/guides/unholy-death-knight/playstyle-and-rotation"
+author = "Taeznak (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same author as the Wowhead and Icy Veins guides, so not independent of them. Contains stale text (Army of the Dead 6 ghouls for 6 seconds, Frost Fever and Razorice mentions); only lines that match other sources or the 12.1 notes are cited."
+
+[[source]]
+id = "method-unholy-talents"
+kind = "pro"
+title = "Method Unholy Death Knight Guide - Talents"
+url = "https://www.method.gg/guides/unholy-death-knight/talents"
+author = "Taeznak (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same author as the Wowhead and Icy Veins guides. Contains the San'layn Blightfall and Rider M+ builds, Apex talent and hero talent text."
+
+[[source]]
+id = "bicepspump-rotation-12-1"
+kind = "pro"
+title = "How To Play Unholy DK in Midnight (12.1)"
+url = "https://www.youtube.com/watch?v=_7W3AVF1p8c"
+author = "Bicepspump"
+published = "2026-08-27"
+patch = "12.1"
+accessed = "2026-12-22"
+note = "Bicepspump (YouTube @Bicepspump, Death Knight main since Mists of Pandaria, former Icy Veins and Wowhead Unholy writer) is independent of Taeznak. Transcript by Whisper small (no subtitles available); the ASR garbles names (runes as 'roots', Putrefy as 'Putify', Scourge Strike as 'Scythe Strike' or 'Scout Strike'). Each cited number was read in the transcript window at its timestamp; the audio was not replayed. At 1:49 the ASR reads 'hitting Scythe Strike with Scythe Strike which is a big no-no'; the Scourge-Strike-with-no-stacks reading is an interpretation, so the claim that cites it stays at med. Made before 12.1.5 and 12.1.7, so every claim resting on it alone carries P12.1."
+
+[[source]]
+id = "bicepspump-overview-12-1"
+kind = "pro"
+title = "12.1 DK DPS Overview (Dual-Wield is Back!)"
+url = "https://www.youtube.com/watch?v=Y9Jlp2E04No"
+author = "Bicepspump"
+published = "2026-08-16"
+patch = "12.1"
+accessed = "2026-12-22"
+note = "Overview of the 12.1 Unholy changes (Army of the Dead, Soul Reaper, Lord of the Dead, Dread Plague). Whisper small transcript with the same ASR caveats. Made before 12.1.5 and 12.1.7; tuning numbers it gives are not cited."

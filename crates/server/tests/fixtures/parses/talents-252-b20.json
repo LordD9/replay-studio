@@ -1,0 +1,509 @@
+{
+ "_fixture": {
+  "source": "https://parses.gg/api/builds/252/b20/talents?cohort=all",
+  "fetched": "2026-12-22 (11:21-11:30 UTC)",
+  "provider": "parses.gg open API, keyless",
+  "real_data": true,
+  "trimmed": "builds cut to the 3 most played, top-level picks cut to 5, player names and session ids replaced",
+  "issue": "https://github.com/LordD9/replay-studio/issues/158"
+ },
+ "specId": 252,
+ "kind": "ChallengeMode",
+ "difficultyId": null,
+ "keystoneLevel": null,
+ "keystoneBand": 20,
+ "tier": "b20",
+ "partition": "12.1",
+ "partitions": [
+  "12.1"
+ ],
+ "encounterId": null,
+ "encounterName": null,
+ "encounters": [
+  {
+   "encounterId": 586,
+   "name": "Den of Nalorakk",
+   "parses": 1
+  }
+ ],
+ "cohort": "all",
+ "cohorts": [
+  {
+   "key": "top1",
+   "label": "Top 1%",
+   "parses": 1
+  },
+  {
+   "key": "top10",
+   "label": "Top 10%",
+   "parses": 1
+  },
+  {
+   "key": "half",
+   "label": "Top 50%",
+   "parses": 1
+  },
+  {
+   "key": "all",
+   "label": "Everyone",
+   "parses": 1
+  }
+ ],
+ "sample": 1,
+ "unranked": 1,
+ "pool": 1,
+ "fields": 1,
+ "avgItemLevel": 332.3999938964844,
+ "truncated": false,
+ "picks": [
+  {
+   "nodeId": 76044,
+   "entryId": 96172,
+   "rank": 1,
+   "maxRank": 1,
+   "count": 1,
+   "prevalence": 1.0
+  },
+  {
+   "nodeId": 76045,
+   "entryId": 96173,
+   "rank": 1,
+   "maxRank": 1,
+   "count": 1,
+   "prevalence": 1.0
+  },
+  {
+   "nodeId": 76046,
+   "entryId": 96174,
+   "rank": 1,
+   "maxRank": 1,
+   "count": 1,
+   "prevalence": 1.0
+  },
+  {
+   "nodeId": 76051,
+   "entryId": 96179,
+   "rank": 1,
+   "maxRank": 1,
+   "count": 1,
+   "prevalence": 1.0
+  },
+  {
+   "nodeId": 76052,
+   "entryId": 96180,
+   "rank": 2,
+   "maxRank": 2,
+   "count": 1,
+   "prevalence": 1.0
+  }
+ ],
+ "builds": [
+  {
+   "key": "76044:96172:1,76045:96173:1,76046:96174:1,76051:96179:1,76052:96180:2,76054:96182:2,76055:96183:1,76058:96187:1,76061:96190:1,76064:96193:1,76065:96194:1,76066:96195:1,76067:96196:1,76068:96197:1,76069:96198:2,76071:96200:1,76072:96201:1,76073:96202:1,76074:133518:1,76075:96204:1,76076:96205:1,76078:96207:1,76079:96208:2,76081:96210:1,76083:96212:1,76084:96213:1,76085:96214:1,76087:96216:1,76148:96282:1,76149:96283:1,76150:96284:2,76155:96289:1,76162:96296:1,76176:96311:1,76178:96313:1,76179:96314:1,76185:96322:1,76186:133365:1,76189:96326:1,76190:96327:1,76191:96328:1,76193:96330:1,76194:96331:1,76196:96333:1,76197:96334:1,95033:117630:1,95040:117637:1,95045:117642:1,95046:117643:1,95048:136836:1,95051:117648:1,95053:117650:1,95055:117652:1,95056:117891:1,95064:117892:1,95065:117662:1,99820:123321:1,101882:125815:1,102007:126015:1,102008:126016:1,108124:133513:1,108126:133515:1,108127:133516:2,108129:133522:1,108130:125816:1,108131:133523:1,108151:133546:1,109392:133517:1,109458:135676:1,109736:135994:1,109737:135995:1,109738:135996:1,110029:136523:1,110260:136797:1,110354:136918:1,110354:136919:2,110354:136920:1",
+   "count": 1,
+   "prevalence": 1.0,
+   "picks": [
+    {
+     "nodeId": 76044,
+     "entryId": 96172,
+     "rank": 1
+    },
+    {
+     "nodeId": 76045,
+     "entryId": 96173,
+     "rank": 1
+    },
+    {
+     "nodeId": 76046,
+     "entryId": 96174,
+     "rank": 1
+    },
+    {
+     "nodeId": 76051,
+     "entryId": 96179,
+     "rank": 1
+    },
+    {
+     "nodeId": 76052,
+     "entryId": 96180,
+     "rank": 2
+    },
+    {
+     "nodeId": 76054,
+     "entryId": 96182,
+     "rank": 2
+    },
+    {
+     "nodeId": 76055,
+     "entryId": 96183,
+     "rank": 1
+    },
+    {
+     "nodeId": 76058,
+     "entryId": 96187,
+     "rank": 1
+    },
+    {
+     "nodeId": 76061,
+     "entryId": 96190,
+     "rank": 1
+    },
+    {
+     "nodeId": 76064,
+     "entryId": 96193,
+     "rank": 1
+    },
+    {
+     "nodeId": 76065,
+     "entryId": 96194,
+     "rank": 1
+    },
+    {
+     "nodeId": 76066,
+     "entryId": 96195,
+     "rank": 1
+    },
+    {
+     "nodeId": 76067,
+     "entryId": 96196,
+     "rank": 1
+    },
+    {
+     "nodeId": 76068,
+     "entryId": 96197,
+     "rank": 1
+    },
+    {
+     "nodeId": 76069,
+     "entryId": 96198,
+     "rank": 2
+    },
+    {
+     "nodeId": 76071,
+     "entryId": 96200,
+     "rank": 1
+    },
+    {
+     "nodeId": 76072,
+     "entryId": 96201,
+     "rank": 1
+    },
+    {
+     "nodeId": 76073,
+     "entryId": 96202,
+     "rank": 1
+    },
+    {
+     "nodeId": 76074,
+     "entryId": 133518,
+     "rank": 1
+    },
+    {
+     "nodeId": 76075,
+     "entryId": 96204,
+     "rank": 1
+    },
+    {
+     "nodeId": 76076,
+     "entryId": 96205,
+     "rank": 1
+    },
+    {
+     "nodeId": 76078,
+     "entryId": 96207,
+     "rank": 1
+    },
+    {
+     "nodeId": 76079,
+     "entryId": 96208,
+     "rank": 2
+    },
+    {
+     "nodeId": 76081,
+     "entryId": 96210,
+     "rank": 1
+    },
+    {
+     "nodeId": 76083,
+     "entryId": 96212,
+     "rank": 1
+    },
+    {
+     "nodeId": 76084,
+     "entryId": 96213,
+     "rank": 1
+    },
+    {
+     "nodeId": 76085,
+     "entryId": 96214,
+     "rank": 1
+    },
+    {
+     "nodeId": 76087,
+     "entryId": 96216,
+     "rank": 1
+    },
+    {
+     "nodeId": 76148,
+     "entryId": 96282,
+     "rank": 1
+    },
+    {
+     "nodeId": 76149,
+     "entryId": 96283,
+     "rank": 1
+    },
+    {
+     "nodeId": 76150,
+     "entryId": 96284,
+     "rank": 2
+    },
+    {
+     "nodeId": 76155,
+     "entryId": 96289,
+     "rank": 1
+    },
+    {
+     "nodeId": 76162,
+     "entryId": 96296,
+     "rank": 1
+    },
+    {
+     "nodeId": 76176,
+     "entryId": 96311,
+     "rank": 1
+    },
+    {
+     "nodeId": 76178,
+     "entryId": 96313,
+     "rank": 1
+    },
+    {
+     "nodeId": 76179,
+     "entryId": 96314,
+     "rank": 1
+    },
+    {
+     "nodeId": 76185,
+     "entryId": 96322,
+     "rank": 1
+    },
+    {
+     "nodeId": 76186,
+     "entryId": 133365,
+     "rank": 1
+    },
+    {
+     "nodeId": 76189,
+     "entryId": 96326,
+     "rank": 1
+    },
+    {
+     "nodeId": 76190,
+     "entryId": 96327,
+     "rank": 1
+    },
+    {
+     "nodeId": 76191,
+     "entryId": 96328,
+     "rank": 1
+    },
+    {
+     "nodeId": 76193,
+     "entryId": 96330,
+     "rank": 1
+    },
+    {
+     "nodeId": 76194,
+     "entryId": 96331,
+     "rank": 1
+    },
+    {
+     "nodeId": 76196,
+     "entryId": 96333,
+     "rank": 1
+    },
+    {
+     "nodeId": 76197,
+     "entryId": 96334,
+     "rank": 1
+    },
+    {
+     "nodeId": 95033,
+     "entryId": 117630,
+     "rank": 1
+    },
+    {
+     "nodeId": 95040,
+     "entryId": 117637,
+     "rank": 1
+    },
+    {
+     "nodeId": 95045,
+     "entryId": 117642,
+     "rank": 1
+    },
+    {
+     "nodeId": 95046,
+     "entryId": 117643,
+     "rank": 1
+    },
+    {
+     "nodeId": 95048,
+     "entryId": 136836,
+     "rank": 1
+    },
+    {
+     "nodeId": 95051,
+     "entryId": 117648,
+     "rank": 1
+    },
+    {
+     "nodeId": 95053,
+     "entryId": 117650,
+     "rank": 1
+    },
+    {
+     "nodeId": 95055,
+     "entryId": 117652,
+     "rank": 1
+    },
+    {
+     "nodeId": 95056,
+     "entryId": 117891,
+     "rank": 1
+    },
+    {
+     "nodeId": 95064,
+     "entryId": 117892,
+     "rank": 1
+    },
+    {
+     "nodeId": 95065,
+     "entryId": 117662,
+     "rank": 1
+    },
+    {
+     "nodeId": 99820,
+     "entryId": 123321,
+     "rank": 1
+    },
+    {
+     "nodeId": 101882,
+     "entryId": 125815,
+     "rank": 1
+    },
+    {
+     "nodeId": 102007,
+     "entryId": 126015,
+     "rank": 1
+    },
+    {
+     "nodeId": 102008,
+     "entryId": 126016,
+     "rank": 1
+    },
+    {
+     "nodeId": 108124,
+     "entryId": 133513,
+     "rank": 1
+    },
+    {
+     "nodeId": 108126,
+     "entryId": 133515,
+     "rank": 1
+    },
+    {
+     "nodeId": 108127,
+     "entryId": 133516,
+     "rank": 2
+    },
+    {
+     "nodeId": 108129,
+     "entryId": 133522,
+     "rank": 1
+    },
+    {
+     "nodeId": 108130,
+     "entryId": 125816,
+     "rank": 1
+    },
+    {
+     "nodeId": 108131,
+     "entryId": 133523,
+     "rank": 1
+    },
+    {
+     "nodeId": 108151,
+     "entryId": 133546,
+     "rank": 1
+    },
+    {
+     "nodeId": 109392,
+     "entryId": 133517,
+     "rank": 1
+    },
+    {
+     "nodeId": 109458,
+     "entryId": 135676,
+     "rank": 1
+    },
+    {
+     "nodeId": 109736,
+     "entryId": 135994,
+     "rank": 1
+    },
+    {
+     "nodeId": 109737,
+     "entryId": 135995,
+     "rank": 1
+    },
+    {
+     "nodeId": 109738,
+     "entryId": 135996,
+     "rank": 1
+    },
+    {
+     "nodeId": 110029,
+     "entryId": 136523,
+     "rank": 1
+    },
+    {
+     "nodeId": 110260,
+     "entryId": 136797,
+     "rank": 1
+    },
+    {
+     "nodeId": 110354,
+     "entryId": 136918,
+     "rank": 1
+    },
+    {
+     "nodeId": 110354,
+     "entryId": 136919,
+     "rank": 2
+    },
+    {
+     "nodeId": 110354,
+     "entryId": 136920,
+     "rank": 1
+    }
+   ],
+   "medianValue": 340808.540022446,
+   "added": [],
+   "removed": [],
+   "top": {
+    "name": "Player1",
+    "realm": "Realm-XX",
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "fightId": 2,
+    "value": 340808.540022446,
+    "rank": 1,
+    "encounterId": 586,
+    "encounterName": "Den of Nalorakk"
+   },
+   "exportCode": "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMDDzyMzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlNAbD2wAmBwMzMzYGMzghxA"
+  }
+ ],
+ "distinctBuilds": 1
+}

@@ -39,6 +39,10 @@ enum Change {
 
 impl LogTail {
     fn poll(&mut self) -> io::Result<Change> {
+        // A game may log in a folder of files (World of Warcraft), which this tail does not read.
+        if self.path.is_dir() {
+            return Ok(Change::Unchanged);
+        }
         let mut file = match File::open(&self.path) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Change::Unchanged),
             file => file?,
@@ -131,6 +135,32 @@ impl Activity {
     /// resumes at the server's offset.
     pub fn idle(&self) -> bool {
         !self.game_running && !self.match_live && self.logs_unsent == 0
+    }
+
+    /// What several agents hold together, when they share one upload queue: the queue is counted once, not
+    /// once per agent, and an error shows once.
+    pub fn merged(activities: impl IntoIterator<Item = Activity>) -> Activity {
+        let mut all = Activity {
+            game_running: false,
+            match_live: false,
+            logs_unsent: 0,
+            recording: false,
+            recordings_queued: 0,
+            failures: Vec::new(),
+        };
+        for one in activities {
+            all.game_running |= one.game_running;
+            all.match_live |= one.match_live;
+            all.logs_unsent += one.logs_unsent;
+            all.recording |= one.recording;
+            all.recordings_queued = all.recordings_queued.max(one.recordings_queued);
+            for failure in one.failures {
+                if !all.failures.contains(&failure) {
+                    all.failures.push(failure);
+                }
+            }
+        }
+        all
     }
 }
 

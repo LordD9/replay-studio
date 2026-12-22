@@ -326,6 +326,52 @@ fn failure(part: FailingPart, error: &str) -> Vec<Failure> {
 }
 
 #[test]
+fn two_agents_on_one_queue_show_one_activity() {
+    let dow4 = Activity {
+        game_running: true,
+        match_live: true,
+        logs_unsent: 1,
+        recordings_queued: 3,
+        failures: failure(FailingPart::Queue, "disk full"),
+        ..IDLE
+    };
+    let wow =
+        Activity { recording: true, logs_unsent: 2, recordings_queued: 3, failures: dow4.failures.clone(), ..IDLE };
+    assert_eq!(
+        Activity::merged([dow4, wow]),
+        Activity {
+            game_running: true,
+            match_live: true,
+            logs_unsent: 3,
+            recording: true,
+            recordings_queued: 3,
+            failures: failure(FailingPart::Queue, "disk full"),
+        }
+    );
+    assert_eq!(Activity::merged([]), IDLE);
+}
+
+#[tokio::test]
+async fn a_wow_agent_on_its_logs_folder_starts_no_recording() -> Result<()> {
+    let s = Setup::new(false).await?;
+    let logs = s.pc.path().join("Logs");
+    std::fs::create_dir(&logs)?;
+    std::fs::write(logs.join("WoWCombatLog.txt"), started("A", false))?;
+    let mut wow = Agent::new(
+        GameProfile::of(Game::Wow),
+        logs,
+        Client::new("http://127.0.0.1:9", None),
+        Queue::open(&s.pc.path().join("wow-queue"))?,
+        Some(FakeRecorder { calls: s.calls.clone(), dir: s.pc.path().to_owned(), start_fails: false }),
+        s.game.clone(),
+    );
+    wow.tick().await;
+    assert!(s.calls.get().is_empty());
+    assert_eq!(wow.activity(), Activity { game_running: true, ..IDLE });
+    Ok(())
+}
+
+#[test]
 fn only_an_idle_agent_may_be_replaced() {
     assert!(IDLE.idle());
     assert!(!Activity { game_running: true, ..IDLE }.idle());

@@ -9,6 +9,7 @@ mod record;
 mod retention;
 mod throughput;
 mod wow_knowledge;
+mod wow_summary;
 
 pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus, TokenUsage};
 pub use coaching::{
@@ -23,6 +24,7 @@ pub use preferences::{
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
+pub use wow_summary::{WowLogError, parse_wow_log};
 
 use std::fmt;
 use std::str::FromStr;

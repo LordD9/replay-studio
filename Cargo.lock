@@ -4474,12 +4474,14 @@ name = "studio"
 version = "0.6.0"
 dependencies = [
  "dow4",
+ "flate2",
  "schemars 1.2.3",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "toml",
  "ts-rs",
+ "wow",
 ]
 
 [[package]]
@@ -6337,6 +6339,15 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "wow"
+version = "0.6.0"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "writeable"

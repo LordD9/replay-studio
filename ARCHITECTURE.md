@@ -36,6 +36,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | Crate | Role | State |
 |---|---|---|
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
+| `wow` | `WoWCombatLog` → `Vec<Run>` (Mythic+ keys). Pure, no I/O. Keyed on ids: the log is localized. | Parser and studio adapter done (#155), not yet read at ingest |
 | `replay-studio` | CLI: `parse`, `serve`, `agent`, `run`, `send` | Done |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge, encode profile and retention defaults per game | Done |

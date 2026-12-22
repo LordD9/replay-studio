@@ -1,6 +1,5 @@
-# Sources for knowledge/wow/death-knight-unholy.md. Patch values are WoW patch strings, not integers (see the report: validator change needed).
+# Sources for knowledge/wow/death-knight-unholy.md. `patch` is the WoW patch the content was made on.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs and any site that redistributes their data; Icy Veins (only search-engine snippets were ever readable).
-# Cached copies of every page and transcript: ~/.hermes/profiles/code/cache/wowkb/ (index.tsv lists url -> path).
 
 [[source]]
 id = "wow-12-1-notes"

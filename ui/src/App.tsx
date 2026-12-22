@@ -18,7 +18,9 @@ import { LoginPage } from "./auth/LoginPage";
 import { PasswordPage } from "./auth/PasswordPage";
 import { loginPath, safeNext } from "./auth/rules";
 import { SetupAccountPage } from "./auth/SetupAccountPage";
+import { GameSwitcher } from "./components/GameSwitcher";
 import { LanguageSelect } from "./components/LanguageSelect";
+import { useCurrentGame } from "./currentGame";
 import { QueryView } from "./components/QueryView";
 import { isDesktop, shareTrayLanguage, useDesktopState } from "./desktop/api";
 import { SettingsPage } from "./desktop/SettingsPage";
@@ -147,6 +149,11 @@ function Shell() {
   const loggedOut = auth.data?.state === "logged_out";
   useShareLanguage(desktop || account !== null);
   useShareTrayLanguage(desktop);
+  const { game, linkGame } = useCurrentGame();
+  useEffect(() => {
+    document.documentElement.dataset.game = game;
+  }, [game]);
+  const withNav = !loggedOut && pathname !== paths.setup && pathname !== paths.login;
   return (
     <>
       <header className="topbar">
@@ -154,10 +161,10 @@ function Shell() {
           <span className="brand-mark" aria-hidden="true" />
           <span className="brand-name">{m.app.name}</span>
         </Link>
-        {!loggedOut && pathname !== paths.setup && pathname !== paths.login && (
+        {withNav && (
           <nav className="topbar-nav" aria-label={m.app.nav}>
             <NavLink
-              to={paths.matches}
+              to={paths.inGame(paths.matches, linkGame)}
               className={({ isActive }) =>
                 isActive || matchPath(paths.matchRoute, pathname) !== null
                   ? "nav-link active"
@@ -167,10 +174,10 @@ function Shell() {
             >
               {m.app.matches}
             </NavLink>
-            <NavLink to={paths.media} className="nav-link">
+            <NavLink to={paths.inGame(paths.media, linkGame)} className="nav-link">
               {m.app.media}
             </NavLink>
-            <NavLink to={paths.ai} className="nav-link">
+            <NavLink to={paths.inGame(paths.ai, linkGame)} className="nav-link">
               {m.app.mcp}
             </NavLink>
             {desktop && (
@@ -185,6 +192,7 @@ function Shell() {
             )}
           </nav>
         )}
+        {withNav && <GameSwitcher />}
         <div className="topbar-end">
           {account === null ? (
             <LanguageSelect place="header" />

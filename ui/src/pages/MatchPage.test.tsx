@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentConfig } from "../api/generated/AgentConfig";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { StoredMatch } from "../api/generated/StoredMatch";
-import { ADMIN, json, LOGGED_IN, renderApp, stubApi } from "../test/api";
+import { ADMIN, json, LOGGED_IN, renderApp, serverPreferences, stubApi } from "../test/api";
 import { REVIEWED, recording, SVG_WITH_SCRIPT, WIN } from "../test/fixtures";
 
 describe("MatchPage", () => {
@@ -30,6 +30,36 @@ describe("MatchPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Recording" })).toHaveTextContent("No recording yet");
     expect(screen.getAllByText(/Decisive clash/)).not.toHaveLength(0);
+  });
+
+  it("lays the Dawn of War IV panels out in the order of the registry", async () => {
+    stubApi(() => json({ ...REVIEWED, coaching: [] }));
+    renderApp("/matches/dow4/S1");
+    await screen.findByRole("region", { name: "Build milestones" });
+
+    const order = screen
+      .getAllByRole("region")
+      .map((region) => region.getAttribute("aria-label"))
+      .filter((name) => ["Team 1", "Build milestones", "Recording"].includes(name ?? ""));
+    expect(order).toEqual(["Team 1", "Build milestones", "Recording"]);
+  });
+
+  it("keeps the match's own game on the page, and the switcher leads to the other game's list", async () => {
+    stubApi(({ url }) =>
+      url.startsWith("/api/v1/matches?") ? json([WIN]) : json({ ...REVIEWED, coaching: [] }),
+    );
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/matches/dow4/S1");
+
+    const switcher = await screen.findByLabelText("Game");
+    expect(switcher).toHaveValue("dow4");
+    expect(screen.getByRole("link", { name: "All matches" })).toHaveAttribute(
+      "href",
+      "/?game=dow4",
+    );
+    await userEvent.selectOptions(switcher, "World of Warcraft");
+    expect(await screen.findByRole("heading", { name: "Matches" })).toBeVisible();
+    expect(screen.getByLabelText("Game")).toHaveValue("wow");
   });
 
   it("shows build milestones in build order, not tiers, for a faction without tiers", async () => {

@@ -6,13 +6,7 @@ import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { Outcome } from "../api/generated/Outcome";
 import { removeRecordBaseline, saveRecordBaseline } from "../api/client";
 import type { RecordBaseline } from "../api/generated/RecordBaseline";
-import {
-  RECORD_BASELINES,
-  useAuthState,
-  useEnabledGames,
-  useMatches,
-  useRecordBaselines,
-} from "../api/queries";
+import { RECORD_BASELINES, useAuthState, useMatches, useRecordBaselines } from "../api/queries";
 import { failureText } from "../auth/failure";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
@@ -24,7 +18,8 @@ import {
   groupByTeam,
   humanize,
 } from "../format";
-import { factionOf, gameLabel, isGame } from "../games";
+import { useCurrentGame } from "../currentGame";
+import { factionOf, gameLabel } from "../games";
 import { useI18n } from "../i18n";
 import {
   type ListView,
@@ -114,7 +109,7 @@ function StatsStrip({
   baseline,
 }: {
   matches: readonly MatchSummary[];
-  scope: Game | "all";
+  scope: Game;
   baseline: RecordBaseline | null;
 }) {
   const { m, locale } = useI18n();
@@ -445,7 +440,7 @@ function Matches({
   onView,
 }: {
   matches: readonly MatchSummary[];
-  scope: Game | "all";
+  scope: Game;
   view: ListView;
   onView: (view: ListView) => void;
 }) {
@@ -483,44 +478,20 @@ function Matches({
 export function MatchListPage() {
   const { m } = useI18n();
   const [params, setParams] = useSearchParams();
-  const requested = params.get("game");
-  const game: Game | undefined = requested !== null && isGame(requested) ? requested : undefined;
-  const games = useEnabledGames();
-  const scope: Game | "all" =
-    game ?? (games.length === 1 && games[0] !== undefined ? games[0] : "all");
+  const { game, listedGame } = useCurrentGame();
   const view = viewFrom(params);
-  const query = useMatches(game);
+  const query = useMatches(listedGame ?? undefined);
   const showView = (next: ListView) => {
     setParams(withView(params, next));
   };
-  const hasMatches = (query.data?.length ?? 0) > 0 || game !== undefined;
+  const hasMatches = (query.data?.length ?? 0) > 0 || listedGame !== null;
 
   return (
-    <div className="match-list" {...(game === undefined ? {} : { "data-game": game })}>
+    <div className="match-list">
       <div className="page-head">
         <h1>{m.list.title}</h1>
         {hasMatches && (
           <div className="filters">
-            {games.length > 1 && (
-              <Select<Game | "">
-                label={m.list.game}
-                size="sm"
-                value={game ?? ""}
-                options={[
-                  { value: "", label: m.list.allGames },
-                  ...games.map((g) => ({ value: g, label: gameLabel(g) })),
-                ]}
-                onChange={(value) => {
-                  const next = new URLSearchParams(params);
-                  if (value === "") {
-                    next.delete("game");
-                  } else {
-                    next.set("game", value);
-                  }
-                  setParams(next);
-                }}
-              />
-            )}
             <Select<Outcome | "">
               label={m.list.result}
               size="sm"
@@ -541,7 +512,7 @@ export function MatchListPage() {
           matches.length === 0 ? (
             <NoMatches />
           ) : (
-            <Matches matches={matches} scope={scope} view={view} onView={showView} />
+            <Matches matches={matches} scope={game} view={view} onView={showView} />
           )
         }
       </QueryView>

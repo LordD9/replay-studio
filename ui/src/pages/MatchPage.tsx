@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { StoredMatch } from "../api/generated/StoredMatch";
@@ -12,7 +13,8 @@ import { Scoreboard } from "../components/Scoreboard";
 import { Shots } from "../components/Shots";
 import { Timeline } from "../components/Timeline";
 import { AttachVideo, ReplaceVideo } from "../desktop/AttachVideo";
-import { isGame } from "../games";
+import { useCurrentGame } from "../currentGame";
+import { isGame, type MatchPanel, matchPanels } from "../games";
 import { useI18n } from "../i18n";
 import { bestMedia, newestChapters, pinnedSpans } from "../media";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton } from "../primitives";
@@ -99,26 +101,35 @@ function MatchNotFound() {
   );
 }
 
+/** What each panel id of `games.ts` draws. A game's registry entry picks and orders them. */
+const PANELS: Record<MatchPanel, (match: StoredMatch) => ReactNode> = {
+  scoreboard: (match) => (
+    <Scoreboard
+      summary={match.summary}
+      action={
+        <>
+          <PinMatchButton match={match} />
+          <AnalyseButton game={match.summary.game} id={match.summary.id} />
+          <ReplaceVideo match={match} />
+        </>
+      }
+    />
+  ),
+  progression: (match) => (
+    <Progression progression={match.summary.game === "dow4" ? match.summary.progression : null} />
+  ),
+  recording: (match) => <Recording match={match} />,
+};
+
 function MatchView({ game, id }: { game: Game; id: string }) {
   const query = useMatch(game, id);
   return (
     <QueryView query={query} loading={<MatchSkeleton />} notFound={<MatchNotFound />}>
       {(match) => (
         <div className="match" data-game={match.summary.game}>
-          <Scoreboard
-            summary={match.summary}
-            action={
-              <>
-                <PinMatchButton match={match} />
-                <AnalyseButton game={match.summary.game} id={match.summary.id} />
-                <ReplaceVideo match={match} />
-              </>
-            }
-          />
-          <Progression
-            progression={match.summary.game === "dow4" ? match.summary.progression : null}
-          />
-          <Recording match={match} />
+          {matchPanels(match.summary.game).map((panel) => (
+            <Fragment key={panel}>{PANELS[panel](match)}</Fragment>
+          ))}
         </div>
       )}
     </QueryView>
@@ -128,10 +139,11 @@ function MatchView({ game, id }: { game: Game; id: string }) {
 export function MatchPage() {
   const { m } = useI18n();
   const { game, id } = useParams();
+  const { linkGame } = useCurrentGame();
   return (
     <>
       <nav className="breadcrumb">
-        <Link to={paths.matches}>
+        <Link to={paths.inGame(paths.matches, linkGame)}>
           <span aria-hidden="true">‹ </span>
           {m.match.back}
         </Link>

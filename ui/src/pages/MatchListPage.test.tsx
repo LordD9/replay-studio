@@ -53,17 +53,67 @@ describe("MatchListPage", () => {
     expect(screen.queryByLabelText("Game")).toBeNull();
   });
 
-  it("filters by game when the server shows several, only the games it shows", async () => {
+  it("has no game filter of its own, the header's switcher picks the game", async () => {
     stubApi(() => json([LOSS, WIN]));
     serverPreferences({ games: ["dow4", "wow"] });
     renderApp("/");
 
-    const filter = await screen.findByLabelText("Game");
+    const switcher = await screen.findByLabelText("Game");
+    expect(switcher.closest("header")).not.toBeNull();
+    expect(screen.getAllByLabelText("Game")).toHaveLength(1);
     expect(
-      within(filter)
+      within(switcher)
         .getAllByRole("option")
         .map((o) => o.textContent),
-    ).toEqual(["All games", "Dawn of War IV", "World of Warcraft"]);
+    ).toEqual(["Dawn of War IV", "World of Warcraft"]);
+    expect(switcher).toHaveValue("dow4");
+  });
+
+  it("asks for the game picked in the header, and keeps it in the address", async () => {
+    const calls = stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/?result=win");
+
+    await userEvent.selectOptions(await screen.findByLabelText("Game"), "World of Warcraft");
+
+    await vi.waitFor(() => {
+      expect(calls.map((c) => c.url)).toContain("/api/v1/matches?limit=200&game=wow");
+    });
+    expect(screen.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/media?game=wow");
+    expect(screen.getByRole("link", { name: "Matches" })).toHaveAttribute("href", "/?game=wow");
+    expect(screen.getByLabelText("Result")).toHaveValue("win");
+    expect(document.documentElement.dataset.game).toBe("wow");
+  });
+
+  it("opens on the game in the address, so a reload or a shared link keeps it", async () => {
+    const calls = stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/?game=wow");
+
+    expect(await screen.findByLabelText("Game")).toHaveValue("wow");
+    expect(calls.map((c) => c.url)).toContain("/api/v1/matches?limit=200&game=wow");
+    expect(document.documentElement.dataset.game).toBe("wow");
+  });
+
+  it("keeps a record baseline per game", async () => {
+    stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
+    serverPreferences({ games: ["dow4", "wow"] });
+    recordBaselines.set("wow", { wins: 10, losses: 15, since: null });
+    renderApp("/?game=wow");
+
+    const stats = await screen.findByRole("region", { name: "Your record" });
+    expect(await within(stats).findByText("Over 27 matches")).toBeVisible();
+  });
+
+  it("shows no switcher and leaves links alone while the server shows one game", async () => {
+    stubApi(() => json([WIN]));
+    renderApp("/");
+
+    await screen.findByText("Tarsis Ultra");
+    expect(screen.queryByLabelText("Game")).toBeNull();
+    expect(screen.getByRole("link", { name: "Matches" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/media");
+    expect(document.documentElement.dataset.game).toBe("dow4");
   });
 
   it("scopes the record to the one game the server shows, whichever it is", async () => {

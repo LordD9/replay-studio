@@ -10,8 +10,13 @@ export interface Faction {
   icon: string;
 }
 
+/** A block of the match page. The same id is the same component for every game. */
+export type MatchPanel = "scoreboard" | "progression" | "recording";
+
 interface GameInfo {
   label: string;
+  /** The match page's blocks, top to bottom. */
+  panels: readonly MatchPanel[];
   /** Keyed by the `role` the server sends. */
   factions: Readonly<Record<string, Faction>>;
 }
@@ -21,6 +26,7 @@ const DIAMOND = "M12 2.5 L21.5 12 L12 21.5 L2.5 12 Z M12 7.5 L16.5 12 L12 16.5 L
 const GAMES_INFO: Record<Game, GameInfo> = {
   dow4: {
     label: "Dawn of War IV",
+    panels: ["scoreboard", "progression", "recording"],
     factions: {
       space_marines: {
         name: "Space Marines",
@@ -46,6 +52,7 @@ const GAMES_INFO: Record<Game, GameInfo> = {
   },
   wow: {
     label: "World of Warcraft",
+    panels: ["scoreboard", "recording"],
     factions: {},
   },
 };
@@ -59,6 +66,25 @@ export const ALL_GAMES: readonly Game[] = Object.keys(GAMES_INFO).filter(isGame)
 
 export function gameLabel(game: Game): string {
   return GAMES_INFO[game].label;
+}
+
+export function matchPanels(game: Game): readonly MatchPanel[] {
+  return GAMES_INFO[game].panels;
+}
+
+/**
+ * The game the app shows: the one asked for when the server shows it, else the first the server
+ * shows. A match page asks for its own game whichever the server shows, since the match exists.
+ */
+export function pickGame(
+  enabled: readonly Game[],
+  requested: string | null,
+  ownMatch = false,
+): Game {
+  if (requested !== null && isGame(requested) && (ownMatch || enabled.includes(requested))) {
+    return requested;
+  }
+  return enabled[0] ?? "dow4";
 }
 
 /** A role the game data does not know yet still gets a name, a neutral colour and a mark. */

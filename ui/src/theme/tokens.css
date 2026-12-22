@@ -45,6 +45,8 @@
   --dow4-faction-orks: #6fcf3f;
   --dow4-faction-necrons: #23e0b0;
   --dow4-faction-adeptus-mechanicus: #f2553d;
+  --wow-accent: #ffc233;
+  --wow-accent-2: #ff7a1a;
   --faction-unknown: #8f98ab;
 
   --accent: var(--brand-accent);
@@ -104,6 +106,7 @@
   --size-control-sm: 30px;
   --size-control: 38px;
   --size-topbar: 56px;
+  --size-switcher: 13rem;
   --size-brand-mark: 26px;
   --size-page: 1360px;
   --size-form: 760px;
@@ -184,6 +187,11 @@
 [data-game="dow4"] {
   --accent: var(--dow4-accent);
   --accent-2: var(--dow4-accent-2);
+}
+
+[data-game="wow"] {
+  --accent: var(--wow-accent);
+  --accent-2: var(--wow-accent-2);
 }
 
 /* Redeclared under each game so they follow its accent. */

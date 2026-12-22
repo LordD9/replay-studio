@@ -11,6 +11,7 @@ export const en = {
     mcp: "AI assistant",
     uploads: "Uploads",
     language: "Language",
+    game: "Game",
   },
   common: {
     loading: "Loading",
@@ -223,8 +224,6 @@ export const en = {
   },
   list: {
     title: "Matches",
-    game: "Game",
-    allGames: "All games",
     result: "Result",
     allResults: "All results",
     results: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },

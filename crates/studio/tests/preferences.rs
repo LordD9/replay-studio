@@ -1,4 +1,6 @@
-use studio::{InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, Preferences, Rgb};
+use studio::{
+    EnabledGames, Game, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames, Preferences, Rgb,
+};
 
 #[test]
 fn a_box_inside_the_frame_keeps_its_numbers() {
@@ -33,7 +35,8 @@ fn json_cannot_build_an_invalid_box() {
         Preferences {
             language: Language::Fr,
             minimap: Some(MinimapBox::new(1.0, 2.0, 3.0, 4.0).unwrap()),
-            minimap_colours: None
+            minimap_colours: None,
+            games: EnabledGames::default()
         }
     );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);
@@ -98,4 +101,32 @@ fn minimap_colours_without_all_six_slots_or_with_a_bad_code_cannot_be_built() {
         parse(&format!(r#"{{"you":"red","allies":[{a},{b}],"enemies":[{a},{b},{c}]}}"#))
             .contains("six lowercase hexadecimal digits")
     );
+}
+
+#[test]
+fn enabled_games_are_sorted_deduplicated_and_never_empty() {
+    let games = |json: &str| serde_json::from_str::<Preferences>(&format!(r#"{{"language":"en","games":{json}}}"#));
+    assert_eq!(games(r#"["wow","dow4","wow"]"#).unwrap().games.as_slice(), [Game::Dow4, Game::Wow]);
+    assert_eq!(games(r#"["wow"]"#).unwrap().games.as_slice(), [Game::Wow]);
+    let err = games("[]").unwrap_err().to_string();
+    assert!(err.contains("at least one game must be enabled"), "{err}");
+    assert!(games(r#"["chess"]"#).is_err());
+    assert_eq!(EnabledGames::new(Vec::new()), Err(NoGames));
+}
+
+#[test]
+fn preferences_without_games_show_dow4_only() {
+    let prefs: Preferences = serde_json::from_str(r#"{"language":"fr"}"#).unwrap();
+    assert_eq!(prefs.games.as_slice(), [Game::Dow4]);
+    assert_eq!(serde_json::to_value(&prefs).unwrap()["games"], serde_json::json!(["dow4"]));
+    assert_eq!(Preferences::default().games, prefs.games);
+}
+
+#[test]
+fn the_union_of_enabled_games_keeps_both_sides() {
+    let wow = EnabledGames::new(vec![Game::Wow]).unwrap();
+    let dow4 = EnabledGames::default();
+    assert_eq!(wow.union(&dow4).as_slice(), [Game::Dow4, Game::Wow]);
+    assert_eq!(wow.union(&wow).as_slice(), [Game::Wow]);
+    assert!(wow.contains(Game::Wow) && !wow.contains(Game::Dow4));
 }

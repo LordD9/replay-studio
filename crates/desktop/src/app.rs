@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -14,7 +15,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use serde::{Deserialize, Serialize};
 use store::Sha256Hex;
-use studio::{Language, Preferences};
+use studio::{Game, Language, Preferences};
 use tokio::sync::{oneshot, watch};
 use tower::ServiceExt;
 use ts_rs::TS;
@@ -38,6 +39,8 @@ const MAX_REQUEST: usize = 1024 * 1024;
 pub enum Pick {
     Gallery,
     PlayerLog,
+    /// The `Logs` folder of World of Warcraft.
+    WowLogs,
     Video,
 }
 
@@ -48,24 +51,36 @@ pub trait Shell: Send + Sync + 'static {
     fn set_launch_at_login(&self, on: bool) -> Result<(), String>;
 }
 
+/// Where a game writes its log on this PC.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct DetectedLog {
+    /// `None` when the OS gives no hint, or the game is not installed where it usually is.
+    pub path: Option<PathBuf>,
+    /// The game has written its log at `path` at least once.
+    pub exists: bool,
+}
+
 /// Paths that are found without asking the user. `None` when the OS gives no hint.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct Detected {
     pub gallery: Option<PathBuf>,
-    pub player_log: Option<PathBuf>,
-    /// The game has written its log at `player_log` at least once.
-    pub player_log_exists: bool,
+    /// Every game, enabled or not.
+    pub logs: BTreeMap<Game, DetectedLog>,
 }
 
 impl Detected {
     pub fn on_this_pc() -> Self {
-        let player_log = agent::GameProfile::of(studio::Game::Dow4).default_log();
-        Self {
-            gallery: Pickup::user_videos().map(|p| p.gallery),
-            player_log_exists: player_log.as_deref().is_some_and(Path::is_file),
-            player_log,
-        }
+        let log = |game: Game| {
+            let path = agent::GameProfile::of(game).default_log();
+            (game, DetectedLog { exists: path.as_deref().is_some_and(Path::exists), path })
+        };
+        Self { gallery: Pickup::user_videos().map(|p| p.gallery), logs: Game::ALL.into_iter().map(log).collect() }
+    }
+
+    fn log(&self, game: Game) -> Option<&Path> {
+        self.logs.get(&game)?.path.as_deref()
     }
 }
 
@@ -551,7 +566,8 @@ async fn nvidia() -> axum::Json<NvidiaCheck> {
 async fn pick(State(app): AppState, axum::Json(body): axum::Json<PickRequest>) -> axum::Json<Picked> {
     let start = match body.what {
         Pick::Gallery => app.detected.gallery.clone(),
-        Pick::PlayerLog => app.detected.player_log.as_deref().and_then(Path::parent).map(Path::to_owned),
+        Pick::PlayerLog => app.detected.log(Game::Dow4).and_then(Path::parent).map(Path::to_owned),
+        Pick::WowLogs => app.detected.log(Game::Wow).map(Path::to_owned),
         Pick::Video => None,
     };
     let path = app.shell.pick(body.what, start.as_deref()).await.ok().flatten();

@@ -494,7 +494,8 @@ async fn put_preferences(
     State(state): State<AppState>,
     Json(preferences): Json<Preferences>,
 ) -> Result<Json<Preferences>, ApiError> {
-    state.with_store(move |s| s.set_preferences(&preferences)).await?;
+    let stored = preferences.clone();
+    state.with_store(move |s| s.set_preferences(&stored)).await?;
     Ok(Json(preferences))
 }
 

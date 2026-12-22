@@ -23,6 +23,7 @@ import type { RetentionPolicy } from "./generated/RetentionPolicy";
 import type { Span } from "./generated/Span";
 import type { StorageReport } from "./generated/StorageReport";
 import type { StoredMatch } from "./generated/StoredMatch";
+import { ALL_GAMES } from "../games";
 
 const LIST_LIMIT = 200;
 
@@ -207,6 +208,18 @@ export interface MinimapChange {
 
 export async function saveMinimap(change: MinimapChange): Promise<Preferences> {
   return await savePreferences({ ...(await fetchPreferences()), ...change });
+}
+
+/**
+ * Adds `games` to the games the server shows and keeps the others: another PC may play them. Writes
+ * nothing when the server shows them all already.
+ */
+export async function enableGames(games: readonly Game[]): Promise<Preferences> {
+  const current = await fetchPreferences();
+  const wanted = ALL_GAMES.filter((g) => current.games.includes(g) || games.includes(g));
+  return wanted.length === current.games.length
+    ? current
+    : await savePreferences({ ...current, games: wanted });
 }
 
 /** Coaching agents read it and write their reviews in this language. */

@@ -2,15 +2,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { DesktopState } from "../api/generated/DesktopState";
+import { PREFERENCES } from "../api/queries";
 import { useI18n } from "../i18n";
 import type { Messages } from "../i18n/en";
 import { Button, Icon, Message, Num } from "../primitives";
-import { DESKTOP_STATE, saveSettings } from "./api";
+import { DESKTOP_STATE, saveSettings, shareGames } from "./api";
 import { type Draft, draftFrom, draftProblem, type Problem, stepProblem, toSave } from "./draft";
-import { LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
+import { GamesStep, LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
 import { paths } from "../paths";
 
 const STEPS = [
+  "games",
   "server",
   "recording",
   "log",
@@ -33,7 +35,7 @@ export function SetupPage({ state }: { state: DesktopState }) {
     setFailure(null);
   };
   const last = step === STEPS.length - 1;
-  const current = STEPS[step] ?? "server";
+  const current = STEPS[step] ?? "games";
 
   async function finish() {
     const problem = draftProblem(draft);
@@ -43,7 +45,9 @@ export function SetupPage({ state }: { state: DesktopState }) {
     }
     setSaving(true);
     try {
-      queryClient.setQueryData(DESKTOP_STATE, await saveSettings(toSave(draft)));
+      const saved = await saveSettings(toSave(draft));
+      queryClient.setQueryData(PREFERENCES, await shareGames(draft.games));
+      queryClient.setQueryData(DESKTOP_STATE, saved);
       await navigate(paths.matches);
     } catch (error) {
       setFailure({ message: error instanceof Error ? error.message : String(error) });
@@ -90,11 +94,10 @@ export function SetupPage({ state }: { state: DesktopState }) {
           {m.desktop.settingsUnreadable(state.settings_error)}
         </Message>
       )}
+      {current === "games" && <GamesStep draft={draft} change={change} />}
       {current === "server" && <ModeStep draft={draft} change={change} token={state.token} />}
       {current === "recording" && <RecordingStep draft={draft} change={change} />}
-      {current === "log" && (
-        <LogStep draft={draft} change={change} found={state.detected.player_log_exists} />
-      )}
+      {current === "log" && <LogStep draft={draft} change={change} detected={state.detected} />}
       {current === "startup" && <StartupStep draft={draft} change={change} />}
       {failure !== null && (
         <Message tone="critical" role="alert">

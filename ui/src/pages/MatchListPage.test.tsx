@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { MatchSummary } from "../api/generated/MatchSummary";
-import { json, recordBaselines, renderApp, stubApi } from "../test/api";
+import { json, recordBaselines, renderApp, serverPreferences, stubApi } from "../test/api";
 import { LOSS, WIN } from "../test/fixtures";
 
 const UNFINISHED: MatchSummary = {
@@ -44,6 +44,37 @@ describe("MatchListPage", () => {
     expect(rows[1]).not.toHaveTextContent("Unknown mapUnknown");
     expect(rows[1]).toHaveTextContent("Loss");
     expect(rows[1]).toHaveTextContent("01:01");
+  });
+
+  it("has no game filter while the server shows one game", async () => {
+    stubApi(() => json([LOSS, WIN]));
+    renderApp("/");
+    await screen.findAllByRole("row");
+    expect(screen.queryByLabelText("Game")).toBeNull();
+  });
+
+  it("filters by game when the server shows several, only the games it shows", async () => {
+    stubApi(() => json([LOSS, WIN]));
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/");
+
+    const filter = await screen.findByLabelText("Game");
+    expect(
+      within(filter)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["All games", "Dawn of War IV", "World of Warcraft"]);
+  });
+
+  it("scopes the record to the one game the server shows, whichever it is", async () => {
+    stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
+    serverPreferences({ games: ["wow"] });
+    recordBaselines.set("wow", { wins: 10, losses: 15, since: null });
+    renderApp("/");
+
+    const stats = await screen.findByRole("region", { name: "Your record" });
+    expect(await within(stats).findByText("Over 27 matches")).toBeVisible();
+    expect(screen.queryByLabelText("Game")).toBeNull();
   });
 
   it("shows a dash, not 0 fights, for an unfinished match", async () => {

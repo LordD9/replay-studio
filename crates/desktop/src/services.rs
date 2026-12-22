@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -27,7 +28,8 @@ pub struct Plan {
     /// The server this app runs itself, in all-in-one mode.
     pub serve: Option<SocketAddr>,
     pub token: Option<String>,
-    pub log: PathBuf,
+    /// One agent runs for each game, on its log. A game missing here has no watcher.
+    pub games: BTreeMap<Game, PathBuf>,
     /// `None` when recording is off.
     pub gallery: Option<PathBuf>,
 }
@@ -43,7 +45,7 @@ impl Plan {
             server,
             serve,
             token,
-            log: settings.player_log.clone(),
+            games: settings.games.clone(),
             gallery: settings.recording.then(|| settings.gallery.clone()),
         }
     }
@@ -88,8 +90,11 @@ impl Services {
         on_update: OnUpdate,
     ) -> Result<Self, StartError> {
         let queue_dir = queue_dir(data_dir);
-        let queue =
-            Queue::open(&queue_dir).map_err(|source| StartError { path: queue_dir, source })?.with_monitor(uploads);
+        let open_queue = || {
+            Queue::open(&queue_dir)
+                .map(|queue| queue.with_monitor(uploads.clone()))
+                .map_err(|source| StartError { path: queue_dir.clone(), source })
+        };
         let recovery_dir = recovery_dir(data_dir);
         let recovery = Recovery::open(&recovery_dir).map_err(|source| StartError { path: recovery_dir, source })?;
         let stop = CancellationToken::new();
@@ -112,9 +117,13 @@ impl Services {
                 }
             })
         });
-        let agent = agent(&plan, queue, recovery).with_stop(stop.clone());
-        tracing::info!(server = plan.server, recording = plan.gallery.is_some(), "agent started");
-        let agent = tokio::spawn(drive(agent, updates, stop.clone(), report, game_running, on_update));
+        let mut agents = Vec::new();
+        for (&game, log) in &plan.games {
+            agents.push(agent(game, log, &plan, open_queue()?, recovery.clone()).with_stop(stop.clone()));
+        }
+        let games: Vec<_> = plan.games.keys().map(|game| game.as_str()).collect();
+        tracing::info!(server = plan.server, recording = plan.gallery.is_some(), ?games, "agent started");
+        let agent = tokio::spawn(drive(agents, updates, stop.clone(), report, game_running, on_update));
         let upstream = Upstream::new(&plan.server, plan.token.clone(), upstream::TIMEOUT);
         Ok(Self { plan, upstream, stop, server, agent })
     }
@@ -162,8 +171,8 @@ fn search_folders(gallery: Option<&Path>) -> Vec<PathBuf> {
     folders
 }
 
-fn agent(plan: &Plan, queue: Queue, recovery: Recovery) -> Agent<NvidiaApp, ProcessWatch> {
-    let profile = GameProfile::of(Game::Dow4);
+fn agent(game: Game, log: &Path, plan: &Plan, queue: Queue, recovery: Recovery) -> Agent<NvidiaApp, ProcessWatch> {
+    let profile = GameProfile::of(game);
     let recorder = match &plan.gallery {
         Some(gallery) if cfg!(windows) => Some(NvidiaApp::new(NvidiaEndpoint::windows_default(), Pickup::new(gallery))),
         Some(_) => {
@@ -173,14 +182,15 @@ fn agent(plan: &Plan, queue: Queue, recovery: Recovery) -> Agent<NvidiaApp, Proc
         None => None,
     };
     let watch = ProcessWatch::new(profile.process_names);
-    Agent::new(profile, plan.log.clone(), Client::new(&plan.server, plan.token.clone()), queue, recorder, watch)
+    Agent::new(profile, log.to_owned(), Client::new(&plan.server, plan.token.clone()), queue, recorder, watch)
         .with_recovery(recovery, search_folders(plan.gallery.as_deref()))
 }
 
-/// Ticks the agent every second until stopped. Installs an update only while the agent is idle. Tells
-/// `game_running` whether the game runs, so the media worker of the all-in-one server waits.
+/// Ticks the agents of the enabled games one after the other every second until stopped, so two never drain
+/// the shared queue at once. Installs an update only while all are idle. Tells `game_running` whether a game
+/// runs, so the media worker of the all-in-one server waits.
 async fn drive(
-    mut agent: Agent<NvidiaApp, ProcessWatch>,
+    mut agents: Vec<Agent<NvidiaApp, ProcessWatch>>,
     mut updates: Option<AutoUpdate>,
     stopped: CancellationToken,
     report: watch::Sender<Report>,
@@ -194,8 +204,10 @@ async fn drive(
             _ = interval.tick() => {}
             () = stopped.cancelled() => return updates,
         }
-        agent.tick().await;
-        let activity = agent.activity();
+        for agent in &mut agents {
+            agent.tick().await;
+        }
+        let activity = Activity::merged(agents.iter_mut().map(Agent::activity));
         let idle = activity.idle();
         game_running.send_if_modified(|running| std::mem::replace(running, activity.game_running) != *running);
         report.send_modify(|r| r.activity = Some(activity));

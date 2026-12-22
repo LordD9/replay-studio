@@ -6,7 +6,13 @@ import type { MatchSummary } from "../api/generated/MatchSummary";
 import type { Outcome } from "../api/generated/Outcome";
 import { removeRecordBaseline, saveRecordBaseline } from "../api/client";
 import type { RecordBaseline } from "../api/generated/RecordBaseline";
-import { RECORD_BASELINES, useAuthState, useMatches, useRecordBaselines } from "../api/queries";
+import {
+  RECORD_BASELINES,
+  useAuthState,
+  useEnabledGames,
+  useMatches,
+  useRecordBaselines,
+} from "../api/queries";
 import { failureText } from "../auth/failure";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
@@ -18,7 +24,7 @@ import {
   groupByTeam,
   humanize,
 } from "../format";
-import { factionOf, GAMES, gameLabel, isGame } from "../games";
+import { factionOf, gameLabel, isGame } from "../games";
 import { useI18n } from "../i18n";
 import {
   type ListView,
@@ -479,8 +485,9 @@ export function MatchListPage() {
   const [params, setParams] = useSearchParams();
   const requested = params.get("game");
   const game: Game | undefined = requested !== null && isGame(requested) ? requested : undefined;
+  const games = useEnabledGames();
   const scope: Game | "all" =
-    game ?? (GAMES.length === 1 && GAMES[0] !== undefined ? GAMES[0] : "all");
+    game ?? (games.length === 1 && games[0] !== undefined ? games[0] : "all");
   const view = viewFrom(params);
   const query = useMatches(game);
   const showView = (next: ListView) => {
@@ -494,14 +501,14 @@ export function MatchListPage() {
         <h1>{m.list.title}</h1>
         {hasMatches && (
           <div className="filters">
-            {GAMES.length > 1 && (
+            {games.length > 1 && (
               <Select<Game | "">
                 label={m.list.game}
                 size="sm"
                 value={game ?? ""}
                 options={[
                   { value: "", label: m.list.allGames },
-                  ...GAMES.map((g) => ({ value: g, label: gameLabel(g) })),
+                  ...games.map((g) => ({ value: g, label: gameLabel(g) })),
                 ]}
                 onChange={(value) => {
                   const next = new URLSearchParams(params);

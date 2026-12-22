@@ -4,7 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { Pairing } from "../api/generated/Pairing";
-import { type Call, json, renderApp, stubApi } from "../test/api";
+import type { Settings } from "../api/generated/Settings";
+import {
+  type Call,
+  json,
+  renderApp,
+  serverPreferences,
+  sharedPreferences,
+  storedPreferences,
+  stubApi,
+} from "../test/api";
 
 const FIRST_RUN: DesktopState = {
   settings: null,
@@ -12,8 +21,13 @@ const FIRST_RUN: DesktopState = {
   token: "none",
   detected: {
     gallery: "C:\\Users\\player\\Videos",
-    player_log: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
-    player_log_exists: true,
+    logs: {
+      dow4: {
+        path: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
+        exists: true,
+      },
+      wow: { path: "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs", exists: true },
+    },
   },
   error: null,
   failures: [],
@@ -58,6 +72,11 @@ function desktopApi({ state = FIRST_RUN, nvidia = [true], connection, pairing }:
   });
 }
 
+/** Leaves the step on screen, once its button is there. */
+async function next() {
+  await userEvent.click(await screen.findByRole("button", { name: "Next" }));
+}
+
 describe("desktop first run", () => {
   beforeEach(() => {
     vi.stubGlobal("__TAURI_INTERNALS__", {});
@@ -68,29 +87,37 @@ describe("desktop first run", () => {
     renderApp("/");
 
     expect(await screen.findByRole("heading", { name: "Welcome to Replay Studio" })).toBeVisible();
-    expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
-    expect(screen.getByRole("radio", { name: /On this PC/ })).toBeChecked();
+    expect(screen.getByText("Step 1 of 5: Games")).toBeVisible();
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    await next();
+    expect(screen.getByText("Step 2 of 5: Server")).toBeVisible();
+    expect(screen.getByRole("radio", { name: /On this PC/ })).toBeChecked();
   });
 
-  it("walks through the four steps and saves the answers", async () => {
+  it("walks through the five steps and saves the answers", async () => {
     const calls = desktopApi({});
     renderApp("/setup");
-    await screen.findByText("Step 1 of 4: Server");
+    await screen.findByText("Step 1 of 5: Games");
+    expect(screen.getByRole("checkbox", { name: /Dawn of War IV/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /World of Warcraft/ })).not.toBeChecked();
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
+    expect(screen.getByText("Step 2 of 5: Server")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 3 of 5: Recording")).toBeVisible();
     expect(await screen.findByText("NVIDIA App is ready to record.")).toBeVisible();
     expect(screen.getByLabelText("Folder where NVIDIA App saves recordings")).toHaveValue(
       "C:\\Users\\player\\Videos",
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 3 of 4: Game log")).toBeVisible();
+    expect(screen.getByText("Step 4 of 5: Game log")).toBeVisible();
     expect(screen.getByText("Found the game log.")).toBeVisible();
+    expect(screen.queryByLabelText("Logs folder")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 4 of 4: Start-up")).toBeVisible();
+    expect(screen.getByText("Step 5 of 5: Start-up")).toBeVisible();
     expect(
       screen.getByRole("switch", { name: /Launch Replay Studio when I log in/ }),
     ).toBeChecked();
@@ -106,16 +133,20 @@ describe("desktop first run", () => {
       settings: {
         mode: { kind: "all_in_one" },
         gallery: "C:\\Users\\player\\Videos",
-        player_log: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
+        games: {
+          dow4: "C:\\Users\\player\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4\\Player.log",
+        },
         launch_at_login: true,
         recording: true,
       },
     });
+    expect(calls.map((c) => `${c.method} ${c.url}`)).not.toContain("PUT /api/v1/preferences");
   });
 
   it("tests a home server with the typed token and says why it fails", async () => {
     const calls = desktopApi({ connection: { result: "unauthorized" } });
     renderApp("/setup");
+    await next();
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
 
     expect(screen.getByLabelText("Device token")).not.toBeVisible();
@@ -142,6 +173,7 @@ describe("desktop first run", () => {
   it("explains a server that sleeps too long and one that is off", async () => {
     desktopApi({ connection: { result: "timeout", seconds: 150 } });
     renderApp("/setup");
+    await next();
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
     await userEvent.type(screen.getByLabelText("Server address"), "https://studio.example.net");
     await userEvent.click(screen.getByText("Advanced"));
@@ -166,6 +198,7 @@ describe("desktop first run", () => {
   it("signs in to a home server and keeps a device token for this PC", async () => {
     const calls = desktopApi({ pairing: { result: "paired", device: "Gaming PC" } });
     renderApp("/setup");
+    await next();
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -197,7 +230,7 @@ describe("desktop first run", () => {
       device_name: "Gaming PC",
     });
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
+    expect(screen.getByText("Step 3 of 5: Recording")).toBeVisible();
   });
 
   it.each<[Pairing, string]>([
@@ -217,31 +250,34 @@ describe("desktop first run", () => {
   ])("explains a failed sign-in: %j", async (pairing, text) => {
     desktopApi({ pairing });
     renderApp("/setup");
+    await next();
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
     await userEvent.type(screen.getByLabelText("Server address"), "http://homeserver:17420");
     await signIn("taurine", "nope nope", "Gaming PC{Enter}");
 
     expect(await screen.findByText(text)).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
+    expect(screen.getByText("Step 2 of 5: Server")).toBeVisible();
   });
 
-  it("refuses to leave the first step without a server address", async () => {
+  it("refuses to leave the server step without a server address", async () => {
     desktopApi({});
     renderApp("/setup");
+    await next();
     await userEvent.click(await screen.findByRole("radio", { name: /On my home server/ }));
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Enter the server address, like http://homeserver:17420.",
     );
-    expect(screen.getByText("Step 1 of 4: Server")).toBeVisible();
+    expect(screen.getByText("Step 2 of 5: Server")).toBeVisible();
   });
 
   it("asks for the gallery folder on its own step when none was found", async () => {
     desktopApi({ state: { ...FIRST_RUN, detected: { ...FIRST_RUN.detected, gallery: null } } });
     renderApp("/setup");
-    await userEvent.click(await screen.findByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 2 of 4: Recording")).toBeVisible();
+    await next();
+    await next();
+    expect(screen.getByText("Step 3 of 5: Recording")).toBeVisible();
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -252,13 +288,14 @@ describe("desktop first run", () => {
       "D:\\Clips",
     );
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("Step 3 of 4: Game log")).toBeVisible();
+    expect(screen.getByText("Step 4 of 5: Game log")).toBeVisible();
   });
 
   it("explains how to turn on NVIDIA App's MCP server, then sees it once it is on", async () => {
     desktopApi({ nvidia: [false, true] });
     renderApp("/setup");
-    await userEvent.click(await screen.findByRole("button", { name: "Next" }));
+    await next();
+    await next();
 
     expect(await screen.findByText("NVIDIA App does not answer.")).toBeVisible();
     expect(screen.getByText("Turn on MCP server access.")).toBeVisible();
@@ -268,12 +305,80 @@ describe("desktop first run", () => {
 
   it("says when the game log is not there yet", async () => {
     desktopApi({
-      state: { ...FIRST_RUN, detected: { ...FIRST_RUN.detected, player_log_exists: false } },
+      state: {
+        ...FIRST_RUN,
+        detected: {
+          ...FIRST_RUN.detected,
+          logs: { dow4: { path: null, exists: false }, wow: { path: null, exists: false } },
+        },
+      },
     });
     renderApp("/setup");
-    await userEvent.click(await screen.findByRole("button", { name: "Next" }));
-    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await next();
+    await next();
+    await next();
     expect(screen.getByText(/No log there yet/)).toBeVisible();
+  });
+
+  it("needs one game before it goes on", async () => {
+    desktopApi({});
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Dawn of War IV/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Pick at least one game.");
+    expect(screen.getByText("Step 1 of 5: Games")).toBeVisible();
+    await userEvent.click(screen.getByRole("checkbox", { name: /World of Warcraft/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Step 2 of 5: Server")).toBeVisible();
+  });
+
+  it("asks for the log of each game, WoW with its default folder, and saves only enabled games", async () => {
+    const calls = desktopApi({});
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /World of Warcraft/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Dawn of War IV/ }));
+    await next();
+    await next();
+    await next();
+
+    expect(screen.getByText("Step 4 of 5: Game log")).toBeVisible();
+    expect(screen.queryByLabelText("Player.log")).toBeNull();
+    expect(screen.getByLabelText("Logs folder")).toHaveValue(
+      "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs",
+    );
+    expect(screen.getByText("Found the Logs folder.")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Finish" }));
+
+    await screen.findByRole("heading", { name: "No matches yet" });
+    const save = calls.find((c) => c.url === "/desktop/settings");
+    expect(JSON.parse(save?.body ?? "null")).toEqual({
+      settings: {
+        mode: { kind: "all_in_one" },
+        gallery: "C:\\Users\\player\\Videos",
+        games: { wow: "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs" },
+        launch_at_login: true,
+        recording: true,
+      },
+    });
+  });
+
+  it("adds the games chosen here to the server's and never removes one", async () => {
+    desktopApi({});
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /World of Warcraft/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Dawn of War IV/ }));
+    await next();
+    await next();
+    await next();
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: "Finish" }));
+
+    await screen.findByRole("heading", { name: "No matches yet" });
+    expect(JSON.parse(sharedPreferences.at(-1) ?? "null")).toMatchObject({
+      games: ["dow4", "wow"],
+    });
   });
 });
 
@@ -282,16 +387,17 @@ describe("desktop settings", () => {
     vi.stubGlobal("__TAURI_INTERNALS__", {});
   });
 
+  const REMOTE_SETTINGS: Settings = {
+    mode: { kind: "remote", url: "http://homeserver:17420" },
+    gallery: "D:\\Clips",
+    games: { dow4: "C:\\Player.log" },
+    launch_at_login: false,
+    recording: false,
+  };
   const REMOTE: DesktopState = {
     ...FIRST_RUN,
     token: "credential_store",
-    settings: {
-      mode: { kind: "remote", url: "http://homeserver:17420" },
-      gallery: "D:\\Clips",
-      player_log: "C:\\Player.log",
-      launch_at_login: false,
-      recording: false,
-    },
+    settings: REMOTE_SETTINGS,
   };
 
   it("shows the saved settings and keeps the stored token when none is typed", async () => {
@@ -313,6 +419,65 @@ describe("desktop settings", () => {
     expect(await screen.findByText("Saved.")).toBeVisible();
     const save = calls.find((c) => c.url === "/desktop/settings");
     expect(JSON.parse(save?.body ?? "null")).toEqual({ settings: REMOTE.settings });
+  });
+
+  it("enables a game from the settings, with its log, and shows it on the server", async () => {
+    const calls = desktopApi({ state: REMOTE });
+    renderApp("/settings");
+
+    expect(await screen.findByRole("checkbox", { name: /Dawn of War IV/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /World of Warcraft/ })).not.toBeChecked();
+    expect(screen.queryByLabelText("Logs folder")).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: /World of Warcraft/ }));
+    expect(screen.getByLabelText("Logs folder")).toHaveValue(
+      "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    const save = calls.find((c) => c.url === "/desktop/settings");
+    expect(JSON.parse(save?.body ?? "null")).toEqual({
+      settings: {
+        ...REMOTE_SETTINGS,
+        games: {
+          dow4: "C:\\Player.log",
+          wow: "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs",
+        },
+      },
+    });
+    expect(storedPreferences.games).toEqual(["dow4", "wow"]);
+  });
+
+  it("turns a game off on this PC without taking it from the server", async () => {
+    const calls = desktopApi({
+      state: {
+        ...REMOTE,
+        settings: {
+          ...REMOTE_SETTINGS,
+          games: { dow4: "C:\\Player.log", wow: "D:\\WoW\\Logs" },
+        },
+      },
+    });
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/settings");
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: /World of Warcraft/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    const save = calls.find((c) => c.url === "/desktop/settings");
+    expect(
+      (JSON.parse(save?.body ?? "null") as { settings: { games: object } }).settings.games,
+    ).toEqual({ dow4: "C:\\Player.log" });
+    expect(storedPreferences.games).toEqual(["dow4", "wow"]);
+  });
+
+  it("keeps one game on: the settings refuse to save none", async () => {
+    desktopApi({ state: REMOTE });
+    renderApp("/settings");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Dawn of War IV/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Pick at least one game.")).toBeVisible();
   });
 
   it("shows what failed and why", async () => {
@@ -422,7 +587,7 @@ describe("desktop account", () => {
     settings: {
       mode: { kind: "remote", url: "http://homeserver:17420" },
       gallery: "D:\\Clips",
-      player_log: "C:\\Player.log",
+      games: { dow4: "C:\\Player.log" },
       launch_at_login: true,
       recording: true,
     },

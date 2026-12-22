@@ -2,13 +2,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { DesktopState } from "../api/generated/DesktopState";
-import { AUTH_STATE } from "../api/queries";
+import { AUTH_STATE, PREFERENCES } from "../api/queries";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { useI18n } from "../i18n";
 import { Button, Card, Message, useToast } from "../primitives";
-import { DESKTOP_STATE, saveSettings } from "./api";
+import { DESKTOP_STATE, saveSettings, shareGames } from "./api";
 import { type Draft, draftFrom, draftProblem, toSave } from "./draft";
-import { LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
+import { GamesStep, LogStep, ModeStep, RecordingStep, StartupStep } from "./steps";
 import { paths } from "../paths";
 
 /** Every wizard question on one page. Saving restarts what changed. */
@@ -32,7 +32,9 @@ export function SettingsPage({ state }: { state: DesktopState }) {
     }
     setSaving(true);
     try {
-      queryClient.setQueryData(DESKTOP_STATE, await saveSettings(toSave(draft)));
+      const saved = await saveSettings(toSave(draft));
+      queryClient.setQueryData(PREFERENCES, await shareGames(draft.games));
+      queryClient.setQueryData(DESKTOP_STATE, saved);
       await queryClient.invalidateQueries({ queryKey: ["matches"] });
       await queryClient.invalidateQueries({ queryKey: AUTH_STATE });
       setDraft((current) => ({
@@ -74,9 +76,10 @@ export function SettingsPage({ state }: { state: DesktopState }) {
         <h2>{m.desktop.display}</h2>
         <LanguageSelect />
       </Card>
+      <GamesStep draft={draft} change={change} />
       <ModeStep draft={draft} change={change} token={state.token} />
       <RecordingStep draft={draft} change={change} missed={state.pickup_miss} />
-      <LogStep draft={draft} change={change} found={state.detected.player_log_exists} />
+      <LogStep draft={draft} change={change} detected={state.detected} />
       <StartupStep draft={draft} change={change} />
       {error !== null && (
         <Message tone="critical" role="alert">

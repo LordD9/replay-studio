@@ -39,12 +39,18 @@ export const LOGGED_IN: AuthState = { state: "logged_in", account: ADMIN };
  */
 export const sharedPreferences: string[] = [];
 
-/** What `GET /api/v1/preferences` answers: English, no minimap box and no team colours at each `stubApi`, then the last `PUT`. */
+/** What `GET /api/v1/preferences` answers: English, Dawn of War IV, no minimap box and no team colours at each `stubApi`, then the last `PUT`. */
 export let storedPreferences: Preferences = {
   language: "en",
   minimap: null,
   minimap_colours: null,
+  games: ["dow4"],
 };
+
+/** Changes what `GET /api/v1/preferences` answers, as if the player had set it from another device. */
+export function serverPreferences(patch: Partial<Preferences>): void {
+  storedPreferences = { ...storedPreferences, ...patch };
+}
 
 const RECORD_BASELINES = "/api/v1/record-baselines";
 
@@ -82,7 +88,7 @@ export function stubApi(
 ): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
-  storedPreferences = { language: "en", minimap: null, minimap_colours: null };
+  storedPreferences = { language: "en", minimap: null, minimap_colours: null, games: ["dow4"] };
   recordBaselines.clear();
   const answer = (call: Call) => {
     if (call.url === "/api/v1/auth/state") {

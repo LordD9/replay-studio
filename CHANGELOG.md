@@ -6,6 +6,14 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- Enabled games (#153). The Windows app's first-run wizard starts with *Your games*, one checkbox per game with at least one required, then asks for the log of each: `Player.log` for Dawn of War IV, the `Logs` folder for World of Warcraft, filled in when it is in its default place. The settings page enables or disables a game on this PC, and a game turned off keeps its matches. Only an enabled game has a log watcher, and enabling one from the settings starts its watcher without restarting the app. The server keeps the games the UI shows in its preferences (`games` in `GET` and `PUT /api/v1/preferences`, `["dow4"]` until set): this PC adds its games to them and never removes one, since another PC may play it. The match list shows its game filter only when the server shows more than one game.
+
+### Changed
+
+- The Windows app's settings file lists `games`, each with its log, in place of `player_log`. A file from an earlier version loads as Dawn of War IV alone, with its old path.
+
 ## [0.5.5] - 2026-12-21
 
 ### Changed

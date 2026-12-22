@@ -44,10 +44,17 @@ impl GameProfile {
 const DOW4: GameProfile =
     GameProfile { game: Game::Dow4, process_names: &["DawnOfWar4.exe"], default_log: dow4_log, scan: dow4_scan };
 
-const WOW: GameProfile = GameProfile { game: Game::Wow, process_names: &[], default_log: no_log, scan: no_matches };
+const WOW: GameProfile = GameProfile { game: Game::Wow, process_names: &[], default_log: wow_logs, scan: no_matches };
 
-fn no_log() -> Option<PathBuf> {
-    None
+/// The `Logs` folder of the retail client in its default install, when it exists. Other installs and OSes
+/// are picked by the player.
+fn wow_logs() -> Option<PathBuf> {
+    if !cfg!(windows) {
+        return None;
+    }
+    let programs =
+        env::var_os("ProgramFiles(x86)").map_or_else(|| PathBuf::from(r"C:\Program Files (x86)"), PathBuf::from);
+    Some(programs.join("World of Warcraft").join("_retail_").join("Logs")).filter(|logs| logs.is_dir())
 }
 
 fn no_matches(_log: &str) -> Vec<PvpMatch> {

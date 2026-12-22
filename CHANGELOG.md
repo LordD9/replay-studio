@@ -9,6 +9,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Added
 
 - The coach has sourced notes for the 8 Season 2 Mythic+ dungeons (#160): bosses, avoidable damage, interrupts with their spell ids and timers. It also has notes on Unholy Death Knight gear: SimulationCraft's best in slot, Wowhead's alternatives and bloodmallet's trinket sims. The dungeon's notes reach the coach when the match is on that dungeon, whoever plays; the gear notes, when a player of the match plays Unholy Death Knight. The MCP tool `get_knowledge` takes an optional `map` next to `roles` for the same choice without a match.
+- The coach has sourced Mythic+ notes for five more specs (#160): Blood and Frost Death Knight, Balance and Restoration Druid, Preservation Evoker. Each covers the spec's priority, cooldowns, defensives, utility and gear, with spell ids; SimulationCraft settles the DPS specs, the spec's recognised experts the tank and healers.
 
 ## [0.6.0] - 2026-12-22
 

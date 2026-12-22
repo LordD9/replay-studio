@@ -1,8 +1,10 @@
+use std::collections::BTreeMap;
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use studio::Game;
 use ts_rs::TS;
 
 /// Base URL of a Replay Studio server: `http` or `https`, a host, an optional port and path, no query, no
@@ -70,16 +72,62 @@ pub enum Mode {
 
 /// Everything the desktop app remembers, in one file in the OS config folder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
+#[serde(try_from = "StoredSettings")]
 #[ts(export)]
 pub struct Settings {
     pub mode: Mode,
     /// Where NVIDIA App saves its recordings.
     pub gallery: PathBuf,
-    pub player_log: PathBuf,
+    /// The games played on this PC, never empty, each with where it writes its log: `Player.log` for Dawn of
+    /// War IV, the `Logs` folder for World of Warcraft. Only these games have a watcher.
+    pub games: BTreeMap<Game, PathBuf>,
     pub launch_at_login: bool,
     /// Off: matches are still uploaded, without video.
     pub recording: bool,
+}
+
+/// The file as it may be on disk: the `player_log` of the versions before several games is read as Dawn of
+/// War IV alone.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StoredSettings {
+    mode: Mode,
+    gallery: PathBuf,
+    games: Option<BTreeMap<Game, PathBuf>>,
+    player_log: Option<PathBuf>,
+    launch_at_login: bool,
+    recording: bool,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum InvalidGames {
+    #[error("at least one game must be enabled")]
+    Empty,
+    #[error("`games` and the older `player_log` cannot both be set")]
+    Both,
+}
+
+impl TryFrom<StoredSettings> for Settings {
+    type Error = InvalidGames;
+
+    fn try_from(stored: StoredSettings) -> Result<Self, InvalidGames> {
+        let games = match (stored.games, stored.player_log) {
+            (Some(_), Some(_)) => return Err(InvalidGames::Both),
+            (Some(games), None) => games,
+            (None, Some(log)) => BTreeMap::from([(Game::Dow4, log)]),
+            (None, None) => BTreeMap::new(),
+        };
+        if games.is_empty() {
+            return Err(InvalidGames::Empty);
+        }
+        Ok(Self {
+            mode: stored.mode,
+            gallery: stored.gallery,
+            games,
+            launch_at_login: stored.launch_at_login,
+            recording: stored.recording,
+        })
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

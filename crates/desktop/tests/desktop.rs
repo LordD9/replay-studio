@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -7,12 +8,13 @@ use agent::{Activity, FailingPart, Failure};
 use axum::Router;
 use axum::http::{self, HeaderMap, StatusCode};
 use axum::routing;
-use desktop::app::{App, Detected, Paths, Pick, SaveSettings, Shell};
+use desktop::app::{App, Detected, DetectedLog, Paths, Pick, SaveSettings, Shell};
 use desktop::services::{Plan, Report};
 use desktop::settings::{Mode, ServerUrl, Settings};
 use desktop::token::Tokens;
 use desktop::tray::{self, TrayState};
 use desktop::upstream::{self, ConnectionTest, ProxyError, Upstream};
+use studio::Game;
 use tokio::net::TcpListener;
 use tokio::sync::{Notify, oneshot, watch};
 
@@ -24,7 +26,10 @@ fn settings(mode: Mode) -> Settings {
     Settings {
         mode,
         gallery: PathBuf::from("C:/Users/player/Videos"),
-        player_log: PathBuf::from("C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log"),
+        games: BTreeMap::from([(
+            Game::Dow4,
+            PathBuf::from("C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log"),
+        )]),
         launch_at_login: true,
         recording: true,
     }
@@ -130,6 +135,70 @@ fn invalid_settings_files_are_refused() -> Result<()> {
 }
 
 #[test]
+fn a_settings_file_from_before_the_games_loads_as_dow4_alone() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("settings.json");
+    std::fs::write(
+        &path,
+        r#"{
+  "mode": { "kind": "remote", "url": "http://homeserver:17420" },
+  "gallery": "C:/Users/player/Videos",
+  "player_log": "C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log",
+  "launch_at_login": true,
+  "recording": false
+}"#,
+    )?;
+    let loaded = Settings::load(&path)?.ok_or("the file exists")?;
+    assert_eq!(
+        loaded.games,
+        BTreeMap::from([(
+            Game::Dow4,
+            PathBuf::from("C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log")
+        )])
+    );
+    assert_eq!(
+        (loaded.gallery.clone(), loaded.launch_at_login, loaded.recording),
+        ("C:/Users/player/Videos".into(), true, false)
+    );
+
+    loaded.save(&path)?;
+    let on_disk: serde_json::Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+    assert_eq!(
+        on_disk["games"],
+        serde_json::json!({ "dow4": "C:/Users/player/AppData/LocalLow/KingArt GmbH/DawnOfWar4/Player.log" })
+    );
+    assert_eq!(on_disk.get("player_log"), None);
+    Ok(())
+}
+
+#[test]
+fn settings_name_at_least_one_game() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("settings.json");
+    let write = |games: &str| {
+        std::fs::write(
+            &path,
+            format!(
+                r#"{{ "mode": {{ "kind": "all_in_one" }}, "gallery": "V", {games} "launch_at_login": false, "recording": true }}"#
+            ),
+        )
+    };
+    for games in [
+        r#""games": {},"#,
+        "",
+        r#""games": {}, "player_log": "P","#,
+        r#""games": { "dow4": "P" }, "player_log": "P","#,
+        r#""games": { "chess": "P" },"#,
+    ] {
+        write(games)?;
+        assert!(Settings::load(&path).is_err(), "{games}");
+    }
+    write(r#""games": { "wow": "W" },"#)?;
+    assert_eq!(Settings::load(&path)?.map(|s| s.games), Some(BTreeMap::from([(Game::Wow, PathBuf::from("W"))])));
+    Ok(())
+}
+
+#[test]
 fn server_urls_are_normalised() -> Result<()> {
     assert_eq!("  http://homeserver:17420/ ".parse::<ServerUrl>()?.as_str(), "http://homeserver:17420");
     assert_eq!("https://example.net/studio".parse::<ServerUrl>()?.as_str(), "https://example.net/studio");
@@ -166,7 +235,7 @@ async fn the_proxy_lets_the_window_write_to_a_server_without_token() -> Result<(
     assert_eq!(response.status(), StatusCode::OK, "{:?}", body_json(&response));
     assert_eq!(
         body_json(&response)?,
-        serde_json::json!({ "language": "fr", "minimap": null, "minimap_colours": null })
+        serde_json::json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null })
     );
     Ok(())
 }
@@ -261,6 +330,28 @@ fn a_plan_follows_the_mode() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn a_plan_watches_the_enabled_games_only() -> Result<()> {
+    let listen: SocketAddr = "127.0.0.1:17420".parse()?;
+    let wow_only =
+        Settings { games: BTreeMap::from([(Game::Wow, PathBuf::from("C:/WoW/Logs"))]), ..settings(Mode::AllInOne {}) };
+    let plan = Plan::new(&wow_only, None, listen);
+    assert_eq!(plan.games, BTreeMap::from([(Game::Wow, PathBuf::from("C:/WoW/Logs"))]));
+
+    let both = Settings {
+        games: BTreeMap::from([
+            (Game::Dow4, PathBuf::from("C:/Player.log")),
+            (Game::Wow, PathBuf::from("C:/WoW/Logs")),
+        ]),
+        ..wow_only.clone()
+    };
+    let both_plan = Plan::new(&both, None, listen);
+    assert_eq!(both_plan.games.keys().copied().collect::<Vec<_>>(), [Game::Dow4, Game::Wow]);
+    assert_ne!(plan, both_plan, "enabling a game restarts the services with its watcher");
+    assert_eq!(plan, Plan::new(&wow_only, None, listen));
+    Ok(())
+}
+
 #[derive(Default)]
 struct FakeShell {
     autostart: Arc<Mutex<Vec<bool>>>,
@@ -299,7 +390,9 @@ fn desk_with(env: Option<&str>) -> Result<Desk> {
         data_dir: dir.path().join("data"),
         listen: closed_port()?,
     };
-    let detected = Detected { gallery: Some("V".into()), player_log: Some("P".into()), player_log_exists: false };
+    let log = |path: &str| DetectedLog { path: Some(path.into()), exists: false };
+    let detected =
+        Detected { gallery: Some("V".into()), logs: BTreeMap::from([(Game::Dow4, log("P")), (Game::Wow, log("W"))]) };
     let app = App::new(paths, Tokens::new(env.map(str::to_owned)), Box::new(shell), None, Arc::new(|| {}), detected);
     Ok(Desk { _dir: dir, app, autostart })
 }
@@ -339,7 +432,16 @@ async fn before_the_wizard_nothing_runs_and_the_ui_still_loads() -> Result<()> {
     let state = body_json(&desk.call(get("/desktop/state")).await)?;
     assert_eq!(state["settings"], serde_json::Value::Null);
     assert_eq!(state["token"], "none");
-    assert_eq!(state["detected"], serde_json::json!({ "gallery": "V", "player_log": "P", "player_log_exists": false }));
+    assert_eq!(
+        state["detected"],
+        serde_json::json!({
+            "gallery": "V",
+            "logs": {
+                "dow4": { "path": "P", "exists": false },
+                "wow": { "path": "W", "exists": false }
+            }
+        })
+    );
 
     let api = desk.call(get("/api/v1/matches")).await;
     assert_eq!(api.status(), StatusCode::BAD_GATEWAY);
@@ -585,7 +687,11 @@ async fn full_server(gate: watch::Receiver<bool>, arrived: Arc<Notify>) -> Resul
 
 /// Remote settings with the agent reading `log`, recording off.
 fn agent_settings(addr: SocketAddr, log: &Path) -> Result<Settings> {
-    Ok(Settings { player_log: log.to_owned(), recording: false, ..settings(remote(&format!("http://{addr}"))?) })
+    Ok(Settings {
+        games: BTreeMap::from([(Game::Dow4, log.to_owned())]),
+        recording: false,
+        ..settings(remote(&format!("http://{addr}"))?)
+    })
 }
 
 #[tokio::test]
@@ -600,7 +706,7 @@ async fn the_window_keeps_its_server_while_the_settings_apply() -> Result<()> {
     desk.save(&first, None).await?;
     tokio::time::timeout(Duration::from_secs(10), arrived.notified()).await?;
 
-    let second = Settings { player_log: logs.path().join("Other.log"), ..first };
+    let second = Settings { games: BTreeMap::from([(Game::Dow4, logs.path().join("Other.log"))]), ..first };
     let app = Arc::clone(&desk.app);
     let applying = tokio::spawn(async move { app.save(SaveSettings { settings: second, token: None }).await });
     tokio::time::sleep(Duration::from_millis(200)).await;

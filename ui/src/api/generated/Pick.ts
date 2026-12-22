@@ -3,4 +3,4 @@
 /**
  * What a "browse" button asks the OS for.
  */
-export type Pick = "gallery" | "player_log" | "video";
+export type Pick = "gallery" | "player_log" | "wow_logs" | "video";

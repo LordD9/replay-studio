@@ -252,3 +252,52 @@ fn retain_sections_cuts_a_refused_section_with_its_subsections() {
     let unmarked = retain_sections("#not a heading\n#### deep\nz\n", |level, _| level != 4);
     assert_eq!(unmarked, "#not a heading\n");
 }
+
+fn wow_files(players: &[PlayerSummary]) -> Vec<&'static str> {
+    Game::Wow.knowledge().select_for(&MatchScope::of(players)).docs.iter().map(|d| d.file).collect()
+}
+
+#[test]
+fn a_wow_match_with_an_unholy_death_knight_gets_the_unholy_notes() {
+    let key = [
+        player("me", "1", "death_knight_unholy", true),
+        player("tank", "1", "guardian_druid", false),
+        player("heal", "1", "restoration_shaman", false),
+    ];
+    assert_eq!(wow_files(&key), ["death-knight-unholy.md"]);
+    let k = Game::Wow.knowledge().select_for(&MatchScope::of(&key));
+    assert_eq!((k.game_version, k.patch, k.updated_at), ("12.1.7", "12.1.7", "2026-12-22"));
+    assert_eq!(Game::Wow.knowledge().select(&["death_knight_unholy"]).docs.len(), 1);
+}
+
+#[test]
+fn a_wow_match_without_an_unholy_death_knight_gets_no_unholy_notes() {
+    let key = [
+        player("me", "1", "death_knight_blood", true),
+        player("dps", "1", "frost_mage", false),
+        player("heal", "1", "restoration_shaman", false),
+    ];
+    assert_eq!(wow_files(&key), Vec::<&str>::new());
+}
+
+/// The front matter of a doc is served with it, so what it says about the doc must match the registry.
+#[test]
+fn a_front_matter_names_the_patch_and_specs_the_registry_gives() {
+    for game in Game::ALL {
+        for doc in game.knowledge().docs {
+            let Some(rest) = doc.text.strip_prefix("---\n") else { continue };
+            let (front, _) =
+                rest.split_once("\n---\n").unwrap_or_else(|| panic!("{}: front matter never closes", doc.file));
+            let field = |name: &str| {
+                front
+                    .lines()
+                    .find_map(|l| l.strip_prefix(name)?.strip_prefix(": "))
+                    .unwrap_or_else(|| panic!("{}: no `{name}`", doc.file))
+            };
+            assert_eq!(field("patch").trim_matches('"'), game.knowledge().patch, "{}: patch", doc.file);
+            let specs: Vec<&str> =
+                field("specs").trim_matches(['[', ']']).split(',').map(str::trim).filter(|s| !s.is_empty()).collect();
+            assert_eq!(specs, doc.scope.role().into_iter().collect::<Vec<_>>(), "{}: specs", doc.file);
+        }
+    }
+}

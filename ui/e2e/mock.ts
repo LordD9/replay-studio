@@ -35,6 +35,8 @@ const MATCHES = [WIN, LOSS, LONG_NAMES];
 
 const MATCH: StoredMatch = {
   ...REVIEWED,
+  // DoW4 names the map by its scenario id: one word as wide as a phone.
+  summary: { ...REVIEWED.summary, map: "HIGHLANDS_PRISMSITE_DOMINATION_3V3" },
   media: [recording("a".repeat(64), { stage: "compressed" })],
 };
 

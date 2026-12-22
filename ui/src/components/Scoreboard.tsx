@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { MatchSummary } from "../api/generated/MatchSummary";
 import { formatDateTime, formatDuration, groupByTeam, humanize, type Team } from "../format";
 import { factionOf, gameLabel } from "../games";
@@ -41,6 +41,20 @@ function TeamColumn({
   );
 }
 
+/** DoW4 names a map by its scenario id, words joined by underscores: a line may break after each. */
+function MapName({ id }: { id: string }) {
+  return id.split("_").map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && (
+        <>
+          _<wbr />
+        </>
+      )}
+      {word}
+    </Fragment>
+  ));
+}
+
 /** Both teams face to face around the result, the map and the clock. */
 export function Scoreboard({ summary, action }: { summary: MatchSummary; action?: ReactNode }) {
   const { m, locale } = useI18n();
@@ -51,7 +65,7 @@ export function Scoreboard({ summary, action }: { summary: MatchSummary; action?
       <div className="scoreboard-center">
         <Badge kind="result" outcome={summary.outcome} large />
         <h1 className={summary.map === null ? "scoreboard-map muted" : "scoreboard-map"}>
-          {summary.map ?? m.match.unknownMap}
+          {summary.map === null ? m.match.unknownMap : <MapName id={summary.map} />}
         </h1>
         <dl className="scoreboard-facts">
           <div>

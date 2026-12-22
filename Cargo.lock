@@ -4474,12 +4474,14 @@ name = "studio"
 version = "0.6.0"
 dependencies = [
  "dow4",
+ "flate2",
  "schemars 1.2.3",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "toml",
  "ts-rs",
+ "wow",
 ]
 
 [[package]]

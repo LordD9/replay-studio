@@ -10,6 +10,7 @@ license = "PolyForm-Noncommercial-1.0.0"
 
 [workspace.dependencies]
 dow4 = { path = "crates/dow4" }
+wow = { path = "crates/wow" }
 agent = { path = "crates/agent" }
 studio = { path = "crates/studio" }
 serde = { version = "1", features = ["derive"] }

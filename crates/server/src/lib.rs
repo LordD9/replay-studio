@@ -4,6 +4,7 @@ mod auth;
 mod frames;
 mod mcp;
 mod media;
+pub mod parses;
 pub mod review;
 mod ui;
 mod worker;

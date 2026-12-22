@@ -1,0 +1,861 @@
+{
+ "_fixture": {
+  "source": "https://parses.gg/api/builds/252/b20/gear?cohort=all",
+  "fetched": "2026-12-22 (11:21-11:30 UTC)",
+  "provider": "parses.gg open API, keyless",
+  "real_data": true,
+  "trimmed": "per slot: 3 items, 2 gems, 2 enchants; overall gems cut to 3",
+  "issue": "https://github.com/LordD9/replay-studio/issues/158"
+ },
+ "specId": 252,
+ "kind": "ChallengeMode",
+ "difficultyId": null,
+ "keystoneLevel": null,
+ "keystoneBand": 20,
+ "tier": "b20",
+ "partition": "12.1",
+ "partitions": [
+  "12.1"
+ ],
+ "encounterId": null,
+ "encounterName": null,
+ "encounters": [
+  {
+   "encounterId": 586,
+   "name": "Den of Nalorakk",
+   "parses": 1
+  }
+ ],
+ "cohort": "all",
+ "cohorts": [
+  {
+   "key": "top1",
+   "label": "Top 1%",
+   "parses": 1
+  },
+  {
+   "key": "top10",
+   "label": "Top 10%",
+   "parses": 1
+  },
+  {
+   "key": "half",
+   "label": "Top 50%",
+   "parses": 1
+  },
+  {
+   "key": "all",
+   "label": "Everyone",
+   "parses": 1
+  }
+ ],
+ "sample": 1,
+ "unranked": 1,
+ "pool": 1,
+ "fields": 1,
+ "avgItemLevel": 332.3999938964844,
+ "truncated": false,
+ "slots": [
+  {
+   "slot": "Head",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271474,
+     "name": "Baleful Grave-Knight's Casque",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739389.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "armor": 326,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 189,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 3910,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 139,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 62,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 8017,
+     "name": "Enchant Helm - Empowered Rune of Avoidance R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Neck",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 268265,
+     "name": "Aqirbane Reliquary",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7866590.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "stats": [
+       {
+        "name": "Stamina",
+        "amount": 2199,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 101,
+        "kind": "secondary"
+       },
+       {
+        "name": "Haste",
+        "amount": 101,
+        "kind": "secondary"
+       },
+       {
+        "name": "Versatility",
+        "amount": 101,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 101,
+        "kind": "secondary"
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Ward of the Uncoiled"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [
+    {
+     "id": 240908,
+     "name": "Flawless Masterful Garnet",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "count": 2,
+     "prevalence": 2.0
+    }
+   ],
+   "avgGems": 2.0
+  },
+  {
+   "slot": "Shoulder",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271472,
+     "name": "Baleful Grave-Knight's Gibbets",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739391.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 321.0,
+     "tooltip": {
+      "itemLevel": 321,
+      "armor": 274,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 125,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 2527,
+        "kind": "stamina"
+       },
+       {
+        "name": "Haste",
+        "amount": 47,
+        "kind": "secondary"
+       },
+       {
+        "name": "Versatility",
+        "amount": 96,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 8001,
+     "name": "Enchant Shoulders - Amirdrassil's Grace R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Chest",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271477,
+     "name": "Baleful Grave-Knight's Breastplate",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739387.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "armor": 435,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 189,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 3910,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 59,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 142,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 7987,
+     "name": "Enchant Chest - Mark of the Worldsoul R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Waist",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271471,
+     "name": "Baleful Grave-Knight's Girdle",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739383.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "armor": 245,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 141,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 2932,
+        "kind": "stamina"
+       },
+       {
+        "name": "Haste",
+        "amount": 103,
+        "kind": "secondary"
+       },
+       {
+        "name": "Versatility",
+        "amount": 47,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Legs",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271473,
+     "name": "Baleful Grave-Knight's Greaves",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739390.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "armor": 380,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 189,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 3910,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 59,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 142,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 8159,
+     "name": "+Agility/Strength & +Stamina R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Feet",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 237828,
+     "name": "Spellbreaker's March",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_plate_questbloodelf_b_01_boot.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 331.0,
+     "tooltip": {
+      "itemLevel": 331,
+      "armor": 266,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 138,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 2832,
+        "kind": "stamina"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 7963,
+     "name": "Enchant Boots - Lynx's Dexterity R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Wrist",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 237834,
+     "name": "Spellbreaker's Bracers",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_plate_questbloodelf_b_01_bracer.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 331.0,
+     "tooltip": {
+      "itemLevel": 331,
+      "armor": 213,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 103,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 2124,
+        "kind": "stamina"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [
+    {
+     "id": 240908,
+     "name": "Flawless Masterful Garnet",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "avgGems": 1.0
+  },
+  {
+   "slot": "Hands",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 237836,
+     "name": "Spellbreaker's Resolve",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_plate_questbloodelf_b_01_glove.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 331.0,
+     "tooltip": {
+      "itemLevel": 331,
+      "armor": 240,
+      "stats": [
+       {
+        "name": "Strength or Intellect",
+        "amount": 138,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 2832,
+        "kind": "stamina"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Finger 1",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 281029,
+     "name": "Band of the Swarmcaller",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/8268560.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "stats": [
+       {
+        "name": "Stamina",
+        "amount": 2199,
+        "kind": "stamina"
+       },
+       {
+        "name": "Haste",
+        "amount": 110,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 295,
+        "kind": "secondary"
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Call the Swarm"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 7967,
+     "name": "Enchant Ring - Eyes of the Eagle R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [
+    {
+     "id": 240983,
+     "name": "Indecipherable Eversong Diamond",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_epic_gem_cut_green.jpg",
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "avgGems": 1.0
+  },
+  {
+   "slot": "Finger 2",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 240949,
+     "name": "Masterwork Sin'dorei Band",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_ring4_gold.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 331.0,
+     "tooltip": {
+      "itemLevel": 331,
+      "stats": [
+       {
+        "name": "Stamina",
+        "amount": 2124,
+        "kind": "stamina"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 7967,
+     "name": "Enchant Ring - Eyes of the Eagle R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [],
+   "gems": [
+    {
+     "id": 240908,
+     "name": "Flawless Masterful Garnet",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "avgGems": 1.0
+  },
+  {
+   "slot": "Trinket 1",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 270173,
+     "name": "Zul'jin's Guillotine Technique",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7956755.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 334.0,
+     "tooltip": {
+      "itemLevel": 334,
+      "stats": [
+       {
+        "name": "Agility or Strength",
+        "amount": 179,
+        "kind": "primary"
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Guillotine"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Trinket 2",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 270175,
+     "name": "Voracious Heart of Ula'tek",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7956750.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 341.0,
+     "tooltip": {
+      "itemLevel": 341,
+      "stats": [
+       {
+        "name": "Critical Strike",
+        "amount": 148,
+        "kind": "secondary"
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Voracious Heart of Ula'tek"
+       },
+       {
+        "kind": "use",
+        "name": "Voracious Heart of Ula'tek",
+        "cooldown": 90
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Back",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 271469,
+     "name": "Baleful Grave-Knight's Greatcloak",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7739386.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 321.0,
+     "tooltip": {
+      "itemLevel": 321,
+      "armor": 72,
+      "stats": [
+       {
+        "name": "Agility, Strength or Intellect",
+        "amount": 94,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 1895,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 75,
+        "kind": "secondary"
+       },
+       {
+        "name": "Haste",
+        "amount": 32,
+        "kind": "secondary"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 0.0,
+   "enchants": [],
+   "tempEnchants": [],
+   "gems": [],
+   "avgGems": 0.0
+  },
+  {
+   "slot": "Main Hand",
+   "worn": 1,
+   "items": [
+    {
+     "itemId": 268213,
+     "name": "Maze-roa, Warlord's Fury",
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7455434.jpg",
+     "quality": "EPIC",
+     "count": 1,
+     "prevalence": 1.0,
+     "avgItemLevel": 341.0,
+     "tooltip": {
+      "itemLevel": 341,
+      "stats": [
+       {
+        "name": "Agility or Strength",
+        "amount": 201,
+        "kind": "primary"
+       },
+       {
+        "name": "Stamina",
+        "amount": 4235,
+        "kind": "stamina"
+       },
+       {
+        "name": "Critical Strike",
+        "amount": 146,
+        "kind": "secondary"
+       },
+       {
+        "name": "Mastery",
+        "amount": 60,
+        "kind": "secondary"
+       }
+      ],
+      "weapon": {
+       "min": 354,
+       "max": 736,
+       "speed": 3.6,
+       "dps": 151.4
+      },
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Venomfang"
+       }
+      ]
+     }
+    }
+   ],
+   "enchanted": 1.0,
+   "enchants": [
+    {
+     "id": 6245,
+     "name": "Rune of the Apocalypse",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "tempEnchants": [
+    {
+     "id": 8052,
+     "name": "Thalassian Phoenix Oil R2",
+     "icon": null,
+     "count": 1,
+     "prevalence": 1.0
+    }
+   ],
+   "gems": [],
+   "avgGems": 0.0
+  }
+ ],
+ "gems": [
+  {
+   "id": 240908,
+   "name": "Flawless Masterful Garnet",
+   "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+   "count": 4,
+   "share": 0.8,
+   "slots": [
+    "Neck",
+    "Finger 2",
+    "Wrist"
+   ]
+  },
+  {
+   "id": 240983,
+   "name": "Indecipherable Eversong Diamond",
+   "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_epic_gem_cut_green.jpg",
+   "count": 1,
+   "share": 0.2,
+   "slots": [
+    "Finger 1"
+   ]
+  }
+ ],
+ "stats": {
+  "agility": 513,
+  "armor": 2598,
+  "avoidance": 322,
+  "block": 0,
+  "critMelee": 1560,
+  "critRanged": 1560,
+  "critSpell": 1560,
+  "dodge": 0,
+  "hasteMelee": 604,
+  "hasteRanged": 604,
+  "hasteSpell": 604,
+  "intellect": 344,
+  "lifesteal": 46,
+  "mastery": 1068,
+  "parry": 0,
+  "speed": 69,
+  "stamina": 50196,
+  "strength": 2552,
+  "versatilityDamageDone": 101,
+  "versatilityDamageTaken": 101,
+  "versatilityHealingDone": 101
+ }
+}

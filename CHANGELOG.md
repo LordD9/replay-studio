@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
 ### Added
 
 - The coach has sourced notes for Unholy Death Knight in Mythic+ (#160): 102 claims, each tagged with how well it is backed and by which source. The sources are Wowhead and Method's guides by Taeznak, SimulationCraft's Death Knight module, Blizzard's patch notes, Bicepspump's videos and a podcast with Waalpen. A claim whose newest source predates patch 12.1.7 says so (`P12.1`). The notes reach the coach when a player of the match plays Unholy Death Knight.

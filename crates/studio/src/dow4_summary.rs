@@ -1,8 +1,8 @@
 use dow4::{Faction, Fight, GameMode, Match, Severity};
 
 use crate::{
-    Game, Importance, Marker, MarkerKind, MatchSummary, Milestone, Outcome, ParsedMatch, PlayerSummary, Progression,
-    TierReached,
+    GameDetails, Importance, Marker, MarkerKind, MatchSummary, Milestone, Outcome, ParsedMatch, PlayerSummary,
+    Progression, TierReached,
 };
 
 pub fn parsed(m: &Match) -> serde_json::Result<ParsedMatch> {
@@ -11,7 +11,6 @@ pub fn parsed(m: &Match) -> serde_json::Result<ParsedMatch> {
 
 fn summary(m: &Match) -> MatchSummary {
     MatchSummary {
-        game: Game::Dow4,
         id: m.session_id.clone(),
         started_at: m.started_at.clone(),
         duration_s: m.duration_s,
@@ -34,7 +33,7 @@ fn summary(m: &Match) -> MatchSummary {
             })
             .collect(),
         markers: m.fights.iter().map(marker).collect(),
-        progression: Some(progression(&m.kpis.progression)),
+        details: GameDetails::Dow4 { progression: Some(progression(&m.kpis.progression)) },
     }
 }
 

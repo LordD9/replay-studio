@@ -26,6 +26,7 @@ impl GameProfile {
     pub fn of(game: Game) -> Self {
         match game {
             Game::Dow4 => DOW4,
+            Game::Wow => WOW,
         }
     }
 
@@ -42,6 +43,16 @@ impl GameProfile {
 
 const DOW4: GameProfile =
     GameProfile { game: Game::Dow4, process_names: &["DawnOfWar4.exe"], default_log: dow4_log, scan: dow4_scan };
+
+const WOW: GameProfile = GameProfile { game: Game::Wow, process_names: &[], default_log: no_log, scan: no_matches };
+
+fn no_log() -> Option<PathBuf> {
+    None
+}
+
+fn no_matches(_log: &str) -> Vec<PvpMatch> {
+    Vec::new()
+}
 
 fn dow4_log() -> Option<PathBuf> {
     let windows_rel = ["AppData", "LocalLow", "KingArt GmbH", "DawnOfWar4", "Player.log"];

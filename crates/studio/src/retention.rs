@@ -247,3 +247,5 @@ pub(crate) const DOW4_RETENTION: RetentionPolicy = RetentionPolicy {
     late_importance: None,
     quota_bytes: None,
 };
+
+pub(crate) const WOW_RETENTION: RetentionPolicy = DOW4_RETENTION;

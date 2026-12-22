@@ -470,7 +470,7 @@ fn upsert_match(tx: &rusqlite::Transaction<'_>, p: &studio::ParsedMatch, seq: i6
            started_at = excluded.started_at, summary = excluded.summary,
            detail = excluded.detail, source_seq = excluded.source_seq",
         params![
-            p.summary.game.as_str(),
+            p.summary.game().as_str(),
             p.summary.id,
             p.summary.started_at,
             serde_json::to_string(&p.summary)?,

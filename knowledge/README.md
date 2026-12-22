@@ -24,7 +24,7 @@ Levels:
 
 Confidence is `high` (seen again and again at a high level), `med` (works, depends on context) or `low` (not tested enough).
 
-`P<n>` is required when the newest cited source predates the current patch, and forbidden otherwise. An agent reading `P1` knows the claim was not rechecked on the current patch.
+`P<patch>` is required when the newest cited source predates the current patch, and forbidden otherwise. An agent reading `P1` knows the claim was not rechecked on the current patch. Dawn of War IV numbers its patches (`P1`, `P2`). World of Warcraft writes dotted versions (`P12.1`, `P12.1.5`), compared number by number: 12.1 is older than 12.1.5, which is older than 12.1.7.
 
 Video sources need a timestamp. Two datamine sites that disagree on a value make it `L4`, with both values written.
 
@@ -40,7 +40,7 @@ title = "Top-Tier Necron Build Order!"
 url = "https://www.youtube.com/watch?v=NNpPOGGXSU0"
 author = "MarineLorD"
 published = "2026-12-10"
-patch = 1                     # the patch the content was made on, 0 for launch
+patch = 1                     # the patch the content was made on, 0 for launch. WoW: a string, "12.1.7"
 accessed = "2026-12-18"
 note = "optional, e.g. players, map, result"
 ```
@@ -49,4 +49,4 @@ note = "optional, e.g. players, map, result"
 
 1. Edit or add the markdown files and their sources.
 2. Register a new file and its scope in `crates/studio/src/<game>_knowledge.rs`. A test fails if the folder and the registry disagree.
-3. On a new patch, bump `game_version`, `patch`, `build` and `updated_at` there. The evidence test then flags every claim whose sources all predate it.
+3. On a new patch, bump `game_version`, `patch`, `build` and `updated_at` there (WoW: `patch = "12.1.7"`, no `Patch ` prefix). The evidence test then flags every claim whose sources all predate it.

@@ -166,7 +166,7 @@ describe("UploadsPage", () => {
     renderApp("/uploads");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Envois" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Rien à envoyer" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Rien à envoyer" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Envois" })).toHaveAttribute("href", "/uploads");
   });
 });

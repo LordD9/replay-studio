@@ -16,6 +16,7 @@ export const fr: Messages = {
     mcp: "Assistant IA",
     uploads: "Envois",
     language: "Langue",
+    game: "Jeu",
   },
   common: {
     loading: "Chargement",
@@ -237,8 +238,6 @@ export const fr: Messages = {
   },
   list: {
     title: "Parties",
-    game: "Jeu",
-    allGames: "Tous les jeux",
     result: "Résultat",
     allResults: "Tous les résultats",
     results: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },

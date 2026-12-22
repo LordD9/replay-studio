@@ -4,6 +4,7 @@ import type { Device } from "../src/api/generated/Device";
 import type { MatchSummary } from "../src/api/generated/MatchSummary";
 import type { Processing } from "../src/api/generated/Processing";
 import type { Reception } from "../src/api/generated/Reception";
+import type { Game } from "../src/api/generated/Game";
 import type { GlobalStorageReport } from "../src/api/generated/GlobalStorageReport";
 import type { StorageReport } from "../src/api/generated/StorageReport";
 import type { StoredMatch } from "../src/api/generated/StoredMatch";
@@ -129,7 +130,11 @@ const fulfil = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
 /** Answers every call the browser UI makes with the same data the unit tests use. */
-export async function mockApi(page: Page, auth: AuthState = LOGGED_IN): Promise<void> {
+export async function mockApi(
+  page: Page,
+  auth: AuthState = LOGGED_IN,
+  games: readonly Game[] = ["dow4"],
+): Promise<void> {
   await page.route(/\/api\/v1\//, (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
@@ -138,6 +143,10 @@ export async function mockApi(page: Page, auth: AuthState = LOGGED_IN): Promise<
       return route.fulfill({ status: 204 });
     }
     if (path === "/api/v1/auth/state") return fulfil(route, auth);
+    if (path === "/api/v1/preferences") {
+      return fulfil(route, { language: "en", minimap: null, minimap_colours: null, games });
+    }
+    if (path === "/api/v1/record-baselines") return fulfil(route, {});
     if (path === "/api/v1/matches") return fulfil(route, MATCHES);
     if (path.startsWith("/api/v1/matches/")) return fulfil(route, MATCH);
     if (path === "/api/v1/auth/devices") return fulfil(route, DEVICES);

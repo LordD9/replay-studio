@@ -1,12 +1,15 @@
 /// <reference types="node" />
 import { expect, test, type Page } from "@playwright/test";
 import type { AuthState } from "../src/api/generated/AuthState";
+import type { Game } from "../src/api/generated/Game";
 import { mockApi } from "./mock";
 
 interface Screen {
   name: string;
   path: string;
   auth?: AuthState;
+  /** The games the server shows. One by default, so the header has no game switcher. */
+  games?: readonly Game[];
   /** Text that shows once the screen has its data, so the checks never run on a skeleton. */
   ready: RegExp;
 }
@@ -21,6 +24,18 @@ const SCREENS: Screen[] = [
   { name: "setup", path: "/setup", auth: { state: "setup_required" }, ready: /password|passe/i },
   { name: "list", path: "/", ready: /Tarsis Ultra/ },
   { name: "match", path: "/matches/dow4/S1", ready: /Overextended on the relic/ },
+  {
+    name: "list-two-games",
+    path: "/?game=wow",
+    games: ["dow4", "wow"],
+    ready: /Tarsis Ultra/,
+  },
+  {
+    name: "match-two-games",
+    path: "/matches/dow4/S1",
+    games: ["dow4", "wow"],
+    ready: /Overextended on the relic/,
+  },
   { name: "media", path: "/media", ready: /PC de Taurine/ },
   { name: "storage", path: "/media?tab=storage", ready: /7/ },
   { name: "ai", path: "/ai", ready: /MCP/ },
@@ -38,7 +53,7 @@ async function open(page: Page, screen: Screen, language: string) {
   await page.addInitScript((lang) => {
     localStorage.setItem("replay-studio-locale", lang);
   }, language);
-  await mockApi(page, screen.auth);
+  await mockApi(page, screen.auth, screen.games);
   await page.goto(screen.path);
   await expect(page.locator("main")).toContainText(screen.ready);
   await expect(page.locator("[aria-busy=true]")).toHaveCount(0);

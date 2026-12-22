@@ -341,7 +341,7 @@ impl Dossier {
             resources: resources(&detail.resources),
             kpis: detail.kpis,
         };
-        Ok(Dossier { knowledge: summary.game().knowledge().select_for(&MatchScope::of(&summary.players)), facts })
+        Ok(Dossier { knowledge: summary.game().knowledge().select_for(&MatchScope::for_match(summary)), facts })
     }
 }
 

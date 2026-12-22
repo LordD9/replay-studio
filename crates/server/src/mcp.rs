@@ -65,6 +65,9 @@ pub(crate) struct GetKnowledgeParams {
     /// Faction or class ids, as in the `role` field of a match's players. Used when no match_id is given.
     /// Omit both to get every note of the game.
     roles: Option<Vec<String>>,
+    /// The map or dungeon, as in the `map` field of a match, for example `murder_row`. Used when no match_id is
+    /// given: the notes of that map come with those of the roles.
+    map: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -218,14 +221,15 @@ impl StudioMcp {
 
     #[tool(description = "Get the coaching notes for a game: patch notes, core mechanics, a replay review \
         rubric, and the playbooks of the factions involved. Pass match_id to get the notes for that match's \
-        matchup, cut to the local player's opponents. The answer carries game_version, build and updated_at of the notes, `language`, the player's \
+        matchup, cut to the local player's opponents; for World of Warcraft that includes the notes of its dungeon. \
+        Without a match_id, `roles` and `map` (a dungeon id such as `murder_row`) pick the same notes. The answer carries game_version, build and updated_at of the notes, `language`, the player's \
         language (en or fr), and `docs`, a list of markdown documents. Returns a JSON object.")]
     async fn get_knowledge(&self, Parameters(p): Parameters<GetKnowledgeParams>) -> Result<CallToolResult, ErrorData> {
         let found = async {
             let game: Game = p.game.parse()?;
             let scope = match p.match_id {
-                Some(id) => MatchScope::of(&self.state.get(game, id).await?.summary.players),
-                None => MatchScope::Unknown { roles: p.roles.unwrap_or_default() },
+                Some(id) => MatchScope::for_match(&self.state.get(game, id).await?.summary),
+                None => MatchScope::Unknown { roles: p.roles.unwrap_or_default(), map: p.map },
             };
             let language = self.state.preferences().await?.language;
             Ok::<_, ApiError>(KnowledgeAnswer { language, knowledge: game.knowledge().select_for(&scope) })

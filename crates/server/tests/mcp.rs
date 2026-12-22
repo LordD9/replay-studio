@@ -150,6 +150,26 @@ async fn knowledge_follows_the_matchup() -> Result {
 }
 
 #[tokio::test]
+async fn knowledge_with_a_map_adds_the_notes_of_that_dungeon() -> Result {
+    let (_router, addr, _dir) = started().await?;
+    let client = ().serve(transport(addr, TOKEN)).await?;
+    let ask =
+        client
+            .call_tool(CallToolRequestParams::new("get_knowledge").with_arguments(arguments(
+                json!({ "game": "wow", "roles": ["death_knight_unholy"], "map": "murder_row" }),
+            )))
+            .await?;
+    let files: Vec<String> = payload(&ask)?["docs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|d| d["file"].as_str().map(str::to_owned))
+        .collect();
+    assert_eq!(files, ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-murder-row.md"]);
+    Ok(())
+}
+
+#[tokio::test]
 async fn knowledge_for_a_match_is_cut_to_the_local_players_opponents() -> Result {
     let (router, addr, _dir) = started().await?;
     let ingest = Request::builder()

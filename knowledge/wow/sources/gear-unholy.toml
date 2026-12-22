@@ -1,0 +1,258 @@
+# Sources for knowledge/wow/death-knight-unholy-gear.md.
+# Source policy (Balraj): SimulationCraft first (profile and game-data tables), Wowhead guide for alternatives, bloodmallet sim charts with their settings.
+# Excluded: Icy Veins, archon.gg, Warcraft Logs and anything built on their data. No sim was run for this file.
+# Cached copies: ~/.hermes/profiles/code/cache/wowkb/gear/ (SimC files at commit 518c670084, bloodmallet JSON, wago CSV, Method HTML, Wowhead excerpts).
+# Every SimC URL is pinned to commit 518c6700845b0ddc429d61ea8c3736cccb74102e (tip of the midnight branch on 2026-12-22).
+
+[[source]]
+id = "gear-simc-profile-rider"
+kind = "pro"
+title = "SimulationCraft profile MID2_Death_Knight_Unholy.simc (Rider of the Apocalypse build)"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/profiles/MID2/MID2_Death_Knight_Unholy.simc"
+author = "Taeznak (nyterage), SimulationCraft Death Knight module"
+published = "2026-09-29"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "The Season 2 (MID2) Unholy profile: one gear set with item ids, bonus ids, gems, enchants, crafted stats, plus default consumables. Last commit touching the file is 260ed7fee4 of 2026-09-29 ('Update Generated Files'), which is before 12.1.5 went live (2026-10-13) and 12.1.7 (2026-12-01). It is still the live default at the branch tip, and bloodmallet's 2026-12-16 run (build 6fb04ed) embeds the same 15 equipped item ids, so it was not changed for 12.1.7. It is one fixed gear snapshot, not a ranked BiS list per slot. Talents string is the Rider build (the San'layn file differs in talents and flask only)."
+
+[[source]]
+id = "gear-simc-profile-sanlayn"
+kind = "pro"
+title = "SimulationCraft profile MID2_Death_Knight_Unholy_San'layn.simc"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/profiles/MID2/MID2_Death_Knight_Unholy_San'layn.simc"
+author = "Taeznak (nyterage), SimulationCraft Death Knight module"
+published = "2026-09-29"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same file dates and caveats as gear-simc-profile-rider. A diff of the two files shows three changed lines: the character name, the talents string and flask (flask_of_the_blood_knights_2 here, flask_of_the_magisters_2 for Rider). Gear, gems, enchants, food, potion, rune and weapon oil are identical."
+
+[[source]]
+id = "gear-simc-item-data"
+kind = "datamine"
+title = "SimulationCraft generated item table (item_data.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/item_data.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "26 MB table: name, item id, quality, slot, base item level of every item. Read by script (cached copy dbc/items.json) to turn the profile's ids into names. Item level shown there is the base level of the record, not the upgrade-track level, so it is not cited for gear strength. Build date taken from wago's build list (12.1.7.71586 created 2026-12-18)."
+
+[[source]]
+id = "gear-simc-permanent-enchant"
+kind = "datamine"
+title = "SimulationCraft generated permanent enchant table (permanent_enchant.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/permanent_enchant.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Enchant id to SimC name, for example 7991 enchant_helm__empowered_blessing_of_speed, 6245 rune_of_the_apocalypse. Same host as gear-simc-item-data, so the SimC tables never count as two datamine sites."
+
+[[source]]
+id = "gear-simc-temp-enchant"
+kind = "datamine"
+title = "SimulationCraft generated temporary enchant table (temporary_enchant.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/temporary_enchant.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Weapon oil enchants: ids 8051 (rank 1) and 8052 (rank 2) are named thalassian_phoenix_oil. Rank order read from the pair order and from parses.gg's labels 'R1'/'R2' for the same ids."
+
+[[source]]
+id = "gear-simc-gem-data"
+kind = "datamine"
+title = "SimulationCraft generated gem table (gem_data.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/gem_data.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Gem property id to stat text. The property id of each gem item is the trailing field of its item_data.inc row (240898 -> 4376 '+Mastery & +Critical Strike'; 240908 -> 4396 '+Critical Strike & +Mastery'; 240983 -> 4402 '+Primary Stat'; 240890 -> 4360 Haste & Crit; 240892 -> 4364 Haste & Mastery; 240967 -> 4408). Stat order in the text is the order of the two ratings, not a size ranking; the gem values themselves are not read."
+
+[[source]]
+id = "gear-simc-set-bonus"
+kind = "datamine"
+title = "SimulationCraft generated set bonus table (item_set_bonus.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/item_set_bonus.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Set 2055 'Baleful Grave-Knight's Crucible' (midnight_season_2, MID2): five item ids 271477, 271475, 271474, 271473, 271472, Unholy spec 252 bonus spells 1296654 (2pc) and 1296655 (4pc). Set 2070 'Bite of Zul'jan' (bite_of_zuljan): items 270173, 268209, 268213, 2pc spell 1291726, for every class."
+
+[[source]]
+id = "gear-simc-embellishment"
+kind = "datamine"
+title = "SimulationCraft generated embellishment table (embellishment_data.inc), wow build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/engine/dbc/generated/embellishment_data.inc"
+author = "SimulationCraft contributors (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "54 embellishments: name, bonus id, item id, spell id. Arcanoweave Lining = bonus id 12384, item 208649, spell 1283697. Darkmoon Sigil: Hunt = bonus id 12693, item 213045, spell 1245054."
+
+[[source]]
+id = "gear-wago-itemsparse"
+kind = "datamine"
+title = "wago.tools DB2 table ItemSparse, build 12.1.7.71586"
+url = "https://wago.tools/db2/ItemSparse?build=12.1.7.71586"
+author = "wago.tools (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "CSV export (52 MB). Display_lang column gives the item name for each id. Independent of SimulationCraft's tables, so a SimC id and the same wago id make two datamine hosts. All item, gem and consumable ids in the document were compared by script against this file and against gear-simc-item-data; every one matched. The export was fetched with the build parameter; the live build list shows 12.1.7.71586 created 2026-12-18 22:52 UTC."
+
+[[source]]
+id = "gear-wago-enchantment"
+kind = "datamine"
+title = "wago.tools DB2 table SpellItemEnchantment, live build"
+url = "https://wago.tools/db2/SpellItemEnchantment"
+author = "wago.tools (extracted from game files)"
+published = "2026-12-18"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "CSV export (default build = live 12.1.7.71586 on 2026-12-22). Name_lang for the enchant ids used in the document: 6245 Rune of the Apocalypse; 7967 Eyes of the Eagle; 7973 Akil'zon's Swiftness; 7987 Mark of the Worldsoul; 7991 Empowered Blessing of Speed; 8019 Farstrider's Hunt; 8051 and 8052 Thalassian Phoenix Oil (quality tier 1 and 2); 8159 shows only its effect text '+Agility/Strength & +Stamina' (the armor kit's enchant, named Forest Hunter's Armor Kit by SimC and Wowhead)."
+
+[[source]]
+id = "gear-wowhead-bis"
+kind = "pro"
+title = "Unholy Death Knight Gear and Best in Slot - Midnight (Wowhead)"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/bis-gear"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Taeznak writes the SimC Unholy module, so this guide and the SimC profile are one voice. Page says 'Updated: 2026/12/17' and Season 2 but prints no patch number. Wowhead returns 403 to scripts, so the text is the web-search backend's excerpt of the live page (cached in gear/wowhead-gear-excerpts.md), which holds the BiS table, the catalyst list, M+ and raid targets and the tier set text, but not the trinket tier list in readable form (its column labels are lost, so it is not cited). Its page text refers to Archon as a tool; nothing from Archon is used."
+
+[[source]]
+id = "gear-wowhead-enchants"
+kind = "pro"
+title = "Unholy Death Knight Enchants & Consumables - Midnight (Wowhead)"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/enchants-gems-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same author and caveats as gear-wowhead-bis. Search-engine excerpt of the live page: enchant table, gems, flask, potion, health potion, weapon buff, augment rune, food."
+
+[[source]]
+id = "gear-wowhead-stats"
+kind = "pro"
+title = "Unholy Death Knight Stat Priority - Midnight (Wowhead)"
+url = "https://www.wowhead.com/guide/classes/death-knight/unholy/stat-priority-pve-dps"
+author = "Taeznak (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same author and caveats as gear-wowhead-bis. Search-engine excerpt of the live page: stat order for both hero trees and the diminishing-return thresholds. Its sibling pages (bis-gear, overview) give 'Crit >= Mastery >= Haste >> Versatility' in a looser wording."
+
+[[source]]
+id = "gear-method-gearing"
+kind = "pro"
+title = "Method Unholy Death Knight Guide - Gearing - Midnight 12.1.7"
+url = "https://www.method.gg/guides/unholy-death-knight/gearing"
+author = "Taeznak (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Read in full from the fetched page (cached gear/method-gearing.md). Page prints 'Last Updated: 2nd Dec, 2026' and 'Patch 12.1.7'. Tier set text, overall, raid and Mythic+ BiS lists, five named trinkets, embellishments, Venomforge upgrade order, bonus-roll targets. Same author as Wowhead's guide, so not an independent voice. Wowhead is favoured over Method where they differ."
+
+[[source]]
+id = "gear-method-stats"
+kind = "pro"
+title = "Method Unholy Death Knight Guide - Stats, Races and Consumables - Midnight 12.1.7"
+url = "https://www.method.gg/guides/unholy-death-knight/stats-races-and-consumables"
+author = "Taeznak (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Read in full from the fetched page (cached gear/method-stats-races-and-consumables.md). Page prints 'Last Updated: 2nd Dec, 2026' and 'Patch 12.1.7'. Stat ranking with reasons, enchants, gems, food, flask, potions, oil, rune. Same author as gear-wowhead-stats."
+
+[[source]]
+id = "gear-bloodmallet-trinkets-st"
+kind = "pro"
+title = "bloodmallet.com: Trinkets, Unholy Death Knight, castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "JSON of the chart, generated 2026-12-16 02:58 UTC with SimC build 6fb04ed, tier MID2, fight_style castingpatchwerk (non-movement, 1 permanent enemy, 300 s, 20% length variance), target_error 0.1, 60000 iterations, default action list, profile = SimC MID2 Unholy Rider build with void_touched rune, flask_of_the_magisters_2, silvermoon_parade, potion_of_recklessness_2. Each trinket is simmed alone in one slot (the other slot holds placeholder item 142508 at ilvl 292) at item levels 292 to 344. 'baseline' is the profile with that slot empty (204,803 DPS at 292). The chart does not simulate pairs of trinkets, so use-trinket sync with the second trinket is not shown. Percentages in the document are my arithmetic on the JSON (dps at the stated item level / baseline - 1)."
+
+[[source]]
+id = "gear-bloodmallet-trinkets-3t"
+kind = "pro"
+title = "bloodmallet.com: Trinkets, Unholy Death Knight, castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same run and settings as gear-bloodmallet-trinkets-st, with 3 permanent enemies (generated 2026-12-16 02:58 UTC, baseline 326,785 DPS at 292)."
+
+[[source]]
+id = "gear-bloodmallet-trinkets-5t"
+kind = "pro"
+title = "bloodmallet.com: Trinkets, Unholy Death Knight, castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same run and settings as gear-bloodmallet-trinkets-st, with 5 permanent enemies (generated 2026-12-16 02:58 UTC, baseline 466,155 DPS at 292). No chart exists for 2, 4, 8 targets, hecticaddcleave, beastlord or dungeonslice (the endpoint answered 'No standard chart')."
+
+[[source]]
+id = "gear-bloodmallet-secondary-st"
+kind = "pro"
+title = "bloodmallet.com: Secondary Distributions, Unholy Death Knight, castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "JSON generated 2026-12-16 02:40 UTC, SimC build 6fb04ed, MID2, castingpatchwerk, target_error 0.1. The profile's gear secondaries are replaced by a fixed pool of 3051 rating split in steps of 10% (each stat 10% to 70%, summing to 100%), 84 splits. Key 'a_b_c_d' is crit_haste_mastery_versatility in percent: order confirmed in bloodytools' secondary_distribution_simulator.py (lines 52-55 and 194-218, see gear-bloodytools-secdist). The pool is a fixed total, so it shows the best split for that total and not the marginal value of one more point."
+
+[[source]]
+id = "gear-bloodmallet-secondary-3t"
+kind = "pro"
+title = "bloodmallet.com: Secondary Distributions, Unholy Death Knight, castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same run and settings as gear-bloodmallet-secondary-st with 3 permanent enemies (generated 2026-12-16 02:40 UTC)."
+
+[[source]]
+id = "gear-bloodmallet-secondary-5t"
+kind = "pro"
+title = "bloodmallet.com: Secondary Distributions, Unholy Death Knight, castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/death_knight/unholy"
+author = "Bloodmallet (bloodytools)"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "Same run and settings as gear-bloodmallet-secondary-st with 5 permanent enemies (generated 2026-12-16 02:40 UTC)."
+
+[[source]]
+id = "gear-bloodytools-secdist"
+kind = "datamine"
+title = "bloodytools secondary_distribution_simulator.py at commit 4d119f2e12"
+url = "https://github.com/Bloodmallet/bloodytools/blob/4d119f2e1207c19623b970314e75b931332bf7bb/bloodytools/simulations/secondary_distribution_simulator.py"
+author = "Bloodmallet"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-22"
+note = "The bloodytools commit that the 2026-12-16 charts list in their metadata. Used only to read the key order of the distribution names (crit, haste, mastery, vers). Kind is datamine as the closest fit: it is the chart generator's code, not a guide. Date is the chart run date, since the commit date was not read."
+
+[[source]]
+id = "gear-parses-gg-m10"
+kind = "community"
+title = "parses.gg Unholy Death Knight gear, Mythic+ keystone band 10, cohort all"
+url = "https://parses.gg/api/builds/252/b10/gear?cohort=all"
+author = "parses.gg"
+published = "2026-12-22"
+patch = "12.1"
+accessed = "2026-12-22"
+note = "JSON answer for spec 252, kind ChallengeMode, keystone band 10, cohort 'all' = 234 players (Top 1% = 8, Top 10% = 28, Top 50% = 119), average item level 312.8, partition label '12.1' (not 12.1.7, hence the patch field). Dungeon list in the response is the Season 2 pool. The site does not say where its characters come from and its own page is behind a bot wall (403 from Cloudflare), so I could not check the provenance; the policy named it as allowed. Only popularity shares of enchants, weapon oil and gems are used, always with the 234 denominator. Popularity is what players wear, not what is best. A cached copy of the JSON is in gear/parses_gear.json."

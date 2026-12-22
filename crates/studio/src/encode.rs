@@ -140,6 +140,10 @@ pub(crate) const DOW4: EncodeProfile = EncodeProfile {
     audio: AudioEncoder::Opus { kbps: 96 },
 };
 
+pub(crate) const WOW: EncodeProfile = DOW4;
+
 /// 30 fps. Variable frame rate recorders average slightly above it, hence 31.
 pub(crate) const DOW4_TARGET: RecordingTarget =
     RecordingTarget { codec: VideoCodec::Av1, max_fps: 31.0, max_bitrate_bps: 12_000_000 };
+
+pub(crate) const WOW_TARGET: RecordingTarget = DOW4_TARGET;

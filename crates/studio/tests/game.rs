@@ -1,4 +1,4 @@
-use studio::{Game, Importance, MarkerKind, Milestone, Outcome, Progression, TierReached, VideoStream};
+use studio::{Game, GameDetails, Importance, MarkerKind, Milestone, Outcome, Progression, TierReached, VideoStream};
 
 #[test]
 fn every_game_round_trips_through_its_id() {
@@ -6,7 +6,7 @@ fn every_game_round_trips_through_its_id() {
         assert_eq!(game.as_str().parse::<Game>(), Ok(game));
         assert_eq!(serde_json::to_value(game).unwrap(), game.as_str());
     }
-    assert!("wow".parse::<Game>().is_err());
+    assert!("chess".parse::<Game>().is_err());
 }
 
 #[test]
@@ -100,14 +100,49 @@ x Telemetry Event sent: multiplayer_upgrade_finished
 {{{s},"MissionGameTime":300,"Identifier":"{upgraded}"}}
 "#
     );
-    Ok(Game::Dow4.parse_log(&log)?.into_iter().map(|p| p.summary.progression).collect())
+    Ok(Game::Dow4
+        .parse_log(&log)?
+        .into_iter()
+        .map(|p| match p.summary.details {
+            GameDetails::Dow4 { progression } => progression,
+            GameDetails::Wow {} => None,
+        })
+        .collect())
 }
 
 #[test]
 fn a_summary_stored_before_progression_reads_without_one() {
     let stored = r#"{"game":"dow4","id":"S1","started_at":null,"duration_s":10.0,"outcome":"win","mode":null,"map":null,"players":[],"markers":[]}"#;
     let summary: studio::MatchSummary = serde_json::from_str(stored).unwrap();
-    assert_eq!(summary.progression, None);
+    assert_eq!(summary.details, GameDetails::Dow4 { progression: None });
+    assert_eq!(summary.game(), Game::Dow4);
+}
+
+#[test]
+fn a_dow4_summary_keeps_its_json_shape() {
+    let stored = r#"{"game":"dow4","id":"S1","started_at":null,"duration_s":10.0,"outcome":"win","mode":null,"map":null,"players":[],"markers":[],"progression":{"kind":"tiers","reached":[{"tier":2,"t_s":90.0}]}}"#;
+    let summary: studio::MatchSummary = serde_json::from_str(stored).unwrap();
+    assert_eq!(
+        summary.details,
+        GameDetails::Dow4 {
+            progression: Some(Progression::Tiers { reached: vec![TierReached { tier: 2, t_s: 90.0 }] })
+        }
+    );
+    assert_eq!(serde_json::to_value(&summary).unwrap(), serde_json::from_str::<serde_json::Value>(stored).unwrap());
+}
+
+#[test]
+fn a_wow_summary_serializes_with_its_game_at_the_top() {
+    let stored = r#"{"game":"wow","id":"K1","started_at":null,"duration_s":10.0,"outcome":"loss","mode":null,"map":null,"players":[],"markers":[]}"#;
+    let summary: studio::MatchSummary = serde_json::from_str(stored).unwrap();
+    assert_eq!(summary.details, GameDetails::Wow {});
+    assert_eq!(summary.game(), Game::Wow);
+    assert_eq!(serde_json::to_value(&summary).unwrap(), serde_json::from_str::<serde_json::Value>(stored).unwrap());
+}
+
+#[test]
+fn wow_parses_no_match_yet() {
+    assert!(Game::Wow.parse_log("anything").unwrap().is_empty());
 }
 
 #[test]

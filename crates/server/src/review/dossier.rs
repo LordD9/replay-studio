@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
 use store::StoredMatch;
-use studio::{Game, Knowledge, Language, MatchScope, MatchSummary, Outcome, Progression};
+use studio::{Game, GameDetails, Knowledge, Language, MatchScope, MatchSummary, Outcome, Progression};
 
 use crate::frames::{clock, is_recorded};
 
@@ -322,7 +322,7 @@ impl Dossier {
             serde_json::from_value(found.detail.clone()).map_err(|e| UnreadableDetail(e.to_string()))?;
         let facts = MatchFacts {
             language,
-            game: summary.game,
+            game: summary.game(),
             match_id: summary.id.clone(),
             game_version: detail.version.clone(),
             mode: summary.mode.clone(),
@@ -332,13 +332,16 @@ impl Dossier {
             duration: clock(summary.duration_s),
             recorded: is_recorded(&found.media),
             players: players(summary),
-            progression: summary.progression.as_ref().map(DossierProgression::of),
+            progression: match &summary.details {
+                GameDetails::Dow4 { progression } => progression.as_ref().map(DossierProgression::of),
+                GameDetails::Wow {} => None,
+            },
             fights: fights(&detail),
             timeline: timeline(&detail.events),
             resources: resources(&detail.resources),
             kpis: detail.kpis,
         };
-        Ok(Dossier { knowledge: summary.game.knowledge().select_for(&MatchScope::of(&summary.players)), facts })
+        Ok(Dossier { knowledge: summary.game().knowledge().select_for(&MatchScope::of(&summary.players)), facts })
     }
 }
 

@@ -10,7 +10,7 @@ fn a_scope_is_all_or_a_game_id() {
 
 #[test]
 fn any_other_scope_is_refused() {
-    assert_eq!("wow".parse::<BaselineScope>(), Err(UnknownGame("wow".to_owned())));
+    assert_eq!("chess".parse::<BaselineScope>(), Err(UnknownGame("chess".to_owned())));
     assert_eq!("ALL".parse::<BaselineScope>(), Err(UnknownGame("ALL".to_owned())));
     assert_eq!("".parse::<BaselineScope>(), Err(UnknownGame(String::new())));
 }
@@ -19,5 +19,5 @@ fn any_other_scope_is_refused() {
 fn a_scope_is_written_as_its_string() {
     assert_eq!(serde_json::to_string(&BaselineScope::Game(Game::Dow4)).unwrap(), r#""dow4""#);
     assert_eq!(serde_json::from_str::<BaselineScope>(r#""all""#).unwrap(), BaselineScope::All);
-    assert!(serde_json::from_str::<BaselineScope>(r#""wow""#).is_err());
+    assert!(serde_json::from_str::<BaselineScope>(r#""chess""#).is_err());
 }

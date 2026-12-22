@@ -8,6 +8,7 @@ mod preferences;
 mod record;
 mod retention;
 mod throughput;
+mod wow_knowledge;
 
 pub use agent::{AgentConfig, AgentConfigUpdate, AnalysisStatus, TokenUsage};
 pub use coaching::{
@@ -33,14 +34,16 @@ use ts_rs::TS;
 #[ts(export)]
 pub enum Game {
     Dow4,
+    Wow,
 }
 
 impl Game {
-    pub const ALL: [Game; 1] = [Game::Dow4];
+    pub const ALL: [Game; 2] = [Game::Dow4, Game::Wow];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Game::Dow4 => "dow4",
+            Game::Wow => "wow",
         }
     }
 
@@ -48,18 +51,21 @@ impl Game {
     pub fn roles(self) -> Vec<&'static str> {
         match self {
             Game::Dow4 => dow4_summary::ROLES.iter().map(|(_, r)| *r).collect(),
+            Game::Wow => Vec::new(),
         }
     }
 
     pub fn knowledge(self) -> &'static KnowledgeBase {
         match self {
             Game::Dow4 => &dow4_knowledge::BASE,
+            Game::Wow => &wow_knowledge::BASE,
         }
     }
 
     pub fn encode_profile(self) -> EncodeProfile {
         match self {
             Game::Dow4 => encode::DOW4,
+            Game::Wow => encode::WOW,
         }
     }
 
@@ -68,6 +74,7 @@ impl Game {
     pub fn retention_defaults(self) -> RetentionPolicy {
         match self {
             Game::Dow4 => retention::DOW4_RETENTION,
+            Game::Wow => retention::WOW_RETENTION,
         }
     }
 
@@ -75,12 +82,14 @@ impl Game {
     pub fn recording_target(self) -> RecordingTarget {
         match self {
             Game::Dow4 => encode::DOW4_TARGET,
+            Game::Wow => encode::WOW_TARGET,
         }
     }
 
     pub fn parse_log(self, log: &str) -> serde_json::Result<Vec<ParsedMatch>> {
         match self {
             Game::Dow4 => dow4::parse(log).iter().map(dow4_summary::parsed).collect(),
+            Game::Wow => Ok(Vec::new()),
         }
     }
 }
@@ -114,7 +123,6 @@ impl FromStr for Game {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct MatchSummary {
-    pub game: Game,
     /// Unique within `game`.
     pub id: String,
     /// `YYYY-MM-DDTHH:mm:ss`, local time of the player.
@@ -125,9 +133,36 @@ pub struct MatchSummary {
     pub map: Option<String>,
     pub players: Vec<PlayerSummary>,
     pub markers: Vec<Marker>,
-    /// The local player's tech progression. None when the game has none or the match was stored before it existed.
-    #[serde(default)]
-    pub progression: Option<Progression>,
+    #[serde(flatten)]
+    pub details: GameDetails,
+}
+
+impl MatchSummary {
+    pub fn game(&self) -> Game {
+        self.details.game()
+    }
+}
+
+/// What only one game has to say about a match. Serialized next to the shared fields, tagged by `game`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "game", rename_all = "snake_case")]
+#[ts(export)]
+pub enum GameDetails {
+    Dow4 {
+        /// The local player's tech progression. None when the match was stored before it existed.
+        #[serde(default)]
+        progression: Option<Progression>,
+    },
+    Wow {},
+}
+
+impl GameDetails {
+    pub fn game(&self) -> Game {
+        match self {
+            GameDetails::Dow4 { .. } => Game::Dow4,
+            GameDetails::Wow {} => Game::Wow,
+        }
+    }
 }
 
 /// How the local player moved up the tech. Only factions with tiers report tiers.

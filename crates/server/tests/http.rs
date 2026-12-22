@@ -367,8 +367,8 @@ async fn an_unknown_scope_or_a_bad_record_is_refused_and_changes_nothing() -> Re
     let (app, _dir) = app(None)?;
     let record = json!({ "wins": 10, "losses": 4, "since": null }).to_string();
 
-    assert_eq!(baselines(&app, Method::PUT, "wow", &record).await?.0, StatusCode::BAD_REQUEST);
-    assert_eq!(baselines(&app, Method::DELETE, "wow", "").await?.0, StatusCode::BAD_REQUEST);
+    assert_eq!(baselines(&app, Method::PUT, "chess", &record).await?.0, StatusCode::BAD_REQUEST);
+    assert_eq!(baselines(&app, Method::DELETE, "chess", "").await?.0, StatusCode::BAD_REQUEST);
     assert_eq!(
         baselines(&app, Method::PUT, "dow4", r#"{"wins":-1,"losses":0,"since":null}"#).await?.0,
         StatusCode::UNPROCESSABLE_ENTITY

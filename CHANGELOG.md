@@ -19,6 +19,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - The match list's own game filter is gone: the header's switcher is the one place that picks the game, so there is no "All games" list any more.
 - The Windows app's settings file lists `games`, each with its log, in place of `player_log`. A file from an earlier version loads as Dawn of War IV alone, with its old path.
 
+### Fixed
+
+- On a phone, the match page no longer runs off the screen when the map is named by its scenario id (`HIGHLANDS_PRISMSITE_DOMINATION_3V3`): the header column shrinks to the card and the map name breaks after each `_` (#166).
+
 ## [0.5.5] - 2026-12-21
 
 ### Changed

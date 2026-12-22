@@ -2,6 +2,7 @@
 
 export type Milestone = { t_s: number, 
 /**
- * The building, as the game data names it: `production3`, `researchcenter`.
+ * A Space Marine building by its name, `chapel_barracks`, `armoury`, `sanctum`. Any other building keeps the
+ * stem of its blueprint: `production2`, `researchcenter`.
  */
 building: string, };

@@ -70,7 +70,7 @@ describe("MatchPage", () => {
       within(milestones)
         .getAllByRole("listitem")
         .map((li) => li.textContent),
-    ).toEqual(["00:58 Production 1", "05:06 Research center", "06:55 Production 3"]);
+    ).toEqual(["00:58 Chapel Barracks", "05:06 Research center", "06:55 Sanctum"]);
     expect(screen.queryByText(/Tier/)).not.toBeInTheDocument();
   });
 
@@ -85,6 +85,30 @@ describe("MatchPage", () => {
     const tiers = await screen.findByRole("region", { name: "Tiers" });
     expect(within(tiers).getByRole("listitem")).toHaveTextContent("03:20 Tier 2");
     expect(screen.queryByText("Étapes de build")).not.toBeInTheDocument();
+  });
+
+  it("names the Armoury and the Chapel Barracks in French and keeps the stem of a building it cannot name", async () => {
+    const built = [
+      { t_s: 60, building: "chapel_barracks" },
+      { t_s: 400, building: "sanctum" },
+      { t_s: 700, building: "armoury" },
+      { t_s: 800, building: "production2" },
+    ];
+    stubApi(() =>
+      json({
+        ...REVIEWED,
+        summary: { ...WIN, progression: { kind: "milestones", built } },
+        coaching: [],
+      }),
+    );
+    localStorage.setItem("replay-studio-locale", "fr");
+    renderApp("/matches/dow4/S1");
+    const milestones = await screen.findByRole("region", { name: "Étapes de build" });
+    expect(
+      within(milestones)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["01:00 Chapelle-caserne", "06:40 Sanctum", "11:40 Arsenal", "13:20 Production 2"]);
   });
 
   it("explains how a review gets here when there is none", async () => {

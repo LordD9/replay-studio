@@ -301,6 +301,9 @@ export const en = {
     milestones: "Build milestones",
     noMilestone: "No production or research building finished.",
     production: (n: string) => `Production ${n}`,
+    chapelBarracks: "Chapel Barracks",
+    armoury: "Armoury",
+    sanctum: "Sanctum",
     researchcenter: "Research center",
   },
   recording: {

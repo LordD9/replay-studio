@@ -5,6 +5,14 @@ import type { Messages } from "../i18n/en";
 import { Num } from "../primitives";
 
 function buildingName(building: string, m: Messages): string {
+  switch (building) {
+    case "chapel_barracks":
+      return m.progression.chapelBarracks;
+    case "armoury":
+      return m.progression.armoury;
+    case "sanctum":
+      return m.progression.sanctum;
+  }
   const production = /^production(\d+)$/.exec(building);
   if (production?.[1] !== undefined) {
     return m.progression.production(production[1]);

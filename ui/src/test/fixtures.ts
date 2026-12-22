@@ -24,9 +24,9 @@ export const WIN: MatchSummary = {
   progression: {
     kind: "milestones",
     built: [
-      { t_s: 57.75, building: "production1" },
+      { t_s: 57.75, building: "chapel_barracks" },
       { t_s: 306.1875, building: "researchcenter" },
-      { t_s: 414.9375, building: "production3" },
+      { t_s: 414.9375, building: "sanctum" },
     ],
   },
 };

@@ -116,7 +116,7 @@ pub fn fights(events: &[Event]) -> Vec<Fight> {
 const NECRON_TIERS: [(&str, u8); 2] = [("upg_nec_hq_upgrade1", 2), ("upg_nec_hq_upgrade2", 3)];
 
 /// Real logs suffix blueprint ids with a variant, such as `bdg_spm_production3_s1`.
-fn without_variant(id: &str) -> &str {
+pub(crate) fn without_variant(id: &str) -> &str {
     match id.rsplit_once("_s") {
         Some((base, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => base,
         _ => id,

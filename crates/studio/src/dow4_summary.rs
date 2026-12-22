@@ -1,4 +1,4 @@
-use dow4::{Faction, Fight, GameMode, Match, Severity};
+use dow4::{Faction, Fight, GameMode, Match, Severity, SpaceMarineBuilding};
 
 use crate::{
     GameDetails, Importance, Marker, MarkerKind, MatchSummary, Milestone, Outcome, ParsedMatch, PlayerSummary,
@@ -51,8 +51,12 @@ fn progression(p: &dow4::Progression) -> Progression {
     }
 }
 
-/// `bdg_spm_production3` to `production3`.
+/// `bdg_spm_production2_s1` to `armoury`. A building we cannot name keeps its stem, `bdg_ork_production2` to
+/// `production2`.
 fn building_name(id: &str) -> &str {
+    if let Some(known) = SpaceMarineBuilding::from_blueprint(id) {
+        return known.slug();
+    }
     id.strip_prefix("bdg_").and_then(|rest| rest.split_once('_')).map_or(id, |(_, name)| name)
 }
 

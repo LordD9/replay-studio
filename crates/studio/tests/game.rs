@@ -89,14 +89,24 @@ x Telemetry Event sent: match_result
     assert_eq!(parsed[0].detail["session_id"], "S1");
 }
 
-fn dow4_progression(faction: u8, built: &str, upgraded: &str) -> serde_json::Result<Vec<Option<Progression>>> {
+fn dow4_progression(
+    faction: u8,
+    built: &[(u32, &str)],
+    upgraded: &str,
+) -> serde_json::Result<Vec<Option<Progression>>> {
     let s = r#""GameSessionId":"S1","PlayerId":"me""#;
+    let structures: String = built
+        .iter()
+        .map(|(t, id)| {
+            format!(
+                "x Telemetry Event sent: multiplayer_structure_built\n{{{s},\"MissionGameTime\":{t},\"Identifier\":\"{id}\"}}\n"
+            )
+        })
+        .collect();
     let log = format!(
         r#"x Telemetry Event sent: multiplayer_game_started
 {{{s},"Players":[{{"UserId":"me","Properties":{{"Team":1,"Faction":{faction}}}}}]}}
-x Telemetry Event sent: multiplayer_structure_built
-{{{s},"MissionGameTime":60,"Identifier":"{built}"}}
-x Telemetry Event sent: multiplayer_upgrade_finished
+{structures}x Telemetry Event sent: multiplayer_upgrade_finished
 {{{s},"MissionGameTime":300,"Identifier":"{upgraded}"}}
 "#
     );
@@ -148,11 +158,39 @@ fn wow_parses_no_match_yet() {
 #[test]
 fn dow4_space_marines_get_build_milestones_and_necrons_get_tiers() {
     assert_eq!(
-        dow4_progression(1, "bdg_spm_production3_s1", "upg_spm_production2_upgrade1").unwrap(),
-        [Some(Progression::Milestones { built: vec![Milestone { t_s: 60.0, building: "production3".into() }] })]
+        dow4_progression(1, &[(60, "bdg_spm_production3_s1")], "upg_spm_production2_upgrade1").unwrap(),
+        [Some(Progression::Milestones { built: vec![Milestone { t_s: 60.0, building: "sanctum".into() }] })]
     );
     assert_eq!(
-        dow4_progression(3, "bdg_nec_production1_s1", "upg_nec_hq_upgrade1").unwrap(),
+        dow4_progression(3, &[(60, "bdg_nec_production1_s1")], "upg_nec_hq_upgrade1").unwrap(),
         [Some(Progression::Tiers { reached: vec![TierReached { tier: 2, t_s: 300.0 }] })]
+    );
+}
+
+#[test]
+fn space_marine_buildings_keep_their_name_whatever_the_build_order() {
+    let built = [(60, "bdg_spm_production1"), (414, "bdg_spm_production3_s1"), (761, "bdg_spm_production2")];
+    assert_eq!(
+        dow4_progression(1, &built, "upg_spm_production2_upgrade1").unwrap(),
+        [Some(Progression::Milestones {
+            built: vec![
+                Milestone { t_s: 60.0, building: "chapel_barracks".into() },
+                Milestone { t_s: 414.0, building: "sanctum".into() },
+                Milestone { t_s: 761.0, building: "armoury".into() },
+            ]
+        })]
+    );
+}
+
+#[test]
+fn a_building_without_a_known_name_keeps_the_stem_of_its_blueprint() {
+    assert_eq!(
+        dow4_progression(2, &[(60, "bdg_ork_production2_s1"), (90, "bdg_ork_researchcenter")], "upg_ork_x").unwrap(),
+        [Some(Progression::Milestones {
+            built: vec![
+                Milestone { t_s: 60.0, building: "production2".into() },
+                Milestone { t_s: 90.0, building: "researchcenter".into() },
+            ]
+        })]
     );
 }

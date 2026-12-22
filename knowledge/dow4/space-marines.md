@@ -54,6 +54,19 @@ Patch 2 (1.0.8, build 27447005). Stats are in space-marines-units.md. A P0 or P1
 - Nothing needs another building (Chapel Barracks 200 / 0, Sanctum 400 / 25, Armoury 400 / 45). Attachments gate units: Vanguard (Chapel Barracks, 200 / 10): Eliminators and Invictor; Heavy Elites (Sanctum, 250 / 30): Terminators; Heavy Armour (Armoury, 350 / 40): Gladiators and Repulsor. [L4 med | sm-codex-buildings]
 - Armoury research: Armoured Wrath (Armoury units start at vet 1), Armoured Spearhead (+15% invuln on Redemptor, Gladiators, Repulsor), Ancient Fury (+15% HP on Invictor and Redemptor). [L1 high | sm-codex-buildings, sm-guides-redemptor]
 
+## Log identifiers
+
+The ids in `get_match` and the build milestones. The ids are the game's; the names are read from 30 local matches on Patch 2. A suffix `_s1` or `_s2` only marks a variant or second copy.
+
+- `bdg_spm_production1` is the Chapel Barracks, built about 1:00 in all 30 matches. The milestone is named `chapel_barracks`. [L2 high | sm-local-6b259ea6, sm-local-6b244c03, sm-local-6b2446dd, sm-local-6b2441af]
+- `bdg_spm_production2` is the Armoury, not a second barracks: Redemptor Dreadnoughts and Outriders follow it, and the player confirms the name. The milestone is named `armoury`. [L2 high | sm-local-6b297f91, sm-local-6b2976f0, sm-local-6b245937]
+- `bdg_spm_production3` is the Sanctum. In one match it was built at 6:54, before the Armoury (12:41), and was followed by Eradicators (8:00) and Bladeguard (11:02). The milestone is named `sanctum`. [L3 med | sm-local-6b24361a]
+- The id is fixed per building type, not by build order: `production3` can come before `production2`. [L3 med | sm-local-6b24361a]
+- `upg_spm_production1_upgrade1` is the Vanguard attachment of the Chapel Barracks: Eliminators and Invictors follow it. [L2 high | sm-local-6b259ea6, sm-local-6b244c03, sm-local-6b2446dd, sm-local-6b2441af]
+- `upg_spm_production2_upgrade1` is the Heavy Armour attachment of the Armoury, which the player calls Armoury rank 2: Repulsor Executioners follow it in every match. [L2 high | sm-local-6b297f91, sm-local-6b2976f0, sm-local-6b245937]
+- `upg_spm_production3_upgrade1` (Heavy Elites, Sanctum) never appeared in these matches, so the base does not map it. [L5 low]
+- Other factions' production ids (Orks, Adeptus Mechanicus) are not mapped; the milestone keeps the blueprint stem, such as `production2`. [L5 low]
+
 ## Key, transition and counter units
 
 - Intercessors with the Auxiliary Grenade Launcher (AP 8) are the core; the Stalker Bolt Rifle gives AP 5 and range 65 for slightly less damage, the Auto Bolt Rifle suits Orks. [L4 med | sm-codex-intercessor]

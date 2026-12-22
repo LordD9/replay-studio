@@ -28,6 +28,10 @@ Confidence is `high` (seen again and again at a high level), `med` (works, depen
 
 Video sources need a timestamp. Two datamine sites that disagree on a value make it `L4`, with both values written.
 
+## Front matter
+
+A WoW doc may open with a `---` block: `patch`, `season`, `specs`, `topics`. Agents read it with the doc. A test checks `patch` against `KnowledgeBase::patch` and `specs` against the doc's scope, so the registry stays the one source. DoW4 docs have none.
+
 ## Sources
 
 `<game>/sources/*.toml` lists every source once. It is never sent to agents. Each source is cited at least once.

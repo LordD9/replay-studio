@@ -53,7 +53,7 @@ impl Game {
     pub fn roles(self) -> Vec<&'static str> {
         match self {
             Game::Dow4 => dow4_summary::ROLES.iter().map(|(_, r)| *r).collect(),
-            Game::Wow => Vec::new(),
+            Game::Wow => wow_knowledge::SPECS.to_vec(),
         }
     }
 

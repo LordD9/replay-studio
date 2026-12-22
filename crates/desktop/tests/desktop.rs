@@ -509,6 +509,8 @@ async fn the_wizard_endpoints_answer() -> Result<()> {
 
     let picked = desk.call(json("POST", "/desktop/pick", &serde_json::json!({ "what": "player_log" }))).await;
     assert_eq!(body_json(&picked)?, serde_json::json!({ "path": "D:/picked/PlayerLog" }));
+    let wow = desk.call(json("POST", "/desktop/pick", &serde_json::json!({ "what": "wow_logs" }))).await;
+    assert_eq!(body_json(&wow)?, serde_json::json!({ "path": "D:/picked/WowLogs" }));
 
     let nvidia = body_json(&desk.call(get("/desktop/nvidia")).await)?;
     assert_eq!(nvidia["url"], "http://127.0.0.1:13508/mcp");

@@ -552,13 +552,16 @@
 .scoreboard-center {
   display: grid;
   grid-column: 2;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-3);
   text-align: center;
 }
 
 .scoreboard-map {
+  max-width: 100%;
   font-size: var(--text-4xl);
+  overflow-wrap: anywhere;
 }
 
 .scoreboard-facts {

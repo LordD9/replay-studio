@@ -115,7 +115,9 @@ function MatchView({ game, id }: { game: Game; id: string }) {
               </>
             }
           />
-          <Progression progression={match.summary.progression} />
+          <Progression
+            progression={match.summary.game === "dow4" ? match.summary.progression : null}
+          />
           <Recording match={match} />
         </div>
       )}

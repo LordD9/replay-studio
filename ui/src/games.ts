@@ -44,6 +44,10 @@ const GAMES_INFO: Record<Game, GameInfo> = {
       },
     },
   },
+  wow: {
+    label: "World of Warcraft",
+    factions: {},
+  },
 };
 
 export function isGame(value: string): value is Game {

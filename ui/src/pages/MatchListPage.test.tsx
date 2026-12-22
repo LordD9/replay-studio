@@ -176,7 +176,7 @@ describe("MatchListPage starting record", () => {
     expect(await within(stats).findByText("40%")).toBeVisible();
     expect(within(stats).getByText("Over 25 matches")).toBeVisible();
     expect(Object.fromEntries(recordBaselines)).toEqual({
-      dow4: { wins: 10, losses: 15, since: "2026-12-02T21:30:00" },
+      all: { wins: 10, losses: 15, since: "2026-12-02T21:30:00" },
     });
 
     await user.click(within(stats).getByRole("button", { name: "Reset" }));
@@ -187,7 +187,7 @@ describe("MatchListPage starting record", () => {
 
   it("shows the starting record the server holds", async () => {
     stubApi(({ url }) => (url.startsWith("/api/v1/matches") ? json([WIN, LOSS]) : json([])));
-    recordBaselines.set("dow4", { wins: 10, losses: 15, since: null });
+    recordBaselines.set("all", { wins: 10, losses: 15, since: null });
     renderApp("/");
 
     const stats = await screen.findByRole("region", { name: "Your record" });

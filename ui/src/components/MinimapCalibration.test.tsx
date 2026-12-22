@@ -60,7 +60,7 @@ describe("minimap calibration", () => {
 
     const saved = { left: 2, top: 59, width: 23.5, height: 41 };
     expect(sharedPreferences.at(-1)).toBe(
-      JSON.stringify({ language: "en", minimap: saved, minimap_colours: null }),
+      JSON.stringify({ language: "en", minimap: saved, minimap_colours: null, games: ["dow4"] }),
     );
     expect(storedPreferences.minimap).toEqual(saved);
     expect(screen.queryByRole("group", { name: "Minimap box" })).toBeNull();
@@ -109,7 +109,7 @@ describe("minimap calibration", () => {
     await calibrate();
     await userEvent.click(screen.getByRole("button", { name: "Reset to default" }));
     expect(sharedPreferences).toEqual([
-      JSON.stringify({ language: "en", minimap: null, minimap_colours: null }),
+      JSON.stringify({ language: "en", minimap: null, minimap_colours: null, games: ["dow4"] }),
     ]);
     expect(storedPreferences.minimap).toBeNull();
   });
@@ -129,6 +129,7 @@ describe("minimap calibration", () => {
       language: "fr",
       minimap: { left: 0, top: 59, width: 22.5, height: 40 },
       minimap_colours: null,
+      games: ["dow4"],
     };
     await vi.waitFor(() => {
       expect(sharedPreferences).toEqual([JSON.stringify(french)]);
@@ -209,7 +210,7 @@ describe("minimap calibration", () => {
 
       const box = { left: 0, top: 60, width: 22.5, height: 40 };
       expect(sharedPreferences.at(-1)).toBe(
-        JSON.stringify({ language: "en", minimap: box, minimap_colours: saved }),
+        JSON.stringify({ language: "en", minimap: box, minimap_colours: saved, games: ["dow4"] }),
       );
       expect(storedPreferences.minimap_colours).toEqual(saved);
 
@@ -279,6 +280,7 @@ describe("minimap calibration", () => {
           language: "en",
           minimap: { left: 0, top: 60, width: 22.5, height: 40 },
           minimap_colours: null,
+          games: ["dow4"],
         }),
       );
       expect(storedPreferences.minimap_colours).toBeNull();

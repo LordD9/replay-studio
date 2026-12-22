@@ -117,6 +117,14 @@ export function usePreferences() {
   return useQuery({ queryKey: PREFERENCES, queryFn: fetchPreferences });
 }
 
+/** What every server answered before games were a setting, used until the server answers. */
+const DEFAULT_GAMES: readonly Game[] = ["dow4"];
+
+/** The games the server shows, from its preferences. */
+export function useEnabledGames(): readonly Game[] {
+  return usePreferences().data?.games ?? DEFAULT_GAMES;
+}
+
 export const DEVICES = ["devices"] as const;
 
 export function useDevices() {

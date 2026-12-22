@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { send, withLanguage } from "../api/client";
+import { ApiError, enableGames, send, Unreachable, withLanguage } from "../api/client";
 import type { Attached } from "../api/generated/Attached";
 import type { AttachVideo } from "../api/generated/AttachVideo";
 import type { ConnectionTest } from "../api/generated/ConnectionTest";
 import type { ConnectionTestRequest } from "../api/generated/ConnectionTestRequest";
 import type { DesktopState } from "../api/generated/DesktopState";
 import type { DismissSuggestion } from "../api/generated/DismissSuggestion";
+import type { Game } from "../api/generated/Game";
 import type { Language } from "../api/generated/Language";
 import type { PauseUploads } from "../api/generated/PauseUploads";
 import type { Preferences } from "../api/generated/Preferences";
@@ -79,6 +80,29 @@ export async function removeUpload(id: string): Promise<Uploads> {
 export async function shareTrayLanguage(language: Language): Promise<void> {
   const preferences: Preferences = await withLanguage(language);
   await send("PUT", "/desktop/language", { body: preferences });
+}
+
+/** The server of this PC starts after the settings are saved, so a first answer may be a 502. */
+const SERVER_STARTS_WITHIN_MS = 5000;
+const SERVER_POLL_MS = 250;
+
+/**
+ * Tells the server which games this PC plays: the server adds them to its own and keeps the others.
+ * Waits for the local server to come up, which saving the settings just started.
+ */
+export async function shareGames(games: readonly Game[]): Promise<Preferences> {
+  for (let waited = 0; ; waited += SERVER_POLL_MS) {
+    try {
+      return await enableGames(games);
+    } catch (error) {
+      const starting =
+        error instanceof Unreachable || (error instanceof ApiError && error.status === 502);
+      if (!starting || waited >= SERVER_STARTS_WITHIN_MS) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, SERVER_POLL_MS));
+    }
+  }
 }
 
 export const UPLOADS = ["desktop", "uploads"] as const;

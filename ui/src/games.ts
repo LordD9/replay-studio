@@ -54,10 +54,8 @@ export function isGame(value: string): value is Game {
   return Object.hasOwn(GAMES_INFO, value);
 }
 
-/** World of Warcraft records nothing until #155, and #153 replaces this list with the games the player enabled. */
-export const GAMES: readonly Game[] = Object.keys(GAMES_INFO)
-  .filter(isGame)
-  .filter((g) => g !== "wow");
+/** Every game the Studio knows, enabled or not. The ones a player sees come from the server's preferences. */
+export const ALL_GAMES: readonly Game[] = Object.keys(GAMES_INFO).filter(isGame);
 
 export function gameLabel(game: Game): string {
   return GAMES_INFO[game].label;

@@ -572,8 +572,14 @@ export const en = {
   },
   desktop: {
     welcome: "Welcome to Replay Studio",
-    welcomeHint: "Four questions, then Replay Studio records and uploads your matches on its own.",
-    steps: { server: "Server", recording: "Recording", log: "Game log", startup: "Start-up" },
+    welcomeHint: "Five questions, then Replay Studio records and uploads your matches on its own.",
+    steps: {
+      games: "Games",
+      server: "Server",
+      recording: "Recording",
+      log: "Game log",
+      startup: "Start-up",
+    },
     progress: "Setup steps",
     stepOf: (step: number, total: number, name: string) =>
       `Step ${String(step)} of ${String(total)}: ${name}`,
@@ -672,13 +678,31 @@ export const en = {
     ),
     browse: "Browse",
   },
+  games: {
+    title: "Your games",
+    hint: "Replay Studio only watches the games you pick on this PC. You can change them in the settings, and a game you turn off keeps its matches.",
+    about: {
+      dow4: "Reads Player.log and records your PvP matches.",
+      wow: "Mythic+ runs, read from the combat log.",
+    },
+  },
   log: {
-    title: "Dawn of War IV log",
-    hint: "Replay Studio reads the matches from the log the game writes. Nothing touches the game.",
-    label: "Player.log",
-    found: "Found the game log.",
-    missing:
-      "No log there yet. The game writes it at its first launch, so this is fine on a new PC.",
+    dow4: {
+      title: "Dawn of War IV log",
+      hint: "Replay Studio reads the matches from the log the game writes. Nothing touches the game.",
+      label: "Player.log",
+      found: "Found the game log.",
+      missing:
+        "No log there yet. The game writes it at its first launch, so this is fine on a new PC.",
+    },
+    wow: {
+      title: "World of Warcraft logs",
+      hint: "Replay Studio reads your Mythic+ runs from the logs the game writes in its Logs folder. Nothing touches the game.",
+      label: "Logs folder",
+      found: "Found the Logs folder.",
+      missing:
+        "No Logs folder found. Choose the Logs folder of your World of Warcraft install, usually _retail_\\Logs.",
+    },
   },
   startup: {
     title: "Start with Windows",
@@ -686,10 +710,12 @@ export const en = {
     launchHint: "It waits in the tray and records when a match starts.",
   },
   problem: {
+    games: "Pick at least one game.",
     server_url: "Enter the server address, like http://homeserver:17420.",
     sign_in: "Connect to the server first, or paste a device token under Advanced.",
     gallery: "Choose the folder where NVIDIA App saves recordings.",
     player_log: "Choose the Dawn of War IV Player.log.",
+    wow_logs: "Choose the World of Warcraft Logs folder.",
   },
 };
 

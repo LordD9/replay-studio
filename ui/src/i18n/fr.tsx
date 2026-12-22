@@ -605,8 +605,9 @@ export const fr: Messages = {
   },
   desktop: {
     welcome: "Bienvenue dans Replay Studio",
-    welcomeHint: "Quatre questions, puis Replay Studio enregistre et envoie vos parties tout seul.",
+    welcomeHint: "Cinq questions, puis Replay Studio enregistre et envoie vos parties tout seul.",
     steps: {
+      games: "Jeux",
       server: "Serveur",
       recording: "Enregistrement",
       log: "Journal du jeu",
@@ -717,12 +718,30 @@ export const fr: Messages = {
     ),
     browse: "Parcourir",
   },
+  games: {
+    title: "Vos jeux",
+    hint: "Replay Studio ne surveille que les jeux choisis sur ce PC. Vous pouvez les changer dans les réglages, et un jeu désactivé garde ses parties.",
+    about: {
+      dow4: "Lit Player.log et enregistre vos parties PvP.",
+      wow: "Donjons Mythique+, lus dans le journal de combat.",
+    },
+  },
   log: {
-    title: "Journal de Dawn of War IV",
-    hint: "Replay Studio lit les parties dans le journal que le jeu écrit. Rien ne touche au jeu.",
-    label: "Player.log",
-    found: "Journal du jeu trouvé.",
-    missing: `Pas encore de journal ici. Le jeu l’écrit à son premier lancement${NBSP}: c’est normal sur un PC neuf.`,
+    dow4: {
+      title: "Journal de Dawn of War IV",
+      hint: "Replay Studio lit les parties dans le journal que le jeu écrit. Rien ne touche au jeu.",
+      label: "Player.log",
+      found: "Journal du jeu trouvé.",
+      missing: `Pas encore de journal ici. Le jeu l’écrit à son premier lancement${NBSP}: c’est normal sur un PC neuf.`,
+    },
+    wow: {
+      title: "Journaux de World of Warcraft",
+      hint: "Replay Studio lit vos donjons Mythique+ dans les journaux que le jeu écrit dans son dossier Logs. Rien ne touche au jeu.",
+      label: "Dossier Logs",
+      found: "Dossier Logs trouvé.",
+      missing:
+        "Aucun dossier Logs trouvé. Choisissez le dossier Logs de votre installation de World of Warcraft, en général _retail_\\Logs.",
+    },
   },
   startup: {
     title: "Démarrer avec Windows",
@@ -730,9 +749,11 @@ export const fr: Messages = {
     launchHint: "Il attend dans la zone de notification et enregistre dès qu’une partie commence.",
   },
   problem: {
+    games: "Choisissez au moins un jeu.",
     server_url: "Saisissez l’adresse du serveur, par exemple http://homeserver:17420.",
     sign_in: "Connectez-vous d’abord au serveur, ou collez un jeton d’appareil sous Avancé.",
     gallery: "Choisissez le dossier où NVIDIA App enregistre les vidéos.",
     player_log: "Choisissez le Player.log de Dawn of War IV.",
+    wow_logs: "Choisissez le dossier Logs de World of Warcraft.",
   },
 };

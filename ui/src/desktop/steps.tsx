@@ -1,10 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useId, useState } from "react";
+import type { Detected } from "../api/generated/Detected";
+import type { Game } from "../api/generated/Game";
 import type { Pick } from "../api/generated/Pick";
 import type { PickupMiss } from "../api/generated/PickupMiss";
 import type { TokenSource } from "../api/generated/TokenSource";
 import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
+import { ALL_GAMES, gameLabel } from "../games";
 import { useI18n } from "../i18n";
 import { Button, Card, Choice, Disclosure, Input, Message, Toggle } from "../primitives";
 import {
@@ -350,26 +353,62 @@ export function RecordingStep({
   );
 }
 
-export function LogStep({ draft, change, found }: StepProps & { found: boolean }) {
+/** What the "browse" button of each game's log asks the OS for. */
+const LOG_PICK: Record<Game, Pick> = { dow4: "player_log", wow: "wow_logs" };
+
+/** The games played on this PC. At least one, since the Studio has nothing to watch without one. */
+export function GamesStep({ draft, change }: StepProps) {
   const { m } = useI18n();
   return (
     <Card className="step">
-      <h2>{m.log.title}</h2>
-      <p className="muted">{m.log.hint}</p>
-      <PathField
-        label={m.log.label}
-        value={draft.playerLog}
-        what="player_log"
-        onChange={(playerLog) => {
-          change({ playerLog });
-        }}
-      />
-      {found ? (
-        <Message tone="good">{m.log.found}</Message>
-      ) : (
-        <Message tone="muted">{m.log.missing}</Message>
-      )}
+      <h2>{m.games.title}</h2>
+      <p className="muted">{m.games.hint}</p>
+      <div className="fields">
+        {ALL_GAMES.map((game) => (
+          <Choice
+            key={game}
+            type="checkbox"
+            name="games"
+            title={gameLabel(game)}
+            description={m.games.about[game]}
+            checked={draft.games.includes(game)}
+            onSelect={() => {
+              change({
+                games: ALL_GAMES.filter((g) => (g === game) !== draft.games.includes(g)),
+              });
+            }}
+          />
+        ))}
+      </div>
     </Card>
+  );
+}
+
+/** One card for the log of each game enabled on this PC. */
+export function LogStep({ draft, change, detected }: StepProps & { detected: Detected }) {
+  const { m } = useI18n();
+  return (
+    <>
+      {draft.games.map((game) => (
+        <Card key={game} className="step">
+          <h2>{m.log[game].title}</h2>
+          <p className="muted">{m.log[game].hint}</p>
+          <PathField
+            label={m.log[game].label}
+            value={draft.logs[game]}
+            what={LOG_PICK[game]}
+            onChange={(path) => {
+              change({ logs: { ...draft.logs, [game]: path } });
+            }}
+          />
+          {detected.logs[game]?.exists === true ? (
+            <Message tone="good">{m.log[game].found}</Message>
+          ) : (
+            <Message tone="muted">{m.log[game].missing}</Message>
+          )}
+        </Card>
+      ))}
+    </>
   );
 }
 

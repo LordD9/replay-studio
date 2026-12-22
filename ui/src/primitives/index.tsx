@@ -256,15 +256,17 @@ export function Toggle({
   );
 }
 
-/** One radio option shown as a card. */
+/** One option shown as a card: a radio among others, or a checkbox when several may be chosen. */
 export function Choice({
   name,
+  type = "radio",
   title,
   description,
   checked,
   onSelect,
 }: {
   name: string;
+  type?: "radio" | "checkbox";
   title: ReactNode;
   description: ReactNode;
   checked: boolean;
@@ -272,7 +274,7 @@ export function Choice({
 }) {
   return (
     <label className="choice">
-      <input type="radio" name={name} checked={checked} onChange={onSelect} />
+      <input type={type} name={name} checked={checked} onChange={onSelect} />
       <span className="choice-text">
         <strong>{title}</strong>
         <span className="choice-description">{description}</span>

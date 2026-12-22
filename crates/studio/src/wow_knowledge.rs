@@ -1,7 +1,14 @@
 use crate::knowledge::{Doc, KnowledgeBase, Scope};
 
 /// Every spec with a registered doc, as `PlayerSummary::role` spells it: class and spec, lowercase, `_` between.
-pub const SPECS: [&str; 1] = ["death_knight_unholy"];
+pub const SPECS: [&str; 6] = [
+    "death_knight_blood",
+    "death_knight_frost",
+    "death_knight_unholy",
+    "druid_balance",
+    "druid_restoration",
+    "evoker_preservation",
+];
 
 /// Every dungeon with a registered doc. For a WoW match `MatchSummary::map` is the dungeon's id: its English name in
 /// lowercase with `_` between words, `the` kept (`murder_row`, `the_blinding_vale`).
@@ -28,8 +35,13 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
     build: "",
     updated_at: "2026-12-22",
     docs: &[
+        doc!("death-knight-blood.md", Scope::Role("death_knight_blood")),
+        doc!("death-knight-frost.md", Scope::Role("death_knight_frost")),
         doc!("death-knight-unholy.md", Scope::Role("death_knight_unholy")),
         doc!("death-knight-unholy-gear.md", Scope::Role("death_knight_unholy")),
+        doc!("druid-balance.md", Scope::Role("druid_balance")),
+        doc!("druid-restoration.md", Scope::Role("druid_restoration")),
+        doc!("evoker-preservation.md", Scope::Role("evoker_preservation")),
         doc!("dungeon-altar-of-fangs.md", Scope::Map("altar_of_fangs")),
         doc!("dungeon-den-of-nalorakk.md", Scope::Map("den_of_nalorakk")),
         doc!("dungeon-kings-rest.md", Scope::Map("kings_rest")),

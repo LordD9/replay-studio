@@ -286,9 +286,9 @@ fn a_wow_match_on_no_known_dungeon_gets_no_dungeon_notes() {
 }
 
 #[test]
-fn a_wow_match_without_an_unholy_death_knight_gets_its_dungeon_notes_only() {
+fn a_wow_match_without_a_spec_that_has_notes_gets_its_dungeon_notes_only() {
     let key = [
-        player("me", "1", "death_knight_blood", true),
+        player("me", "1", "fury_warrior", true),
         player("dps", "1", "frost_mage", false),
         player("heal", "1", "restoration_shaman", false),
     ];
@@ -297,18 +297,42 @@ fn a_wow_match_without_an_unholy_death_knight_gets_its_dungeon_notes_only() {
 }
 
 #[test]
+fn each_spec_of_a_wow_key_gets_its_own_notes() {
+    let key = [
+        player("me", "1", "death_knight_blood", true),
+        player("dps", "1", "druid_balance", false),
+        player("heal", "1", "evoker_preservation", false),
+    ];
+    assert_eq!(
+        wow_files(&key, Some("kings_rest")),
+        ["death-knight-blood.md", "druid-balance.md", "evoker-preservation.md", "dungeon-kings-rest.md"]
+    );
+    let heal = [player("me", "1", "druid_restoration", true), player("dps", "1", "death_knight_frost", false)];
+    assert_eq!(wow_files(&heal, None), ["death-knight-frost.md", "druid-restoration.md"]);
+}
+
+#[test]
 fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
-    assert_eq!(kb.select(&[]).docs.len(), 10);
+    assert_eq!(kb.select(&[]).docs.len(), 15);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
         ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
     );
     assert_eq!(
         files(MatchScope::from_roles(&[]).on_map(Some("voidscar_arena"))),
-        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-voidscar-arena.md"]
+        [
+            "death-knight-blood.md",
+            "death-knight-frost.md",
+            "death-knight-unholy.md",
+            "death-knight-unholy-gear.md",
+            "druid-balance.md",
+            "druid-restoration.md",
+            "evoker-preservation.md",
+            "dungeon-voidscar-arena.md"
+        ]
     );
 }
 

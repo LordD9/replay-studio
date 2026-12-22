@@ -189,7 +189,8 @@ pub struct TierReached {
 #[ts(export)]
 pub struct Milestone {
     pub t_s: f64,
-    /// The building, as the game data names it: `production3`, `researchcenter`.
+    /// A Space Marine building by its name, `chapel_barracks`, `armoury`, `sanctum`. Any other building keeps the
+    /// stem of its blueprint: `production2`, `researchcenter`.
     pub building: String,
 }
 

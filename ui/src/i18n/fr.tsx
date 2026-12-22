@@ -321,6 +321,9 @@ export const fr: Messages = {
     milestones: "Étapes de build",
     noMilestone: "Aucun bâtiment de production ni de recherche terminé.",
     production: (n: string) => `Production ${n}`,
+    chapelBarracks: "Chapelle-caserne",
+    armoury: "Arsenal",
+    sanctum: "Sanctum",
     researchcenter: "Centre de recherche",
   },
   recording: {

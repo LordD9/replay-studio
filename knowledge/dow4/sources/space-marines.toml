@@ -342,3 +342,93 @@ published = "2026-12-17"
 patch = 1
 accessed = "2026-12-18"
 note = "Description only. Uses MetaBot game-file simulation from build 7 Dec 2026, so before Patch 2 buffs. A stat-sheet simulation, not match results."
+
+# Local Space Marine matches read for the Log identifiers section. Ids are the game's match ids. The date is the one in the id, UTC.
+
+[[source]]
+id = "sm-local-6b259ea6"
+kind = "match"
+title = "Local match 6b259ea66b1d865f5e953eb3, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-18"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b244c03"
+kind = "match"
+title = "Local match 6b244c036b1d865f5e944bf2, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b2446dd"
+kind = "match"
+title = "Local match 6b2446dd6b1d865f5e9446ab, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b2441af"
+kind = "match"
+title = "Local match 6b2441af6b1d865f5e9440b6, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b297f91"
+kind = "match"
+title = "Local match 6b297f91e240bf5c65f429c3, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-21"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b2976f0"
+kind = "match"
+title = "Local match 6b2976f0ae4da0bb958408d3, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-21"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b245937"
+kind = "match"
+title = "Local match 6b2459376b1d865f5e945b3b, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."
+
+[[source]]
+id = "sm-local-6b24361a"
+kind = "match"
+title = "Local match 6b24361a2a1b753db6949f95, Space Marines, read from the Replay Studio parser output"
+url = "https://github.com/LordD9/replay-studio/pull/167"
+author = "Balraj (own ranked match, Replay Studio server)"
+published = "2026-12-17"
+patch = 2
+accessed = "2026-12-22"
+note = "A match played by the repo owner and stored on his Replay Studio server, not a public replay: the link is the pull request that lists the 30 matches read. Date taken from the match id, so the patch is the one live on that date."

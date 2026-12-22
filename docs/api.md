@@ -75,16 +75,18 @@ A diagram that breaks a cap or a range is refused with `422` over HTTP and as a 
 
 ## Preferences
 
-TypeScript types: `Preferences`, `Language`, `MinimapBox` and `MinimapColours` in `ui/src/api/generated/`.
+TypeScript types: `Preferences`, `Language`, `MinimapBox`, `MinimapColours` and `Game` in `ui/src/api/generated/`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `GET /api/v1/preferences` | | `{"language": "en", "minimap": null, "minimap_colours": null}`. `en`, no box and no colours until set |
-| `PUT /api/v1/preferences` | `{"language": "fr", "minimap": {"left": 0, "top": 60, "width": 22.5, "height": 40}, "minimap_colours": {"you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]}}` | The stored preferences. It replaces them all: a body without `minimap` or `minimap_colours`, or with `null`, goes back to the default crop and to no colours. `422` for a language other than `en` or `fr`, a box that is not valid, or a colour that is not valid (see below) |
+| `GET /api/v1/preferences` | | `{"language": "en", "minimap": null, "minimap_colours": null, "games": ["dow4"]}`. `en`, no box, no colours and Dawn of War IV only until set |
+| `PUT /api/v1/preferences` | `{"language": "fr", "minimap": {"left": 0, "top": 60, "width": 22.5, "height": 40}, "minimap_colours": {"you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]}, "games": ["dow4", "wow"]}` | The stored preferences. It replaces them all: a body without `minimap` or `minimap_colours`, or with `null`, goes back to the default crop and to no colours, and a body without `games` goes back to `["dow4"]`. `422` for a language other than `en` or `fr`, a box that is not valid, a colour that is not valid (see below), or `games` empty or with an unknown game |
 
 `minimap` is where the game's minimap sits in the player's recordings, in percent of the video frame (0 to 100, origin top left, like the coaching annotations). It is valid when the four numbers are finite, `left` and `top` are 0 or more, `width` and `height` are above 0, and `left + width` and `top + height` are 100 or less. The match page draws it over the video (*Calibrate the minimap*), and `get_frames` crops it. `null` is the built-in crop, a square of 0.4 screen heights at the bottom left, measured at the Medium HUD Scale. A player who changes the HUD Scale or the resolution draws the box again.
 
 `minimap_colours` is `{"you", "allies", "enemies"}`: the team colours the player fixed in the game's options, once for every match format. `you` is one colour, `allies` exactly two (ally 1, ally 2) and `enemies` exactly three (enemy 1 to 3), each a string of `#` and six lowercase hexadecimal digits, like `#ff2fd6`. Anything else, such as `red`, `#12345`, `#GGGGGG` or capitals, a missing key or a list of another length, is `422`. The server picks the colours a match needs, see [MCP](#mcp). The match page asks for the six under *Team colours* in the minimap calibration, where the player may type the hex code with or without `#` in any case; the UI sends it normalised. `null` is not set.
+
+`games` are the games the UI shows, `dow4` and `wow`, written sorted and without duplicates, at least one. The Windows app adds the games enabled on its PC and never removes one, since another PC may use it. A game left out keeps its matches, the UI only stops listing it.
 
 The preferences belong to the server, not to an account. The web UI sets the language, the box and the colours, and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
 

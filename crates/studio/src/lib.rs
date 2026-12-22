@@ -17,7 +17,9 @@ pub use coaching::{
 };
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Scope, retain_sections};
-pub use preferences::{InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, Preferences, Rgb};
+pub use preferences::{
+    EnabledGames, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames, Preferences, Rgb,
+};
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
@@ -29,7 +31,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Every supported game. Adding one is a new variant, and the compiler lists every place to update.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
 pub enum Game {

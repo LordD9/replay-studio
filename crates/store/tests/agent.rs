@@ -34,7 +34,12 @@ fn the_agent_does_not_touch_the_language() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
     store
-        .set_preferences(&studio::Preferences { language: studio::Language::Fr, minimap: None, minimap_colours: None })
+        .set_preferences(&studio::Preferences {
+            language: studio::Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: studio::EnabledGames::new(vec![studio::Game::Dow4]).unwrap(),
+        })
         .unwrap();
 
     store.set_agent(&agent(None)).unwrap();

@@ -13,7 +13,7 @@ use std::path::Path;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{BaselineScope, Coaching, Game, MatchSummary, Preferences, RecordBaseline, Throughput};
+use studio::{BaselineScope, Coaching, EnabledGames, Game, MatchSummary, Preferences, RecordBaseline, Throughput};
 use ts_rs::TS;
 
 use layout::Layout;
@@ -369,6 +369,7 @@ impl Store {
             language: row("language")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
             minimap: row("minimap")?.map(|json| serde_json::from_str(&json)).transpose()?,
             minimap_colours: row("minimap_colours")?.map(|json| serde_json::from_str(&json)).transpose()?,
+            games: row("games")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
         })
     }
 
@@ -384,6 +385,13 @@ impl Store {
             &tx,
             "minimap_colours",
             preferences.minimap_colours.as_ref().map(serde_json::to_string).transpose()?,
+        )?;
+        set_or_clear(
+            &tx,
+            "games",
+            (preferences.games != EnabledGames::default())
+                .then(|| serde_json::to_string(&preferences.games))
+                .transpose()?,
         )?;
         tx.commit()?;
         Ok(())

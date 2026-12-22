@@ -16,6 +16,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
+- Space Marine build milestones name their building (#167): `bdg_spm_production1` is the Chapel Barracks, `production2` the Armoury and `production3` the Sanctum, whatever order they are built in. The match summary carries `chapel_barracks`, `armoury` and `sanctum` in place of `production1` to `production3`, and the match page shows Chapel Barracks, Armoury and Sanctum (Chapelle-caserne, Arsenal and Sanctum in French, the game's own French names). Other factions keep the raw stem. The knowledge base lists the log ids of these buildings and of the Vanguard and Heavy Armour attachments, so the coach no longer reads the Armoury as a second barracks. The server re-parses stored matches when it starts, so older matches pick up the names with the update.
 - The match list's own game filter is gone: the header's switcher is the one place that picks the game, so there is no "All games" list any more.
 - The Windows app's settings file lists `games`, each with its log, in place of `player_log`. A file from an earlier version loads as Dawn of War IV alone, with its old path.
 

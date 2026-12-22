@@ -235,6 +235,7 @@ fn sides_are_the_local_players_team_and_the_others() {
             local: "space_marines".into(),
             allies: vec!["necrons".into()],
             enemies: vec!["necrons".into(), "space_marines".into()],
+            map: None,
         }
     );
 }
@@ -253,51 +254,108 @@ fn retain_sections_cuts_a_refused_section_with_its_subsections() {
     assert_eq!(unmarked, "#not a heading\n");
 }
 
-fn wow_files(players: &[PlayerSummary]) -> Vec<&'static str> {
-    Game::Wow.knowledge().select_for(&MatchScope::of(players)).docs.iter().map(|d| d.file).collect()
+fn wow_files(players: &[PlayerSummary], map: Option<&str>) -> Vec<&'static str> {
+    let scope = MatchScope::of(players).on_map(map);
+    Game::Wow.knowledge().select_for(&scope).docs.iter().map(|d| d.file).collect()
 }
 
-#[test]
-fn a_wow_match_with_an_unholy_death_knight_gets_the_unholy_notes() {
-    let key = [
+fn unholy_key() -> [PlayerSummary; 3] {
+    [
         player("me", "1", "death_knight_unholy", true),
         player("tank", "1", "guardian_druid", false),
         player("heal", "1", "restoration_shaman", false),
-    ];
-    assert_eq!(wow_files(&key), ["death-knight-unholy.md"]);
-    let k = Game::Wow.knowledge().select_for(&MatchScope::of(&key));
-    assert_eq!((k.game_version, k.patch, k.updated_at), ("12.1.7", "12.1.7", "2026-12-22"));
-    assert_eq!(Game::Wow.knowledge().select(&["death_knight_unholy"]).docs.len(), 1);
+    ]
 }
 
 #[test]
-fn a_wow_match_without_an_unholy_death_knight_gets_no_unholy_notes() {
+fn a_wow_match_on_murder_row_with_an_unholy_death_knight_gets_the_spec_notes_and_that_dungeon_only() {
+    let key = unholy_key();
+    assert_eq!(
+        wow_files(&key, Some("murder_row")),
+        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-murder-row.md"]
+    );
+    let k = Game::Wow.knowledge().select_for(&MatchScope::of(&key).on_map(Some("murder_row")));
+    assert_eq!((k.game_version, k.patch, k.updated_at), ("12.1.7", "12.1.7", "2026-12-22"));
+}
+
+#[test]
+fn a_wow_match_on_no_known_dungeon_gets_no_dungeon_notes() {
+    let spec = ["death-knight-unholy.md", "death-knight-unholy-gear.md"];
+    assert_eq!(wow_files(&unholy_key(), None), spec);
+    assert_eq!(wow_files(&unholy_key(), Some("not_a_dungeon")), spec);
+}
+
+#[test]
+fn a_wow_match_without_an_unholy_death_knight_gets_its_dungeon_notes_only() {
     let key = [
         player("me", "1", "death_knight_blood", true),
         player("dps", "1", "frost_mage", false),
         player("heal", "1", "restoration_shaman", false),
     ];
-    assert_eq!(wow_files(&key), Vec::<&str>::new());
+    assert_eq!(wow_files(&key, None), Vec::<&str>::new());
+    assert_eq!(wow_files(&key, Some("kings_rest")), ["dungeon-kings-rest.md"]);
+}
+
+#[test]
+fn explicit_roles_and_map_pick_the_notes_without_a_match() {
+    let kb = Game::Wow.knowledge();
+    let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
+    assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
+    assert_eq!(kb.select(&[]).docs.len(), 10);
+    assert_eq!(
+        files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
+        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
+    );
+    assert_eq!(
+        files(MatchScope::from_roles(&[]).on_map(Some("voidscar_arena"))),
+        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-voidscar-arena.md"]
+    );
+}
+
+#[test]
+fn a_dow4_match_ignores_the_map() {
+    let on_a_map = Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two()).on_map(Some("murder_row")));
+    assert_eq!(on_a_map, Game::Dow4.knowledge().select_for(&MatchScope::of(&two_v_two())));
+    assert_eq!(on_a_map.docs.len(), 13);
+}
+
+#[test]
+fn every_map_scope_names_a_real_map() {
+    for game in Game::ALL {
+        let maps = game.maps();
+        for doc in game.knowledge().docs {
+            if let Some(map) = doc.scope.map() {
+                assert!(maps.contains(&map), "{}: unknown map `{map}`", doc.file);
+            }
+        }
+        for map in &maps {
+            assert!(game.knowledge().docs.iter().any(|d| d.scope.map() == Some(map)), "{game}: no doc for `{map}`");
+        }
+    }
 }
 
 /// The front matter of a doc is served with it, so what it says about the doc must match the registry.
 #[test]
-fn a_front_matter_names_the_patch_and_specs_the_registry_gives() {
+fn a_front_matter_names_the_patch_specs_and_dungeons_the_registry_gives() {
     for game in Game::ALL {
         for doc in game.knowledge().docs {
             let Some(rest) = doc.text.strip_prefix("---\n") else { continue };
             let (front, _) =
                 rest.split_once("\n---\n").unwrap_or_else(|| panic!("{}: front matter never closes", doc.file));
-            let field = |name: &str| {
-                front
-                    .lines()
-                    .find_map(|l| l.strip_prefix(name)?.strip_prefix(": "))
-                    .unwrap_or_else(|| panic!("{}: no `{name}`", doc.file))
+            let field = |name: &str| front.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(": "));
+            let list = |name: &str| -> Vec<&str> {
+                field(name)
+                    .unwrap_or_default()
+                    .trim_matches(['[', ']'])
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .collect()
             };
-            assert_eq!(field("patch").trim_matches('"'), game.knowledge().patch, "{}: patch", doc.file);
-            let specs: Vec<&str> =
-                field("specs").trim_matches(['[', ']']).split(',').map(str::trim).filter(|s| !s.is_empty()).collect();
-            assert_eq!(specs, doc.scope.role().into_iter().collect::<Vec<_>>(), "{}: specs", doc.file);
+            let patch = field("patch").unwrap_or_else(|| panic!("{}: no `patch`", doc.file));
+            assert_eq!(patch.trim_matches('"'), game.knowledge().patch, "{}: patch", doc.file);
+            assert_eq!(list("specs"), doc.scope.role().into_iter().collect::<Vec<_>>(), "{}: specs", doc.file);
+            assert_eq!(list("dungeons"), doc.scope.map().into_iter().collect::<Vec<_>>(), "{}: dungeons", doc.file);
         }
     }
 }

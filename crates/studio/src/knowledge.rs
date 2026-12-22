@@ -2,7 +2,7 @@ use std::borrow::Cow;
 
 use serde::Serialize;
 
-use crate::PlayerSummary;
+use crate::{MatchSummary, PlayerSummary};
 
 /// Coaching notes bundled with the binary, so a release always ships the notes it was reviewed with.
 #[derive(Debug)]
@@ -39,6 +39,9 @@ pub enum Scope {
     /// Like `Always`. When the sides are known, the `###` sections of factions not in the match are cut, and so are
     /// the `##` sections of other patches than `KnowledgeBase::patch`: `Patch N`, `Hotfix`, `Earlier`.
     Patches,
+    /// The match's `MatchSummary::map` is this one, whoever plays. A match on another map, or on none, gets no such
+    /// doc, unless nothing is known about the match at all.
+    Map(&'static str),
 }
 
 impl Scope {
@@ -46,25 +49,42 @@ impl Scope {
     pub fn role(&self) -> Option<&'static str> {
         match *self {
             Scope::Role(r) | Scope::RoleVsOpponents(r) => Some(r),
-            Scope::Always | Scope::Matchup(..) | Scope::Team | Scope::Patches => None,
+            Scope::Always | Scope::Matchup(..) | Scope::Team | Scope::Patches | Scope::Map(_) => None,
+        }
+    }
+
+    /// The map of a map doc, `None` for the others.
+    pub fn map(&self) -> Option<&'static str> {
+        match *self {
+            Scope::Map(m) => Some(m),
+            Scope::Always
+            | Scope::Role(_)
+            | Scope::RoleVsOpponents(_)
+            | Scope::Matchup(..)
+            | Scope::Team
+            | Scope::Patches => None,
         }
     }
 
     fn applies(&self, scope: &MatchScope) -> bool {
         let roles = scope.roles();
         let count = |r: &str| roles.iter().filter(|x| **x == r).count();
-        roles.is_empty()
-            || match (self, scope) {
-                (Scope::Always | Scope::Patches, _) => true,
-                (Scope::Role(r) | Scope::RoleVsOpponents(r), _) => count(r) > 0,
-                (Scope::Matchup(a, b), MatchScope::Sides { local, enemies, .. }) => {
-                    let faces = |mine: &str, theirs: &str| local == mine && enemies.iter().any(|e| e == theirs);
-                    faces(a, b) || faces(b, a)
-                }
-                (Scope::Matchup(a, b), MatchScope::Unknown { .. }) if a == b => count(a) > 1,
-                (Scope::Matchup(a, b), MatchScope::Unknown { .. }) => count(a) > 0 && count(b) > 0,
-                (Scope::Team, _) => roles.len() > 2,
+        match (self, scope) {
+            (Scope::Map(m), _) => match scope.map() {
+                Some(known) => known == *m,
+                None => roles.is_empty(),
+            },
+            _ if roles.is_empty() => true,
+            (Scope::Always | Scope::Patches, _) => true,
+            (Scope::Role(r) | Scope::RoleVsOpponents(r), _) => count(r) > 0,
+            (Scope::Matchup(a, b), MatchScope::Sides { local, enemies, .. }) => {
+                let faces = |mine: &str, theirs: &str| local == mine && enemies.iter().any(|e| e == theirs);
+                faces(a, b) || faces(b, a)
             }
+            (Scope::Matchup(a, b), MatchScope::Unknown { .. }) if a == b => count(a) > 1,
+            (Scope::Matchup(a, b), MatchScope::Unknown { .. }) => count(a) > 0 && count(b) > 0,
+            (Scope::Team, _) => roles.len() > 2,
+        }
     }
 }
 
@@ -72,14 +92,26 @@ impl Scope {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchScope {
     /// The local player's role, the roles of the other players on their team, and those of the opposing teams.
-    Sides { local: String, allies: Vec<String>, enemies: Vec<String> },
+    Sides { local: String, allies: Vec<String>, enemies: Vec<String>, map: Option<String> },
     /// The local player or an opposing player is not known: the role of every player, whatever the side.
-    Unknown { roles: Vec<String> },
+    Unknown { roles: Vec<String>, map: Option<String> },
 }
 
 impl MatchScope {
+    /// The scope of a recorded match: its players and its map.
+    pub fn for_match(summary: &MatchSummary) -> MatchScope {
+        MatchScope::of(&summary.players).on_map(summary.map.as_deref())
+    }
+
+    /// The same scope on `map`, a value of `MatchSummary::map`.
+    pub fn on_map(mut self, map: Option<&str>) -> MatchScope {
+        let (MatchScope::Sides { map: slot, .. } | MatchScope::Unknown { map: slot, .. }) = &mut self;
+        *slot = map.map(str::to_owned);
+        self
+    }
+
     pub fn of(players: &[PlayerSummary]) -> MatchScope {
-        let all = || MatchScope::Unknown { roles: players.iter().map(|p| p.role.clone()).collect() };
+        let all = || MatchScope::Unknown { roles: players.iter().map(|p| p.role.clone()).collect(), map: None };
         let Some(me) = players.iter().find(|p| p.is_local) else {
             return all();
         };
@@ -88,21 +120,26 @@ impl MatchScope {
             return all();
         }
         let allies = players.iter().filter(|p| p.team == me.team && p.id != me.id).map(|p| p.role.clone()).collect();
-        MatchScope::Sides { local: me.role.clone(), allies, enemies }
+        MatchScope::Sides { local: me.role.clone(), allies, enemies, map: None }
     }
 
     pub fn from_roles(roles: &[&str]) -> MatchScope {
-        MatchScope::Unknown { roles: roles.iter().map(|r| (*r).to_owned()).collect() }
+        MatchScope::Unknown { roles: roles.iter().map(|r| (*r).to_owned()).collect(), map: None }
     }
 
     /// The role of every player.
     fn roles(&self) -> Vec<&str> {
         match self {
-            MatchScope::Sides { local, allies, enemies } => {
+            MatchScope::Sides { local, allies, enemies, .. } => {
                 std::iter::once(local).chain(allies).chain(enemies).map(String::as_str).collect()
             }
-            MatchScope::Unknown { roles } => roles.iter().map(String::as_str).collect(),
+            MatchScope::Unknown { roles, .. } => roles.iter().map(String::as_str).collect(),
         }
+    }
+
+    fn map(&self) -> Option<&str> {
+        let (MatchScope::Sides { map, .. } | MatchScope::Unknown { map, .. }) = self;
+        map.as_deref()
     }
 }
 

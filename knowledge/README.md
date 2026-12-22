@@ -1,6 +1,6 @@
 # Coaching notes
 
-One folder per game, compiled into the binary. Agents read them through the MCP tool `get_knowledge`, which returns the docs whose scope matches the match: shared docs, the factions present, their matchups, and team docs for more than two players.
+One folder per game, compiled into the binary. Agents read them through the MCP tool `get_knowledge`, which returns the docs whose scope matches the match: shared docs, the factions present, their matchups, team docs for more than two players, and the docs of the match's map. A map doc is selected when `MatchSummary::map` equals its `Scope::Map` (WoW: the dungeon's id, `murder_row`).
 
 ## Evidence
 
@@ -30,7 +30,7 @@ Video sources need a timestamp. Two datamine sites that disagree on a value make
 
 ## Front matter
 
-A WoW doc may open with a `---` block: `patch`, `season`, `specs`, `topics`. Agents read it with the doc. A test checks `patch` against `KnowledgeBase::patch` and `specs` against the doc's scope, so the registry stays the one source. DoW4 docs have none.
+A WoW doc may open with a `---` block: `patch`, `season`, `specs`, `dungeons`, `topics`. Agents read it with the doc. A test checks `patch` against `KnowledgeBase::patch`, `specs` against the doc's `Scope::Role` and `dungeons` against its `Scope::Map`, so the registry stays the one source. DoW4 docs have none.
 
 ## Sources
 

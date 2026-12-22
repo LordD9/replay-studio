@@ -57,6 +57,14 @@ impl Game {
         }
     }
 
+    /// Every `MatchSummary::map` a doc is scoped to.
+    pub fn maps(self) -> Vec<&'static str> {
+        match self {
+            Game::Dow4 => Vec::new(),
+            Game::Wow => wow_knowledge::DUNGEONS.to_vec(),
+        }
+    }
+
     pub fn knowledge(self) -> &'static KnowledgeBase {
         match self {
             Game::Dow4 => &dow4_knowledge::BASE,

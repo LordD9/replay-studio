@@ -179,6 +179,8 @@ pub struct AppState {
     worker: WorkerStatus,
     analyses: Analyses,
     ffmpeg: Ffmpeg,
+    /// The parses.gg client, or why it could not be built.
+    parses: Result<crate::parses::Client, String>,
 }
 
 impl AppState {
@@ -195,6 +197,7 @@ impl AppState {
             worker: WorkerStatus::default(),
             analyses: Analyses::default(),
             ffmpeg: Ffmpeg::new("ffmpeg"),
+            parses: crate::parses::Client::new().map_err(|e| e.to_string()),
         };
         if set_up {
             state.warn_bootstrap_unused();
@@ -211,6 +214,17 @@ impl AppState {
 
     pub(crate) fn ffmpeg(&self) -> &Ffmpeg {
         &self.ffmpeg
+    }
+
+    /// The parses.gg client for reference builds. The real `https://parses.gg/api` until this is called.
+    #[must_use]
+    pub fn with_parses(mut self, client: crate::parses::Client) -> Self {
+        self.parses = Ok(client);
+        self
+    }
+
+    pub(crate) fn parses(&self) -> Result<&crate::parses::Client, &str> {
+        self.parses.as_ref().map_err(String::as_str)
     }
 
     pub(crate) fn bootstrap(&self) -> Option<&str> {

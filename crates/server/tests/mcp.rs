@@ -78,7 +78,16 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
     names.sort();
     assert_eq!(
         names,
-        ["get_frames", "get_knowledge", "get_match", "list_matches", "review_status", "save_coaching", "start_review"]
+        [
+            "get_frames",
+            "get_knowledge",
+            "get_match",
+            "get_reference_build",
+            "list_matches",
+            "review_status",
+            "save_coaching",
+            "start_review"
+        ]
     );
 
     let listed = client

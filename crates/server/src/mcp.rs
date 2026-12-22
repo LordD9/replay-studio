@@ -11,6 +11,7 @@ use studio::{Coaching, Game, Knowledge, Language, MatchScope};
 use crate::analysis::begin_review;
 use crate::api::{ApiError, AppState, Limit};
 use crate::frames::{FrameView, clock, colour_legend, frame_at, is_recorded};
+use crate::parses::{KeystoneLevel, Spec, reference_build};
 
 /// A call returns at most this many frames, so an answer stays small enough for a model to read.
 const MAX_FRAMES: usize = 6;
@@ -22,7 +23,9 @@ Compare the notes' game_version with the match's version: if the match is newer,
 than 14 days older than the match, tell the player the notes may be out of date before any patch-sensitive advice. \
 Write what you save in the `language` that get_knowledge returns. \
 When the player asks for a review of a match, prefer start_review: the Studio runs it with the player's own \
-review model, then read it with get_match once review_status says done.";
+review model, then read it with get_match once review_status says done. \
+For a World of Warcraft Mythic+ key, ground advice on talents and gear in get_reference_build and quote its \
+sample, never calling a `thin` build the meta.";
 
 #[derive(Clone)]
 pub(crate) struct StudioMcp {
@@ -92,6 +95,15 @@ pub(crate) struct ReviewParams {
     game: String,
     /// Match id from list_matches.
     match_id: String,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct GetReferenceBuildParams {
+    /// The specialisation: its Blizzard id (`252`) or its name (`Unholy Death Knight`). A spec name that exists for
+    /// several classes, like `Frost`, needs the class.
+    spec: String,
+    /// The key level of the run, 2 or more.
+    keystone_level: u32,
 }
 
 #[derive(Serialize)]
@@ -219,6 +231,42 @@ impl StudioMcp {
             Ok::<_, ApiError>(KnowledgeAnswer { language, knowledge: game.knowledge().select_for(&scope) })
         };
         reply(found.await)
+    }
+
+    #[tool(description = "Get what players of a World of Warcraft spec actually run in Mythic+ at a key level, from \
+        parses.gg (open WoW logs): the most played talent builds, each with its in-game import `export_code`, how \
+        many parses ran it (`count`) and its `share` of the sample, and the most worn items, enchants and gems per \
+        gear slot. `sample` is the number of player parses behind every share, and `bracket` says where it comes \
+        from: parses.gg groups keys in bands (`b10` is key levels 10 to 19) or, in older seasons, exact levels (`k12`); \
+        when `bracket.contains_level` is false it is the nearest bracket, not the level asked for. Always quote \
+        `sample` and `bracket` when you cite it. When `thin` is true the sample is under 20 parses: say it is what \
+        a few players ran, never call it the meta. A most played build is the most common one, not a recommendation, \
+        and its share is often low (the pool is small and builds vary). `spec` is an id like `252` or a name like \
+        `Unholy Death Knight`. Returns `{\"status\": \"found\", ...}`, or `{\"status\": \"no_data\", \"reason\"}` \
+        (`no_mythic_plus_parses`, `no_build_published`) when parses.gg has nothing for that spec, which is not an \
+        error: say there is no reference. An unreachable parses.gg is a tool error.")]
+    async fn get_reference_build(
+        &self,
+        Parameters(p): Parameters<GetReferenceBuildParams>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let asked = || -> Result<(&'static Spec, KeystoneLevel), ApiError> {
+            let spec = Spec::find(&p.spec).map_err(|e| ApiError::BadRequest(e.to_string()))?;
+            let level = KeystoneLevel::new(p.keystone_level).map_err(|e| ApiError::BadRequest(e.to_string()))?;
+            Ok((spec, level))
+        };
+        let (spec, level) = match asked() {
+            Ok(asked) => asked,
+            Err(e) => return failure(e),
+        };
+        let unavailable = |why: String| CallToolResult::error(vec![ContentBlock::text(format!("parses.gg: {why}"))]);
+        let client = match self.state.parses() {
+            Ok(client) => client,
+            Err(why) => return Ok(unavailable(why.to_owned())),
+        };
+        match reference_build(client, spec, level).await {
+            Ok(answer) => reply(Ok::<_, ApiError>(answer)),
+            Err(e) => Ok(unavailable(e.to_string())),
+        }
     }
 
     #[tool(description = "Ask Replay Studio to review a match with the player's own review model: it builds a \

@@ -1,6 +1,6 @@
 //! Reference builds from parses.gg, against a local mock that serves the real answers saved in `tests/fixtures/parses`
-//! (fetched from https://parses.gg/api on 2026-12-22, see each file's `_fixture` header). Nothing here reaches the
-//! network. Issue #158.
+//! (fetched from https://parses.gg/api on 2026-12-22 and 23, see each file's `_fixture` header). Nothing here
+//! reaches the network. Issue #158.
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -14,9 +14,10 @@ use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use serde_json::{Value, json};
-use server::parses::{Client, Error, KeystoneLevel, Reference, Spec, THIN_SAMPLE, reference_build};
+use server::parses::{Client, Error, KeystoneLevel, Reference, Spec, THIN_SAMPLE, compare_loadout, reference_build};
 use server::{AppState, router};
 use store::Store;
+use studio::Game;
 use tokio::net::TcpListener;
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -25,7 +26,12 @@ const TALENTS_B10: &str = include_str!("fixtures/parses/talents-252-b10.json");
 const GEAR_B10: &str = include_str!("fixtures/parses/gear-252-b10.json");
 const TALENTS_B20: &str = include_str!("fixtures/parses/talents-252-b20.json");
 const GEAR_B20: &str = include_str!("fixtures/parses/gear-252-b20.json");
+const TALENTS_262_B10: &str = include_str!("fixtures/parses/talents-262-b10.json");
+const GEAR_262_B10: &str = include_str!("fixtures/parses/gear-262-b10.json");
 const BUILDS: &str = include_str!("fixtures/parses/builds.json");
+/// A real +10 The Blinding Vale of an Elemental Shaman, see `crates/wow/tests/fixtures/README.md`.
+const BLINDING_VALE: &[u8] = include_bytes!("../../wow/tests/fixtures/the-blinding-vale-10.txt.gz");
+const BLINDING_VALE_ID: &str = "2026-08-19T20:00:50-584";
 
 const B10_QUERY: &str = "partition=12.1&cohort=all";
 
@@ -54,6 +60,8 @@ async fn answer(State(upstream): State<Upstream>, uri: Uri) -> Response {
         "/api/builds/252/b10/gear" => GEAR_B10.to_owned(),
         "/api/builds/252/b20/talents" => TALENTS_B20.to_owned(),
         "/api/builds/252/b20/gear" => GEAR_B20.to_owned(),
+        "/api/builds/262/b10/talents" => TALENTS_262_B10.to_owned(),
+        "/api/builds/262/b10/gear" => GEAR_262_B10.to_owned(),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     ([(header::CONTENT_TYPE, "application/json")], body).into_response()
@@ -302,8 +310,16 @@ fn keystone_levels_run_from_2_to_99() {
 
 fn app_with(client: Client) -> Result<(Router, tempfile::TempDir)> {
     let dir = tempfile::tempdir()?;
-    let state = AppState::new(Store::open(dir.path())?, Some("s3cret".to_owned()))?.with_parses(client);
+    let mut store = Store::open(dir.path())?;
+    store.ingest_log(Game::Wow, &gunzip(BLINDING_VALE)?)?;
+    let state = AppState::new(store, Some("s3cret".to_owned()))?.with_parses(client);
     Ok((router(state), dir))
+}
+
+fn gunzip(bytes: &[u8]) -> Result<Vec<u8>> {
+    let mut out = Vec::new();
+    std::io::Read::read_to_end(&mut flate2::read::GzDecoder::new(bytes), &mut out)?;
+    Ok(out)
 }
 
 async fn serve_mcp(client: Client) -> Result<(SocketAddr, tempfile::TempDir)> {
@@ -320,16 +336,20 @@ fn text(result: &CallToolResult) -> Result<String> {
 }
 
 async fn call(addr: SocketAddr, arguments: Value) -> Result<CallToolResult> {
+    call_tool(addr, "get_reference_build", arguments).await
+}
+
+async fn call_tool(addr: SocketAddr, name: &'static str, arguments: Value) -> Result<CallToolResult> {
     let transport = StreamableHttpClientTransport::from_config(
         StreamableHttpClientTransportConfig::with_uri(format!("http://{addr}/mcp")).auth_header("s3cret"),
     );
     let client = ().serve(transport).await?;
     let listed = client.list_all_tools().await?;
-    let tool = listed.iter().find(|t| t.name == "get_reference_build").ok_or("get_reference_build is not listed")?;
+    let tool = listed.iter().find(|t| t.name == name).ok_or("the tool is not listed")?;
     let description = tool.description.as_deref().unwrap_or_default();
     assert!(description.contains("`sample`") && description.contains("`thin`") && description.contains("no_data"));
     let args = arguments.as_object().cloned().unwrap_or_default();
-    Ok(client.call_tool(CallToolRequestParams::new("get_reference_build").with_arguments(args)).await?)
+    Ok(client.call_tool(CallToolRequestParams::new(name).with_arguments(args)).await?)
 }
 
 #[tokio::test]
@@ -381,6 +401,203 @@ async fn an_unreachable_parses_gg_is_a_tool_error_not_an_empty_answer() -> Resul
     let (_upstream, client) = mock(true).await?;
     let (addr, _dir) = serve_mcp(client).await?;
     let failed = call(addr, json!({ "spec": "252", "keystone_level": 12 })).await?;
+    assert_eq!(failed.is_error, Some(true));
+    assert_eq!(text(&failed)?, "parses.gg: parses.gg answered 500 to /builds");
+    Ok(())
+}
+
+/// The run as the store keeps it: the `detail` of the match.
+fn blinding_vale() -> Result<Value> {
+    let runs = wow::parse(&gunzip(BLINDING_VALE)?)?;
+    assert_eq!(runs.len(), 1);
+    Ok(serde_json::to_value(&runs[0])?)
+}
+
+async fn compared(client: &Client, detail: &Value) -> Result<Value> {
+    Ok(serde_json::to_value(compare_loadout(client, detail).await?)?)
+}
+
+#[tokio::test]
+async fn the_shaman_of_the_blinding_vale_against_the_b10_reference_of_elemental() -> Result {
+    let (upstream, client) = mock(false).await?;
+    let answer = compared(&client, &blinding_vale()?).await?;
+
+    assert_eq!(answer["status"], "compared");
+    let reference = &answer["reference"];
+    assert_eq!(reference["spec"], json!({ "id": 262, "name": "Elemental", "class": "Shaman" }));
+    assert_eq!((reference["keystone_level"].clone(), reference["cohort"].clone()), (json!(10), json!("all")));
+    assert_eq!(
+        reference["bracket"],
+        json!({ "tier": "b10", "partition": "12.1", "levels": { "from": 10, "to": 19 }, "contains_level": true, "parses": 518 })
+    );
+    assert_eq!(
+        (reference["sample"].clone(), reference["thin"].clone(), reference["distinct_builds"].clone()),
+        (json!(518), json!(false), json!(220))
+    );
+
+    // The most played build is 59 of 518 parses. The player shares 76 of its 79 picks and has 4 others.
+    let talents = &answer["talents"];
+    assert_eq!(
+        (talents["reference"]["count"].clone(), talents["reference"]["share"].clone()),
+        (json!(59), json!(0.114))
+    );
+    assert_eq!(talents["shared"], 76);
+    assert_eq!(
+        talents["missing"],
+        json!([
+            { "node_id": 103581, "entry_id": 127854, "rank": 1 },
+            { "node_id": 103614, "entry_id": 127891, "rank": 2 },
+            { "node_id": 103634, "entry_id": 127916, "rank": 1 },
+        ])
+    );
+    assert_eq!(
+        talents["extra"],
+        json!([
+            { "node_id": 103581, "entry_id": 127853, "rank": 1 },
+            { "node_id": 103607, "entry_id": 127882, "rank": 1 },
+            { "node_id": 103627, "entry_id": 127909, "rank": 1 },
+            { "node_id": 103630, "entry_id": 127912, "rank": 1 },
+        ])
+    );
+    assert_eq!(talents["rank_differs"], json!([]));
+
+    let gear = &answer["gear"];
+    assert_eq!(gear["sample"], 518);
+    let slots = gear["slots"].as_array().ok_or("no slots")?;
+    assert_eq!(slots.len(), 16);
+    let slot = |name: &str| slots.iter().find(|s| s["slot"] == name).ok_or("no such slot");
+
+    // A helm that is the third most worn (3.7 % of the pieces), with no enchant where 67.6 % have one.
+    let head = slot("head")?;
+    assert_eq!(head["reference_item"]["item_id"], 271483);
+    assert_eq!((head["player"]["item_id"].clone(), head["player"]["item_level"].clone()), (json!(251220), json!(292)));
+    assert_eq!(head["player_item_share"], 0.037);
+    assert_eq!(head["missing_enchant"]["id"], 8017);
+    assert_eq!(head["missing_gems"], Value::Null, "0.18 gems a piece is no socket to fill");
+
+    // The neck is the most worn one (21.4 %) but parses.gg's necks hold 1.1 gems and this one none.
+    let neck = slot("neck")?;
+    assert_eq!(neck["player_item_share"], 0.214);
+    assert_eq!(neck["missing_enchant"], Value::Null, "no neck is enchanted");
+    assert_eq!(neck["missing_gems"]["count"], 1);
+    assert_eq!(neck["missing_gems"]["reference_gem"]["id"], 240967);
+
+    let ring = slot("finger1")?;
+    assert_eq!(ring["player"]["item_id"], 256986);
+    assert_eq!(ring["player_item_share"], Value::Null);
+    assert_eq!((ring["missing_enchant"]["id"].clone(), ring["missing_gems"]["count"].clone()), (json!(7967), json!(1)));
+
+    // Flametongue (5400) is a temporary enchant that 512 of 518 main hands carry, and this one has it.
+    let main_hand = slot("main_hand")?;
+    assert_eq!(main_hand["player"]["temp_enchant"], 5400);
+    assert_eq!(main_hand["missing_enchant"], Value::Null);
+
+    // Nothing in the off hand, where 77.6 % of the parses wear something.
+    let off_hand = slot("off_hand")?;
+    assert_eq!((off_hand["player"].clone(), off_hand["reference_worn_share"].clone()), (Value::Null, json!(0.776)));
+    assert_eq!(off_hand["reference_item"]["item_id"], 237831);
+
+    assert_eq!(
+        upstream.requests(),
+        [
+            "/api/builds".to_owned(),
+            "/api/builds/262/b10/talents?partition=12.1&cohort=all".to_owned(),
+            "/api/builds/262/b10/gear?partition=12.1&cohort=all".to_owned(),
+        ]
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_node_picked_with_another_number_of_points_is_a_rank_difference() -> Result {
+    let (_upstream, client) = mock(false).await?;
+    let mut detail = blinding_vale()?;
+    let picks = detail["local"]["loadout"]["talents"].as_array_mut().ok_or("no talents")?;
+    let pick = picks.iter_mut().find(|p| p["node_id"] == 103582).ok_or("no such node")?;
+    assert_eq!(pick["rank"], 2);
+    pick["rank"] = json!(1);
+
+    let talents = compared(&client, &detail).await?["talents"].clone();
+    assert_eq!(talents["shared"], 75);
+    assert_eq!(
+        talents["rank_differs"],
+        json!([{ "node_id": 103582, "entry_id": 127855, "player_rank": 1, "reference_rank": 2 }])
+    );
+    assert_eq!(talents["missing"].as_array().map(Vec::len), Some(3), "a rank is not a missing pick");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_key_stored_without_a_loadout_or_a_spec_has_nothing_to_compare() -> Result {
+    let (upstream, client) = mock(false).await?;
+
+    let mut old = blinding_vale()?;
+    old["local"].as_object_mut().ok_or("no local")?.remove("loadout");
+    assert_eq!(compared(&client, &old).await?, json!({ "status": "no_loadout", "reason": "no_combatant_info" }));
+
+    let mut no_spec = blinding_vale()?;
+    for player in no_spec["players"].as_array_mut().ok_or("no players")? {
+        player["spec_id"] = Value::Null;
+    }
+    assert_eq!(compared(&client, &no_spec).await?, json!({ "status": "no_loadout", "reason": "unknown_spec" }));
+
+    assert_eq!(
+        compared(&client, &json!({ "not": "a run" })).await?,
+        json!({ "status": "no_loadout", "reason": "unreadable_key" })
+    );
+    assert!(upstream.requests().is_empty(), "nothing is asked of parses.gg without a loadout");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_spec_without_parses_is_no_data_for_a_loadout_too() -> Result {
+    let (_upstream, client) = mock(false).await?;
+    let mut detail = blinding_vale()?;
+    for player in detail["players"].as_array_mut().ok_or("no players")? {
+        if player["local"] == true {
+            player["spec_id"] = json!(250);
+        }
+    }
+    assert_eq!(
+        compared(&client, &detail).await?,
+        json!({
+            "status": "no_data",
+            "source": "parses.gg",
+            "spec": { "id": 250, "name": "Blood", "class": "Death Knight" },
+            "keystone_level": 10,
+            "reason": "no_mythic_plus_parses",
+        })
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_coach_compares_the_loadout_of_a_stored_key_over_mcp() -> Result {
+    let (_upstream, client) = mock(false).await?;
+    let (addr, _dir) = serve_mcp(client).await?;
+
+    let found = call_tool(addr, "compare_loadout", json!({ "match_id": BLINDING_VALE_ID })).await?;
+    assert_eq!(found.is_error, Some(false));
+    let answer: Value = serde_json::from_str(&text(&found)?)?;
+    assert_eq!(answer["status"], "compared");
+    assert_eq!(
+        (answer["reference"]["sample"].clone(), answer["reference"]["cohort"].clone()),
+        (json!(518), json!("all"))
+    );
+    assert_eq!(answer["talents"]["shared"], 76);
+    assert_eq!(answer["gear"]["slots"].as_array().map(Vec::len), Some(16));
+
+    let unknown = call_tool(addr, "compare_loadout", json!({ "match_id": "nope" })).await?;
+    assert_eq!(unknown.is_error, Some(true));
+    assert_eq!(text(&unknown)?, "no wow match `nope`");
+    Ok(())
+}
+
+#[tokio::test]
+async fn compare_loadout_reports_an_unreachable_parses_gg_as_a_tool_error() -> Result {
+    let (_upstream, client) = mock(true).await?;
+    let (addr, _dir) = serve_mcp(client).await?;
+    let failed = call_tool(addr, "compare_loadout", json!({ "match_id": BLINDING_VALE_ID })).await?;
     assert_eq!(failed.is_error, Some(true));
     assert_eq!(text(&failed)?, "parses.gg: parses.gg answered 500 to /builds");
     Ok(())

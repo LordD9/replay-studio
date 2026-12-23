@@ -21,7 +21,7 @@ pub const DEFAULT_MIN_GAP: Duration = Duration::from_millis(50);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Which slice of the field a build count is drawn from: everyone, so the sample is the whole pool.
-const COHORT: &str = "all";
+pub const COHORT: &str = "all";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

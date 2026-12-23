@@ -224,7 +224,12 @@ fn without_a_local_player_the_selection_is_the_old_one() {
 #[test]
 fn a_local_player_with_no_opponent_keeps_the_old_selection() {
     let players = [player("me", "1", "orks", true), player("ally", "1", "necrons", false)];
-    assert_eq!(MatchScope::of(&players), MatchScope::from_roles(&["orks", "necrons"]));
+    let kb = Game::Dow4.knowledge();
+    assert_eq!(kb.select_for(&MatchScope::of(&players)), kb.select(&["orks", "necrons"]));
+    assert_eq!(
+        MatchScope::of(&players),
+        MatchScope::Unknown { local: Some("orks".into()), roles: vec!["orks".into(), "necrons".into()], map: None }
+    );
 }
 
 #[test]
@@ -305,13 +310,8 @@ fn each_spec_of_a_wow_key_gets_its_own_notes() {
     ];
     assert_eq!(
         wow_files(&key, Some("kings_rest")),
-        [
-            "death-knight-blood.md",
-            "druid-balance.md",
-            "evoker-preservation.md",
-            "role-healer.md",
-            "dungeon-kings-rest.md"
-        ]
+        ["death-knight-blood.md", "druid-balance.md", "evoker-preservation.md", "dungeon-kings-rest.md"],
+        "a group always has a healer: the healer notes go to a healer being coached, not to the tank"
     );
     let heal = [player("me", "1", "druid_restoration", true), player("dps", "1", "death_knight_frost", false)];
     assert_eq!(wow_files(&heal, None), ["death-knight-frost.md", "druid-restoration.md", "role-healer.md"]);
@@ -333,6 +333,7 @@ fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
+    assert_eq!(kb.select(&["druid_restoration"]).docs.len(), 2, "roles by name, no local player: any of them");
     assert_eq!(kb.select(&[]).docs.len(), 17);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),

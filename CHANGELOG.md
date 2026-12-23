@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-23
+
 ### Added
 
 - The WoW review sends the coach the sections of the notes that matter for the key, not whole files (#172). Each `##` of a WoW doc has a kind (`<!-- kind: priority -->`, see `knowledge/README.md`) and a test refuses a section without one. The coached player's spec gives its role, priority, cooldowns, defensives, interrupts and utility and common mistakes; the others' specs only their interrupts and utility, and only when a cast went through the player's interrupt; the dungeon its timer, interrupts, the sections of the bosses pulled in the log (by encounter id) and the way in for a key logged from its start; any other section only when it names a spell of the findings. Gear and trinkets come with a gap in the loadout. The real Blinding Vale +10 went from 195 KB to 66 KB (notes 192 KB to 59 KB, 4.7 KB of them the loadout's gaps), the Den of Nalorakk +9 from 143 KB to 42 KB. A cited claim must be in a section that was sent.

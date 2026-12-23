@@ -78,7 +78,7 @@ x Telemetry Event sent: match_result
 {{{s},"player_match_outcome":"Win","game_mode":2}}
 "#
     );
-    let parsed = Game::Dow4.parse_log(&log).unwrap();
+    let parsed = Game::Dow4.parse_log(log.as_bytes()).unwrap();
     let m = &parsed[0].summary;
     assert_eq!((m.id.as_str(), m.outcome, m.mode.as_deref()), ("S1", Outcome::Win, Some("domination")));
     assert_eq!(m.started_at.as_deref(), Some("2026-12-14T19:44:00"));
@@ -93,7 +93,7 @@ fn dow4_progression(
     faction: u8,
     built: &[(u32, &str)],
     upgraded: &str,
-) -> serde_json::Result<Vec<Option<Progression>>> {
+) -> Result<Vec<Option<Progression>>, studio::LogError> {
     let s = r#""GameSessionId":"S1","PlayerId":"me""#;
     let structures: String = built
         .iter()
@@ -111,7 +111,7 @@ fn dow4_progression(
 "#
     );
     Ok(Game::Dow4
-        .parse_log(&log)?
+        .parse_log(log.as_bytes())?
         .into_iter()
         .map(|p| match p.summary.details {
             GameDetails::Dow4 { progression } => progression,
@@ -151,8 +151,8 @@ fn a_wow_summary_serializes_with_its_game_at_the_top() {
 }
 
 #[test]
-fn wow_parses_no_match_yet() {
-    assert!(Game::Wow.parse_log("anything").unwrap().is_empty());
+fn a_wow_log_with_no_key_has_no_match() {
+    assert!(Game::Wow.parse_log(b"anything").unwrap().is_empty());
 }
 
 #[test]

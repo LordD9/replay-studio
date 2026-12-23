@@ -40,7 +40,7 @@ curl -H "Content-Type: application/json" -d '{"username": "admin", "password": "
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /api/v1/logs/{game}` | Raw log, 64 MiB max | `{"sha256", "match_ids"}`. Sending the same bytes again changes nothing. |
+| `POST /api/v1/logs/{game}` | Raw log, 64 MiB max. With `Content-Encoding: gzip` the body is the gzip of the log, 64 MiB max too, and 256 MiB max unpacked | `{"sha256", "match_ids"}`, the hash of the unpacked log. Sending the same bytes again changes nothing. A log the game's parser refuses is `422` with the reason (World of Warcraft with advanced combat logging off). |
 | `GET /api/v1/matches?game=&limit=` | | Match summaries, newest first. `limit` 1 to 500, default 50. |
 | `GET /api/v1/matches/{game}/{id}` | | `{"summary", "detail", "coaching", "media", "pins"}`. `media` lists the fully uploaded recordings, see below. `pins` lists the pins, oldest first. |
 | `POST /api/v1/matches/{game}/{id}/coaching` | A review, see `crates/studio/src/coaching.rs` | `{"id"}` |

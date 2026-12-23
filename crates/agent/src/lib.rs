@@ -1,6 +1,7 @@
 mod client;
 mod game_watch;
 mod games;
+mod key_tail;
 mod monitor;
 mod queue;
 mod recorder;

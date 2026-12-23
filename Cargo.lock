@@ -14,6 +14,7 @@ version = "0.6.0"
 dependencies = [
  "axum",
  "dow4",
+ "flate2",
  "jiff",
  "reqwest",
  "rmcp",
@@ -30,6 +31,7 @@ dependencies = [
  "tokio-util",
  "tracing",
  "ts-rs",
+ "wow",
 ]
 
 [[package]]
@@ -4228,6 +4230,7 @@ dependencies = [
  "argon2",
  "axum",
  "base64 0.23.1",
+ "flate2",
  "http-body-util",
  "rand_core 0.6.4",
  "reqwest",

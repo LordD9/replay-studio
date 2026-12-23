@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use studio::{GameDetails, Importance, MarkerKind, MatchScope, Outcome, ParsedMatch, parse_wow_log};
+use studio::{Game, GameDetails, Importance, MarkerKind, MatchScope, Outcome, ParsedMatch, parse_wow_log};
 
 type R<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -90,4 +90,23 @@ fn a_log_with_advanced_logging_off_says_so() -> R {
     };
     assert!(err.to_string().contains("advanced combat logging"), "{err}");
     Ok(())
+}
+
+#[test]
+fn the_game_reads_a_wow_log_from_its_bytes() -> R {
+    let mut log = Vec::new();
+    flate2::read::GzDecoder::new(&include_bytes!("../../wow/tests/fixtures/the-blinding-vale-10.txt.gz")[..])
+        .read_to_end(&mut log)?;
+    let ids: Vec<String> = Game::Wow.parse_log(&log)?.into_iter().map(|m| m.summary.id).collect();
+    assert_eq!(ids, ["2026-08-19T20:00:50-584"]);
+    Ok(())
+}
+
+#[test]
+fn the_game_refuses_a_wow_log_with_advanced_logging_off_in_words() {
+    let err = Game::Wow.parse_log(include_bytes!("../../wow/tests/fixtures/advanced-logging-off-synthetic.txt"));
+    assert_eq!(
+        err.err().map(|e| e.to_string()).as_deref(),
+        Some("advanced combat logging was off: turn it on in the game's network settings")
+    );
 }

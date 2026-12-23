@@ -40,6 +40,9 @@ pub enum Error {
     Json(#[from] serde_json::Error),
     #[error(transparent)]
     UnknownGame(#[from] studio::UnknownGame),
+    /// The log is the game's and cannot be read, or a match of it cannot be stored.
+    #[error(transparent)]
+    Log(#[from] studio::LogError),
     #[error("database schema {found} is newer than this build ({supported})")]
     SchemaTooNew { found: u32, supported: u32 },
     #[error("corrupt store: {0}")]
@@ -272,7 +275,7 @@ impl Store {
         let sha256 = hex(&Sha256::digest(log));
         let known: Option<i64> =
             self.db.query_row("SELECT seq FROM sources WHERE sha256 = ?1", [&sha256], |r| r.get(0)).optional()?;
-        let parsed = game.parse_log(&String::from_utf8_lossy(log))?;
+        let parsed = game.parse_log(log)?;
         let match_ids = parsed.iter().map(|p| p.summary.id.clone()).collect();
         if known.is_some() {
             return Ok(Ingested { sha256, match_ids });
@@ -305,7 +308,7 @@ impl Store {
         for (seq, sha256, game) in sources {
             let game: Game = game.parse()?;
             let log = fs::read(self.layout.log(game, &sha256))?;
-            for p in game.parse_log(&String::from_utf8_lossy(&log))? {
+            for p in game.parse_log(&log)? {
                 upsert_match(&tx, &p, seq)?;
                 count += 1;
             }

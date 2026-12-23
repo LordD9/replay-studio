@@ -73,6 +73,7 @@ pub(crate) enum ApiError {
     Forbidden(&'static str),
     Conflict(&'static str),
     Invalid(String),
+    TooLarge(&'static str),
     Store(store::Error),
     Secret(SecretError),
     Worker,
@@ -85,7 +86,9 @@ impl ApiError {
             ApiError::UnknownGame(e) => e.to_string(),
             ApiError::BadRequest(m) | ApiError::Invalid(m) => m.clone(),
             ApiError::NotFound { game, id } => format!("no {game} match `{id}`"),
-            ApiError::Missing(m) | ApiError::Forbidden(m) | ApiError::Conflict(m) => (*m).to_owned(),
+            ApiError::Missing(m) | ApiError::Forbidden(m) | ApiError::Conflict(m) | ApiError::TooLarge(m) => {
+                (*m).to_owned()
+            }
             ApiError::Unauthorized => "log in, or send a valid bearer token".to_owned(),
             ApiError::WrongCredentials => "wrong username or password".to_owned(),
             ApiError::TooManyAttempts { retry_after_s } => {
@@ -107,6 +110,7 @@ impl ApiError {
             ApiError::Forbidden(_) => StatusCode::FORBIDDEN,
             ApiError::Conflict(_) => StatusCode::CONFLICT,
             ApiError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            ApiError::TooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
             ApiError::Secret(_) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Store(e) => match e {
                 store::Error::UnknownGame(_) => StatusCode::BAD_REQUEST,
@@ -116,7 +120,9 @@ impl ApiError {
                     StatusCode::NOT_FOUND
                 }
                 store::Error::PinOutsideMatch { .. } => StatusCode::UNPROCESSABLE_ENTITY,
-                store::Error::InvalidCoaching(_) => StatusCode::UNPROCESSABLE_ENTITY,
+                store::Error::InvalidCoaching(_) | store::Error::Log(studio::LogError::Wow(_)) => {
+                    StatusCode::UNPROCESSABLE_ENTITY
+                }
                 store::Error::MediaSizeConflict { .. }
                 | store::Error::OffsetMismatch { .. }
                 | store::Error::MatchHasVideo { .. }
@@ -356,9 +362,35 @@ pub fn router(state: AppState) -> Router {
 async fn ingest(
     State(state): State<AppState>,
     Path(game): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Json<Ingested>, ApiError> {
-    Ok(Json(state.ingest(game.parse()?, body).await?))
+    let game = game.parse()?;
+    Ok(Json(state.ingest(game, unpack_log(&headers, body).await?).await?))
+}
+
+/// The log as the game wrote it: the body, or its gunzip when the agent sent `Content-Encoding: gzip`. The unpacked
+/// log is what the store hashes and keeps, so the same log has one hash however it travelled.
+async fn unpack_log(headers: &HeaderMap, body: Bytes) -> Result<Bytes, ApiError> {
+    let encoding = headers.get(header::CONTENT_ENCODING).map(HeaderValue::to_str).transpose();
+    match encoding.map(|e| e.map(str::trim)) {
+        Ok(None | Some("identity")) => Ok(body),
+        Ok(Some("gzip")) => tokio::task::spawn_blocking(move || {
+            let mut log = Vec::new();
+            let limit = studio::MAX_UNPACKED_LOG_BYTES as u64;
+            flate2::read::GzDecoder::new(&body[..])
+                .take(limit + 1)
+                .read_to_end(&mut log)
+                .map_err(|_| ApiError::BadRequest("the log is not valid gzip".to_owned()))?;
+            if log.len() as u64 > limit {
+                return Err(ApiError::TooLarge("the log is larger than 256 MiB once unpacked"));
+            }
+            Ok(Bytes::from(log))
+        })
+        .await
+        .map_err(|_| ApiError::Worker)?,
+        _ => Err(ApiError::BadRequest("Content-Encoding must be gzip or identity".to_owned())),
+    }
 }
 
 #[derive(Deserialize)]

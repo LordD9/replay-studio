@@ -13,13 +13,23 @@ pub struct PvpMatch {
     pub duration_s: f64,
 }
 
+/// How the agent reads what a game logs.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum LogReading {
+    /// One log, kept whole in memory and parsed again at each read. For a log that holds one or a few matches.
+    Matches(fn(&str) -> Vec<PvpMatch>),
+    /// A folder of logs, each a whole play session. The agent follows the newest by its byte offset and cuts it into
+    /// Mythic+ keys as it grows, so it never holds more than the key in progress.
+    MythicPlusKeys,
+}
+
 /// Everything the agent knows about one game: how to see it run, where its log is, and how to read matches from it.
 #[derive(Debug, Clone, Copy)]
 pub struct GameProfile {
     pub game: Game,
     pub process_names: &'static [&'static str],
     default_log: fn() -> Option<PathBuf>,
-    scan: fn(&str) -> Vec<PvpMatch>,
+    reading: LogReading,
 }
 
 impl GameProfile {
@@ -35,16 +45,24 @@ impl GameProfile {
         (self.default_log)()
     }
 
-    /// PvP matches in log order. Matches without two human players are left out.
-    pub fn scan(&self, log: &str) -> Vec<PvpMatch> {
-        (self.scan)(log)
+    pub(crate) fn reading(&self) -> LogReading {
+        self.reading
     }
 }
 
-const DOW4: GameProfile =
-    GameProfile { game: Game::Dow4, process_names: &["DawnOfWar4.exe"], default_log: dow4_log, scan: dow4_scan };
+const DOW4: GameProfile = GameProfile {
+    game: Game::Dow4,
+    process_names: &["DawnOfWar4.exe"],
+    default_log: dow4_log,
+    reading: LogReading::Matches(dow4_scan),
+};
 
-const WOW: GameProfile = GameProfile { game: Game::Wow, process_names: &[], default_log: wow_logs, scan: no_matches };
+const WOW: GameProfile = GameProfile {
+    game: Game::Wow,
+    process_names: &["Wow.exe"],
+    default_log: wow_logs,
+    reading: LogReading::MythicPlusKeys,
+};
 
 /// The `Logs` folder of the retail client in its default install, when it exists. Other installs and OSes
 /// are picked by the player.
@@ -55,10 +73,6 @@ fn wow_logs() -> Option<PathBuf> {
     let programs =
         env::var_os("ProgramFiles(x86)").map_or_else(|| PathBuf::from(r"C:\Program Files (x86)"), PathBuf::from);
     Some(programs.join("World of Warcraft").join("_retail_").join("Logs")).filter(|logs| logs.is_dir())
-}
-
-fn no_matches(_log: &str) -> Vec<PvpMatch> {
-    Vec::new()
 }
 
 fn dow4_log() -> Option<PathBuf> {

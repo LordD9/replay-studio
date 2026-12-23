@@ -36,7 +36,7 @@ Only the agent touches the game, and only the server stores. `run` starts both i
 | Crate | Role | State |
 |---|---|---|
 | `dow4` | `Player.log` → `Vec<Match>`. Pure, no I/O. | Done, synthetic tests (#1) |
-| `wow` | `WoWCombatLog` → `Vec<Run>` (Mythic+ keys). Pure, no I/O. Keyed on ids: the log is localized. | Parser and studio adapter done (#155), not yet read at ingest |
+| `wow` | `WoWCombatLog` → `Vec<Run>` (Mythic+ keys). Pure, no I/O. Keyed on ids: the log is localized. | Parser and studio adapter (#155), `KeyCutter` that cuts a growing log into keys (#156). The server reads it at ingest |
 | `replay-studio` | CLI: `parse`, `serve`, `agent`, `run`, `send` | Done |
 | `conventions` | Tests that enforce repository rules | Done |
 | `studio` | `Game` registry, game-agnostic `MatchSummary`, typed `Coaching`, bundled knowledge, encode profile and retention defaults per game | Done |
@@ -90,7 +90,7 @@ When no file shows up in time, the agent notes the folder it searched, then look
 
 The player enables the In-Game Overlay and "MCP server access" in NVIDIA App settings once. An overlay that is off gives `OverlayNotReady`, a closed port `Unreachable`, no video `NoFile`.
 
-The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Steam launch config, app 2272360).
+The agent knows a game runs by its process name: `DawnOfWar4.exe` for DoW4 (Steam launch config, app 2272360), `Wow.exe` for World of Warcraft retail.
 
 ## Agent loop
 
@@ -99,6 +99,8 @@ Every second the agent reads what the game added to its log. A file that shrank 
 Each read re-parses the whole log with the game crate. A PvP match starts the recorder. Its result, the next PvP match in the log, a new log, or the game closing ends it: the agent uploads the log at once, stops the recorder and queues the video. The queue uploads only while the game is closed. Failed uploads retry after 5 s, doubling up to 5 minutes.
 
 Everything game specific (process names, log path, which matches count and when they end) sits in one `GameProfile` per game in `crates/agent/src/games.rs`.
+
+World of Warcraft reads differently, since its log is a whole play session (1.7 GB for an evening) and the agent cannot parse that again every second. Its profile reads the log as `MythicPlusKeys`: the agent follows the newest `WoWCombatLog*.txt` of the `Logs` folder by byte offset, reading only what the game appended, and hands the bytes to `wow::KeyCutter`, which holds the key in progress and nothing else. A log that shrank, starts with other bytes or is replaced by a newer file in the folder is a new log, and the key open in the old one is abandoned. A key runs from the `COMBAT_LOG_VERSION` header before its `CHALLENGE_MODE_START` (with the zone and map lines and the all-zero `CHALLENGE_MODE_END` the game writes when a key begins) to its `CHALLENGE_MODE_END`, reconnects included. A start for another key before an end, or the game closing, abandons the key in progress. Raids and the open world reach no upload. The recorder starts when a key is in progress while the game runs, and stops when it ends, the way it follows a PvP match. Each key is uploaded as its own log, compressed with gzip (`Content-Encoding: gzip`, about 3 MB for a key of 50 MB), and the server parses it at ingest. A log the server refuses with 422 or 413 (advanced combat logging off, a key past 256 MiB unpacked) is dropped and its reason shown as the log upload failure, since a retry would give the same answer. On a restart the agent reads the log from its first byte again and uploads each key once more, which the server ignores since it is the same log.
 
 ## Review
 

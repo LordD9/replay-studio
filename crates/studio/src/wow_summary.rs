@@ -1,29 +1,10 @@
-use std::fmt;
-
 use wow::{Boss, Player, Run, RunEnd};
 
-use crate::{GameDetails, Importance, Marker, MarkerKind, MatchSummary, Outcome, ParsedMatch, PlayerSummary};
-
-#[derive(Debug)]
-pub enum WowLogError {
-    Parse(wow::ParseError),
-    Json(serde_json::Error),
-}
-
-impl fmt::Display for WowLogError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            WowLogError::Parse(e) => e.fmt(f),
-            WowLogError::Json(e) => e.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for WowLogError {}
+use crate::{GameDetails, Importance, LogError, Marker, MarkerKind, MatchSummary, Outcome, ParsedMatch, PlayerSummary};
 
 /// Every Mythic+ key of a `WoWCombatLog`, as the summaries the store keeps.
-pub fn parse_wow_log(bytes: &[u8]) -> Result<Vec<ParsedMatch>, WowLogError> {
-    wow::parse(bytes).map_err(WowLogError::Parse)?.iter().map(|r| parsed(r).map_err(WowLogError::Json)).collect()
+pub fn parse_wow_log(bytes: &[u8]) -> Result<Vec<ParsedMatch>, LogError> {
+    wow::parse(bytes).map_err(LogError::Wow)?.iter().map(|r| parsed(r).map_err(LogError::Json)).collect()
 }
 
 fn parsed(r: &Run) -> serde_json::Result<ParsedMatch> {

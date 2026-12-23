@@ -24,13 +24,37 @@ pub use preferences::{
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
-pub use wow_summary::{WowLogError, parse_wow_log};
+pub use wow_summary::parse_wow_log;
 
 use std::fmt;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+
+/// The most a log may hold once unpacked. The server refuses a larger one, and an agent cutting a Mythic+ key out of a
+/// log stops adding combat lines to the key at this size.
+pub const MAX_UNPACKED_LOG_BYTES: usize = 256 * 1024 * 1024;
+
+/// Why a log gave no matches.
+#[derive(Debug)]
+pub enum LogError {
+    /// The log is World of Warcraft's and the parser refused it. The message tells the player what to change.
+    Wow(wow::ParseError),
+    /// A match could not be written as JSON.
+    Json(serde_json::Error),
+}
+
+impl fmt::Display for LogError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            LogError::Wow(e) => e.fmt(f),
+            LogError::Json(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for LogError {}
 
 /// Every supported game. Adding one is a new variant, and the compiler lists every place to update.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
@@ -98,10 +122,14 @@ impl Game {
         }
     }
 
-    pub fn parse_log(self, log: &str) -> serde_json::Result<Vec<ParsedMatch>> {
+    /// The matches of a raw log, in log order.
+    pub fn parse_log(self, log: &[u8]) -> Result<Vec<ParsedMatch>, LogError> {
         match self {
-            Game::Dow4 => dow4::parse(log).iter().map(dow4_summary::parsed).collect(),
-            Game::Wow => Ok(Vec::new()),
+            Game::Dow4 => dow4::parse(&String::from_utf8_lossy(log))
+                .iter()
+                .map(|m| dow4_summary::parsed(m).map_err(LogError::Json))
+                .collect(),
+            Game::Wow => parse_wow_log(log),
         }
     }
 }

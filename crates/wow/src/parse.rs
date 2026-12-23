@@ -82,12 +82,50 @@ struct Header {
     build: Build,
 }
 
-#[derive(Clone, PartialEq, Eq)]
-struct Key {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Key {
     challenge_mode_id: u32,
     map_id: u32,
     level: u8,
     affixes: Vec<u32>,
+}
+
+impl Key {
+    /// The key a `CHALLENGE_MODE_START` line names, from its fields.
+    pub(crate) fn from_start(f: &[&str]) -> Option<Key> {
+        let affixes = f.get(5)?.strip_prefix('[')?.strip_suffix(']')?;
+        let affixes =
+            if affixes.is_empty() { Vec::new() } else { affixes.split(',').map(num).collect::<Option<Vec<u32>>>()? };
+        Some(Key { map_id: num(f.get(2)?)?, challenge_mode_id: num(f.get(3)?)?, level: num(f.get(4)?)?, affixes })
+    }
+
+    pub(crate) fn map_id(&self) -> u32 {
+        self.map_id
+    }
+}
+
+/// A `CHALLENGE_MODE_END` line.
+pub(crate) struct EndLine {
+    pub(crate) map_id: u32,
+    pub(crate) success: u8,
+    level: u8,
+    pub(crate) total_ms: u32,
+}
+
+impl EndLine {
+    pub(crate) fn parse(f: &[&str]) -> Option<Self> {
+        Some(EndLine {
+            map_id: num(f.get(1)?)?,
+            success: num(f.get(2)?)?,
+            level: num(f.get(3)?)?,
+            total_ms: num(f.get(4)?)?,
+        })
+    }
+
+    /// The game writes an end with every field zero when a key begins. It ends nothing.
+    pub(crate) fn is_reset(&self) -> bool {
+        self.success == 0 && self.level == 0
+    }
 }
 
 struct Member {
@@ -371,16 +409,7 @@ impl<'a> Parser<'a> {
     }
 
     fn start(&mut self, t: WallClock, f: &[&str]) -> Result<(), ParseError> {
-        let parsed = (|| {
-            let affixes = f.get(5)?.strip_prefix('[')?.strip_suffix(']')?;
-            let affixes = if affixes.is_empty() {
-                Vec::new()
-            } else {
-                affixes.split(',').map(num).collect::<Option<Vec<u32>>>()?
-            };
-            Some(Key { map_id: num(f.get(2)?)?, challenge_mode_id: num(f.get(3)?)?, level: num(f.get(4)?)?, affixes })
-        })();
-        let Some(key) = parsed else {
+        let Some(key) = Key::from_start(f) else {
             self.malformed += 1;
             return Ok(());
         };
@@ -402,16 +431,16 @@ impl<'a> Parser<'a> {
     }
 
     fn end(&mut self, t: WallClock, f: &[&str]) -> Option<()> {
-        let (map_id, success, level, total_ms): (u32, u8, u8, u32) =
-            (num(f.get(1)?)?, num(f.get(2)?)?, num(f.get(3)?)?, num(f.get(4)?)?);
-        if success == 0 && level == 0 {
+        let end = EndLine::parse(f)?;
+        if end.is_reset() {
             self.reset_seen = true;
             return Some(());
         }
         let a = self.active.as_ref()?;
-        if a.key.map_id != map_id {
+        if a.key.map_id != end.map_id {
             return None;
         }
+        let EndLine { success, total_ms, .. } = end;
         let end = if success == 1 {
             let in_time = Dungeon::new(a.key.challenge_mode_id, a.key.map_id).in_time(total_ms, a.build);
             RunEnd::Completed { duration_ms: total_ms, in_time }

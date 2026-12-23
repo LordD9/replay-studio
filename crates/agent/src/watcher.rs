@@ -4,15 +4,18 @@ use std::io::{self, Read, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use reqwest::StatusCode;
 use serde::Serialize;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
 use ts_rs::TS;
+use wow::{Cut, KeyEnd};
 
-use crate::client::Client;
+use crate::client::{Client, ClientError};
 use crate::game_watch::GameWatch;
-use crate::games::{GameProfile, PvpMatch};
+use crate::games::{GameProfile, LogReading, PvpMatch};
+use crate::key_tail::{KeyTail, gzip};
 use crate::queue::{Origin, Queue, UploadOutcome};
 use crate::recorder::{Recorder, RecorderError};
 use crate::recovery::{PickupMiss, Recovery, Suggestion, find_covering};
@@ -184,6 +187,12 @@ impl<'a> End<'a> {
     }
 }
 
+/// The start and end of a match, when the log gives them.
+fn match_times(m: &PvpMatch) -> Option<(SystemTime, SystemTime)> {
+    let start = local_time(m.started_at.as_deref()?)?;
+    Some((start, start.checked_add(Duration::try_from_secs_f64(m.duration_s).ok()?)?))
+}
+
 #[derive(Debug)]
 struct Live {
     match_id: String,
@@ -208,6 +217,10 @@ pub struct Agent<R, W> {
     generation: u64,
     /// Log snapshots to upload, at most one per log generation.
     pending_logs: Vec<(u64, Vec<u8>)>,
+    /// Set for a game whose log is cut into Mythic+ keys, not parsed whole.
+    keys: Option<KeyTail>,
+    /// Keys to upload, each a gzip of its own log, oldest first.
+    pending_keys: Vec<Vec<u8>>,
     log_retry: Backoff,
     queue_retry: Backoff,
     /// Of the last recorder call, while it failed.
@@ -228,6 +241,10 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         recorder: Option<R>,
         watch: W,
     ) -> Self {
+        let keys = match profile.reading() {
+            LogReading::MythicPlusKeys => Some(KeyTail::new(log.clone(), studio::MAX_UNPACKED_LOG_BYTES)),
+            LogReading::Matches(_) => None,
+        };
         Self {
             profile,
             tail: LogTail { path: log, buf: Vec::new() },
@@ -240,6 +257,8 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             done: HashSet::new(),
             generation: 0,
             pending_logs: Vec::new(),
+            keys,
+            pending_keys: Vec::new(),
             log_retry: Backoff::new(),
             queue_retry: Backoff::new(),
             recorder_error: None,
@@ -272,7 +291,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         Activity {
             game_running: self.watch.game_running(),
             match_live: self.live.is_some(),
-            logs_unsent: self.pending_logs.len(),
+            logs_unsent: self.pending_logs.len() + self.pending_keys.len(),
             recording: self.live.as_ref().is_some_and(|l| l.recording),
             recordings_queued: *queued.as_ref().unwrap_or(&0),
             failures: failures.into_iter().filter_map(|(part, error)| Some(Failure { part, error: error? })).collect(),
@@ -281,6 +300,9 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
 
     /// One pass: read the log, start or stop the recorder, upload what is due.
     pub async fn tick(&mut self) {
+        if self.keys.is_some() {
+            return self.tick_keys().await;
+        }
         let running = self.watch.game_running();
         let changed = match self.tail.poll() {
             Err(e) => {
@@ -310,7 +332,8 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     }
 
     async fn observe(&mut self, log: &[u8], running: bool) {
-        let matches = self.profile.scan(&String::from_utf8_lossy(log));
+        let LogReading::Matches(scan) = self.profile.reading() else { return };
+        let matches = scan(&String::from_utf8_lossy(log));
         let mut ended = false;
         for (n, PvpMatch { id, over, .. }) in matches.iter().enumerate() {
             let next = matches.get(n + 1).map(|m| m.id.as_str());
@@ -334,11 +357,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         if self.live.as_ref().is_some_and(|l| self.done.contains(&l.match_id))
             && let Some(live) = self.live.take()
         {
-            let ended = matches.iter().find(|m| m.id == live.match_id);
-            let times = ended.and_then(|m| {
-                let start = local_time(m.started_at.as_deref()?)?;
-                Some((start, start.checked_add(Duration::try_from_secs_f64(m.duration_s).ok()?)?))
-            });
+            let times = matches.iter().find(|m| m.id == live.match_id).and_then(match_times);
             self.stop(live, times).await;
         }
         if self.live.is_none()
@@ -349,8 +368,9 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         }
     }
 
+    /// A PvP match of the log, or a Mythic+ key.
     async fn start(&mut self, match_id: String) {
-        info!(match_id = %match_id, "PvP match started");
+        info!(match_id = %match_id, "match started");
         let recording = match &mut self.recorder {
             None => false,
             Some(recorder) => match recorder.start().await {
@@ -408,6 +428,103 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         let suggestion = Suggestion { game: self.profile.game, match_id: match_id.to_owned(), file };
         if let Err(e) = recovery.suggest(&suggestion) {
             warn!("cannot keep the suggested video: {e}");
+        }
+    }
+
+    /// One pass for a game that logs whole play sessions: read what the game appended, upload each key that ended,
+    /// record the key in progress.
+    async fn tick_keys(&mut self) {
+        let running = self.watch.game_running();
+        let Some(keys) = self.keys.as_mut() else { return };
+        let mut cuts = keys.poll().unwrap_or_else(|e| {
+            warn!(log = %self.tail.path.display(), "cannot read the game log: {e}");
+            Vec::new()
+        });
+        if !running && keys.key_open() {
+            cuts.extend(keys.end_of_log());
+        }
+        for cut in cuts {
+            if let Cut::Ended { log, how, truncated } = cut {
+                self.key_ended(&log, how, truncated).await;
+            }
+        }
+        // A key that began and ended while the agent caught up on an old log was never live.
+        if running && self.live.is_none() && self.keys.as_ref().is_some_and(KeyTail::key_open) {
+            self.start("key in progress".to_owned()).await;
+        }
+        self.flush_keys().await;
+        if !running {
+            self.drain_queue().await;
+        }
+    }
+
+    async fn key_ended(&mut self, log: &[u8], how: KeyEnd, truncated: bool) {
+        let parsed = studio::parse_wow_log(log);
+        let ended = match parsed.as_deref() {
+            Ok([run]) => Some(PvpMatch {
+                id: run.summary.id.clone(),
+                over: true,
+                started_at: run.summary.started_at.clone(),
+                duration_s: run.summary.duration_s,
+            }),
+            Ok(runs) => {
+                warn!(runs = runs.len(), "a key's log does not hold exactly one run");
+                None
+            }
+            Err(e) => {
+                warn!("a key's log cannot be read here, the server will say why: {e}");
+                None
+            }
+        };
+        info!(match_id = ended.as_ref().map(|m| m.id.as_str()), ?how, truncated, bytes = log.len(), "key over");
+        match gzip(log) {
+            Ok(packed) => self.pending_keys.push(packed),
+            Err(e) => warn!("cannot compress the key's log, it is lost: {e}"),
+        }
+        self.flush_keys().await;
+        let Some(live) = self.live.take() else { return };
+        match ended {
+            Some(m) => {
+                let times = match_times(&m);
+                self.stop(Live { match_id: m.id, ..live }, times).await;
+            }
+            None => self.discard(live).await,
+        }
+    }
+
+    /// Ends a recording of a key the server cannot make a match of, so there is nothing to attach the video to.
+    async fn discard(&mut self, live: Live) {
+        let Some(recorder) = self.recorder.as_mut().filter(|_| live.recording) else { return };
+        if let Err(e) = recorder.stop().await {
+            warn!("recording lost: {e}");
+            self.recorder_error = Some(format!("recording lost: {e}"));
+        }
+    }
+
+    async fn flush_keys(&mut self) {
+        while self.log_retry.ready()
+            && let Some(packed) = self.pending_keys.first()
+        {
+            match self.client.upload_gzip_log(self.profile.game, packed.clone()).await {
+                Ok(ingested) => {
+                    info!(matches = ?ingested.match_ids, "key uploaded");
+                    self.pending_keys.remove(0);
+                    self.log_retry.succeeded();
+                }
+                // The server read this log and will not take it, whatever the number of tries: it holds no key it can
+                // use (advanced combat logging off), or is larger than the server takes. The user sees why.
+                Err(ClientError::Rejected { status, message })
+                    if matches!(status, StatusCode::UNPROCESSABLE_ENTITY | StatusCode::PAYLOAD_TOO_LARGE) =>
+                {
+                    warn!(%status, "the server refused a key, it is dropped: {message}");
+                    self.pending_keys.remove(0);
+                    self.log_retry.error = Some(format!("a key was refused: {message}"));
+                }
+                Err(e) => {
+                    let wait = self.log_retry.failed(e.to_string());
+                    warn!("key upload failed, retrying in {wait:?}: {e}");
+                }
+            }
         }
     }
 

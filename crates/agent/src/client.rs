@@ -41,7 +41,19 @@ impl Client {
     }
 
     pub async fn upload_log(&self, game: Game, log: Vec<u8>) -> Result<Ingested, ClientError> {
-        let res = self.request(reqwest::Method::POST, &format!("/api/v1/logs/{game}")).body(log).send().await?;
+        self.post_log(log, self.request(reqwest::Method::POST, &format!("/api/v1/logs/{game}"))).await
+    }
+
+    /// Like `upload_log`, for a log already compressed with gzip. The server stores and hashes the log unpacked.
+    pub async fn upload_gzip_log(&self, game: Game, gzip: Vec<u8>) -> Result<Ingested, ClientError> {
+        let req = self
+            .request(reqwest::Method::POST, &format!("/api/v1/logs/{game}"))
+            .header(reqwest::header::CONTENT_ENCODING, "gzip");
+        self.post_log(gzip, req).await
+    }
+
+    async fn post_log(&self, body: Vec<u8>, req: reqwest::RequestBuilder) -> Result<Ingested, ClientError> {
+        let res = req.body(body).send().await?;
         serde_json::from_value(ok_json(res).await?).map_err(|e| rejected(StatusCode::OK, e.to_string()))
     }
 

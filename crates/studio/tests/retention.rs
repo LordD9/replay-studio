@@ -1,5 +1,5 @@
 use serde_json::json;
-use studio::{Importance, InvalidSpan, Keep, Level, Marker, MarkerKind, Pins, RetentionPolicy, Span, Spans};
+use studio::{Game, Importance, InvalidSpan, Keep, Level, Marker, MarkerKind, Pins, RetentionPolicy, Span, Spans};
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -55,6 +55,14 @@ fn the_age_picks_the_level() {
         ]
     );
     assert_eq!(RetentionPolicy { late_importance: None, ..policy }.level_at(90 * DAY), Level::PinsOnly);
+}
+
+#[test]
+fn a_wow_key_is_kept_whole_for_less_time_than_its_boss_fights() {
+    let policy = Game::Wow.retention_defaults();
+    assert_eq!((policy.full_days, policy.spans_days, policy.spans_importance), (7, 90, Importance::Medium));
+    // A boss the group wiped on is a `Medium` marker, a kill is `High`: both outlive the whole run.
+    assert_eq!(policy.level_at(8 * DAY), Level::Important(Importance::Medium));
 }
 
 #[test]

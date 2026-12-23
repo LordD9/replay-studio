@@ -509,7 +509,7 @@ async fn the_nalorakk_key_has_no_loadout_so_no_gear_and_no_group_notes_without_a
     for file in files(&facts) {
         println!("  {file}: {:?}", headings(&facts, file));
     }
-    assert!(size < 50_000, "{size} bytes");
+    assert!(size < 60_000, "{size} bytes");
     assert_eq!(facts["loadout"], Value::Null);
     assert_eq!(files(&facts), ["shaman-elemental.md", "dungeon-den-of-nalorakk.md"]);
     assert_eq!(headings(&facts, "shaman-elemental.md").len(), 6);

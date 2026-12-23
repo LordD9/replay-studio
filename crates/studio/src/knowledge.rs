@@ -27,7 +27,9 @@ pub enum Scope {
     Always,
     /// A `PlayerSummary::role` of the same game.
     Role(&'static str),
-    /// Any of these roles: a doc shared by several roles, like the advice every WoW healer spec shares.
+    /// The local player plays one of these roles: a doc shared by several roles, like the advice every WoW healer
+    /// spec shares. A group always has a healer, so the coached player's role decides, not the group's; without a
+    /// known local player (roles asked for by name), any of them.
     AnyRole(&'static [&'static str]),
     /// Like `Role`. When the sides are known, the `## Against <faction>` sections are cut to the factions of the
     /// local player's opponents. What comes before the first one stays.
@@ -82,7 +84,10 @@ impl Scope {
             _ if roles.is_empty() => true,
             (Scope::Always | Scope::Patches, _) => true,
             (Scope::Role(r) | Scope::RoleVsOpponents(r), _) => count(r) > 0,
-            (Scope::AnyRole(rs), _) => rs.iter().any(|r| count(r) > 0),
+            (Scope::AnyRole(rs), _) => match scope.local() {
+                Some(me) => rs.contains(&me),
+                None => rs.iter().any(|r| count(r) > 0),
+            },
             (Scope::Matchup(a, b), MatchScope::Sides { local, enemies, .. }) => {
                 let faces = |mine: &str, theirs: &str| local == mine && enemies.iter().any(|e| e == theirs);
                 faces(a, b) || faces(b, a)
@@ -99,8 +104,9 @@ impl Scope {
 pub enum MatchScope {
     /// The local player's role, the roles of the other players on their team, and those of the opposing teams.
     Sides { local: String, allies: Vec<String>, enemies: Vec<String>, map: Option<String> },
-    /// The local player or an opposing player is not known: the role of every player, whatever the side.
-    Unknown { roles: Vec<String>, map: Option<String> },
+    /// The local player or an opposing player is not known: the role of every player, whatever the side, and the
+    /// local player's when known (a WoW group has no opponents).
+    Unknown { local: Option<String>, roles: Vec<String>, map: Option<String> },
 }
 
 impl MatchScope {
@@ -117,8 +123,13 @@ impl MatchScope {
     }
 
     pub fn of(players: &[PlayerSummary]) -> MatchScope {
-        let all = || MatchScope::Unknown { roles: players.iter().map(|p| p.role.clone()).collect(), map: None };
-        let Some(me) = players.iter().find(|p| p.is_local) else {
+        let me = players.iter().find(|p| p.is_local);
+        let all = || MatchScope::Unknown {
+            local: me.map(|p| p.role.clone()),
+            roles: players.iter().map(|p| p.role.clone()).collect(),
+            map: None,
+        };
+        let Some(me) = me else {
             return all();
         };
         let enemies: Vec<String> = players.iter().filter(|p| p.team != me.team).map(|p| p.role.clone()).collect();
@@ -130,7 +141,15 @@ impl MatchScope {
     }
 
     pub fn from_roles(roles: &[&str]) -> MatchScope {
-        MatchScope::Unknown { roles: roles.iter().map(|r| (*r).to_owned()).collect(), map: None }
+        MatchScope::Unknown { local: None, roles: roles.iter().map(|r| (*r).to_owned()).collect(), map: None }
+    }
+
+    /// The local player's role, when known.
+    fn local(&self) -> Option<&str> {
+        match self {
+            MatchScope::Sides { local, .. } => Some(local),
+            MatchScope::Unknown { local, .. } => local.as_deref(),
+        }
     }
 
     /// The role of every player.

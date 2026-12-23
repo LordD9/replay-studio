@@ -236,7 +236,7 @@ impl StudioMcp {
             let game: Game = p.game.parse()?;
             let scope = match p.match_id {
                 Some(id) => MatchScope::for_match(&self.state.get(game, id).await?.summary),
-                None => MatchScope::Unknown { roles: p.roles.unwrap_or_default(), map: p.map },
+                None => MatchScope::Unknown { local: None, roles: p.roles.unwrap_or_default(), map: p.map },
             };
             let language = self.state.preferences().await?.language;
             Ok::<_, ApiError>(KnowledgeAnswer { language, knowledge: game.knowledge().select_for(&scope) })

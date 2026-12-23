@@ -20,6 +20,15 @@ const ADVANCED_FIELDS: usize = 19;
 /// A combat line starts with the event, then source and destination as guid, name, flags and raid flags.
 const BASE_FIELDS: usize = 9;
 const SPELL_FIELDS: usize = 3;
+/// Offsets inside the advanced block of the unit position, x then y (the block starts with the unit's guid).
+const ADVANCED_X: usize = 14;
+const ADVANCED_Y: usize = 15;
+/// A pause this long in the damage between the group and creatures ends a stretch of `Run::combat`. A pull holds
+/// such pauses (a boss that cannot be hit, a caster moving), which the boss windows cover; between two packs there is
+/// the walk, longer than this. The game's own out-of-combat delay is not in the log.
+const COMBAT_GAP_MS: u32 = 5000;
+/// A position older than this when a cast ends does not place the player.
+const POSITION_FRESH_MS: u32 = 3000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParseError {
@@ -161,6 +170,18 @@ struct Active {
     auras: Vec<AuraWindow>,
     open_auras: HashMap<(u32, Option<Guid>), usize>,
     recap: VecDeque<(WallClock, RecapEvent)>,
+    hits: Vec<Hit>,
+    healing: u64,
+    combat: Vec<Span>,
+    open_casts: HashMap<(String, u32), OpenCast>,
+    enemy_casts: Vec<EnemyCast>,
+    /// The player's latest position and when it was logged.
+    local_pos: Option<(u32, f64, f64)>,
+}
+
+struct OpenCast {
+    t_ms: u32,
+    source: Guid,
 }
 
 impl Active {
@@ -184,7 +205,58 @@ impl Active {
             auras: Vec::new(),
             open_auras: HashMap::new(),
             recap: VecDeque::new(),
+            hits: Vec::new(),
+            healing: 0,
+            combat: Vec::new(),
+            open_casts: HashMap::new(),
+            enemy_casts: Vec::new(),
+            local_pos: None,
         }
+    }
+
+    /// Damage between a group player and a creature at `t_ms`.
+    fn fighting(&mut self, t_ms: u32) {
+        match self.combat.last_mut() {
+            Some(last) if t_ms.saturating_sub(last.end_ms) <= COMBAT_GAP_MS => last.end_ms = last.end_ms.max(t_ms),
+            _ => self.combat.push(Span { start_ms: t_ms, end_ms: t_ms }),
+        }
+    }
+
+    /// The fights of the key: the stretches of damage and the boss windows, merged.
+    fn combat_spans(&self) -> Vec<Span> {
+        let mut all: Vec<Span> = self.combat.clone();
+        all.extend(self.bosses.iter().map(|b| Span { start_ms: b.start_ms, end_ms: b.end_ms }));
+        all.sort_by_key(|s| (s.start_ms, s.end_ms));
+        let mut merged: Vec<Span> = Vec::new();
+        for s in all {
+            match merged.last_mut() {
+                Some(last) if s.start_ms <= last.end_ms => last.end_ms = last.end_ms.max(s.end_ms),
+                _ => merged.push(s),
+            }
+        }
+        merged
+    }
+
+    /// A creature's cast ended. A cast that never began in the log, or that another began since, is not kept.
+    ///
+    /// `at` is where the creature stood, which only the `SPELL_CAST_SUCCESS` line gives: a cast start and a stop
+    /// carry no advanced block.
+    fn end_cast(&mut self, source: &str, spell_id: u32, outcome: CastOutcome, t_ms: u32, at: Option<(f64, f64)>) {
+        let Some(open) = self.open_casts.remove(&(source.to_owned(), spell_id)) else { return };
+        let distance_yd = match (at, self.local_pos) {
+            (Some((cx, cy)), Some((at, px, py))) if at <= t_ms && t_ms - at <= POSITION_FRESH_MS => {
+                Some((cx - px).hypot(cy - py).round() as u32)
+            }
+            _ => None,
+        };
+        self.enemy_casts.push(EnemyCast {
+            t_ms: open.t_ms,
+            end_ms: t_ms,
+            source: open.source,
+            spell_id,
+            outcome,
+            distance_yd,
+        });
     }
 
     fn is_local(&self, guid: &str) -> bool {
@@ -217,6 +289,7 @@ impl Active {
         self.close_boss(at, false);
         self.close_auras(at);
         self.recap.clear();
+        self.open_casts.clear();
     }
 
     fn close_boss(&mut self, at: WallClock, killed: bool) {
@@ -248,6 +321,8 @@ impl Active {
         let at = self.last;
         self.close_boss(at, false);
         self.close_auras(at);
+        let combat = self.combat_spans();
+        let log_end_ms = self.rel(self.last);
         let mut damage_taken: Vec<DamageTaken> = self
             .damage
             .into_iter()
@@ -296,7 +371,12 @@ impl Active {
                 deaths: self.deaths,
                 interrupts: self.interrupts,
                 auras: self.auras,
+                hits: self.hits,
+                healing_taken: self.healing,
             },
+            log_end_ms,
+            combat,
+            enemy_casts: self.enemy_casts,
         })
     }
 }
@@ -505,7 +585,8 @@ impl<'a> Parser<'a> {
         if f.len() < BASE_FIELDS {
             return None;
         }
-        for (guid, name, unit_flags) in [(f[1], f[2], f[3]), (f[5], f[6], f[7])] {
+        let mut group = [false; 2];
+        for (side, (guid, name, unit_flags)) in [(f[1], f[2], f[3]), (f[5], f[6], f[7])].into_iter().enumerate() {
             if !guid.starts_with("Player-") {
                 continue;
             }
@@ -518,13 +599,54 @@ impl<'a> Parser<'a> {
             }
             if unit_flags & AFFILIATION_GROUP != 0 {
                 a.member(guid, name_of(name));
+                group[side] = true;
             }
         }
         let (from_local, to_local) = (a.is_local(f[1]), a.is_local(f[5]));
         let rel = a.rel(t);
+        let creature = |guid: &str| guid.starts_with("Creature-") || guid.starts_with("Vehicle-");
+        if matches!(event, "SPELL_DAMAGE" | "SPELL_PERIODIC_DAMAGE" | "RANGE_DAMAGE" | "SWING_DAMAGE")
+            && ((group[0] && creature(f[5])) || (group[1] && creature(f[1])))
+        {
+            a.fighting(rel);
+        }
+        let prefix = match event {
+            "SPELL_CAST_START"
+            | "SPELL_CAST_SUCCESS"
+            | "SPELL_DAMAGE"
+            | "SPELL_PERIODIC_DAMAGE"
+            | "RANGE_DAMAGE"
+            | "SPELL_HEAL"
+            | "SPELL_PERIODIC_HEAL"
+            | "SPELL_ENERGIZE"
+            | "SPELL_PERIODIC_ENERGIZE" => Some(SPELL_FIELDS),
+            "SWING_DAMAGE" => Some(0),
+            _ => None,
+        };
+        let position = prefix.and_then(|p| {
+            let at = BASE_FIELDS + p;
+            Some((*f.get(at)?, num::<f64>(f.get(at + ADVANCED_X)?)?, num::<f64>(f.get(at + ADVANCED_Y)?)?))
+        });
+        if let Some((info, x, y)) = position
+            && a.is_local(info)
+        {
+            a.local_pos = Some((rel, x, y));
+        }
+        if event == "SPELL_INTERRUPT" {
+            a.end_cast(f[5], num(f.get(12)?)?, CastOutcome::Interrupted, rel, None);
+        }
         match event {
             "SPELL_CAST_SUCCESS" if from_local => {
                 a.casts.push(Cast { t_ms: rel, spell_id: num(f.get(9)?)?, target: guid_or_none(f[5]) });
+            }
+            "SPELL_CAST_START" if creature(f[1]) => {
+                let spell_id = num(f.get(9)?)?;
+                let open = OpenCast { t_ms: rel, source: Guid(f[1].to_owned()) };
+                a.open_casts.insert((f[1].to_owned(), spell_id), open);
+            }
+            "SPELL_CAST_SUCCESS" if creature(f[1]) => {
+                let at = position.filter(|(info, ..)| *info == f[1]).map(|(_, x, y)| (x, y));
+                a.end_cast(f[1], num(f.get(9)?)?, CastOutcome::Completed, rel, at);
             }
             "SPELL_DAMAGE" | "SPELL_PERIODIC_DAMAGE" | "RANGE_DAMAGE" if to_local => {
                 let cause = Cause::Spell { spell_id: num(f.get(9)?)? };
@@ -535,13 +657,16 @@ impl<'a> Parser<'a> {
             "ENVIRONMENTAL_DAMAGE" if to_local => Self::damage(a, t, rel, f, Cause::Environment, BASE_FIELDS + 1)?,
             "SPELL_HEAL" | "SPELL_PERIODIC_HEAL" if to_local => {
                 let at = BASE_FIELDS + SPELL_FIELDS + ADVANCED_FIELDS;
+                let (healed, overhealing, absorbed) =
+                    (amount(f.get(at)?)?, amount(f.get(at + 2)?)?, amount(f.get(at + 3)?)?);
+                a.healing += u64::from(healed.saturating_sub(overhealing).saturating_sub(absorbed));
                 let e = RecapEvent::Heal {
                     t_ms: rel,
                     spell_id: num(f.get(9)?)?,
                     source: guid_or_none(f[1]),
-                    amount: amount(f.get(at)?)?,
-                    overhealing: amount(f.get(at + 2)?)?,
-                    absorbed: amount(f.get(at + 3)?)?,
+                    amount: healed,
+                    overhealing,
+                    absorbed,
                 };
                 a.remember(t, e);
             }
@@ -603,6 +728,7 @@ impl<'a> Parser<'a> {
         tally.amount += u64::from(amount);
         tally.absorbed += u64::from(absorbed);
         tally.hits += 1;
+        a.hits.push(Hit { t_ms: rel, cause: cause.clone(), source: source.clone(), amount, overkill, absorbed });
         a.remember(t, RecapEvent::Damage { t_ms: rel, cause, source, amount, overkill, absorbed });
         Some(())
     }

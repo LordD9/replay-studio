@@ -297,6 +297,34 @@ async fn a_device_token_reaches_mcp_until_revoked() -> Result {
 }
 
 #[tokio::test]
+async fn a_session_and_a_device_token_both_choose_the_games() -> Result {
+    let (app, _dir) = app(Some(TOKEN))?;
+    let cookie = set_up(&app).await?;
+    let created =
+        send(&app, call("POST", "/api/v1/auth/devices").session(&cookie).json(json!({ "name": "Gaming PC" }))).await?;
+    let token = created.body["token"].as_str().unwrap_or_default().to_owned();
+    let both = json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null });
+    let only_wow = json!({ "language": "en", "games": ["wow"], "minimap": null, "minimap_colours": null });
+    let games = |answer: &Answer| (answer.status, answer.body["games"].clone());
+
+    let browser = send(&app, call("PUT", "/api/v1/preferences").session(&cookie).json(both.clone())).await?;
+    assert_eq!(games(&browser), (StatusCode::OK, json!(["dow4", "wow"])));
+    let read = send(&app, call("GET", "/api/v1/preferences").session(&cookie)).await?;
+    assert_eq!(games(&read), (StatusCode::OK, json!(["dow4", "wow"])));
+
+    let device = send(&app, call("PUT", "/api/v1/preferences").bearer(&token).json(only_wow)).await?;
+    assert_eq!(games(&device), (StatusCode::OK, json!(["wow"])));
+    let read = send(&app, call("GET", "/api/v1/preferences").bearer(&token)).await?;
+    assert_eq!(games(&read), (StatusCode::OK, json!(["wow"])));
+
+    let foreign = call("PUT", "/api/v1/preferences").header("cookie", &cookie).header("origin", "https://evil.example");
+    assert_eq!(send(&app, foreign.json(both)).await?.status, StatusCode::FORBIDDEN);
+    let anonymous = send(&app, call("PUT", "/api/v1/preferences").json(json!({ "language": "en" }))).await?;
+    assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
+    Ok(())
+}
+
+#[tokio::test]
 async fn the_desktop_pairs_with_a_username_and_password_in_one_call() -> Result {
     let (app, _dir) = app(Some(TOKEN))?;
     set_up(&app).await?;

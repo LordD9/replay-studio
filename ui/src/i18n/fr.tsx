@@ -115,7 +115,14 @@ export const fr: Messages = {
     signedInAs: "Connecté en tant que",
     password: "Changer le mot de passe",
     devices: "Appareils",
+    games: "Jeux",
     logOut: "Se déconnecter",
+  },
+  gamesPage: {
+    hint: `Les jeux que ce serveur affiche${NBSP}: la liste des parties, et le sélecteur de jeu de l’en-tête dès qu’il y en a deux. Un jeu désactivé garde ses parties.`,
+    save: "Enregistrer les jeux",
+    saving: "Enregistrement",
+    saved: "Jeux enregistrés.",
   },
   password: {
     title: "Changer le mot de passe",

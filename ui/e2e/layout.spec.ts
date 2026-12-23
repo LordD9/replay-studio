@@ -41,6 +41,7 @@ const SCREENS: Screen[] = [
   { name: "ai", path: "/ai", ready: /MCP/ },
   { name: "password", path: "/account/password", ready: /password|passe/i },
   { name: "devices", path: "/account/devices", ready: /PC de Taurine/ },
+  { name: "games", path: "/account/games", ready: /World of Warcraft/ },
   { name: "not-found", path: "/nowhere", ready: /./ },
 ];
 

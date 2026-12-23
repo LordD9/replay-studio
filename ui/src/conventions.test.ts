@@ -253,3 +253,42 @@ describe("translations", () => {
     expect(offending).toEqual([]);
   });
 });
+
+describe("vocabulary", () => {
+  /** What a game calls its items lives in the registry of `games.ts`. A key is not a match. */
+  const GAME_ITEM = /\b(?:match(?:es|s)?|parties?)\b/iu;
+
+  function visibleTexts(path: string, code = read(path)): string[] {
+    const source = ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const found: string[] = [];
+    const visit = (node: ts.Node) => {
+      if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node) || ts.isJsxText(node)) {
+        found.push(node.text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return found;
+  }
+
+  it("names no item of a game in the dictionaries: the registry gives the noun", () => {
+    const offending = DICTIONARIES.flatMap((path) =>
+      visibleTexts(path)
+        .filter((text) => GAME_ITEM.test(text))
+        .map((text) => `${path}: ${text}`),
+    );
+    expect(offending).toEqual([]);
+  });
+
+  it("sees the words it forbids, and only them", () => {
+    const sees = (text: string) =>
+      visibleTexts("x.tsx", `const a = ${JSON.stringify(text)};`).filter((t) => GAME_ITEM.test(t));
+    expect(sees("No matches yet")).toHaveLength(1);
+    expect(sees("Aucune partie pour l’instant")).toHaveLength(1);
+    expect(sees("Les deux mots de passe diffèrent, mismatch")).toEqual([]);
+    expect(sees("Its matchup, a match-up")).toHaveLength(1);
+    expect(visibleTexts("x.tsx", "const a = <p>Played a Match today</p>;")).toEqual([
+      "Played a Match today",
+    ]);
+  });
+});

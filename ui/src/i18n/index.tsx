@@ -1,4 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import type { Game } from "../api/generated/Game";
+import { type Item, itemOf } from "../games";
 import { en, type Messages } from "./en";
 import { fr } from "./fr";
 
@@ -49,6 +51,11 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
 export function useI18n(): I18n {
   return useContext(Context);
+}
+
+/** What `game` calls one match, in the language shown. */
+export function useItem(game: Game): Item {
+  return itemOf(game, useI18n().locale);
 }
 
 export function isLocaleTag(value: string): value is Locale {

@@ -74,7 +74,7 @@ describe("Badge", () => {
     localStorage.setItem("replay-studio-locale", "fr");
     render(
       <LocaleProvider>
-        <Badge kind="result" outcome="loss" />
+        <Badge kind="result" game="dow4" outcome="loss" />
         <Badge kind="tier" tone="warn" />
         <Badge kind="faction" faction={factionOf("dow4", "orks")} you ai />
       </LocaleProvider>,

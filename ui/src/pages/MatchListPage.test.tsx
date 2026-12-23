@@ -80,9 +80,13 @@ describe("MatchListPage", () => {
       expect(calls.map((c) => c.url)).toContain("/api/v1/matches?limit=200&game=wow");
     });
     expect(screen.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/media?game=wow");
-    expect(screen.getByRole("link", { name: "Matches" })).toHaveAttribute("href", "/?game=wow");
-    expect(screen.getByLabelText("Result")).toHaveValue("win");
+    expect(screen.getByRole("link", { name: "Replays" })).toHaveAttribute("href", "/?game=wow");
+    expect(screen.getByLabelText("Result")).toHaveValue("");
+
     expect(document.documentElement.dataset.game).toBe("wow");
+
+    await userEvent.selectOptions(screen.getByLabelText("Game"), "Dawn of War IV");
+    expect(await screen.findByLabelText("Result")).toHaveValue("win");
   });
 
   it("opens on the game in the address, so a reload or a shared link keeps it", async () => {
@@ -102,7 +106,7 @@ describe("MatchListPage", () => {
     renderApp("/?game=wow");
 
     const stats = await screen.findByRole("region", { name: "Your record" });
-    expect(await within(stats).findByText("Over 27 matches")).toBeVisible();
+    expect(await within(stats).findByText("Over 27 keys")).toBeVisible();
   });
 
   it("shows no switcher and leaves links alone while the server shows one game", async () => {
@@ -111,7 +115,7 @@ describe("MatchListPage", () => {
 
     await screen.findByText("Tarsis Ultra");
     expect(screen.queryByLabelText("Game")).toBeNull();
-    expect(screen.getByRole("link", { name: "Matches" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Replays" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/media");
     expect(document.documentElement.dataset.game).toBe("dow4");
   });
@@ -123,7 +127,7 @@ describe("MatchListPage", () => {
     renderApp("/");
 
     const stats = await screen.findByRole("region", { name: "Your record" });
-    expect(await within(stats).findByText("Over 27 matches")).toBeVisible();
+    expect(await within(stats).findByText("Over 27 keys")).toBeVisible();
     expect(screen.queryByLabelText("Game")).toBeNull();
   });
 

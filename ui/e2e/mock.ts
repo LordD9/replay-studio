@@ -8,7 +8,7 @@ import type { Game } from "../src/api/generated/Game";
 import type { GlobalStorageReport } from "../src/api/generated/GlobalStorageReport";
 import type { StorageReport } from "../src/api/generated/StorageReport";
 import type { StoredMatch } from "../src/api/generated/StoredMatch";
-import { LOSS, recording, REVIEWED, WIN } from "../src/test/fixtures";
+import { LOSS, recording, REVIEWED, WIN, WOW_KEY, WOW_KEY_STORED } from "../src/test/fixtures";
 
 export const LOGGED_IN: AuthState = {
   state: "logged_in",
@@ -38,6 +38,12 @@ const MATCH: StoredMatch = {
   // DoW4 names the map by its scenario id: one word as wide as a phone.
   summary: { ...REVIEWED.summary, map: "HIGHLANDS_PRISMSITE_DOMINATION_3V3" },
   media: [recording("a".repeat(64), { stage: "compressed" })],
+};
+
+/** The Blinding Vale key of the fixtures, with a recording: its player, timeline and review show. */
+const WOW_MATCH: StoredMatch = {
+  ...WOW_KEY_STORED,
+  media: [recording("b".repeat(64), { stage: "compressed" })],
 };
 
 const DEVICES: Device[] = [
@@ -149,7 +155,10 @@ export async function mockApi(
       return fulfil(route, { language: "en", minimap: null, minimap_colours: null, games });
     }
     if (path === "/api/v1/record-baselines") return fulfil(route, {});
-    if (path === "/api/v1/matches") return fulfil(route, MATCHES);
+    if (path === "/api/v1/matches") {
+      return fulfil(route, url.searchParams.get("game") === "wow" ? [WOW_KEY] : MATCHES);
+    }
+    if (path.startsWith("/api/v1/matches/wow/")) return fulfil(route, WOW_MATCH);
     if (path.startsWith("/api/v1/matches/")) return fulfil(route, MATCH);
     if (path === "/api/v1/auth/devices") return fulfil(route, DEVICES);
     if (path === "/api/v1/storage") return fulfil(route, STORAGE);

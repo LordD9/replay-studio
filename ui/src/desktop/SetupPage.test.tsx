@@ -411,7 +411,7 @@ describe("desktop settings", () => {
     );
     expect(screen.getByText("This PC is connected to the server.")).toBeVisible();
     expect(screen.queryByLabelText("Password")).toBeNull();
-    expect(screen.getByRole("switch", { name: "Record my PvP matches" })).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Record my PvP sessions" })).not.toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Connect again" }));
     expect(screen.getByLabelText("Password")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -494,7 +494,7 @@ describe("desktop settings", () => {
 
     await screen.findByLabelText("Server address");
     expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
-      "Uploading the match log failed, retrying on its own: server answered 503 Service Unavailable: disk full",
+      "Uploading the game log failed, retrying on its own: server answered 503 Service Unavailable: disk full",
       "Recording failed, retrying on its own: recording did not start: NVIDIA overlay not ready: off",
     ]);
   });
@@ -510,7 +510,7 @@ describe("desktop settings", () => {
 
     const gallery = await screen.findByText("C:\\Users\\player\\Videos", { selector: "code" });
     expect(gallery.parentElement).toHaveTextContent(
-      "No video of the last match was found in C:\\Users\\player\\Videos. Check the folder NVIDIA App saves to.",
+      "No video of the last replay was found in C:\\Users\\player\\Videos. Check the folder NVIDIA App saves to.",
     );
   });
 
@@ -570,7 +570,7 @@ describe("desktop settings", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Access refused");
     refused = false;
     await userEvent.click(screen.getByRole("link", { name: "Connect again" }));
-    await userEvent.click(await screen.findByRole("link", { name: "Matches" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Replays" }));
     expect(await screen.findByRole("heading", { name: "No matches yet" })).toBeVisible();
     expect(screen.queryByText("Access refused")).toBeNull();
   });

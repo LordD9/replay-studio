@@ -1,9 +1,18 @@
 import { Fragment, type ReactNode } from "react";
 import type { MatchSummary } from "../api/generated/MatchSummary";
-import { formatDateTime, formatDuration, groupByTeam, humanize, type Team } from "../format";
-import { factionOf, gameLabel } from "../games";
+import { formatDateTime, formatDuration, groupByTeam, type Team } from "../format";
+import {
+  type Fact,
+  factionOf,
+  gameLabel,
+  headerFacts,
+  mapName,
+  modeLabel,
+  teamNames,
+} from "../games";
 import { useI18n } from "../i18n";
 import { Badge, Card, cssVars, FactionIcon, Num, Tooltip } from "../primitives";
+import { keyLevel } from "../wow";
 
 function TeamColumn({
   game,
@@ -14,13 +23,14 @@ function TeamColumn({
   team: Team;
   side: "left" | "right";
 }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const name = teamNames(game) === "group" ? m.key.group : m.match.team(team.team);
   return (
-    <section className={`team team-${side}`} aria-label={m.match.team(team.team)}>
-      <h3 className="team-name">{m.match.team(team.team)}</h3>
+    <section className={`team team-${side}`} aria-label={name}>
+      <h3 className="team-name">{name}</h3>
       <ul className="team-players">
         {team.players.map((player) => {
-          const faction = factionOf(game, player.role);
+          const faction = factionOf(game, player.role, locale);
           return (
             <li
               key={player.id}
@@ -31,6 +41,7 @@ function TeamColumn({
               <Tooltip content={<span className="num">{player.id}</span>}>
                 <span className="team-player-name">{faction.name}</span>
               </Tooltip>
+              {faction.detail !== undefined && <small className="muted">{faction.detail}</small>}
               {player.is_local && <small className="badge-tag">{m.common.you}</small>}
               {player.is_ai && <small className="badge-tag">{m.common.ai}</small>}
             </li>
@@ -59,43 +70,73 @@ function MapName({ id }: { id: string }) {
 export function Scoreboard({ summary, action }: { summary: MatchSummary; action?: ReactNode }) {
   const { m, locale } = useI18n();
   const [first, ...others] = groupByTeam(summary.players);
+  const place = summary.map === null ? null : mapName(summary.game, summary.map, locale);
+  const fact = (id: Fact): { label: string; value: ReactNode } => {
+    switch (id) {
+      case "mode": {
+        return {
+          label: m.match.mode,
+          value:
+            summary.mode === null ? (
+              <span className="muted">{m.common.unknown}</span>
+            ) : (
+              modeLabel(summary.game, summary.mode)
+            ),
+        };
+      }
+      case "level": {
+        const level = keyLevel(summary.mode);
+        return {
+          label: m.key.level,
+          value:
+            level === null ? (
+              <span className="muted">{m.common.unknown}</span>
+            ) : (
+              <Num>{`+${String(level)}`}</Num>
+            ),
+        };
+      }
+      case "duration":
+        return { label: m.match.duration, value: <Num>{formatDuration(summary.duration_s)}</Num> };
+      case "date":
+        return {
+          label: m.match.date,
+          value: (
+            <Num>
+              {summary.started_at === null
+                ? m.common.unknownDate
+                : formatDateTime(summary.started_at, locale)}
+            </Num>
+          ),
+        };
+      case "game":
+        return { label: m.match.game, value: gameLabel(summary.game) };
+    }
+  };
   return (
     <Card as="header" className={`scoreboard result-${summary.outcome}`}>
       {first && <TeamColumn game={summary.game} team={first} side="left" />}
       <div className="scoreboard-center">
-        <Badge kind="result" outcome={summary.outcome} large />
-        <h1 className={summary.map === null ? "scoreboard-map muted" : "scoreboard-map"}>
-          {summary.map === null ? m.match.unknownMap : <MapName id={summary.map} />}
+        <Badge kind="result" game={summary.game} outcome={summary.outcome} large />
+        <h1 className={place === null ? "scoreboard-map muted" : "scoreboard-map"}>
+          {place === null ? (
+            m.match.unknownMap[summary.game]
+          ) : place === summary.map ? (
+            <MapName id={place} />
+          ) : (
+            place
+          )}
         </h1>
         <dl className="scoreboard-facts">
-          <div>
-            <dt>{m.match.mode}</dt>
-            {summary.mode === null ? (
-              <dd className="muted">{m.common.unknown}</dd>
-            ) : (
-              <dd>{humanize(summary.mode)}</dd>
-            )}
-          </div>
-          <div>
-            <dt>{m.match.duration}</dt>
-            <dd>
-              <Num>{formatDuration(summary.duration_s)}</Num>
-            </dd>
-          </div>
-          <div>
-            <dt>{m.match.date}</dt>
-            <dd>
-              <Num>
-                {summary.started_at === null
-                  ? m.common.unknownDate
-                  : formatDateTime(summary.started_at, locale)}
-              </Num>
-            </dd>
-          </div>
-          <div>
-            <dt>{m.match.game}</dt>
-            <dd>{gameLabel(summary.game)}</dd>
-          </div>
+          {headerFacts(summary.game).map((id) => {
+            const { label, value } = fact(id);
+            return (
+              <div key={id}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            );
+          })}
         </dl>
         {action}
       </div>

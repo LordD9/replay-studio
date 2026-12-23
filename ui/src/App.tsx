@@ -33,6 +33,7 @@ import { MatchPage } from "./pages/MatchPage";
 import { McpPage } from "./pages/McpPage";
 import { MediaPage } from "./pages/MediaPage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
+import { listLink } from "./listing";
 import { paths } from "./paths";
 
 function NotFound() {
@@ -166,7 +167,7 @@ function Shell() {
         {withNav && (
           <nav className="topbar-nav" aria-label={m.app.nav}>
             <NavLink
-              to={paths.inGame(paths.matches, linkGame)}
+              to={listLink(linkGame)}
               className={({ isActive }) =>
                 isActive || matchPath(paths.matchRoute, pathname) !== null
                   ? "nav-link active"
@@ -174,7 +175,7 @@ function Shell() {
               }
               end
             >
-              {m.app.matches}
+              {m.app.replays}
             </NavLink>
             <NavLink to={paths.inGame(paths.media, linkGame)} className="nav-link">
               {m.app.media}

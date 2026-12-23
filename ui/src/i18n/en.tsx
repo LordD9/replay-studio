@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
+import { capitalise } from "../format";
+import type { Item } from "../games";
 
 /** The source language. `fr.tsx` must give every key the same shape, or `tsc` fails. */
 export const en = {
   app: {
     name: "Replay Studio",
     nav: "Main",
-    matches: "Matches",
+    replays: "Replays",
     settings: "Settings",
     media: "Media",
     mcp: "AI assistant",
@@ -36,7 +38,7 @@ export const en = {
   notFound: {
     title: "Page not found",
     body: "This page does not exist, or it moved.",
-    action: "All matches",
+    action: "All replays",
   },
   auth: {
     desktopTitle: "Access refused",
@@ -70,7 +72,7 @@ export const en = {
   },
   login: {
     title: "Log in",
-    hint: "Log in to see your matches.",
+    hint: "Log in to see your replays.",
     submit: "Log in",
     submitting: "Logging in",
     wrong: "Wrong username or password.",
@@ -85,7 +87,7 @@ export const en = {
   },
   setup: {
     title: "Create the admin account",
-    hint: "First run. This account owns the matches and adds the other devices.",
+    hint: "First run. This account owns the replays and adds the other devices.",
     bootstrap: "Server token",
     bootstrapHint: (variable: ReactNode) => (
       <>The value of {variable} on the server. It works only until this account exists.</>
@@ -107,7 +109,7 @@ export const en = {
     logOut: "Log out",
   },
   gamesPage: {
-    hint: "The games this server lists: the match list, and the game switcher in the header once there are two. A game you turn off keeps its matches.",
+    hint: "The games this server lists: the replay list, and the game switcher in the header once there are two. A game you turn off keeps its replays.",
     save: "Save the games",
     saving: "Saving",
     saved: "Games saved.",
@@ -123,7 +125,7 @@ export const en = {
   },
   devices: {
     title: "Devices",
-    hint: "Each PC or script that sends matches has its own token. A revoked token stops working at once.",
+    hint: "Each PC or script that sends replays has its own token. A revoked token stops working at once.",
     add: "Add a device",
     addHint:
       "For a script or the command line agent. The Windows app gets its token when you connect it.",
@@ -138,7 +140,7 @@ export const en = {
     revoke: "Revoke",
     revokeNamed: (name: string) => `Revoke ${name}`,
     revokeConfirm: (name: string) =>
-      `Revoke ${name}? Its token stops working at once: it can no longer send matches until you add it again. Matches it already sent stay.`,
+      `Revoke ${name}? Its token stops working at once: it can no longer send replays until you add it again. Replays it already sent stay.`,
     cancel: "Cancel",
     revokeYes: "Revoke the token",
     revoking: "Revoking",
@@ -160,7 +162,7 @@ export const en = {
   },
   mcp: {
     title: "AI assistant",
-    hint: "Connect an AI assistant to Replay Studio over MCP. It can list your matches, read one in full, fetch the coaching notes for its matchup and save a review that shows over the video.",
+    hint: "Connect an AI assistant to Replay Studio over MCP. It can list your replays, read one in full, fetch the coaching notes for its matchup and save a review that shows over the video.",
     url: "MCP address",
     copy: "Copy",
     copyUrl: "Copy the address",
@@ -186,7 +188,7 @@ export const en = {
     otherIntro: "Add this to the MCP settings of your client, for example .cursor/mcp.json:",
     tokenPlaceholder: "<token>",
     replaceToken: "Replace <token> with your token.",
-    ask: "Then ask your assistant, for example “Analyse my last match”.",
+    ask: "Then ask your assistant, for example “Analyse my last replay”.",
   },
   agent: {
     title: "Review model",
@@ -211,17 +213,22 @@ export const en = {
     button: "Analyse with the review model",
     running: "Analysis in progress…",
     done: "The review is saved.",
-    failed: (reason: string) => `The model could not review this match: ${reason}`,
+    failed: (reason: string, item: Item) =>
+      `The model could not review this ${item.one}: ${reason}`,
     cost: (sent: string, received: string) => `${sent} tokens sent, ${received} received.`,
     noAgent: "No review model is set up. Add one on the AI assistant page.",
     forbidden: "Only a person signed in to the web UI can start an analysis.",
   },
-  outcome: { win: "Win", loss: "Loss", incomplete: "Incomplete" },
+  outcome: {
+    dow4: { win: "Win", loss: "Loss", incomplete: "Incomplete" },
+    wow: { win: "In time", loss: "Depleted", incomplete: "Abandoned" },
+  },
   tone: { good: "Good", info: "Note", warn: "Warning", critical: "Critical" },
   importance: {
-    low: "Minor fight",
-    medium: "Fight",
-    high: "Major fight",
+    legend: {
+      dow4: { low: "Minor fight", medium: "Fight", high: "Major fight" },
+      wow: { low: "Minor", medium: "Notable", high: "Major" },
+    },
     spoken: { low: "low", medium: "medium", high: "high" },
     described: (label: string, range: string, level: string) =>
       `${label}, ${range}, ${level} importance`,
@@ -230,16 +237,20 @@ export const en = {
     range: (from: string, to: string) => `${from} to ${to}`,
   },
   list: {
-    title: "Matches",
+    title: "Replays",
     result: "Result",
     allResults: "All results",
-    results: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },
-    filteredEmpty: "No match with this result",
+    results: {
+      dow4: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },
+      wow: { win: "In time", loss: "Depleted", incomplete: "Abandoned" },
+    },
+    filteredEmpty: (item: Item) => `No ${item.one} with this result`,
     showAll: "Show every result",
     columns: {
       date: "Date",
       game: "Game",
-      map: "Map",
+      map: { dow4: "Map", wow: "Dungeon" },
+      level: "Level",
       players: "Players",
       outcome: "Result",
       duration: "Duration",
@@ -247,15 +258,18 @@ export const en = {
     },
     stats: {
       label: "Your record",
-      record: "Wins / losses",
-      winRate: "Win rate",
+      record: { dow4: "Wins / losses", wow: "In time / depleted" },
+      winRate: { dow4: "Win rate", wow: "In-time rate" },
       averageDuration: "Average duration",
-      topFaction: "Most played",
-      over: (count: number) => (count === 1 ? "Over 1 match" : `Over ${String(count)} matches`),
-      played: (count: number) => (count === 1 ? "1 match" : `${String(count)} matches`),
+      topFaction: { dow4: "Most played", wow: "Most played class" },
+      over: (count: number, item: Item) =>
+        `Over ${String(count)} ${count === 1 ? item.one : item.other}`,
+      played: (count: number, item: Item) =>
+        `${String(count)} ${count === 1 ? item.one : item.other}`,
       baseline: {
         toggle: "Starting record",
-        hint: "Enter your current in-game wins and losses. Matches played afterwards are added automatically.",
+        hint: (item: Item) =>
+          `Enter your current in-game wins and losses. ${capitalise(item.other)} played afterwards are added automatically.`,
         wins: "In-game wins",
         losses: "In-game losses",
         save: "Save",
@@ -265,41 +279,72 @@ export const en = {
       },
     },
     empty: {
-      title: "No matches yet",
-      desktop:
-        "Play a multiplayer match of Dawn of War IV. Replay Studio uploads it when it ends, and its recording once the game is closed.",
+      title: (item: Item) => `No ${item.other} yet`,
       checkSettings: "Check the settings",
-      withToken: (file: ReactNode) => (
-        <>
-          Send the {file} of Dawn of War IV to the server with a device token. The server parses it
-          and the matches show up here.
-        </>
-      ),
-      server: (file: ReactNode) => (
-        <>
-          Send the {file} of Dawn of War IV to the server. The server parses it and the matches show
-          up here.
-        </>
-      ),
-      where: (folder: ReactNode) => (
-        <>
-          On Windows the log is in {folder}. The game overwrites it at each launch, so send it after
-          the match.
-        </>
-      ),
+      dow4: {
+        desktop: (item: Item) =>
+          `Play a multiplayer ${item.one} of Dawn of War IV. Replay Studio uploads it when it ends, and its recording once the game is closed.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            Send the {file} of Dawn of War IV to the server with a device token. The server parses
+            it and the {item.other} show up here.
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            Send the {file} of Dawn of War IV to the server. The server parses it and the{" "}
+            {item.other} show up here.
+          </>
+        ),
+        where: (folder: ReactNode, item: Item) => (
+          <>
+            On Windows the log is in {folder}. The game overwrites it at each launch, so send it
+            after the {item.one}.
+          </>
+        ),
+      },
+      wow: {
+        desktop: (item: Item) =>
+          `Run a Mythic+ ${item.one} of World of Warcraft with advanced combat logging on. Replay Studio reads the combat log and lists the ${item.other} here.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            Send the {file} of World of Warcraft to the server with a device token. The server
+            parses it and the {item.other} show up here.
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            Send the {file} of World of Warcraft to the server. The server parses it and the{" "}
+            {item.other} show up here.
+          </>
+        ),
+        where: (folder: ReactNode) => (
+          <>On Windows the logs are in {folder}. Turn on advanced combat logging before the key.</>
+        ),
+      },
     },
   },
   match: {
-    back: "All matches",
-    unknownMap: "Unknown map",
-    notFoundTitle: "Match not found",
-    notFound: "This match is not on the server. It may have been removed, or the link is wrong.",
+    back: "All replays",
+    unknownMap: { dow4: "Unknown map", wow: "Unknown dungeon" },
+    notFoundTitle: (item: Item) => `${capitalise(item.one)} not found`,
+    notFound: (item: Item) =>
+      `This ${item.one} is not on the server. It may have been removed, or the link is wrong.`,
     game: "Game",
     mode: "Mode",
     date: "Date",
     duration: "Duration",
     team: (team: string) => `Team ${team}`,
     scoreboard: "Scoreboard",
+  },
+  key: {
+    group: "Group",
+    level: "Key level",
+    time: "Time",
+    midKeyTitle: "The log starts in the middle of the key",
+    midKey:
+      "The game was already logging a key in progress. The bosses and the time before that point are not in this log.",
+    unnamedDungeon: "Unknown dungeon",
   },
   progression: {
     tiers: "Tiers",
@@ -316,7 +361,8 @@ export const en = {
   recording: {
     region: "Recording",
     none: "No recording yet",
-    noneHint: "The video of this match will play here once a recording is uploaded.",
+    noneHint: (item: Item) =>
+      `The video of this ${item.one} will play here once a recording is uploaded.`,
     unplayableTitle: "The video does not play",
     unplayable:
       "The server knows this recording but could not send its file. It may have been moved or deleted on the server.",
@@ -349,7 +395,7 @@ export const en = {
     resetDone: "Minimap back to the default crop",
     colours: {
       legend: "Team colours",
-      help: "Fix the team colours in the game's options and copy their hex codes here once, for every match format. Replay Studio uses the ones a match needs: with one ally and two enemies, Ally 1 and Enemy 1 and 2. Leave all six empty to say nothing.",
+      help: "Fix the team colours in the game's options and copy their hex codes here once, for every format. Replay Studio uses the ones the format needs: with one ally and two enemies, Ally 1 and Enemy 1 and 2. Leave all six empty to say nothing.",
       placeholder: "#rrggbb",
       you: "You",
       ally1: "Ally 1",
@@ -366,7 +412,11 @@ export const en = {
   },
   attach: {
     action: "Attach a video",
-    suggested: (folder: ReactNode) => <>A video matches this match in {folder}. Attach it?</>,
+    suggested: (folder: ReactNode, item: Item) => (
+      <>
+        A video fits this {item.one} in {folder}. Attach it?
+      </>
+    ),
     accept: "Attach",
     ignore: "Ignore",
     queued: "Video queued. It uploads once the game is closed.",
@@ -376,18 +426,19 @@ export const en = {
     cancel: "Cancel",
   },
   timeline: {
-    label: "Match timeline",
+    label: (item: Item) => `${capitalise(item.one)} timeline`,
     chapters: "Coaching chapters",
     chaptersRow: "Chapters",
-    fights: "Fights",
+    fights: { dow4: "Fights", wow: "Bosses" },
+    findings: "Findings",
     play: (label: string, from: string) => `Play ${label} from ${from}`,
     pinned: "Pinned",
   },
   pins: {
-    pinMatch: "Pin the match",
-    unpinMatch: "Unpin the match",
-    matchPinned: "Match pinned. Retention keeps all of it.",
-    matchUnpinned: "Match unpinned.",
+    pinMatch: (item: Item) => `Pin the ${item.one}`,
+    unpinMatch: (item: Item) => `Unpin the ${item.one}`,
+    matchPinned: (item: Item) => `${capitalise(item.one)} pinned. Retention keeps all of it.`,
+    matchUnpinned: (item: Item) => `${capitalise(item.one)} unpinned.`,
     pinMoment: "Pin this moment",
     momentPinned: (range: string) => `Pinned ${range}. Retention keeps it.`,
     unpin: (range: string) => `Unpin ${range}`,
@@ -400,12 +451,12 @@ export const en = {
       "Retention kept only the important fights and your pinned moments. Playback skips the rest.",
     droppedTitle: "Recording removed",
     dropped:
-      "Retention removed this recording as it aged. The match log stays, with a frame of each fight.",
+      "Retention removed this recording as it aged. The log stays, with a frame of each fight.",
     shots: "Removed fights",
     shot: (at: string) => `Frame at ${at}`,
   },
   storage: {
-    hint: "Recordings get smaller as they age. Pinned moments and match logs are never deleted.",
+    hint: "Recordings get smaller as they age. Pinned moments and logs are never deleted.",
     usage: "Used",
     uploaded: "Uploaded",
     kept: "Kept now",
@@ -435,12 +486,12 @@ export const en = {
     },
     globalTitle: "All games",
     globalHint:
-      "One quota for the folders of every game together: recordings, frames and match logs. The database is not counted.",
+      "One quota for the folders of every game together: recordings, frames and logs. The database is not counted.",
     globalQuotaLabel: "Disk quota for all games in GB",
     globalQuotaHint:
       "Empty for none. Once it is exceeded, the oldest unpinned recordings of any game are thinned first, then removed.",
     globalOverQuota:
-      "Over the global quota even after the next pass. What is left is pinned, recent or a match log, so nothing more is deleted.",
+      "Over the global quota even after the next pass. What is left is pinned, recent or a log, so nothing more is deleted.",
     globalSaved: "Storage settings saved for all games.",
     saveGlobal: "Save quota",
     save: "Save",
@@ -450,7 +501,7 @@ export const en = {
     nextFrees: (size: ReactNode) => <>Next pass: frees {size}</>,
     nothing: "Nothing to free.",
     overQuota:
-      "Over the quota even after the next pass. What is left is pinned, recent or a match log, so nothing more is deleted.",
+      "Over the quota even after the next pass. What is left is pinned, recent or a log, so nothing more is deleted.",
     action: { thin: "Thin", drop: "Remove" },
     reason: (rule: "age" | "quota" | "global_quota", days: number) =>
       rule === "age"
@@ -458,7 +509,7 @@ export const en = {
         : rule === "quota"
           ? "over the quota"
           : "over the global quota",
-    match: (id: string) => `Match ${id}`,
+    match: (id: string, item: Item) => `${capitalise(item.one)} ${id}`,
   },
   media: {
     title: "Media",
@@ -505,7 +556,7 @@ export const en = {
     pausedToast: "Uploads paused.",
     resumedToast: "Uploads resumed.",
     emptyTitle: "Nothing to upload",
-    empty: "A recording queues here when a match ends.",
+    empty: "A recording queues here as soon as one is ready.",
     state: {
       waiting_for_game: "Waits for the game to close",
       queued: "Queued",
@@ -544,9 +595,10 @@ export const en = {
     title: "Coaching",
     saved: (date: string) => `Review saved ${date}`,
     noneTitle: "No review yet",
-    none: "Ask your coaching agent for one. It reads this match from Replay Studio and saves its review here. Copy this request and paste it to the agent:",
-    request: (game: string, id: string) =>
-      `Review the ${game} match ${id} in Replay Studio and save your coaching.`,
+    none: (item: Item) =>
+      `Ask your coaching agent for one. It reads this ${item.one} from Replay Studio and saves its review here. Copy this request and paste it to the agent:`,
+    request: (game: string, id: string, item: Item) =>
+      `Review the ${game} ${item.one} ${id} in Replay Studio and save your coaching.`,
     copyRequest: "Copy the request",
     copied: "Request copied. Paste it to your agent.",
     copyFailed: "Copy failed. Select the request and copy it by hand.",
@@ -581,7 +633,7 @@ export const en = {
   },
   desktop: {
     welcome: "Welcome to Replay Studio",
-    welcomeHint: "Five questions, then Replay Studio records and uploads your matches on its own.",
+    welcomeHint: "Five questions, then Replay Studio records and uploads your replays on its own.",
     steps: {
       games: "Games",
       server: "Server",
@@ -601,7 +653,7 @@ export const en = {
     settingsTitle: "Settings",
     version: (version: string) => `Replay Studio ${version}`,
     failed: {
-      log_upload: "Uploading the match log failed",
+      log_upload: "Uploading the game log failed",
       recorder: "Recording failed",
       queue: "Uploading a recording failed",
     },
@@ -614,14 +666,14 @@ export const en = {
     saving: "Saving",
     saved: "Saved.",
     display: "Display",
-    languageHint: "Matches, maps and factions keep the names the game shows.",
+    languageHint: "Maps and factions keep the names the game shows.",
   },
   mode: {
-    title: "Where should your matches live?",
+    title: "Where should your replays live?",
     local: "On this PC",
     localHint: "Everything runs here. Best for a single player.",
     remote: "On my home server",
-    remoteHint: "This PC records and uploads. The Replay Studio server keeps the matches.",
+    remoteHint: "This PC records and uploads. The Replay Studio server keeps the replays.",
     address: "Server address",
     addressExample: "http://homeserver:17420",
     signIn: "Log in to the server",
@@ -669,7 +721,7 @@ export const en = {
   },
   nvidia: {
     title: "Recording with NVIDIA App",
-    record: "Record my PvP matches",
+    record: "Record my PvP sessions",
     looking: "Looking for NVIDIA App",
     ready: "NVIDIA App is ready to record.",
     silent: "NVIDIA App does not answer.",
@@ -679,26 +731,26 @@ export const en = {
       "Under Features, turn on the In-Game Overlay.",
       "Turn on MCP server access.",
     ],
-    withoutIt: "Without it, matches are still uploaded, without video.",
+    withoutIt: "Without it, replays are still uploaded, without video.",
     checkAgain: "Check again",
     gallery: "Folder where NVIDIA App saves recordings",
     missed: (folder: ReactNode) => (
-      <>No video of the last match was found in {folder}. Check the folder NVIDIA App saves to.</>
+      <>No video of the last replay was found in {folder}. Check the folder NVIDIA App saves to.</>
     ),
     browse: "Browse",
   },
   games: {
     title: "Your games",
-    hint: "Replay Studio only watches the games you pick on this PC. You can change them in the settings, and a game you turn off keeps its matches.",
+    hint: "Replay Studio only watches the games you pick on this PC. You can change them in the settings, and a game you turn off keeps its replays.",
     about: {
-      dow4: "Reads Player.log and records your PvP matches.",
+      dow4: "Reads Player.log and records your PvP sessions.",
       wow: "Mythic+ runs, read from the combat log.",
     },
   },
   log: {
     dow4: {
       title: "Dawn of War IV log",
-      hint: "Replay Studio reads the matches from the log the game writes. Nothing touches the game.",
+      hint: "Replay Studio reads the replays from the log the game writes. Nothing touches the game.",
       label: "Player.log",
       found: "Found the game log.",
       missing:
@@ -716,7 +768,7 @@ export const en = {
   startup: {
     title: "Start with Windows",
     launch: "Launch Replay Studio when I log in",
-    launchHint: "It waits in the tray and records when a match starts.",
+    launchHint: "It waits in the tray and records as soon as a game starts.",
   },
   problem: {
     games: "Pick at least one game.",

@@ -15,13 +15,16 @@ import { Timeline } from "../components/Timeline";
 import { AttachVideo, ReplaceVideo } from "../desktop/AttachVideo";
 import { useCurrentGame } from "../currentGame";
 import { isGame, type MatchPanel, matchPanels } from "../games";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import { bestMedia, newestChapters, pinnedSpans } from "../media";
-import { ButtonLink, Card, EmptyState, Loading, Skeleton } from "../primitives";
+import { ButtonLink, Card, EmptyState, Loading, Message, Skeleton } from "../primitives";
+import { listLink } from "../listing";
 import { paths } from "../paths";
+import { wowKey } from "../wow";
 
 function Recording({ match }: { match: StoredMatch }) {
   const { m } = useI18n();
+  const item = useItem(match.summary.game);
   const media = bestMedia(match.media);
   if (media) {
     return <Player key={media.sha256} match={match} media={media} />;
@@ -37,10 +40,11 @@ function Recording({ match }: { match: StoredMatch }) {
               title={dropped ? m.thinning.droppedTitle : m.recording.none}
               action={dropped ? undefined : <AttachVideo match={match} />}
             >
-              <p>{dropped ? m.thinning.dropped : m.recording.noneHint}</p>
+              <p>{dropped ? m.thinning.dropped : m.recording.noneHint(item)}</p>
             </EmptyState>
           </section>
           <Timeline
+            game={match.summary.game}
             durationS={match.summary.duration_s}
             markers={match.summary.markers}
             chapters={newestChapters(match.coaching)}
@@ -85,20 +89,31 @@ function MatchSkeleton() {
 
 function MatchNotFound() {
   const { m } = useI18n();
+  const item = useItem(useCurrentGame().game);
   return (
     <EmptyState
       icon="compass"
       headingLevel={1}
-      title={m.match.notFoundTitle}
+      title={m.match.notFoundTitle(item)}
       action={
         <ButtonLink variant="primary" to={paths.matches}>
           {m.match.back}
         </ButtonLink>
       }
     >
-      <p>{m.match.notFound}</p>
+      <p>{m.match.notFound(item)}</p>
     </EmptyState>
   );
+}
+
+/** A key whose log opened inside the key: what the key page shows is partial, and says so. */
+function LogNote({ match }: { match: StoredMatch }) {
+  const { m } = useI18n();
+  return wowKey(match.detail)?.midKey === true ? (
+    <Message tone="warn" role="status">
+      <strong>{m.key.midKeyTitle}.</strong> {m.key.midKey}
+    </Message>
+  ) : null;
 }
 
 /** What each panel id of `games.ts` draws. A game's registry entry picks and orders them. */
@@ -115,6 +130,7 @@ const PANELS: Record<MatchPanel, (match: StoredMatch) => ReactNode> = {
       }
     />
   ),
+  logNote: (match) => <LogNote match={match} />,
   progression: (match) => (
     <Progression progression={match.summary.game === "dow4" ? match.summary.progression : null} />
   ),
@@ -143,7 +159,7 @@ export function MatchPage() {
   return (
     <>
       <nav className="breadcrumb">
-        <Link to={paths.inGame(paths.matches, linkGame)}>
+        <Link to={listLink(linkGame)}>
           <span aria-hidden="true">‹ </span>
           {m.match.back}
         </Link>

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { capitalise } from "../format";
+import type { Item } from "../games";
 import type { Messages } from "./en";
 
 /** Before a colon and around « guillemets ». */
@@ -10,7 +12,7 @@ export const fr: Messages = {
   app: {
     name: "Replay Studio",
     nav: "Principale",
-    matches: "Parties",
+    replays: "Replays",
     settings: "Réglages",
     media: "Médias",
     mcp: "Assistant IA",
@@ -41,7 +43,7 @@ export const fr: Messages = {
   notFound: {
     title: "Page introuvable",
     body: "Cette page n’existe pas, ou elle a été déplacée.",
-    action: "Toutes les parties",
+    action: "Tous les replays",
   },
   auth: {
     desktopTitle: "Accès refusé",
@@ -75,7 +77,7 @@ export const fr: Messages = {
   },
   login: {
     title: "Connexion",
-    hint: "Connectez-vous pour voir vos parties.",
+    hint: "Connectez-vous pour voir vos replays.",
     submit: "Se connecter",
     submitting: "Connexion",
     wrong: "Nom d’utilisateur ou mot de passe incorrect.",
@@ -93,7 +95,7 @@ export const fr: Messages = {
   },
   setup: {
     title: "Créer le compte administrateur",
-    hint: "Premier lancement. Ce compte possède les parties et ajoute les autres appareils.",
+    hint: "Premier lancement. Ce compte possède les replays et ajoute les autres appareils.",
     bootstrap: "Jeton du serveur",
     bootstrapHint: (variable: ReactNode) => (
       <>
@@ -119,7 +121,7 @@ export const fr: Messages = {
     logOut: "Se déconnecter",
   },
   gamesPage: {
-    hint: `Les jeux que ce serveur affiche${NBSP}: la liste des parties, et le sélecteur de jeu de l’en-tête dès qu’il y en a deux. Un jeu désactivé garde ses parties.`,
+    hint: `Les jeux que ce serveur affiche${NBSP}: la liste des replays, et le sélecteur de jeu de l’en-tête dès qu’il y en a deux. Un jeu désactivé garde ses replays.`,
     save: "Enregistrer les jeux",
     saving: "Enregistrement",
     saved: "Jeux enregistrés.",
@@ -135,7 +137,7 @@ export const fr: Messages = {
   },
   devices: {
     title: "Appareils",
-    hint: "Chaque PC ou script qui envoie des parties a son propre jeton. Un jeton révoqué cesse de marcher aussitôt.",
+    hint: "Chaque PC ou script qui envoie des replays a son propre jeton. Un jeton révoqué cesse de marcher aussitôt.",
     add: "Ajouter un appareil",
     addHint:
       "Pour un script ou l’agent en ligne de commande. L’app Windows reçoit son jeton quand vous la connectez.",
@@ -150,7 +152,7 @@ export const fr: Messages = {
     revoke: "Révoquer",
     revokeNamed: (name: string) => `Révoquer ${name}`,
     revokeConfirm: (name: string) =>
-      `Révoquer ${name}${NNBSP}? Son jeton cesse de marcher aussitôt${NBSP}: il ne peut plus envoyer de partie tant que vous ne l’ajoutez pas à nouveau. Les parties déjà envoyées restent.`,
+      `Révoquer ${name}${NNBSP}? Son jeton cesse de marcher aussitôt${NBSP}: il ne peut plus envoyer de replay tant que vous ne l’ajoutez pas à nouveau. Les replays déjà envoyés restent.`,
     cancel: "Annuler",
     revokeYes: "Révoquer le jeton",
     revoking: "Révocation",
@@ -172,7 +174,7 @@ export const fr: Messages = {
   },
   mcp: {
     title: "Assistant IA",
-    hint: "Connectez un assistant IA à Replay Studio par MCP. Il peut lister vos parties, en lire une en entier, chercher les notes de coaching de son affrontement et enregistrer une analyse affichée sur la vidéo.",
+    hint: "Connectez un assistant IA à Replay Studio par MCP. Il peut lister vos replays, en lire un en entier, chercher les notes de coaching de son affrontement et enregistrer une analyse affichée sur la vidéo.",
     url: "Adresse MCP",
     copy: "Copier",
     copyUrl: "Copier l’adresse",
@@ -200,7 +202,7 @@ export const fr: Messages = {
     otherIntro: `Ajoutez ceci aux réglages MCP de votre client, par exemple .cursor/mcp.json${NBSP}:`,
     tokenPlaceholder: "<jeton>",
     replaceToken: "Remplacez <jeton> par votre jeton.",
-    ask: `Demandez ensuite à votre assistant, par exemple «${NBSP}Analyse ma dernière partie${NBSP}».`,
+    ask: `Demandez ensuite à votre assistant, par exemple «${NBSP}Analyse mon dernier replay${NBSP}».`,
   },
   agent: {
     title: "Modèle d’analyse",
@@ -225,17 +227,22 @@ export const fr: Messages = {
     button: "Analyser avec le modèle d’analyse",
     running: "Analyse en cours…",
     done: "L’analyse est enregistrée.",
-    failed: (reason: string) => `Le modèle n’a pas pu analyser cette partie${NBSP}: ${reason}`,
+    failed: (reason: string, item: Item) =>
+      `Le modèle n’a pas pu analyser ${item.feminine ? "cette" : "ce"} ${item.one}${NBSP}: ${reason}`,
     cost: (sent: string, received: string) => `${sent} jetons envoyés, ${received} reçus.`,
     noAgent: "Aucun modèle d’analyse n’est configuré. Ajoutez-en un sur la page Assistant IA.",
     forbidden: "Seule une personne connectée à l’interface web peut lancer une analyse.",
   },
-  outcome: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
+  outcome: {
+    dow4: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
+    wow: { win: "Dans les temps", loss: "Épuisée", incomplete: "Abandonnée" },
+  },
   tone: { good: "Bien joué", info: "Note", warn: "Attention", critical: "Critique" },
   importance: {
-    low: "Escarmouche",
-    medium: "Combat",
-    high: "Combat majeur",
+    legend: {
+      dow4: { low: "Escarmouche", medium: "Combat", high: "Combat majeur" },
+      wow: { low: "Mineur", medium: "Notable", high: "Majeur" },
+    },
     spoken: { low: "faible", medium: "moyenne", high: "forte" },
     described: (label: string, range: string, level: string) =>
       `${label}, ${range}, importance ${level}`,
@@ -244,16 +251,21 @@ export const fr: Messages = {
     range: (from: string, to: string) => `de ${from} à ${to}`,
   },
   list: {
-    title: "Parties",
+    title: "Replays",
     result: "Résultat",
     allResults: "Tous les résultats",
-    results: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
-    filteredEmpty: "Aucune partie avec ce résultat",
+    results: {
+      dow4: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
+      wow: { win: "Dans les temps", loss: "Épuisées", incomplete: "Abandonnées" },
+    },
+    filteredEmpty: (item: Item) =>
+      `${item.feminine ? "Aucune" : "Aucun"} ${item.one} avec ce résultat`,
     showAll: "Afficher tous les résultats",
     columns: {
       date: "Date",
       game: "Jeu",
-      map: "Carte",
+      map: { dow4: "Carte", wow: "Donjon" },
+      level: "Niveau",
       players: "Joueurs",
       outcome: "Résultat",
       duration: "Durée",
@@ -261,15 +273,18 @@ export const fr: Messages = {
     },
     stats: {
       label: "Votre bilan",
-      record: "Victoires / défaites",
-      winRate: "Taux de victoire",
+      record: { dow4: "Victoires / défaites", wow: "Dans les temps / épuisées" },
+      winRate: { dow4: "Taux de victoire", wow: "Taux dans les temps" },
       averageDuration: "Durée moyenne",
-      topFaction: "Faction favorite",
-      over: (count: number) => (count === 1 ? "Sur 1 partie" : `Sur ${String(count)} parties`),
-      played: (count: number) => (count === 1 ? "1 partie" : `${String(count)} parties`),
+      topFaction: { dow4: "Faction favorite", wow: "Classe favorite" },
+      over: (count: number, item: Item) =>
+        `Sur ${String(count)} ${count > 1 ? item.other : item.one}`,
+      played: (count: number, item: Item) =>
+        `${String(count)} ${count > 1 ? item.other : item.one}`,
       baseline: {
         toggle: "Bilan de départ",
-        hint: "Indiquez vos victoires et défaites affichées en jeu. Les parties jouées ensuite s’y ajoutent automatiquement.",
+        hint: (item: Item) =>
+          `Indiquez vos victoires et défaites affichées en jeu. Les ${item.other} ${item.feminine ? "jouées" : "joués"} ensuite s’y ajoutent automatiquement.`,
         wins: "Victoires en jeu",
         losses: "Défaites en jeu",
         save: "Enregistrer",
@@ -279,47 +294,81 @@ export const fr: Messages = {
       },
     },
     empty: {
-      title: "Aucune partie pour l’instant",
-      desktop:
-        "Lancez une partie multijoueur de Dawn of War IV. Replay Studio l’envoie dès qu’elle se termine, puis son enregistrement une fois le jeu fermé.",
+      title: (item: Item) => `${item.feminine ? "Aucune" : "Aucun"} ${item.one} pour l’instant`,
       checkSettings: "Vérifier les réglages",
-      withToken: (file: ReactNode) => (
-        <>
-          {"Envoyez le "}
-          {file}
-          {
-            " de Dawn of War IV au serveur avec un jeton d’appareil. Il l’analyse et les parties apparaissent ici."
-          }
-        </>
-      ),
-      server: (file: ReactNode) => (
-        <>
-          {"Envoyez le "}
-          {file}
-          {" de Dawn of War IV au serveur. Il l’analyse et les parties apparaissent ici."}
-        </>
-      ),
-      where: (folder: ReactNode) => (
-        <>
-          {"Sous Windows, le journal se trouve dans "}
-          {folder}
-          {`. Le jeu l’écrase à chaque lancement${NBSP}: envoyez-le après la partie.`}
-        </>
-      ),
+      dow4: {
+        desktop: (item: Item) =>
+          `Lancez un ${item.one} multijoueur de Dawn of War IV. Replay Studio l’envoie dès qu’il se termine, puis son enregistrement une fois le jeu fermé.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez le "}
+            {file}
+            {` de Dawn of War IV au serveur avec un jeton d’appareil. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez le "}
+            {file}
+            {` de Dawn of War IV au serveur. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        where: (folder: ReactNode, item: Item) => (
+          <>
+            {"Sous Windows, le journal se trouve dans "}
+            {folder}
+            {`. Le jeu l’écrase à chaque lancement${NBSP}: envoyez-le après le ${item.one}.`}
+          </>
+        ),
+      },
+      wow: {
+        desktop: (item: Item) =>
+          `Lancez une ${item.one} Mythique+ de World of Warcraft avec la journalisation avancée du combat activée. Replay Studio lit le journal de combat et liste les ${item.other} ici.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez le "}
+            {file}
+            {` de World of Warcraft au serveur avec un jeton d’appareil. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez le "}
+            {file}
+            {` de World of Warcraft au serveur. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        where: (folder: ReactNode) => (
+          <>
+            {"Sous Windows, les journaux se trouvent dans "}
+            {folder}
+            {`${NNBSP}. Activez la journalisation avancée du combat avant la clé.`}
+          </>
+        ),
+      },
     },
   },
   match: {
-    back: "Toutes les parties",
-    unknownMap: "Carte inconnue",
-    notFoundTitle: "Partie introuvable",
-    notFound:
-      "Cette partie n’est pas sur le serveur. Elle a peut-être été supprimée, ou le lien est faux.",
+    back: "Tous les replays",
+    unknownMap: { dow4: "Carte inconnue", wow: "Donjon inconnu" },
+    notFoundTitle: (item: Item) => `${capitalise(item.one)} introuvable`,
+    notFound: (item: Item) =>
+      `${item.feminine ? "Cette" : "Ce"} ${item.one} n’est pas sur le serveur. ${item.feminine ? "Elle a peut-être été supprimée" : "Il a peut-être été supprimé"}, ou le lien est faux.`,
     game: "Jeu",
     mode: "Mode",
     date: "Date",
     duration: "Durée",
     team: (team: string) => `Équipe ${team}`,
     scoreboard: "Tableau des scores",
+  },
+  key: {
+    group: "Groupe",
+    level: "Niveau de clé",
+    time: "Temps",
+    midKeyTitle: "Le journal commence en plein milieu de la clé",
+    midKey:
+      "Le jeu journalisait déjà une clé en cours. Les boss et le temps avant ce point ne sont pas dans ce journal.",
+    unnamedDungeon: "Donjon inconnu",
   },
   progression: {
     tiers: "Tiers",
@@ -336,7 +385,8 @@ export const fr: Messages = {
   recording: {
     region: "Enregistrement",
     none: "Pas encore d’enregistrement",
-    noneHint: "La vidéo de cette partie s’affichera ici une fois l’enregistrement envoyé.",
+    noneHint: (item: Item) =>
+      `La vidéo ${item.feminine ? "de cette" : "de ce"} ${item.one} s’affichera ici une fois l’enregistrement envoyé.`,
     unplayableTitle: "La vidéo ne se lit pas",
     unplayable:
       "Le serveur connaît cet enregistrement mais n’a pas pu envoyer son fichier. Il a peut-être été déplacé ou supprimé sur le serveur.",
@@ -369,7 +419,7 @@ export const fr: Messages = {
     resetDone: "Minimap revenue au cadrage par défaut",
     colours: {
       legend: "Couleurs des équipes",
-      help: "Fixez les couleurs d’équipe dans les options du jeu et recopiez leurs codes hexadécimaux ici, une fois pour tous les formats de partie. Replay Studio utilise celles dont une partie a besoin, par exemple Allié 1 et Ennemis 1 et 2 avec un allié et deux ennemis. Laissez les six champs vides pour ne rien préciser.",
+      help: "Fixez les couleurs d’équipe dans les options du jeu et recopiez leurs codes hexadécimaux ici, une fois pour tous les formats. Replay Studio utilise celles dont le format a besoin, par exemple Allié 1 et Ennemis 1 et 2 avec un allié et deux ennemis. Laissez les six champs vides pour ne rien préciser.",
       placeholder: "#rrggbb",
       you: "Vous",
       ally1: "Allié 1",
@@ -386,9 +436,9 @@ export const fr: Messages = {
   },
   attach: {
     action: "Associer une vidéo",
-    suggested: (folder: ReactNode) => (
+    suggested: (folder: ReactNode, item: Item) => (
       <>
-        Une vidéo correspond à ce match dans {folder}
+        Une vidéo correspond à {item.feminine ? "cette" : "ce"} {item.one} dans {folder}
         {NBSP}: l’associer{NNBSP}?
       </>
     ),
@@ -401,18 +451,20 @@ export const fr: Messages = {
     cancel: "Annuler",
   },
   timeline: {
-    label: "Chronologie de la partie",
+    label: (item: Item) => `Chronologie ${item.feminine ? "de la" : "du"} ${item.one}`,
     chapters: "Chapitres du coaching",
     chaptersRow: "Chapitres",
-    fights: "Combats",
+    fights: { dow4: "Combats", wow: "Boss" },
+    findings: "Constats",
     play: (label: string, from: string) => `Lire «${NBSP}${label}${NBSP}» à partir de ${from}`,
     pinned: "Épinglé",
   },
   pins: {
-    pinMatch: "Épingler la partie",
-    unpinMatch: "Désépingler la partie",
-    matchPinned: "Partie épinglée. La rétention la garde en entier.",
-    matchUnpinned: "Partie désépinglée.",
+    pinMatch: (item: Item) => `Épingler ${item.feminine ? "la" : "le"} ${item.one}`,
+    unpinMatch: (item: Item) => `Désépingler ${item.feminine ? "la" : "le"} ${item.one}`,
+    matchPinned: (item: Item) =>
+      `${capitalise(item.one)} épinglé${item.feminine ? "e" : ""}. La rétention ${item.feminine ? "la" : "le"} garde en entier.`,
+    matchUnpinned: (item: Item) => `${capitalise(item.one)} désépinglé${item.feminine ? "e" : ""}.`,
     pinMoment: "Épingler ce moment",
     momentPinned: (range: string) => `${range} épinglé. La rétention le garde.`,
     unpin: (range: string) => `Désépingler ${range}`,
@@ -425,12 +477,12 @@ export const fr: Messages = {
       "La rétention n’a gardé que les combats importants et vos moments épinglés. La lecture saute le reste.",
     droppedTitle: "Enregistrement supprimé",
     dropped:
-      "La rétention a supprimé cet enregistrement avec l’âge. Le journal de la partie reste, avec une image de chaque combat.",
+      "La rétention a supprimé cet enregistrement avec l’âge. Le journal reste, avec une image de chaque combat.",
     shots: "Combats supprimés",
     shot: (at: string) => `Image à ${at}`,
   },
   storage: {
-    hint: "Les enregistrements rapetissent avec l’âge. Les moments épinglés et les journaux de partie ne sont jamais supprimés.",
+    hint: "Les enregistrements rapetissent avec l’âge. Les moments épinglés et les journaux ne sont jamais supprimés.",
     usage: "Utilisé",
     uploaded: "Envoyé",
     kept: "Gardé",
@@ -459,12 +511,12 @@ export const fr: Messages = {
       quota: "Le quota est un nombre positif de Go, ou vide pour aucun.",
     },
     globalTitle: "Tous les jeux",
-    globalHint: `Un seul quota pour les dossiers de tous les jeux ensemble${NBSP}: enregistrements, images et journaux de partie. La base de données n’est pas comptée.`,
+    globalHint: `Un seul quota pour les dossiers de tous les jeux ensemble${NBSP}: enregistrements, images et journaux. La base de données n’est pas comptée.`,
     globalQuotaLabel: "Quota disque de tous les jeux en Go",
     globalQuotaHint:
       "Vide pour aucun. Quota dépassé, les enregistrements non épinglés les plus anciens, tous jeux confondus, sont réduits d’abord, puis supprimés.",
     globalOverQuota:
-      "Au-delà du quota global même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
+      "Au-delà du quota global même après le prochain passage. Le reste est épinglé, récent ou un journal, donc rien d’autre n’est supprimé.",
     globalSaved: "Réglages de stockage enregistrés pour tous les jeux.",
     saveGlobal: "Enregistrer le quota",
     save: "Enregistrer",
@@ -478,7 +530,7 @@ export const fr: Messages = {
     ),
     nothing: "Rien à libérer.",
     overQuota:
-      "Au-delà du quota même après le prochain passage. Le reste est épinglé, récent ou un journal de partie, donc rien d’autre n’est supprimé.",
+      "Au-delà du quota même après le prochain passage. Le reste est épinglé, récent ou un journal, donc rien d’autre n’est supprimé.",
     action: { thin: "Réduire", drop: "Supprimer" },
     reason: (rule: "age" | "quota" | "global_quota", days: number) =>
       rule === "age"
@@ -486,7 +538,7 @@ export const fr: Messages = {
         : rule === "quota"
           ? "au-delà du quota"
           : "au-delà du quota global",
-    match: (id: string) => `Partie ${id}`,
+    match: (id: string, item: Item) => `${capitalise(item.one)} ${id}`,
   },
   media: {
     title: "Médias",
@@ -511,7 +563,7 @@ export const fr: Messages = {
       failed: "Échoué",
     },
     stalled:
-      "Aucun morceau depuis 2 minutes ou plus. Le PC est peut-être éteint, en veille ou en partie, et reprendra là où il s’est arrêté.",
+      "Aucun morceau depuis 2 minutes ou plus. Le PC est peut-être éteint, en veille ou en jeu, et reprendra là où il s’est arrêté.",
     progress: (match: string) => `Envoi de ${match}`,
     waitingForGame: "Le jeu tourne sur ce PC. Le traitement reprend dès sa fermeture.",
     running: "En cours",
@@ -534,7 +586,7 @@ export const fr: Messages = {
     pausedToast: "Envois en pause.",
     resumedToast: "Envois repris.",
     emptyTitle: "Rien à envoyer",
-    empty: "Un enregistrement s’ajoute ici à la fin d’une partie.",
+    empty: "Un enregistrement s’ajoute ici dès qu’il est prêt.",
     state: {
       waiting_for_game: "Attend la fermeture du jeu",
       queued: "En attente",
@@ -573,9 +625,10 @@ export const fr: Messages = {
     title: "Coaching",
     saved: (date: string) => `Analyse enregistrée le ${date}`,
     noneTitle: "Pas encore d’analyse",
-    none: `Demandez-en une à votre agent de coaching. Il lit cette partie dans Replay Studio et y enregistre son analyse. Copiez cette demande et collez-la à l’agent${NBSP}:`,
-    request: (game: string, id: string) =>
-      `Analyse la partie ${id} de ${game} dans Replay Studio et enregistre ton coaching.`,
+    none: (item: Item) =>
+      `Demandez-en une à votre agent de coaching. Il lit ${item.feminine ? "cette" : "ce"} ${item.one} dans Replay Studio et y enregistre son analyse. Copiez cette demande et collez-la à l’agent${NBSP}:`,
+    request: (game: string, id: string, item: Item) =>
+      `Analyse ${item.feminine ? "la" : "le"} ${item.one} ${id} de ${game} dans Replay Studio et enregistre ton coaching.`,
     copyRequest: "Copier la demande",
     copied: "Demande copiée. Collez-la à votre agent.",
     copyFailed: "La copie a échoué. Sélectionnez la demande et copiez-la à la main.",
@@ -604,7 +657,7 @@ export const fr: Messages = {
       retreat: "Repli",
       attack: "Attaque",
       legend: "Légende",
-      locator: "Partie de la carte affichée",
+      locator: "Zone de la carte affichée",
       frame: (at: string) => `Image de la vidéo à ${at}`,
       watch: (at: string) => `Lire la vidéo à partir de ${at}`,
       summary: (title: string, groups: string, arrows: number, zones: number) =>
@@ -614,7 +667,7 @@ export const fr: Messages = {
   },
   desktop: {
     welcome: "Bienvenue dans Replay Studio",
-    welcomeHint: "Cinq questions, puis Replay Studio enregistre et envoie vos parties tout seul.",
+    welcomeHint: "Cinq questions, puis Replay Studio enregistre et envoie vos replays tout seul.",
     steps: {
       games: "Jeux",
       server: "Serveur",
@@ -634,7 +687,7 @@ export const fr: Messages = {
     settingsTitle: "Réglages",
     version: (version: string) => `Replay Studio ${version}`,
     failed: {
-      log_upload: "L’envoi du journal de partie a échoué",
+      log_upload: "L’envoi du journal de jeu a échoué",
       recorder: "L’enregistrement a échoué",
       queue: "L’envoi d’un enregistrement a échoué",
     },
@@ -647,14 +700,14 @@ export const fr: Messages = {
     saving: "Enregistrement",
     saved: "Enregistré.",
     display: "Affichage",
-    languageHint: "Les parties, cartes et factions gardent les noms affichés par le jeu.",
+    languageHint: "Les cartes et les factions gardent les noms affichés par le jeu.",
   },
   mode: {
-    title: `Où conserver vos parties${NNBSP}?`,
+    title: `Où conserver vos replays${NNBSP}?`,
     local: "Sur ce PC",
     localHint: "Tout tourne ici. Idéal pour un joueur seul.",
     remote: "Sur mon serveur maison",
-    remoteHint: "Ce PC enregistre et envoie. Le serveur Replay Studio conserve les parties.",
+    remoteHint: "Ce PC enregistre et envoie. Le serveur Replay Studio conserve les replays.",
     address: "Adresse du serveur",
     addressExample: "http://homeserver:17420",
     signIn: "Se connecter au serveur",
@@ -706,7 +759,7 @@ export const fr: Messages = {
   },
   nvidia: {
     title: "Enregistrement avec NVIDIA App",
-    record: "Enregistrer mes parties JcJ",
+    record: "Enregistrer mes sessions JcJ",
     looking: "Recherche de NVIDIA App",
     ready: "NVIDIA App est prête à enregistrer.",
     silent: "NVIDIA App ne répond pas.",
@@ -716,29 +769,29 @@ export const fr: Messages = {
       "Dans Fonctionnalités, activez la superposition en jeu.",
       "Activez l’accès au serveur MCP.",
     ],
-    withoutIt: "Sans cela, les parties sont tout de même envoyées, sans vidéo.",
+    withoutIt: "Sans cela, les replays sont tout de même envoyés, sans vidéo.",
     checkAgain: "Vérifier à nouveau",
     gallery: "Dossier où NVIDIA App enregistre les vidéos",
     missed: (folder: ReactNode) => (
       <>
-        Aucune vidéo de la dernière partie n’a été trouvée dans {folder}. Vérifiez le dossier où
-        NVIDIA App enregistre.
+        Aucune vidéo du dernier replay n’a été trouvée dans {folder}. Vérifiez le dossier où NVIDIA
+        App enregistre.
       </>
     ),
     browse: "Parcourir",
   },
   games: {
     title: "Vos jeux",
-    hint: "Replay Studio ne surveille que les jeux choisis sur ce PC. Vous pouvez les changer dans les réglages, et un jeu désactivé garde ses parties.",
+    hint: "Replay Studio ne surveille que les jeux choisis sur ce PC. Vous pouvez les changer dans les réglages, et un jeu désactivé garde ses replays.",
     about: {
-      dow4: "Lit Player.log et enregistre vos parties PvP.",
+      dow4: "Lit Player.log et enregistre vos sessions JcJ.",
       wow: "Donjons Mythique+, lus dans le journal de combat.",
     },
   },
   log: {
     dow4: {
       title: "Journal de Dawn of War IV",
-      hint: "Replay Studio lit les parties dans le journal que le jeu écrit. Rien ne touche au jeu.",
+      hint: "Replay Studio lit les replays dans le journal que le jeu écrit. Rien ne touche au jeu.",
       label: "Player.log",
       found: "Journal du jeu trouvé.",
       missing: `Pas encore de journal ici. Le jeu l’écrit à son premier lancement${NBSP}: c’est normal sur un PC neuf.`,
@@ -755,7 +808,7 @@ export const fr: Messages = {
   startup: {
     title: "Démarrer avec Windows",
     launch: "Lancer Replay Studio à l’ouverture de session",
-    launchHint: "Il attend dans la zone de notification et enregistre dès qu’une partie commence.",
+    launchHint: "Il attend dans la zone de notification et enregistre dès qu’un jeu démarre.",
   },
   problem: {
     games: "Choisissez au moins un jeu.",

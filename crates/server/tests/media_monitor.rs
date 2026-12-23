@@ -67,16 +67,13 @@ async fn the_media_page_sees_who_sends_what_and_what_waits_for_processing() -> R
             &reception["match_ids"],
             &reception["received"],
             &reception["size"],
-            &reception["state"]
+            &reception["state"]["state"],
+            &reception["state"]["stalled"]
         ),
-        (
-            &json!("PC de Taurine"),
-            &json!(["A"]),
-            &json!(12),
-            &json!(20),
-            &json!({ "state": "receiving", "idle_s": 0, "stalled": false })
-        )
+        (&json!("PC de Taurine"), &json!(["A"]), &json!(12), &json!(20), &json!("receiving"), &json!(false))
     );
+    // Reception times are whole seconds: a second boundary between the chunk and this read gives 1.
+    assert!(reception["state"]["idle_s"].as_u64().is_some_and(|s| s <= 1), "{reception}");
     assert_eq!(
         get(&app, "/api/v1/media/processing").await?,
         json!({ "waiting_for_game": false, "running": null, "queue": [] })

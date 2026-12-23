@@ -1,5 +1,7 @@
 import type { Game } from "./api/generated/Game";
 import { humanize } from "./format";
+import type { Locale } from "./i18n";
+import { dungeonName, keyLevel, wowRole } from "./wow";
 
 /** How a faction looks everywhere. Names stay as the game shows them, in every language. */
 export interface Faction {
@@ -8,16 +10,44 @@ export interface Faction {
   color: string;
   /** SVG path data on a 24 x 24 grid, filled with `evenodd`. */
   icon: string;
+  /** What tells two players of one faction apart, such as a spec. */
+  detail?: string;
 }
 
+/**
+ * What a game calls one thing it records, in one language. Lowercase, as in the middle of a sentence:
+ * the French `feminine` picks the article and the agreement ("Aucun match", "Aucune clé").
+ */
+export interface Item {
+  one: string;
+  other: string;
+  feminine: boolean;
+}
+
+/** A line of the match header. The same id is the same line for every game. */
+export type Fact = "mode" | "level" | "duration" | "date" | "game";
+
+/** A column of the replay list. The same id is the same cell for every game. */
+export type ListColumn = "date" | "map" | "level" | "players" | "outcome" | "duration" | "fights";
+
 /** A block of the match page. The same id is the same component for every game. */
-export type MatchPanel = "scoreboard" | "progression" | "recording";
+export type MatchPanel = "scoreboard" | "logNote" | "progression" | "recording";
 
 interface GameInfo {
   label: string;
+  /** What the game calls one match, the only place a page learns it. */
+  item: Readonly<Record<Locale, Item>>;
   /** The match page's blocks, top to bottom. */
   panels: readonly MatchPanel[];
-  /** Keyed by the `role` the server sends. */
+  /** What the header says under the title, left to right. */
+  facts: readonly Fact[];
+  /** A team is numbered in DoW4, and WoW's one team is the group. */
+  teamNames: "numbered" | "group";
+  /** The replay list's columns, left to right. */
+  columns: readonly ListColumn[];
+  /** Whether the list can start its win and loss record from the player's in-game one. */
+  startingRecord: boolean;
+  /** Keyed by the `role` the server sends, for a game whose role is a faction. */
   factions: Readonly<Record<string, Faction>>;
 }
 
@@ -26,7 +56,15 @@ const DIAMOND = "M12 2.5 L21.5 12 L12 21.5 L2.5 12 Z M12 7.5 L16.5 12 L12 16.5 L
 const GAMES_INFO: Record<Game, GameInfo> = {
   dow4: {
     label: "Dawn of War IV",
+    item: {
+      en: { one: "match", other: "matches", feminine: false },
+      fr: { one: "match", other: "matchs", feminine: false },
+    },
     panels: ["scoreboard", "progression", "recording"],
+    facts: ["mode", "duration", "date", "game"],
+    teamNames: "numbered",
+    columns: ["date", "map", "players", "outcome", "duration", "fights"],
+    startingRecord: true,
     factions: {
       space_marines: {
         name: "Space Marines",
@@ -52,7 +90,15 @@ const GAMES_INFO: Record<Game, GameInfo> = {
   },
   wow: {
     label: "World of Warcraft",
-    panels: ["scoreboard", "recording"],
+    item: {
+      en: { one: "key", other: "keys", feminine: false },
+      fr: { one: "clé", other: "clés", feminine: true },
+    },
+    panels: ["scoreboard", "logNote", "recording"],
+    facts: ["level", "duration", "date", "game"],
+    teamNames: "group",
+    columns: ["date", "map", "level", "players", "outcome", "duration"],
+    startingRecord: false,
     factions: {},
   },
 };
@@ -72,6 +118,38 @@ export function matchPanels(game: Game): readonly MatchPanel[] {
   return GAMES_INFO[game].panels;
 }
 
+export function listColumns(game: Game): readonly ListColumn[] {
+  return GAMES_INFO[game].columns;
+}
+
+export function headerFacts(game: Game): readonly Fact[] {
+  return GAMES_INFO[game].facts;
+}
+
+export function teamNames(game: Game): GameInfo["teamNames"] {
+  return GAMES_INFO[game].teamNames;
+}
+
+export function hasStartingRecord(game: Game): boolean {
+  return GAMES_INFO[game].startingRecord;
+}
+
+/** What `game` calls one match in `locale`. */
+export function itemOf(game: Game, locale: Locale): Item {
+  return GAMES_INFO[game].item[locale];
+}
+
+/** DoW4 names a map by its scenario id. WoW sends the dungeon's slug, which `locale` names. */
+export function mapName(game: Game, map: string, locale: Locale): string {
+  return (game === "wow" ? dungeonName(map, locale) : null) ?? map;
+}
+
+/** DoW4 sends the mode as a word. WoW sends `mythic_plus_12`, which is the key level, `+12`. */
+export function modeLabel(game: Game, mode: string): string {
+  const level = game === "wow" ? keyLevel(mode) : null;
+  return level === null ? humanize(mode) : `+${String(level)}`;
+}
+
 /**
  * The game the app shows: the one asked for when the server shows it, else the first the server
  * shows. A match page asks for its own game whichever the server shows, since the match exists.
@@ -88,7 +166,11 @@ export function pickGame(
 }
 
 /** A role the game data does not know yet still gets a name, a neutral colour and a mark. */
-export function factionOf(game: Game, role: string): Faction {
+export function factionOf(game: Game, role: string, locale: Locale = "en"): Faction {
+  if (game === "wow") {
+    const { wowClass, spec } = wowRole(role, locale);
+    return { ...wowClass, icon: DIAMOND, ...(spec === null ? {} : { detail: spec }) };
+  }
   return (
     GAMES_INFO[game].factions[role] ?? {
       name: humanize(role),

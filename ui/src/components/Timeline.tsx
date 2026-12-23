@@ -1,14 +1,16 @@
 import type { MouseEvent } from "react";
 import type { Chapter } from "../api/generated/Chapter";
+import type { Game } from "../api/generated/Game";
 import type { Importance } from "../api/generated/Importance";
 import type { Marker } from "../api/generated/Marker";
 import type { Span } from "../api/generated/Span";
 import { formatDuration } from "../format";
+import { itemOf } from "../games";
 import { useI18n } from "../i18n";
 import { Pressable, Tooltip } from "../primitives";
 
 const TICK_STEPS_S = [60, 120, 300, 600, 1200, 1800];
-const MAX_TICKS = 10;
+const MAX_TICKS = 8;
 const MIN_MARKER_WIDTH_PCT = 0.6;
 const IMPORTANCES: readonly Importance[] = ["low", "medium", "high"];
 
@@ -27,19 +29,23 @@ export interface Playback {
 }
 
 export function Timeline({
+  game,
   durationS,
   markers,
   chapters = [],
   pins = [],
   playback,
 }: {
+  game: Game;
   durationS: number;
   markers: readonly Marker[];
   chapters?: readonly Chapter[];
   pins?: readonly Span[];
   playback?: Playback;
 }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const fights = markers.filter((marker) => marker.kind === "fight");
+  const findings = markers.filter((marker) => marker.kind === "finding");
   const total = Math.max(durationS, 1);
   const pct = (seconds: number) => Math.min(100, Math.max(0, (seconds / total) * 100));
   const span = (startS: number, endS: number) => ({
@@ -52,6 +58,39 @@ export function Timeline({
     playback !== undefined &&
     chapter.start_s <= playback.playheadS &&
     playback.playheadS < chapter.end_s;
+
+  const markerTrack = (list: readonly Marker[], label: string) => (
+    <ol className="timeline-track fight-track" aria-label={label}>
+      {list.map((marker) => (
+        <li
+          key={`${String(marker.start_s)}-${String(marker.end_s)}`}
+          className={`marker importance-${marker.importance}`}
+          data-importance={marker.importance}
+          style={span(marker.start_s, marker.end_s)}
+        >
+          <Tooltip
+            content={
+              <>
+                <strong>{marker.label}</strong>
+                <span className="num">{range(marker.start_s, marker.end_s)}</span>
+              </>
+            }
+          >
+            <span className="span-hit">
+              <span className="sr-only">
+                {m.importance.described(
+                  marker.label,
+                  range(marker.start_s, marker.end_s),
+                  m.importance.spoken[marker.importance],
+                )}
+              </span>
+              {seekButton(marker.start_s, marker.label)}
+            </span>
+          </Tooltip>
+        </li>
+      ))}
+    </ol>
+  );
 
   const seekAtClick = (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -77,10 +116,14 @@ export function Timeline({
   }
 
   return (
-    <section className={playback ? "timeline seekable" : "timeline"} aria-label={m.timeline.label}>
+    <section
+      className={playback ? "timeline seekable" : "timeline"}
+      aria-label={m.timeline.label(itemOf(game, locale))}
+    >
       <div className="timeline-labels" aria-hidden="true">
         {chapters.length > 0 && <span className="chapter-label">{m.timeline.chaptersRow}</span>}
-        {markers.length > 0 && <span className="fight-label">{m.timeline.fights}</span>}
+        {fights.length > 0 && <span className="fight-label">{m.timeline.fights[game]}</span>}
+        {findings.length > 0 && <span className="fight-label">{m.timeline.findings}</span>}
         {pins.length > 0 && <span className="pin-label">{m.timeline.pinned}</span>}
       </div>
       <div className="timeline-tracks" onClick={seekAtClick} data-touch-equivalent="tap the track">
@@ -112,38 +155,8 @@ export function Timeline({
             ))}
           </ol>
         )}
-        {markers.length > 0 && (
-          <ol className="timeline-track fight-track" aria-label={m.timeline.fights}>
-            {markers.map((marker) => (
-              <li
-                key={`${String(marker.start_s)}-${String(marker.end_s)}`}
-                className={`marker importance-${marker.importance}`}
-                data-importance={marker.importance}
-                style={span(marker.start_s, marker.end_s)}
-              >
-                <Tooltip
-                  content={
-                    <>
-                      <strong>{marker.label}</strong>
-                      <span className="num">{range(marker.start_s, marker.end_s)}</span>
-                    </>
-                  }
-                >
-                  <span className="span-hit">
-                    <span className="sr-only">
-                      {m.importance.described(
-                        marker.label,
-                        range(marker.start_s, marker.end_s),
-                        m.importance.spoken[marker.importance],
-                      )}
-                    </span>
-                    {seekButton(marker.start_s, marker.label)}
-                  </span>
-                </Tooltip>
-              </li>
-            ))}
-          </ol>
-        )}
+        {fights.length > 0 && markerTrack(fights, m.timeline.fights[game])}
+        {findings.length > 0 && markerTrack(findings, m.timeline.findings)}
         {pins.length > 0 && (
           <ol className="timeline-track pin-track" aria-label={m.timeline.pinned}>
             {pins.map((pin) => (
@@ -179,7 +192,7 @@ export function Timeline({
         <ul className="legend">
           {IMPORTANCES.map((importance) => (
             <li key={importance} className={`importance-${importance}`}>
-              {m.importance[importance]}
+              {m.importance.legend[game][importance]}
             </li>
           ))}
         </ul>

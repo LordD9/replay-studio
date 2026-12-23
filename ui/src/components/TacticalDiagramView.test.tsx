@@ -221,7 +221,7 @@ describe("TacticalDiagramView", () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByRole("img", { name: "Partie de la carte affichée" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Zone de la carte affichée" })).toBeInTheDocument();
   });
 
   it("shows no inset when the diagram uses the whole map", () => {

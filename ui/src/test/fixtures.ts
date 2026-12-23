@@ -116,6 +116,128 @@ export const REVIEWED: StoredMatch = {
   pins: [],
 };
 
+/**
+ * The shape of the +10 The Blinding Vale of `crates/wow/tests/fixtures/the-blinding-vale-10.txt.gz`: its group, its
+ * two bosses and its timer. The log opens inside the key. The findings and the review are **synthetic**, written
+ * by hand for #154 to give the key page every kind of marker. Real data: #155, #157, #161.
+ */
+export const WOW_KEY: MatchSummary = {
+  game: "wow",
+  id: "2026-08-19T20:00:50-584",
+  started_at: "2026-08-19T20:00:50",
+  duration_s: 2551.34,
+  outcome: "loss",
+  mode: "mythic_plus_10",
+  map: "the_blinding_vale",
+  players: [
+    {
+      id: "Player-1390-0D72A411",
+      team: "party",
+      role: "shaman_elemental",
+      is_local: true,
+      is_ai: false,
+    },
+    {
+      id: "Player-0000-00000001",
+      team: "party",
+      role: "druid_balance",
+      is_local: false,
+      is_ai: false,
+    },
+    {
+      id: "Player-0000-00000002",
+      team: "party",
+      role: "death_knight_blood",
+      is_local: false,
+      is_ai: false,
+    },
+    { id: "Player-0000-00000003", team: "party", role: "unknown", is_local: false, is_ai: false },
+    {
+      id: "Player-0000-00000004",
+      team: "party",
+      role: "priest_holy",
+      is_local: false,
+      is_ai: false,
+    },
+  ],
+  markers: [
+    {
+      start_s: 230.379,
+      end_s: 453.066,
+      kind: "fight",
+      importance: "high",
+      label: "encounter 3201, killed",
+    },
+    {
+      start_s: 301.2,
+      end_s: 309.8,
+      kind: "finding",
+      importance: "high",
+      label: "death by spell 1217354, 8.4 s lost",
+    },
+    {
+      start_s: 540.5,
+      end_s: 540.5,
+      kind: "finding",
+      importance: "medium",
+      label: "missed interrupt on spell 1219482",
+    },
+    {
+      start_s: 922.127,
+      end_s: 1237.11,
+      kind: "fight",
+      importance: "high",
+      label: "encounter 3202, killed",
+    },
+    {
+      start_s: 1010.4,
+      end_s: 1032.0,
+      kind: "finding",
+      importance: "low",
+      label: "not casting in a fight, 21.6 s",
+    },
+  ],
+};
+
+/** The same key as the server stores it: `detail` is `wow::Run`, of which the page reads `log_start`. */
+export const WOW_KEY_STORED: StoredMatch = {
+  summary: WOW_KEY,
+  detail: {
+    level: 10,
+    affixes: [162, 10, 9],
+    log_start: { kind: "mid_key", unlogged_ms: 1_313_849 },
+    ended: { kind: "completed", duration_ms: 2_551_340, in_time: false },
+  },
+  coaching: [
+    {
+      id: 7,
+      created_at: "2026-08-20 09:00:00",
+      summary: "Two deaths cost the timer. Interrupt the second boss's add.",
+      chapters: [
+        {
+          start_s: 295,
+          end_s: 320,
+          title: "Death on the first boss",
+          tone: "critical",
+          note: "Step out of the circle before it lands.",
+          annotations: [],
+        },
+        {
+          start_s: 1000,
+          end_s: 1040,
+          title: "Idle between casts",
+          tone: "warn",
+          note: "Keep your rotation going while you move.",
+          annotations: [],
+        },
+      ],
+      diagrams: [],
+    },
+  ],
+  media: [],
+  pins: [],
+};
+
 export function recording(sha256: string, state: MediaState): MediaInfo {
   return {
     sha256,

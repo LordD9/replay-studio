@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, renderApp, sharedPreferences, stubApi } from "../test/api";
 import { WIN } from "../test/fixtures";
+import type { Item } from "../games";
 import { fr } from "./fr";
 
 function speaks(languages: string[]) {
@@ -21,7 +22,7 @@ describe("language", () => {
     stubApi(() => json([WIN]));
     renderApp("/");
 
-    expect(await screen.findByRole("heading", { name: "Parties" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Replays" })).toBeVisible();
     expect(await screen.findByRole("columnheader", { name: "Carte" })).toBeVisible();
     expect(screen.getByText("Victoire")).toBeVisible();
     expect(document.documentElement.lang).toBe("fr");
@@ -31,7 +32,7 @@ describe("language", () => {
     speaks(["de-DE"]);
     stubApi(() => json([WIN]));
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Matches" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Replays" })).toBeVisible();
   });
 
   it("switches from the header and remembers the choice", async () => {
@@ -43,7 +44,7 @@ describe("language", () => {
     await userEvent.click(screen.getByRole("button", { name: "taurine (account)" }));
     await userEvent.selectOptions(screen.getByLabelText("Language"), "fr");
 
-    expect(screen.getByRole("heading", { name: "Parties" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Replays" })).toBeVisible();
     expect(screen.getByText("Victoire")).toBeVisible();
     expect(localStorage.getItem("replay-studio-locale")).toBe("fr");
     expect(sharedPreferences).toEqual([
@@ -53,7 +54,7 @@ describe("language", () => {
 
     first.unmount();
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Parties" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Replays" })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "taurine (compte)" }));
     expect(screen.getByLabelText("Langue")).toHaveValue("fr");
   });
@@ -69,26 +70,48 @@ describe("language", () => {
   });
 });
 
-/** Every string the French dictionary can produce, functions called with sample arguments. */
-function frenchTexts(value: unknown, path: string): [string, string][] {
+const ITEM = { one: "X", other: "Y", feminine: false };
+
+/**
+ * Every string the French dictionary can produce, functions called with sample arguments: the
+ * first arguments that make the function answer, with a sample item of each gender where one is
+ * asked for.
+ */
+function frenchTexts(value: unknown, path: string, item: Item = ITEM): [string, string][] {
   if (typeof value === "string") {
     return [[path, value]];
   }
   if (typeof value === "function") {
-    const produced: unknown = (value as (...args: unknown[]) => unknown)("X", "Y", "Z");
-    if (isValidElement(produced)) {
-      return [[path, renderToStaticMarkup(produced as ReactNode).replace(/<[^>]+>/g, "")]];
+    const call = value as (...args: unknown[]) => unknown;
+    const variants = [
+      [item, item, item],
+      ["X", item, item],
+      ["X", "Y", item],
+      ["X", "Y", "Z"],
+    ];
+    for (const args of variants) {
+      try {
+        const produced = call(...args);
+        if (isValidElement(produced)) {
+          return [[path, renderToStaticMarkup(produced as ReactNode).replace(/<[^>]+>/g, "")]];
+        }
+        return frenchTexts(produced, path, item);
+      } catch {
+        // These arguments do not suit the function: try the next ones.
+      }
     }
-    return frenchTexts(produced, path);
+    throw new Error(`${path} answers to none of the sample arguments`);
   }
   if (typeof value === "object" && value !== null) {
-    return Object.entries(value).flatMap(([key, child]) => frenchTexts(child, `${path}.${key}`));
+    return Object.entries(value).flatMap(([key, child]) =>
+      frenchTexts(child, `${path}.${key}`, item),
+    );
   }
   return [];
 }
 
 describe("French typography", () => {
-  const texts = frenchTexts(fr, "fr");
+  const texts = [...frenchTexts(fr, "fr"), ...frenchTexts(fr, "fr", { ...ITEM, feminine: true })];
 
   it("puts a non-breaking space before : ; ! and ?", () => {
     const wrong = texts.filter(([, text]) =>

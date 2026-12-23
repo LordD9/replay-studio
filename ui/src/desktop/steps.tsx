@@ -7,7 +7,7 @@ import type { PickupMiss } from "../api/generated/PickupMiss";
 import type { TokenSource } from "../api/generated/TokenSource";
 import { AUTH_STATE } from "../api/queries";
 import { USERNAME_MAX } from "../auth/rules";
-import { ALL_GAMES, gameLabel } from "../games";
+import { GamesPicker } from "../components/GamesPicker";
 import { useI18n } from "../i18n";
 import { Button, Card, Choice, Disclosure, Input, Message, Toggle } from "../primitives";
 import {
@@ -363,23 +363,12 @@ export function GamesStep({ draft, change }: StepProps) {
     <Card className="step">
       <h2>{m.games.title}</h2>
       <p className="muted">{m.games.hint}</p>
-      <div className="fields">
-        {ALL_GAMES.map((game) => (
-          <Choice
-            key={game}
-            type="checkbox"
-            name="games"
-            title={gameLabel(game)}
-            description={m.games.about[game]}
-            checked={draft.games.includes(game)}
-            onSelect={() => {
-              change({
-                games: ALL_GAMES.filter((g) => (g === game) !== draft.games.includes(g)),
-              });
-            }}
-          />
-        ))}
-      </div>
+      <GamesPicker
+        games={draft.games}
+        onChange={(games) => {
+          change({ games });
+        }}
+      />
     </Card>
   );
 }

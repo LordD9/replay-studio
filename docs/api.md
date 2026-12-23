@@ -88,7 +88,7 @@ TypeScript types: `Preferences`, `Language`, `MinimapBox`, `MinimapColours` and 
 
 `games` are the games the UI shows, `dow4` and `wow`, written sorted and without duplicates, at least one. The Windows app adds the games enabled on its PC and never removes one, since another PC may use it. A game left out keeps its matches, the UI only stops listing it.
 
-The preferences belong to the server, not to an account. The web UI sets the language, the box and the colours, and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
+The preferences belong to the server, not to an account. The web UI sets the language, the box, the colours and the games (any session or device token may), and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
 
 ## Review model
 

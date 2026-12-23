@@ -103,7 +103,14 @@ export const en = {
     signedInAs: "Signed in as",
     password: "Change password",
     devices: "Devices",
+    games: "Games",
     logOut: "Log out",
+  },
+  gamesPage: {
+    hint: "The games this server lists: the match list, and the game switcher in the header once there are two. A game you turn off keeps its matches.",
+    save: "Save the games",
+    saving: "Saving",
+    saved: "Games saved.",
   },
   password: {
     title: "Change password",

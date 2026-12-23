@@ -14,6 +14,7 @@ export const paths = {
   oldStorage: "/storage",
   password: "/account/password",
   devices: "/account/devices",
+  games: "/account/games",
   login: "/login",
   setup: "/setup",
   settings: "/settings",

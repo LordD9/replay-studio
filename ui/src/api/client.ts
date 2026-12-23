@@ -222,6 +222,11 @@ export async function enableGames(games: readonly Game[]): Promise<Preferences> 
     : await savePreferences({ ...current, games: wanted });
 }
 
+/** Replaces the games the server shows, removals included, and keeps the rest of the preferences. */
+export async function chooseGames(games: readonly Game[]): Promise<Preferences> {
+  return await savePreferences({ ...(await fetchPreferences()), games: [...games] });
+}
+
 /** Coaching agents read it and write their reviews in this language. */
 export async function shareLanguage(language: Language): Promise<void> {
   await savePreferences(await withLanguage(language));

@@ -14,6 +14,7 @@ import type { AuthState } from "./api/generated/AuthState";
 import { useAuthState } from "./api/queries";
 import { AccountMenu } from "./auth/AccountMenu";
 import { DevicesPage } from "./auth/DevicesPage";
+import { GamesPage } from "./auth/GamesPage";
 import { LoginPage } from "./auth/LoginPage";
 import { PasswordPage } from "./auth/PasswordPage";
 import { loginPath, safeNext } from "./auth/rules";
@@ -56,6 +57,7 @@ const studioRoutes = [
   <Route key="storage" path={paths.oldStorage} element={<Navigate to={paths.storage} replace />} />,
   <Route key="password" path={paths.password} element={<PasswordPage />} />,
   <Route key="devices" path={paths.devices} element={<DevicesPage />} />,
+  <Route key="games" path={paths.games} element={<GamesPage />} />,
   <Route key="missing" path={paths.notFound} element={<NotFound />} />,
 ];
 

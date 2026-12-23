@@ -100,6 +100,9 @@ export function AccountMenu({ account, canLogOut }: { account: Account; canLogOu
           <Link className="account-item" to={paths.devices} onClick={close}>
             {m.account.devices}
           </Link>
+          <Link className="account-item" to={paths.games} onClick={close}>
+            {m.account.games}
+          </Link>
           <LanguageSelect place="menu" />
           {canLogOut && (
             <Button variant="secondary" size="sm" onClick={() => void leave()}>

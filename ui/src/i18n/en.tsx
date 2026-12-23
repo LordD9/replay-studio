@@ -221,7 +221,7 @@ export const en = {
   },
   outcome: {
     dow4: { win: "Win", loss: "Loss", incomplete: "Incomplete" },
-    wow: { win: "In time", loss: "Depleted", incomplete: "Abandoned" },
+    wow: { win: "Timed", loss: "Depleted", incomplete: "Abandoned" },
   },
   tone: { good: "Good", info: "Note", warn: "Warning", critical: "Critical" },
   importance: {
@@ -242,7 +242,7 @@ export const en = {
     allResults: "All results",
     results: {
       dow4: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },
-      wow: { win: "In time", loss: "Depleted", incomplete: "Abandoned" },
+      wow: { win: "Timed", loss: "Depleted", incomplete: "Abandoned" },
     },
     filteredEmpty: (item: Item) => `No ${item.one} with this result`,
     showAll: "Show every result",
@@ -258,8 +258,8 @@ export const en = {
     },
     stats: {
       label: "Your record",
-      record: { dow4: "Wins / losses", wow: "In time / depleted" },
-      winRate: { dow4: "Win rate", wow: "In-time rate" },
+      record: { dow4: "Wins / losses", wow: "Timed / depleted" },
+      winRate: { dow4: "Win rate", wow: "Timed rate" },
       averageDuration: "Average duration",
       topFaction: { dow4: "Most played", wow: "Most played class" },
       over: (count: number, item: Item) =>

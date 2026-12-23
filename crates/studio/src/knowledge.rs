@@ -27,6 +27,8 @@ pub enum Scope {
     Always,
     /// A `PlayerSummary::role` of the same game.
     Role(&'static str),
+    /// Any of these roles: a doc shared by several roles, like the advice every WoW healer spec shares.
+    AnyRole(&'static [&'static str]),
     /// Like `Role`. When the sides are known, the `## Against <faction>` sections are cut to the factions of the
     /// local player's opponents. What comes before the first one stays.
     RoleVsOpponents(&'static str),
@@ -49,7 +51,9 @@ impl Scope {
     pub fn role(&self) -> Option<&'static str> {
         match *self {
             Scope::Role(r) | Scope::RoleVsOpponents(r) => Some(r),
-            Scope::Always | Scope::Matchup(..) | Scope::Team | Scope::Patches | Scope::Map(_) => None,
+            Scope::Always | Scope::AnyRole(_) | Scope::Matchup(..) | Scope::Team | Scope::Patches | Scope::Map(_) => {
+                None
+            }
         }
     }
 
@@ -59,6 +63,7 @@ impl Scope {
             Scope::Map(m) => Some(m),
             Scope::Always
             | Scope::Role(_)
+            | Scope::AnyRole(_)
             | Scope::RoleVsOpponents(_)
             | Scope::Matchup(..)
             | Scope::Team
@@ -77,6 +82,7 @@ impl Scope {
             _ if roles.is_empty() => true,
             (Scope::Always | Scope::Patches, _) => true,
             (Scope::Role(r) | Scope::RoleVsOpponents(r), _) => count(r) > 0,
+            (Scope::AnyRole(rs), _) => rs.iter().any(|r| count(r) > 0),
             (Scope::Matchup(a, b), MatchScope::Sides { local, enemies, .. }) => {
                 let faces = |mine: &str, theirs: &str| local == mine && enemies.iter().any(|e| e == theirs);
                 faces(a, b) || faces(b, a)

@@ -57,7 +57,7 @@ fn a_spec_doc_has_spec_kinds_and_a_dungeon_doc_dungeon_kinds() {
                 Scope::Map(_) => {
                     assert!(for_dungeon || shared, "{}: `{}` is not a dungeon kind", doc.file, section.title)
                 }
-                Scope::Role(_) | Scope::Always => {
+                Scope::Role(_) | Scope::AnyRole(_) => {
                     assert!(!for_dungeon, "{}: `{}` is a dungeon kind in a spec doc", doc.file, section.title);
                 }
                 _ => panic!("{}: a WoW doc is scoped to a spec, a dungeon or a role", doc.file),
@@ -278,8 +278,8 @@ fn a_spell_id_is_matched_whole() {
 
 const HEALER_NOTES: Doc = Doc {
     file: "role-healer.md",
-    scope: Scope::Always,
-    text: "---\nroles: [healer]\n---\n\n# Healers\n\n## What a healer does\n<!-- kind: role -->\n\n- Heal. [L5 low]\n\n## Not covered\n<!-- kind: gaps -->\n\n- Much. [L5 low]\n",
+    scope: Scope::AnyRole(&wow::HEALERS),
+    text: "# Healers\n\n## What a healer does\n<!-- kind: role -->\n\n- Heal. [L5 low]\n\n## Not covered\n<!-- kind: gaps -->\n\n- Much. [L5 low]\n",
 };
 const EVOKER_NOTES: Doc = Doc {
     file: "evoker.md",

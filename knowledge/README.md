@@ -56,7 +56,7 @@ A `###` has its `##`'s kind unless it carries its own. A test (`crates/studio/te
 | `for_spec:<class_spec>` | what the dungeon asks of that spec | for the coached player's spec |
 | `guide` | a video guide's summary | only when the section names a spell of the findings |
 
-A section that names a spell id of the findings is sent whatever its kind, except `patch`, `spell_ids`, `gear`, `trinkets`, `log_checks` and `gaps`, and never for the others' specs. A doc whose front matter says `roles: [healer]` (registered `Scope::Always`) is sent, with the same rules, to a player of that role.
+A section that names a spell id of the findings is sent whatever its kind, except `patch`, `spell_ids`, `gear`, `trinkets`, `log_checks` and `gaps`, and never for the others' specs. A doc shared by several specs, registered `Scope::AnyRole` (the healer advice, `Scope::AnyRole(&wow::HEALERS)`), is sent with the same rules to a player of one of them.
 
 A claim an answer cites must be in a section that was sent: the Studio checks it against those sections, not the file.
 

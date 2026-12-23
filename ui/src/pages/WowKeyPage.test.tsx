@@ -53,7 +53,7 @@ describe("a World of Warcraft key page", () => {
     renderApp(KEY_URL);
 
     expect(await screen.findByRole("heading", { name: "Le val Aveuglant" })).toBeVisible();
-    expect(screen.getByText("Épuisée")).toBeVisible();
+    expect(screen.getByText("Deplete")).toBeVisible();
     expect(screen.getByRole("region", { name: "Groupe" })).toBeVisible();
     expect(screen.getByText("Chaman")).toBeVisible();
     expect(screen.getByText("Inconnu")).toBeVisible();
@@ -118,7 +118,7 @@ describe("the list of a World of Warcraft key", () => {
     const options = within(screen.getByLabelText("Result")).getAllByRole("option");
     expect(options.map((o) => o.textContent)).toEqual([
       "All results",
-      "In time",
+      "Timed",
       "Depleted",
       "Abandoned",
     ]);

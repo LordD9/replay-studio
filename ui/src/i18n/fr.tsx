@@ -235,7 +235,7 @@ export const fr: Messages = {
   },
   outcome: {
     dow4: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
-    wow: { win: "Dans les temps", loss: "Épuisée", incomplete: "Abandonnée" },
+    wow: { win: "Time", loss: "Deplete", incomplete: "Abandonnée" },
   },
   tone: { good: "Bien joué", info: "Note", warn: "Attention", critical: "Critique" },
   importance: {
@@ -256,7 +256,7 @@ export const fr: Messages = {
     allResults: "Tous les résultats",
     results: {
       dow4: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
-      wow: { win: "Dans les temps", loss: "Épuisées", incomplete: "Abandonnées" },
+      wow: { win: "Time", loss: "Deplete", incomplete: "Abandonnées" },
     },
     filteredEmpty: (item: Item) =>
       `${item.feminine ? "Aucune" : "Aucun"} ${item.one} avec ce résultat`,
@@ -273,8 +273,8 @@ export const fr: Messages = {
     },
     stats: {
       label: "Votre bilan",
-      record: { dow4: "Victoires / défaites", wow: "Dans les temps / épuisées" },
-      winRate: { dow4: "Taux de victoire", wow: "Taux dans les temps" },
+      record: { dow4: "Victoires / défaites", wow: "Time / deplete" },
+      winRate: { dow4: "Taux de victoire", wow: "Taux de time" },
       averageDuration: "Durée moyenne",
       topFaction: { dow4: "Faction favorite", wow: "Classe favorite" },
       over: (count: number, item: Item) =>

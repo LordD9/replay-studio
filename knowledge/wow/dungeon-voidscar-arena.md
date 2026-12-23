@@ -10,12 +10,14 @@ topics: [mythic-plus, timer, route, bosses, trash, avoidable-damage, interrupts,
 Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in Voidstorm, three bosses: Taz'Rah, Atroxus, Charonus. Spell ids are the ones the combat log carries; the Spell ids section is checked against the game files, the mechanics lines come from guides written for 12.1 (Wowhead 27 August, Method 18 August) and carry the P12.1 tag. The 13 October (12.1.5) hotfix changed several numbers below; no 12.1.7 or later hotfix names this dungeon. Oonolive's French video guide is a third voice for the mechanics. Spell ids first, prose second: use the id to match a log line.
 
 ## Timer
+<!-- kind: timer -->
 
 - Keystone timer 30 minutes (1800 s). [L1 high | dgb-wago-challenge-mode, dgb-raiderio-static]
 - The +2 limit is 24:00 (1440 s) and the +3 limit is 18:00 (1080 s) in the game table; one data site only, Raider.IO does not carry them. [L4 med | dgb-wago-challenge-mode]
 - Wowhead's guide gives the same 30 minutes. [L4 high P12.1 | vsa-wowhead-guide]
 
 ## Changes since launch (official)
+<!-- kind: tuning -->
 
 - Hotfix 18 August: Proof of Mastery and Proof of Endurance are now buffs; Aegyra's Champion's Spear health reduced by 15%; Raj'kess's Disruption Orb cast time reduced to 13 seconds (was 15). [L1 high P12.1 | dgb-hotfixes-12-1]
 - Hotfix 25 August: a pack near the Watchful Harrower moved closer to the stairs; Nether Dash line visuals turn more smoothly. [L1 high P12.1 | dgb-hotfixes-12-1]
@@ -26,6 +28,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Method's tracker (18 August) already writes 8% per Brutal Slam, the value the 13 October hotfix gives; the tracker page was probably refreshed after the hotfix, and its date is not shown on the cached copy. [L4 low P12.1.5 | vsa-method-tracker, dgb-hotfixes-12-1-5]
 
 ## Route: left or right at the start
+<!-- kind: route -->
 
 - The first choice sends the group left or right. Each side has its own lieutenant who gives a 30-minute buff when killed: left, Aegyra the Unyielding gives Proof of Endurance (3% versatility); right, Raj'kess the Spellstorm gives Proof of Mastery (3 mastery). [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 - Method recommends left: fewer interrupts needed and the more generally useful buff. [L4 med P12.1 | vsa-method-guide]
@@ -33,8 +36,10 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Whatever the side, the arena itself is shared: after the first wave its mobs spawn as you pull, so the pace is yours. [L4 med P12.1 | vsa-method-guide]
 
 ## Bosses
+<!-- kind: avoidable -->
 
 ### Taz'Rah
+<!-- kind: boss:3285 -->
 
 - Nether Dash (1222098): each Ethereal Shade dashes in a line through a player and leaves a stacking 15-second shadow DoT. Spread loosely near the edge so the lines do not cleave allies. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 - Umbral Rupture (1296963): a 10-yard AoE around each shade and the boss, leaving a puddle for 120 seconds. Keep the shades close together so the puddles clump. [L4 high P12.1 | vsa-method-guide, vsa-method-tracker]
@@ -43,6 +48,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Wowhead's one-line plan: dodge the orbs, dodge the other Nether Dash lines. [L4 med P12.1 | vsa-wowhead-guide]
 
 ### Atroxus
+<!-- kind: boss:3286 -->
 
 - Monstrous Roar (1262497): raid-wide physical damage that ignores armor, and it makes a Toxic Creeper emerge. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 - Toxic Creeper (npc 239070): fixates the tank and pulses AoE nature damage every 0.5 seconds (Toxic Aura 1222692) until it dies; DPS swap to it at once. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
@@ -52,6 +58,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Noxious Breath (1222724): frontal on a random player; stay near the boss so the line is easy to leave. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 
 ### Charonus
+<!-- kind: boss:3287 -->
 
 - Unstable Singularity (1264191): three singularities near the boss, pulsing AoE shadow damage and drawing players in; a player pulled in is Atomized (1310026), unable to attack or cast for 15 seconds. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 - Gravitic Orbs (1223298): an orb fixates each DPS and stacks Condensed Mass (1263983, a DoT and 2% slow per stack). An orb that comes within 6 yards of a singularity is destroyed; kite orbs through one. Use defensives or freedom effects to clear the stacks. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
@@ -62,6 +69,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Void Cascade (1222755): projectiles aimed at one player; run away from the boss to buy time to dodge while the others leave the path. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide]
 
 ## Trash before Taz'Rah
+<!-- kind: boss:3285 -->
 
 - Lost Sethrak: Venomous Spit (1250640) leaves a circle and a puddle; avoid them. [L4 med P12.1 | vsa-method-guide, vsa-method-tracker]
 - Feral Saberon: Savage Leap (1267894) hits a random player and bleeds for 5 seconds; defensive or bleed cleanse. Its cooldown was raised by 25% on 13 October. [L4 med P12.1.5 | vsa-method-guide, vsa-method-tracker, dgb-hotfixes-12-1-5]
@@ -74,6 +82,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Raj'kess the Spellstorm (lieutenant, immune to CC): Forked Lightning (1311754) hits the tank and bounces to two more players. Orb of Disruption (1311747) summons three orbs with a 13-second cast that does AoE nature damage and -20% haste: swap to the orbs at once and kill them before the cast ends. Thundering Storm (1299270) is a channel with circles; healers prepare. [L4 high P12.1 | vsa-method-guide, vsa-method-tracker, dgb-hotfixes-12-1]
 
 ## Trash in the arena and before Atroxus
+<!-- kind: boss:3286 -->
 
 - Sycophantic Tarasek: Melt Armor (1250043) is a stacking magic debuff on the tank (-10% armor for 10 seconds); a magic dispel or a defensive. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 - Chitigoth (lieutenant, immune to CC): Insidious Aura (1234855) is a channelled AoE (8 seconds since 13 October); avoid the roaming Ravenous Swarms (1250079). [L4 high P12.1.5 | vsa-method-guide, vsa-method-tracker, dgb-hotfixes-12-1-5]
@@ -84,6 +93,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Angry Krolusk: interrupt every Violent Sand (1249621, AoE nature damage and a 40% slow for 12 seconds). [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 
 ## Trash between Atroxus and Charonus
+<!-- kind: boss:3287 -->
 
 - Savage Shredclaw: Shred Defense (1233535) on the tank adds +20% damage taken for 10 seconds; defensive. [L4 med P12.1 | vsa-method-guide, vsa-method-tracker]
 - Killvore Screamer: always interrupt Mad Shriek (1233398), an AoE fear of 6 seconds. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
@@ -93,6 +103,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Right path is recommended after Atroxus if the group has several poison dispels; the left side holds the Harrower. [L4 med P12.1 | vsa-method-guide]
 
 ## Trash before Charonus
+<!-- kind: boss:3287 -->
 
 - To open the arena doors, kill all three Devouring Brutalizers. [L4 high P12.1 | vsa-method-guide]
 - Devouring Brutalizer (lieutenant, immune to CC): Dreadbellow (1252406) is an AoE knockback with a 12-second DoT; do not get pushed into another pack. Brutalize (1300243) channels on the tank. When Devour (1300249) starts, find the low-health mob it targets and kill it before the cast ends; if it lands the Brutalizer heals 50% and gains +20% damage for 30 seconds. [L4 high P12.1 | vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
@@ -100,6 +111,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Scavenging Siphoid: Void Tentacles (1269878) adds shadow damage to its melee attacks. [L4 med P12.1 | vsa-method-guide, vsa-method-tracker]
 
 ## Casts to interrupt or stop (ids)
+<!-- kind: interrupts_and_stops -->
 
 - Interrupt priority in Wowhead's table: Demoralizing Shout (1298899), Shadowbolt Volley (1299938), Violent Sand (1249621), Mad Shriek (1233398), Mending Void (1310324); on the boss side no interrupt. [L4 high P12.1 | vsa-wowhead-guide]
 - Spare kicks go on Lava Bolt (1228176). [L4 med P12.1 | vsa-method-guide, vsa-method-tracker]
@@ -107,6 +119,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Stop with a CC or kill: Brutal Slams shield (1298901), Orb of Disruption (1311747), Mending Void (1310324), Devour target (1300249). [L4 med P12.1 | vsa-method-guide, vsa-method-tracker]
 
 ## Spell ids checked against the game files
+<!-- kind: spell_ids -->
 
 - Taz'Rah: Nether Dash 1222098, Umbral Rupture 1296963, Void Fissure 1296967, Dark Bloom 1300259, Void Blast 1297017. [L1 high | vsa-wowhead-spells, dgb-wago-spellname]
 - Atroxus: Monstrous Roar 1262497, Toxic Aura 1222692, Sickening Bite 1282892, Hulking Claw 1222642, Poison Splash 1226031, Mind-Numbing Poison 1263971, Noxious Breath 1222724. [L1 high | vsa-wowhead-spells, dgb-wago-spellname]
@@ -117,6 +130,7 @@ Retail patch 12.1.7, Midnight Season 2. Voidscar Arena is a Midnight dungeon in 
 - Where Wowhead's journal lists a second id for the same name the log may carry either: Savage Leap 1267754, Venomous Spit 1268707, Brutal Slams 1298900, Insidious Aura 1250695, Ravenous Swarm 1234833, Corrosive Essence 1289258, Smashing Charge 1234917, Fire Spit 1249236, Sky Strike 1239855, Brutalize 1300244, Void Tentacles 1269866. [L4 low P12.1 | vsa-wowhead-guide, vsa-method-tracker]
 
 ## Oonolive's French video guide (25 minutes, 17 August)
+<!-- kind: guide -->
 
 Oonolive's guide is an ASR transcript: read names and numbers as low confidence unless another source agrees. It is a dungeon-mechanics source, ranked below Taeznak and the SimulationCraft list for class advice.
 
@@ -140,6 +154,7 @@ Oonolive's guide is an ASR transcript: read names and numbers as low confidence 
 - Charonus: an easy boss for tanks and DPS but demanding for healers. Three singularities appear behind him at random; stand in the middle. Cosmic Crash puts a DoT on everyone and each open rift hurts every second. Three players get an orb: pass through the rifts to remove it, never keep it, because the longer you keep it the more damage the whole group takes. Dark Waves is a big cone on the tank: use the big defensive. Void Cascade is usually on the healer or a caster: run in movement and do not attack; tanks must not stand in front. [L4 high P12.1 | vsa-oonolive-guide@18:44, vsa-wowhead-guide, vsa-method-guide, vsa-method-tracker]
 
 ## For an Unholy Death Knight
+<!-- kind: for_spec:death_knight_unholy -->
 
 - Mind Freeze is the Unholy interrupt; use it on Demoralizing Shout, Shadowbolt Volley, Violent Sand, Mad Shriek and Mending Void first, since Death Knights bring no dispel or purge for Melt Armor, Corrosive Essence or Bolster. [L5 low]
 - Wowhead's Unholy page lists Death Grip, slows, blinds, Anti-Magic Zone and a battle resurrection as the spec's group utility and gives no Voidscar-specific Death Knight tip. [L3 med | wowhead-unholy-mplus]
@@ -148,5 +163,6 @@ Oonolive's guide is an ASR transcript: read names and numbers as low confidence 
 - Cooldown windows the sources give: burst the Protective Turtle while it is stunned (+20% damage taken for 15 seconds) and Brutok after he hits the wall (stunned, +20% damage taken). Nothing in the sources times Dark Transformation or Army of the Dead to a boss phase. [L4 med P12.1 | vsa-wowhead-guide, vsa-method-tracker]
 
 ## Gaps
+<!-- kind: gaps -->
 
 No damage number is cited: Wowhead's journal values are not scaled for the key level.

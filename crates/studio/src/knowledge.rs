@@ -180,7 +180,7 @@ pub fn retain_sections<'a>(text: &'a str, keep: impl Fn(usize, &str) -> bool) ->
     if out.len() == text.len() { Cow::Borrowed(text) } else { Cow::Owned(out) }
 }
 
-fn heading(line: &str) -> Option<(usize, &str)> {
+pub(crate) fn heading(line: &str) -> Option<(usize, &str)> {
     let level = line.bytes().take_while(|b| *b == b'#').count();
     let title = line[level..].strip_prefix(' ')?;
     (1..=6).contains(&level).then(|| (level, title.trim()))

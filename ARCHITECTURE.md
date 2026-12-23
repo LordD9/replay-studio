@@ -134,5 +134,5 @@ A match's notes follow its sides, `MatchScope` in `crates/studio/src/knowledge.r
 - A build-order doc (`Scope::RoleVsOpponents`) keeps what precedes its first `## Against` section and the sections against the factions of the opponents.
 - `patches.md` (`Scope::Patches`) drops the `###` sections of factions not in the match and the `##` sections of earlier patches, hotfixes and earlier updates.
 
-Without a local player, or with nobody on another team, every player's role counts as before. `get_knowledge` with a `match_id` and the dossier use the same selection, `get_knowledge` with `roles` does not cut.
+Without a local player, or with nobody on another team, every player's role counts as before. `get_knowledge` with a `match_id` and the dossier use the same selection, `get_knowledge` with `roles` does not cut. That is Dawn of War IV. A World of Warcraft key is cut by section kind (`knowledge/README.md`, `crates/studio/src/wow_notes.rs`): the review sends the sections of the key's spec, dungeon and bosses, while `get_knowledge` still returns whole docs.
 

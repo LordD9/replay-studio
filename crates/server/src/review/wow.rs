@@ -1,8 +1,9 @@
 //! The review of a World of Warcraft key. Its dossier is the key's facts, every finding with what it cost, the notes of
 //! the dungeon and the spec, and the priorities of the player's last review with the verdict of each on this key. The
 //! model picks the three findings that cost the most and says what to do instead. The Studio checks that each is a
-//! finding of the dossier, at its moment, and that the note it rests on is one of the notes, and saves the three as
-//! chapters and as `wow::Priority` values the next review follows.
+//! finding of the dossier, at its moment, that the three are the mistakes that cost the most, and that the note it
+//! rests on is one of the notes sent, and saves the three as chapters and as `wow::Priority` values the next review
+//! follows. The notes are the sections of the dungeon and the specs this key needs (`KnowledgeBase::select_sections`).
 
 use std::collections::BTreeSet;
 
@@ -10,14 +11,17 @@ use rmcp::schemars;
 use serde::{Deserialize, Serialize};
 use store::{StoredCoaching, StoredMatch};
 use studio::{
-    Chapter, Coaching, Game, Knowledge, Language, MAX_WOW_PRIORITIES, MatchScope, MatchSummary, TokenUsage, Tone,
+    Ask, Chapter, Coaching, Game, Knowledge, Language, LoadoutGap, MAX_WOW_PRIORITIES, MatchSummary, TokenUsage, Tone,
 };
-use wow::{Build, Evidence, Finding, FindingKey, Followed, LogStart, Priority, Run, RunEnd, Total, Verdict};
+use wow::{
+    Build, Evidence, Finding, FindingKey, FindingKind, Followed, LogStart, Priority, Run, RunEnd, Slot, Total, Verdict,
+};
 
 use super::chat::{Chat, Message};
 use super::{converse, json_object, prose};
 use crate::api::AppState;
 use crate::frames::clock;
+use crate::parses::{LoadoutComparison, LoadoutDiff, ReferenceSummary, SlotDiff, compare_loadout};
 
 const INSTRUCTIONS: &str = include_str!("instructions-wow.md");
 
@@ -58,6 +62,9 @@ pub struct WowFacts {
     pub you: Option<String>,
     /// The roles of the other players of the group.
     pub group: Vec<String>,
+    /// The local player's talents and gear against what players of their spec ran at this key level. None when
+    /// nothing was compared: the log holds no loadout, or parses.gg has no reference or cannot be reached.
+    pub loadout: Option<DossierLoadout>,
     /// The costliest first. `index` is what an answer names.
     pub findings: Vec<DossierFinding>,
     /// The priorities of the player's last review, when there is one.
@@ -65,6 +72,84 @@ pub struct WowFacts {
     /// The priority each finding would be, by `index`.
     #[serde(skip)]
     choices: Vec<Priority>,
+}
+
+/// `LoadoutDiff` as the review reads it: the reference with its sample, and only where the player differs from it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DossierLoadout {
+    /// Where the reference comes from. A `thin` sample is what a few players ran, not the meta: say so, and do not
+    /// call a gap a mistake.
+    pub reference: ReferenceSummary,
+    /// None when parses.gg publishes no picks for its most played build.
+    pub talents: Option<TalentGap>,
+    /// None when parses.gg holds no gear for this tier. Else only the slots with a missing enchant or gems, and the
+    /// trinkets that are not among the most worn.
+    pub gear: Option<GearGaps>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct TalentGap {
+    /// Parses that ran the build the player is held against, over the sample.
+    pub build_share: f64,
+    /// Picks of that build the player lacks.
+    pub missing: usize,
+    /// Picks the player has and that build lacks.
+    pub extra: usize,
+    /// Nodes both picked with a different number of points.
+    pub rank_differs: usize,
+    /// Picks they share.
+    pub shared: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct GearGaps {
+    /// Parses the gear shares are drawn from.
+    pub sample: u32,
+    pub slots: Vec<SlotDiff>,
+}
+
+impl DossierLoadout {
+    fn of(diff: &LoadoutDiff) -> DossierLoadout {
+        DossierLoadout {
+            reference: diff.reference.clone(),
+            talents: diff.talents.as_ref().map(|t| TalentGap {
+                build_share: t.reference.share,
+                missing: t.missing.len(),
+                extra: t.extra.len(),
+                rank_differs: t.rank_differs.len(),
+                shared: t.shared,
+            }),
+            gear: diff.gear.as_ref().map(|g| GearGaps {
+                sample: g.sample,
+                slots: g
+                    .slots
+                    .iter()
+                    .filter(|s| s.missing_enchant.is_some() || s.missing_gems.is_some() || unusual_trinket(s))
+                    .cloned()
+                    .collect(),
+            }),
+        }
+    }
+
+    /// The parts of the notes the gaps make worth sending. A thin reference holds nothing against the player.
+    fn gap(&self) -> LoadoutGap {
+        if self.reference.thin {
+            return LoadoutGap::default();
+        }
+        LoadoutGap {
+            gear: self.gear.as_ref().is_some_and(|g| g.slots.iter().any(|s| !is_trinket(s))),
+            trinkets: self.gear.as_ref().is_some_and(|g| g.slots.iter().any(is_trinket)),
+        }
+    }
+}
+
+fn is_trinket(slot: &SlotDiff) -> bool {
+    matches!(slot.slot, Slot::Trinket1 | Slot::Trinket2)
+}
+
+/// A trinket worn, that is not one of the most worn ones parses.gg lists for the slot.
+fn unusual_trinket(slot: &SlotDiff) -> bool {
+    is_trinket(slot) && slot.player.is_some() && slot.player_item_share.is_none()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -213,6 +298,7 @@ impl WowDossier {
         found: &StoredMatch,
         language: Language,
         previous: Option<&(MatchSummary, StoredCoaching)>,
+        loadout: Option<DossierLoadout>,
     ) -> Result<WowDossier, String> {
         let summary = &found.summary;
         let run: Run =
@@ -243,6 +329,7 @@ impl WowDossier {
             },
             you: summary.players.iter().find(|p| p.is_local).map(|p| p.role.clone()),
             group: summary.players.iter().filter(|p| !p.is_local).map(|p| p.role.clone()).collect(),
+            loadout,
             findings: all
                 .iter()
                 .zip(&choices)
@@ -259,8 +346,29 @@ impl WowDossier {
             previous: previous.map(|(earlier, review)| previous_of(earlier, review, &run, &all)),
             choices,
         };
-        Ok(WowDossier { knowledge: Game::Wow.knowledge().select_for(&MatchScope::for_match(summary)), facts })
+        let gap = facts.loadout.as_ref().map(DossierLoadout::gap).unwrap_or_default();
+        let knowledge = notes_for(&run, summary, &all, gap)?;
+        Ok(WowDossier { knowledge, facts })
     }
+}
+
+/// The sections of the notes this key needs: the coached player's spec, what the others bring, the dungeon's parts the
+/// log walks, and whatever names a spell of the findings. Gear and talents come with a gap in the loadout.
+fn notes_for(run: &Run, summary: &MatchSummary, all: &[Finding], loadout: LoadoutGap) -> Result<Knowledge, String> {
+    let spells: BTreeSet<u32> = all.iter().flat_map(|f| f.evidence.spell_ids()).collect();
+    let bosses: Vec<u32> = run.bosses.iter().map(|b| b.encounter_id).collect();
+    let group: Vec<&str> = summary.players.iter().filter(|p| !p.is_local).map(|p| p.role.as_str()).collect();
+    let ask = Ask {
+        local: summary.players.iter().find(|p| p.is_local).map(|p| p.role.as_str()),
+        group: &group,
+        dungeon: run.dungeon.slug,
+        bosses: &bosses,
+        from_start: matches!(run.log_start, LogStart::KeyStart),
+        spells: &spells,
+        interrupt_missed: all.iter().any(|f| f.kind() == FindingKind::MissedInterrupt),
+        loadout,
+    };
+    Game::Wow.knowledge().select_sections(&ask)
 }
 
 fn previous_of(earlier: &MatchSummary, review: &StoredCoaching, run: &Run, all: &[Finding]) -> Previous {
@@ -378,6 +486,18 @@ impl WowFacts {
                     p.finding
                 ));
             }
+            if let Some(before) = i.checked_sub(1).map(|b| &self.choices[answer.priorities[b].finding]) {
+                let mine = &self.choices[p.finding];
+                if mine.total.cost > before.total.cost {
+                    return Err(format!(
+                        "priority {i}: finding {} costs {} in all, more than priority {} before it, {}: the costliest first",
+                        p.finding,
+                        clock(mine.total.cost.as_seconds()),
+                        i - 1,
+                        clock(before.total.cost.as_seconds())
+                    ));
+                }
+            }
             if p.title.trim().is_empty() || p.instead.trim().is_empty() {
                 return Err(format!("priority {i}: title and instead must say something"));
             }
@@ -392,12 +512,28 @@ impl WowFacts {
             let claim = p.knowledge.claim.trim();
             if claim.chars().count() < MIN_CLAIM_CHARS || !doc.text.contains(claim) {
                 return Err(format!(
-                    "priority {i}: knowledge.claim is not a passage of {}: copy a claim of the doc word for word, without its [L..] tag",
+                    "priority {i}: knowledge.claim is not a passage of {} as the dossier holds it: copy a claim of the doc word for word, without its [L..] tag",
                     doc.file
                 ));
             }
         }
-        Ok(())
+        self.check_none_costlier(answer)
+    }
+
+    /// No mistake left out costs more than one of the priorities: the three are the costliest keys.
+    fn check_none_costlier(&self, answer: &WowAnswer) -> Result<(), String> {
+        let Some(least) = answer.priorities.last().and_then(|p| self.choices.get(p.finding)) else { return Ok(()) };
+        let named: BTreeSet<&FindingKey> =
+            answer.priorities.iter().filter_map(|p| self.choices.get(p.finding)).map(|c| &c.key).collect();
+        match self.choices.iter().enumerate().find(|(_, c)| !named.contains(&c.key) && c.total.cost > least.total.cost)
+        {
+            Some((index, costlier)) => Err(format!(
+                "finding {index} is a mistake that costs {} in all, more than the last priority's {}: the priorities are the mistakes that cost the most",
+                clock(costlier.total.cost.as_seconds()),
+                clock(least.total.cost.as_seconds())
+            )),
+            None => Ok(()),
+        }
     }
 
     /// The review as the player reads it: each priority a chapter at its moment, in time order, numbered by rank. The
@@ -455,11 +591,26 @@ pub(super) async fn run(
     usage: &mut TokenUsage,
 ) -> Result<(), String> {
     let previous = last_review(state, &found.summary).await?;
-    let dossier = WowDossier::of(found, language, previous.as_ref())?;
+    let loadout = loadout_of(state, found).await;
+    let dossier = WowDossier::of(found, language, previous.as_ref(), loadout)?;
     let mut messages = vec![Message::system(INSTRUCTIONS), Message::user(request(&dossier)?)];
     let (coaching, _) = converse(chat, &mut messages, usage, |text| dossier.answer(text)).await?;
     state.save_coaching(Game::Wow, found.summary.id.clone(), coaching).await.map_err(|e| e.message())?;
     Ok(())
+}
+
+/// The player's loadout against parses.gg's reference. A review does not wait on parses.gg: when it cannot be reached
+/// or has nothing for the spec, the dossier has no loadout.
+async fn loadout_of(state: &AppState, found: &StoredMatch) -> Option<DossierLoadout> {
+    let client = state.parses().ok()?;
+    match compare_loadout(client, &found.detail).await {
+        Ok(LoadoutComparison::Compared(diff)) => Some(DossierLoadout::of(&diff)),
+        Ok(LoadoutComparison::NoData(_) | LoadoutComparison::NoLoadout { .. }) => None,
+        Err(e) => {
+            tracing::warn!("the review of {} has no loadout: {e}", found.summary.id);
+            None
+        }
+    }
 }
 
 /// The last review of an earlier key of the same player that kept priorities, whatever its dungeon.

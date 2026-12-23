@@ -49,6 +49,37 @@ pub fn role_of_spec(spec_id: u32) -> Option<&'static str> {
     SPECS.iter().find(|(id, _)| *id == spec_id).map(|(_, role)| *role)
 }
 
+/// What a spec does in a group: `tank`, `healer` or `dps`. None for a role this parser does not know.
+pub fn group_role(role: &str) -> Option<&'static str> {
+    const TANKS: [&str; 6] = [
+        "death_knight_blood",
+        "demon_hunter_vengeance",
+        "druid_guardian",
+        "monk_brewmaster",
+        "paladin_protection",
+        "warrior_protection",
+    ];
+    const HEALERS: [&str; 7] = [
+        "druid_restoration",
+        "evoker_preservation",
+        "monk_mistweaver",
+        "paladin_holy",
+        "priest_discipline",
+        "priest_holy",
+        "shaman_restoration",
+    ];
+    if !SPECS.iter().any(|(_, known)| *known == role) {
+        return None;
+    }
+    Some(if TANKS.contains(&role) {
+        "tank"
+    } else if HEALERS.contains(&role) {
+        "healer"
+    } else {
+        "dps"
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,5 +96,14 @@ mod tests {
         assert_eq!(role_of_spec(102), Some("druid_balance"));
         assert_eq!(role_of_spec(1468), Some("evoker_preservation"));
         assert_eq!(role_of_spec(9999), None);
+    }
+
+    #[test]
+    fn a_spec_is_a_tank_a_healer_or_dps() {
+        assert_eq!(group_role("death_knight_blood"), Some("tank"));
+        assert_eq!(group_role("evoker_preservation"), Some("healer"));
+        assert_eq!(group_role("evoker_augmentation"), Some("dps"));
+        assert_eq!(group_role("shaman_elemental"), Some("dps"));
+        assert_eq!(group_role("unknown"), None);
     }
 }

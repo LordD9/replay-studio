@@ -10,6 +10,7 @@ topics: [mythic-plus, healing, ramp, cooldowns, damage, defensives, utility, her
 Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes the Wowhead guides and QE Live, and from nance's Dreamgrove compendium. Method's guide (Birra) and Maxroll's guide (Rycn) are cited as guides only. SimulationCraft does not model healing, so it is used for spell data and for the damage rotation only. No video is cited: none from a proven player was found for 12.1.7. Tag `P12.1` or `P12.1.5` marks a claim whose newest source predates 12.1.7. Where sources disagree on the same question, both values are written at low confidence.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch; Blizzard's hotfix post of 21 December 2026 is filed under it. [L1 high | rdr-wow-12-1-7-notes, rdr-wow-hotfixes-2026-12-21]
 - The copy of the 12.1.7 notes that was fetched has no Restoration Druid entry. Method says 12.1.7 changed Restoration Druid only through a minor Omnium Folio update. [L1 high | rdr-wow-12-1-7-notes, rdr-method-resto-intro]
@@ -18,6 +19,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Patch 12.1 redesigned much of the spec; later hotfixes retuned it. Advice from Season 1 or from before 12.1 is out of date. [L1 high P12.1.5 | rdr-wow-12-1-notes, rdr-wow-12-1-5-notes, rdr-wow-hotfixes-12-1, rdr-wow-hotfixes-12-1-5]
 
 ## Role in Mythic+
+<!-- kind: role -->
 
 - Restoration is a heal-over-time (HoT) healer. It layers HoTs before damage, boosts them with cooldowns and heals the group through sustained damage. It can concentrate HoTs on one ally for strong single-target healing. [L3 high | rdr-wowhead-resto-overview, rdr-method-resto-playstyle]
 - Wowhead calls the spec almost famously viable in Mythic+ and Season 2 a particularly good season for it: potent but not best damage, unrivalled healing, and the strongest raid buff in the game. [L3 med | rdr-wowhead-resto-mplus]
@@ -29,6 +31,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Maxroll says healers do very little damage in Midnight, so it treats healing as the job and damage as extra. [L4 med P12.1.5 | rdr-maxroll-resto-mplus]
 
 ## Changes that old advice misses
+<!-- kind: tuning -->
 
 - Patch 12.1.0 added the talents Overgrowth and Flash of Clarity. Overgrowth makes the Regrowth after Nature's Swiftness apply Lifebloom, Rejuvenation and the Wild Growth HoT to an ally. Flash of Clarity makes Omen of Clarity raise Regrowth healing by 40%. [L1 high | rdr-wow-12-1-notes, rdr-method-resto-intro]
 - 12.1.0 redesigned Innervate to regenerate 25% of the target's maximum mana over 8 seconds, instead of making spells free. The live Wowhead tooltip on 22 December reads 20%, and Method and Maxroll still copy 25%. Treat 20% as the live value and 25% as the 12.1.0 value. [L4 low | rdr-wow-12-1-notes, rdr-wowhead-spell-tooltips, rdr-method-resto-intro]
@@ -44,6 +47,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Everbloom on Wowhead's ability page reads 30% splash to 2 targets, while the official hotfix and Method say 5 allies at 48%. Follow the hotfix. [L1 high | rdr-wow-hotfixes-12-1, rdr-method-resto-talents, rdr-wowhead-resto-abilities]
 
 ## Healing priorities and ramp
+<!-- kind: priority -->
 
 - Keep Efflorescence down all the time in a stacked group. With Lifetreading, which Wowhead's default M+ build takes, keeping Lifebloom up places Efflorescence for you. [L3 high | rdr-wowhead-resto-rotation, rdr-wowhead-resto-overview, rdr-wowhead-resto-abilities]
 - Lifebloom needs near 100% uptime. Refresh it in its last 4.5 seconds to get the bloom without letting it drop. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle, rdr-maxroll-resto-mplus]
@@ -65,6 +69,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Before each pull: Mark of the Wild (lasts 1 hour), Symbiotic Relationship on another player (Method says the tank, Wowhead any squishy DPS), flask and food, and Rejuvenations a few seconds before the fight if there is damage at the start. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle, rdr-simc-druid-spelldata]
 
 ## Cooldowns and when
+<!-- kind: cooldowns -->
 
 - Tranquility: 3-minute cooldown, 6-second channel, heals everyone within 40 yards, with Flourish extending all HoTs by 2 seconds per second of channel and roots absorbing 60% of your health. [L1 high | rdr-wowhead-spell-tooltips, rdr-simc-druid-spelldata, rdr-method-resto-playstyle]
 - In dungeons Tranquility is used for its own healing more than for ramp: press it when the group is in danger. Method says reserve it for big AoE windows but an emergency use is fine; Maxroll calls it strong enough to recover a group with no HoTs out. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle, rdr-maxroll-resto-mplus]
@@ -80,6 +85,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Tier set (Bark of the Enigmatic Dreamwatcher): the 2-piece gives Rejuvenation a 15% chance to grant Genesis (HoTs +15% for 8 seconds); the 4-piece makes Nature's Swiftness, Tranquility, Incarnation or Convoke grant Genesis every time and adds 8 seconds. Wowhead puts it at 10-15% of your healing. Maxroll's text still says 25% and a 4-second extension, so it is out of date there. [L1 high | rdr-wowhead-spell-tooltips, rdr-simc-druid-spelldata, rdr-wowhead-resto-bis, rdr-wow-hotfixes-12-1, rdr-maxroll-resto-mplus]
 
 ## Damage contribution
+<!-- kind: damage -->
 
 - Wowhead says Restoration's damage is potent but not the best, and that Rake and Rip make up much of its damage in M+. Damage is the free-time job: heal first. [L3 med | rdr-wowhead-resto-mplus, rdr-wowhead-resto-abilities, rdr-wowhead-resto-rotation]
 - Cat or caster: in 12.0.5 most caster spells were buffed. Wowhead says Cat Form damage is fine single target but far behind in AoE, and recommends the caster rotation in competitive keys. Wowhead's rotation page calls Cat weaving the highest-damage playstyle in raid and M+, and Method has Wildstalker weave in Cat Form by default. [L3 low | rdr-wowhead-resto-talents, rdr-wowhead-resto-rotation, rdr-method-resto-playstyle]
@@ -91,6 +97,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Liveliness is Wowhead's M+ default pick over Master Shapeshifter: more damage, a bit less healing, and it drops a key mana source. [L3 med | rdr-wowhead-resto-abilities, rdr-wowhead-resto-talents]
 
 ## Defensives
+<!-- kind: defensives -->
 
 - Barkskin: 8 seconds, 20% less damage, 1-minute cooldown, usable while stunned or incapacitated. Wowhead calls it a strong, low-cooldown defensive. [L1 high | rdr-wowhead-spell-tooltips, rdr-simc-druid-spelldata, rdr-wowhead-resto-abilities]
 - Bear Form raises armor and health, works as a spammable defensive, and Method says to use Barkskin or Bear Form when needed. Frenzied Regeneration is often too big a time investment while healing. [L3 high | rdr-wowhead-resto-abilities, rdr-method-resto-playstyle]
@@ -102,6 +109,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Night Elf Shadowmeld can cancel targeted mechanics or push them to someone else; Method and Maxroll recommend Night Elf for high keys. Troll's Berserking is 10% Haste. [L4 med | rdr-method-resto-stats, rdr-maxroll-resto-mplus]
 
 ## Utility
+<!-- kind: interrupts_utility -->
 
 - There is no interrupt: Wowhead says Restoration no longer brings a kick. Its group tools are crowd control, a dispel and the best raid buff. [L3 high | rdr-wowhead-resto-mplus]
 - Mark of the Wild gives the group 3% Versatility, and Wowhead rates it one of the best group buffs, strongest when you are the only Druid. [L3 high | rdr-wowhead-resto-abilities, rdr-wowhead-resto-mplus]
@@ -119,6 +127,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Wowhead has one talent build for all eight Season 2 dungeons. Its per-dungeon tips are marked as to come after the season began. [L3 high | rdr-wowhead-resto-mplus]
 
 ## Hero talents in M+
+<!-- kind: talents -->
 
 - Wowhead marks Wildstalker as the best M+ build and says the tree choice matters less in M+ than in raid. Dreamgrove always plays Wildstalker in M+, Maxroll says it beats Keeper of the Grove in most scenarios, and Method gives it as the recommended M+ build. [L3 high | rdr-wowhead-resto-talents, rdr-dreamgrove-compendium, rdr-maxroll-resto-mplus, rdr-method-resto-talents]
 - Wildstalker: strong single-target healing, synergy with the Everbloom Apex, and extra damage in Cat Form. It does not force Cat Form. Thriving Growth gives Symbiotic Blooms, a HoT that raises healing to the target. [L3 high | rdr-wowhead-resto-overview, rdr-wowhead-resto-abilities, rdr-method-resto-talents]
@@ -131,6 +140,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Dreamgrove says the class tree is flexible for utility and damage if you take all the healing nodes. Method says its M+ layout keeps Incapacitating Roar, Typhoon and Ursol's Vortex reachable. [L3 med | rdr-dreamgrove-compendium, rdr-method-resto-talents]
 
 ## Gear and trinkets
+<!-- kind: gear -->
 
 - Stats: Wowhead's stat page ranks Intellect, Haste, Mastery, Versatility, Critical Strike; its gear page writes Mastery equal to Haste and Crit weak; Method's M+ line is item level, Haste, Mastery, Versatility, Crit. Item level comes first in all of them, and Dreamgrove tells you to sim with QE Live. [L3 low | rdr-wowhead-resto-stats, rdr-wowhead-resto-bis, rdr-method-resto-stats, rdr-dreamgrove-compendium]
 - Wowhead says to follow the same stat priority in raid and M+, except that some very high key players take Versatility for defence. Method suggests more Haste and Versatility for high keys. [L3 med | rdr-wowhead-resto-stats, rdr-method-resto-stats]
@@ -146,6 +156,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Enchants differ: weapon Acuity of the Ren'dorei (Method) or Berserker's Rage (Maxroll); legs Sunfire Silk Spellthread (Method) or Arcanoweave Spellthread (Maxroll); food Blooming Feast or Harandar Celebration (Method) or Silvermoon Parade (Maxroll). [L4 low | rdr-method-resto-stats, rdr-maxroll-resto-mplus]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Letting Lifebloom drop, or letting it run out before refreshing in the last 4.5 seconds. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle, rdr-maxroll-resto-mplus]
 - Moving Lifebloom between targets and losing its stacks. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle]
@@ -161,6 +172,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Spending too much healing time on damage when the group is not comfortable; damage is secondary. [L3 high | rdr-wowhead-resto-rotation, rdr-method-resto-playstyle]
 
 ## Log checks
+<!-- kind: log_checks -->
 
 - Wowhead's raid advice is 90% or more uptime on Rejuvenation, Germination and Regrowth on yourself, and 100% on Lifebloom, read from the log's buffs tab. [L3 med | rdr-wowhead-resto-rotation]
 - Swiftmend recharges in 15 seconds per charge, so a cast count far below one per 15 seconds of fight time points to held casts. [L5 low]
@@ -169,6 +181,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Dispellable debuffs that ticked for their full duration while Nature's Cure was ready are missed dispels. [L5 low]
 
 ## Spell ids
+<!-- kind: spell_ids -->
 
 Ids come from the 12.1.7 build 71586 SpellName table and the SimulationCraft spell data.
 
@@ -184,5 +197,6 @@ Ids come from the 12.1.7 build 71586 SpellName table and the SimulationCraft spe
 - Rampant Growth 278515, Shadowmeld 58984, Berserking 26297 and Rune of Unleashed Fire 1279599 are in the SpellName table but not in the SimulationCraft druid dump (Shadowmeld and Berserking are racials). [L4 high | rdr-wago-spellname, rdr-wowhead-resto-abilities]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Dungeon-by-dungeon plans (Wowhead's tips are empty), video guides from proven players, and exact talent trees (the build strings are in the Wowhead and Method pages, not decoded here).

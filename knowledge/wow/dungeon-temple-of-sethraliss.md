@@ -10,6 +10,7 @@ topics: [mythic-plus, timer, season-2-changes, bosses, trash, avoidable-damage, 
 Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Azeroth dungeon in Vol'dun, back in the rotation with a heavy rework; four bosses: Adderis and Aspix, Merektha, Galvazzt, Avatar of Sethraliss. The mechanics lines come from guides written for 12.1 (Wowhead 27 August, Method 18 August) and carry the P12.1 tag; the Blizzard hotfixes of 18 August and 13 October changed several abilities and are written as official. Oonolive's French video guide is a third voice for the mechanics. Spell ids are the ones the combat log carries.
 
 ## Timer
+<!-- kind: timer -->
 
 - Keystone timer 32 minutes (1920 s). [L1 high | dgb-wago-challenge-mode, dgb-raiderio-static]
 - The +2 limit is 25:36 (1536 s) and the +3 limit is 19:12 (1152 s) in the game table; one data site only, Raider.IO does not carry them. [L4 med | dgb-wago-challenge-mode]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Wowhead's 12.1 preview says a straight route gave only about 85% trash count (BfA Temple gave over 125%), so extra trash must be pulled. This is a PTR figure; the 25 August hotfix swapped one pack and adjusted the count to keep the same routing. [L4 low P12.1 | tos-wowhead-first-look, tos-wowhead-guide, dgb-hotfixes-12-1]
 
 ## Season 2 changes (official)
+<!-- kind: tuning -->
 
 - Blizzard lists Temple of Sethraliss among the returning dungeons with design and quality-of-life updates for Season 2. [L1 high P12.1 | wow-12-1-notes]
 - Hotfix 18 August, Avatar of Sethraliss: Corrupted Lifeforce soak time raised to 6 seconds (was 4.5) and made more visible; the Corruption debuff's physical vulnerability is 250% (was 300%) with 33% more periodic damage; Tainted Strike's periodic damage is down 50%, capped at 2 applications, duration 25 seconds; Cleansed Lifeforce's healing aura stops at 3 applications and ticks every 3 seconds (was 2); Defiling Taint shows as a debuff on the Avatar's frame. [L1 high P12.1 | dgb-hotfixes-12-1]
@@ -29,8 +31,10 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - PTR notes before launch: Loose Sparks' detection radius reduced to match the visual; Mistweaver's Way of the Crane can target the Avatar when healing is not blocked by Defiling Taint; Twisted Hexxer's Hex Muck ticks every 2 seconds (was 1.5). [L1 high P12.1 | dgb-wowhead-qol-ptr]
 
 ## Bosses
+<!-- kind: avoidable -->
 
 ### Adderis and Aspix
+<!-- kind: boss:2124 -->
 
 - Only one of them can be damaged: Storm Blessed (1289229) makes one immune and starts on Aspix; it passes to the other when the one hit reaches 40% health, so swap targets. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 - Gale Force (1289062): a line on every player and a large knockback; spread loosely so the lines do not cleave, and use a wall to stop yourself if you cannot cancel the push. It is always followed by Thunder and Lightning (1288235), a group soak then a 20-yard AoE; collapse into melee at once after the push to split the soak, then leave the AoE. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
@@ -40,6 +44,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - When Adderis dies Aspix enters Frenzy (1292035) and casts Gust, Gale Force and Tempest Winds more often. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 
 ### Merektha
+<!-- kind: boss:2125 -->
 
 - Lightning Bite (1290797): tank hit plus a 7-second nature DoT on every cast; defensive each time. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 - A Knot of Snakes (1290031): snakes wrap two players, stunning them and damaging them until a crowd control or damage breaks the knot, which spawns snakes. A marker shows who is targeted: stack in melee so one AoE CC breaks both, then cleave the snakes under the boss. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker, tos-wowhead-first-look]
@@ -49,6 +54,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Add phase: interrupt Poison Spit (267027) from the Vipers and poison-dispel the DoT; tank the Storm Serpent near existing puddles or the edge because its Storm Catalyst (1291622) drops a puddle. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 
 ### Galvazzt
+<!-- kind: boss:2126 -->
 
 - Lightning Spire (274006): three beams form from lightning strikes (knockback) and channel energy into the boss for 8 seconds unless someone stands between a spire and Galvazzt; that player is Galvanized (266923: 250% more physical damage taken and heavy damage). A non-tank intercepts, with defensives and cooldowns spread out. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker, tos-wowhead-first-look]
 - At 100 energy Galvazzt casts Consume Charge (266512): a raid hit, -50% damage done for 20 seconds, and +25% damage for him per stack (Capacitance 266511). Method says this likely wipes the group. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
@@ -56,6 +62,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - The fight no longer has constant rot damage; the hard part is soaking three beams at once. [L4 low P12.1 | tos-wowhead-first-look]
 
 ### Avatar of Sethraliss
+<!-- kind: boss:2127 -->
 
 - Stage one: Essence Defilers channel Defiling Taint (1301199), which stops all external healing on the Avatar until they die, and each wave brings a Corrupted Guardian and a Twisted Hexxer. Both Defilers must die. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker, tos-wowhead-first-look]
 - Corrupted Guardian (npc 166913): Tainted Strike (1303446 in Method, 1300803 in Wowhead's journal) is a tank hit and a shadow DoT, now capped at 2 stacks of 25 seconds; Vile Charge (1302618 in Method, 1302616 in the journal) charges a player: defensive. Priority target. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker, dgb-hotfixes-12-1]
@@ -66,6 +73,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Agony of Sethraliss (1301253): 4.5-yard nature circles that keep appearing around the room. [L4 med P12.1 | tos-wowhead-guide, tos-method-tracker]
 
 ## Trash before Adderis and Aspix
+<!-- kind: boss:2124 -->
 
 - Storm Adept: keep interrupts on Lightning Bolt (1291262), a random nature hit. [L4 high P12.1 | tos-method-guide, tos-method-tracker]
 - Sandswept Hunter: Arrow Barrage (1308116) is a 9-second channel on a random player: stop it with crowd control. Avoid the circle of Sandburst Arrow (1292585). [L4 high P12.1 | tos-method-guide, tos-method-tracker]
@@ -74,6 +82,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Sandfury Stonefist (lieutenant, immune to CC): Ground Pound (265966) is an AoE and knockback; Sunder Slam (1291468) on the tank adds +50% physical damage taken for 10 seconds: defensive. [L4 high P12.1 | tos-method-guide, tos-method-tracker]
 
 ## Trash before Merektha (the bridge)
+<!-- kind: boss:2125 -->
 
 - The bridge to Merektha is full of circles to dodge. [L4 med P12.1 | tos-method-guide]
 - Sand-Sworn Rider (immune to CC): Swarming Krolusks (1292990) summons two Krolusks that use Serrated Charge; Scouring Sand (272655) is a random frontal that disorients for 4 seconds, so play close to the mob. Wowhead calls the Riders deadly because they keep summoning adds that bleed random players. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
@@ -85,6 +94,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Faithless Subjugator: interrupt or curse-dispel Addle Mind (1314082), a 5-second disorient. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 
 ## Trash before Galvazzt
+<!-- kind: boss:2126 -->
 
 - After Merektha the first Loose Spark gauntlet appears: orbs spiral in patterns you dodge through while killing a nearby Spark Channeler, which stops more orbs from spawning. [L4 high P12.1 | tos-method-guide, tos-wowhead-first-look]
 - Agitated Nimbus (lieutenant, immune to CC): Accumulate Charge (1293464 in Method, 1310739 in Wowhead's table) is a magic buff (+8% damage, 3 stacks): purge it. Release Charge (1293475) is a large AoE hit that grows with stacks; use defensives if the Nimbus has several. Avoid the circles of Call Lightning (1293650). [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
@@ -92,6 +102,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Static Anomaly: spread loosely to avoid cleaving Spark Step (264763), a teleport and 5-yard AoE nature hit (25% weaker since 13 October); Static Shock (1310693) adds nature damage to its melee. [L4 high P12.1.5 | tos-method-guide, tos-method-tracker, dgb-hotfixes-12-1-5]
 
 ## Trash before the Avatar
+<!-- kind: boss:2127 -->
 
 - The room before the Avatar holds Faithless Conscripts that are worth no count and only hit the tank. [L4 med P12.1 | tos-method-guide]
 - To open the way, two Eyes of Sethraliss must be energized by clicking them: the closest player takes a damage-over-time debuff while the bar fills, and a few mobs spawn. [L4 high P12.1 | tos-method-guide, tos-wowhead-first-look]
@@ -101,12 +112,14 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Faithless Tormentor: fixates a random player (favouring the healer); its melee stacks Shadowlash (1300714). [L4 high P12.1 | tos-method-guide, tos-method-tracker]
 
 ## Casts to interrupt or stop (ids)
+<!-- kind: interrupts_and_stops -->
 
 - Wowhead's interrupt table: Poisoned Cheap Shot (1308100, Shrouded Fang), Addle Mind (1314082, Faithless Subjugator), Poison Spit (267027, Merektha's Toxic Vipers), Essence Disruption (1303535, Temple Disruptor), Flame Shock (268013, Twisted Hexxer). [L4 high P12.1 | tos-wowhead-guide]
 - Wowhead's dispel table: Poisoned Cheap Shot (1308100, poison, only if the stealth was not broken), Cytotoxin (1308148, poison), Addle Mind (1314082, curse, only after a failed mechanic), Poison Spit (267027, poison, only after a failed mechanic), Imbued Conduction (1296052, magic), Accumulate Charge (1310739, magic). [L4 high P12.1 | tos-wowhead-guide]
 - Method's tracker marks Lightning Bolt (1291262), Venom Bolt (1310683) and Arrow Barrage (1308116, a stop) as spare-kick or stop casts. [L4 med P12.1 | tos-method-tracker]
 
 ## Spell ids checked against the game files
+<!-- kind: spell_ids -->
 
 - Adderis and Aspix: Storm Blessed 1289229 and 1310311, Gust 1288457 and 1288455, Gale Force 1289062, Tempest Winds 1288864, Thunder and Lightning 1288235 and 1288049, Overload 1288428, Frenzy 1292035. [L1 high | tos-wowhead-spells, dgb-wago-spellname]
 - Merektha: Lightning Bite 1290797, A Knot of Snakes 1290031 and 263958, Thunder Spit 1289602 and 1289109, Serpentstorm 1293048, Hatch 1289205, Burrow 264172 and 264206, Burrowquake 1300227, Poison Spit 267027, Storm Catalyst 1291622, Lingering Storm 1289589. [L1 high | tos-wowhead-spells, dgb-wago-spellname]
@@ -116,6 +129,7 @@ Retail patch 12.1.7, Midnight Season 2. Temple of Sethraliss is a Battle for Aze
 - Other trash: Sandburst Arrow 1292585, Serrated Charge 1291399, Slither Strike 1295635, Sunder Slam 1291468, Ground Pound 265966, Scouring Sand 272655, Swarming Krolusks 1292990, Serpent's Stormcall 1310396, Head Butt 272654, Release Charge 1293475, Call Lightning 1293650, Static Shock 1310693, Spark Step 264763, Venomous Slash 1308546, Caustic Stomp 1303486. [L1 high | tos-wowhead-spells, dgb-wago-spellname]
 
 ## Oonolive's French video guide (25 minutes, 17 August)
+<!-- kind: guide -->
 
 Oonolive's guide is an ASR transcript: read names and numbers as low confidence unless another source agrees. It is a dungeon-mechanics source, ranked below Taeznak and the SimulationCraft list for class advice. He calls the new Temple much simpler than the Battle for Azeroth one, and says in the video that he played it at world-first level then (a key among the best in the world, top 3 by his memory); that is his own statement.
 
@@ -137,11 +151,13 @@ Oonolive's guide is an ASR transcript: read names and numbers as low confidence 
 - Avatar, first phase: the tank takes the Corrupted Guardian (magic debuff, a dash on a player), everybody kills the Essence Defiler, steps out of the zone, picks up the small orbs and kicks the Hexxer. After the Defiler dies the boss can be healed. In the healing phase the Tormentors heal her when they die, so kill them. The Guardian leaves a large purple puddle on death, so a melee team must not place it on the Defiler. [L4 high P12.1 | tos-oonolive-guide@21:39, tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 
 ## For an Unholy Death Knight
+<!-- kind: for_spec:death_knight_unholy -->
 
 - Wowhead's Unholy page says to use Death Grip to keep the adds stacked in Temple of Sethraliss. [L3 med | wowhead-unholy-mplus]
 - Mind Freeze is the Unholy kick (Flame Shock, Lightning Bolt, Poison Spit, Essence Disruption, Addle Mind); Death Knights bring no purge or dispel, so Accumulate Charge, Imbued Conduction and the poisons need other classes. [L5 low]
 - Method says to put damage into the Corrupted Guardian first in the Avatar fight; the Essence Defilers must also die before the healing phase. Other priority targets: the Spark Channeler after Merektha; the Toxic Vipers and the Storm Serpent in Merektha's add phase; whichever of Adderis and Aspix is not immune. [L4 high P12.1 | tos-wowhead-guide, tos-method-guide, tos-method-tracker]
 
 ## Gaps
+<!-- kind: gaps -->
 
 The Method trackers do not show a date on the cached copies; their dates are those of the matching guides. No source after August speaks about this dungeon except the hotfixes.

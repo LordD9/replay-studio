@@ -10,6 +10,7 @@ topics: [mythic-plus, timer, season-2-changes, bosses, trash, avoidable-damage, 
 Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dungeon in Zuldazar, back in the rotation with design and quality-of-life updates; four bosses: The Golden Serpent, Mchimba the Embalmer, The Council of Tribes, Dazar the First King. The mechanics lines come from guides written for 12.1 (Wowhead 27 August, Method 18 August) and carry the P12.1 tag; the Blizzard hotfixes of 18 and 25 August changed several abilities and are written as official. No hotfix since names this dungeon (the 13 October post has no Kings' Rest entry, nor the December ones). Oonolive's French video guide is a third voice for the mechanics. Spell ids are the ones the combat log carries.
 
 ## Timer
+<!-- kind: timer -->
 
 - Keystone timer 33 minutes (1980 s). [L1 high | dgb-wago-challenge-mode, dgb-raiderio-static]
 - The +2 limit is 26:24 (1584 s) and the +3 limit is 19:48 (1188 s) in the game table; one data site only, Raider.IO does not carry them. [L4 med | dgb-wago-challenge-mode]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Every mob must be pulled to reach the trash count. [L4 high P12.1 | kr-wowhead-guide]
 
 ## Season 2 changes (official)
+<!-- kind: tuning -->
 
 - Blizzard lists Kings' Rest among the returning dungeons with design and quality-of-life updates for Season 2. [L1 high P12.1 | wow-12-1-notes]
 - Hotfix 18 August: the Council of Tribes encounter now ends the moment Zanazal the Wise is defeated; Impaling Spear's ground visual was made clearer; Shadow of Zul's Dark Revelation now prefers non-tank players; Ghostly Brute's Seismic Upheaval and Honored Raptor's Hunting Leap got clearer ground visuals. [L1 high P12.1 | dgb-hotfixes-12-1]
@@ -25,8 +27,10 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Risen Hexer's bolt is called Shadowfrost Bolt in the August guides and Shadow Bolt after the 25 August hotfix; Method's tracker lists id 1294815 for both names and the live game files name 1294815 Shadowfrost Bolt, so the id of the new Shadow Bolt is unconfirmed. [L4 low P12.1 | kr-method-tracker, dgb-hotfixes-12-1]
 
 ## Bosses
+<!-- kind: avoidable -->
 
 ### The Golden Serpent
+<!-- kind: boss:2139 -->
 
 - Spit Gold (265773): a 6-second fire DoT on two random players; on expiry it leaves a Molten Gold puddle (265914) under them. Use a defensive if needed and drop the puddles next to existing ones. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Lucre's Call (265923): turns every Molten Gold puddle into an Animated Gold (npc 135406) that walks to the boss. Each one that arrives gives the boss a Luster stack (265991: a shield worth 10% health and +25% damage, stacking). Cleave them down, with slows and CC, before they arrive; killed ones return to puddles. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
@@ -35,6 +39,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Do not let the adds hit the boss; stay out of the puddles. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide]
 
 ### Mchimba the Embalmer
+<!-- kind: boss:2142 -->
 
 - Drain Fluids (267618): a nature channel on a random player; avoid the circles it spawns. If targeted, use a defensive or a combat drop to cut the channel. If it completes the target gets Desiccation (267626: -50% damage and movement speed until healed above 90% health), so healers push them above 90%. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Burn Corruption (267639): a 10-yard fire AoE on a random player that leaves Burning Ground (267874); drop it away from the boss and from the sarcophagi so they do not block the path. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
@@ -44,6 +49,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Wowhead's tip: the second boss room can be pulled in two pulls, one for each side. [L4 med P12.1 | kr-wowhead-guide]
 
 ### The Council of Tribes
+<!-- kind: boss:2140 -->
 
 - Three councilors fight one after another, Kula the Butcher first. A defeated councilor returns to its urn but comes back to use one ability now and then. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide]
 - Kula the Butcher (npc 135475): Whirling Axes (266206) is a 10-yard knockback then two axes that spiral out; Method tanks her in the middle of the arena because the ability keeps being cast from her body after she dies. Severing Axe (266231) is a physical hit and an 8-second bleed on a random player: bleed cleanse or defensive, otherwise focus healing on them. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
@@ -52,6 +58,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Call of the Elements (267060) summons three totems: Explosive Totem (npc 135764, Explode 267077 after 9 seconds, a lethal raid hit), Thundering Totem (npc 135761, Disruption 267257 interrupts all players for 4 seconds) and Torrent Totem (npc 135765, Torrent 267105 knocks back). Kill the Explosive Totem first, then the Thundering, then the Torrent. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 
 ### Dazar, the First King
+<!-- kind: boss:2143 -->
 
 - On pull Dazar summons Reban (npc 136984); at 80% health he mounts T'zala (npc 136976) and becomes empowered. They share 100% of the damage taken (Eternal Bond 1303523). Method focuses Reban first to remove his mechanics before Dazar is empowered. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Reban: Hunting Leap jumps to the tank and does a frontal through the target's position; Deathly Roar (269369) is an AoE shadow hit and a 4-second fear: keep it interrupted. The leap is id 1303039 in Method's tracker and 269231 in Wowhead's journal. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
@@ -61,6 +68,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Impaling Spear (1302945): spears fall where players stand (7-yard AoE, bleed); move when they appear and use a defensive or bleed cleanse if hit. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 
 ## Trash before The Golden Serpent
+<!-- kind: boss:2139 -->
 
 - Minion of Zul: Bound by Shadow (269935) is a magic absorb shield (+20% damage) and the Minion dies at once if the shield is removed: a purge or break it. If one fixates you, avoid its melee: Pit of Despair (273434) is a 12-second magic fear. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Animated Guardian (lieutenant, immune to CC): Heavy Slams (1310755) adds an AoE to its melee, worse below 50% health when Released Inhibitors (270016, +75% attack speed) triggers. Suppression Slam (270003) is a random frontal that stuns for 2.5 seconds; stay close to the mob to leave it easily. [L4 high P12.1 | kr-method-guide, kr-method-tracker]
@@ -69,6 +77,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Shadow-Borne Champion (lieutenant, immune to CC): soothe Ancestral Fury (269976, +150% damage for 10 seconds). Shadow Whirlwind (1305945) is an AoE with circles under everyone. Vigilant Defense (269928) points a shield at a random player: go behind the mob. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 
 ## Trash before Mchimba: the gauntlet and the rooms
+<!-- kind: boss:2142 -->
 
 - After the Golden Serpent the group fights the troll kings and queens in a random order. [L4 high P12.1 | kr-method-guide]
 - King Rahu'ai (lieutenant, immune to CC): Forked Lightning (1296719) bounces to two more players; run out of the Overload (270889) AoE when it shows. [L4 high P12.1 | kr-method-guide, kr-method-tracker]
@@ -85,6 +94,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Half-Finished Mummy: interrupt every Wretched Discharge (267763). [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 
 ## Trash before The Council of Tribes
+<!-- kind: boss:2140 -->
 
 - Spectral Shaman: swap to the Healing Tide Totem (270497, heals 10% every 2.5 seconds for 30 seconds) and kill it quickly. Frost Shock (270499) slows 25% with magic: dispel or freedom. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Phantom Hex Priest: interrupt or curse-dispel every Hex (270492, a 5-second hex); Spectral Bolt (1295125) is a random spare-kick target. It casts Shadow magic since 25 August. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker, dgb-hotfixes-12-1]
@@ -93,17 +103,20 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Honored Raptor: Hunting Leap (270500) frontal through a random player; avoid it or CC the cast. [L4 med P12.1 | kr-method-guide, kr-method-tracker]
 
 ## Shadow of Zul (mini boss before Dazar)
+<!-- kind: boss:2143 -->
 
 - Shadow of Zul (lieutenant, immune to CC): Shadow Barrage (272388) on random players, Pool of Darkness (273361) creates two soaks that pulse AoE shadow damage unless a player stands in each; Dark Revelation (1298304) hits two players with an 18-yard AoE and spawns a Minion of Zul. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 - Players must stay in the soaks at all times, spread with the circles, and purge the Minions of Zul as they spawn; move away from the group to avoid cleave when Revelation targets you. [L4 high P12.1 | kr-wowhead-guide, kr-method-guide]
 - Since 18 August Dark Revelation prefers non-tank players, and since 25 August the ability cooldown is longer. [L1 high P12.1 | dgb-hotfixes-12-1]
 
 ## Casts to interrupt or stop (ids)
+<!-- kind: interrupts_and_stops -->
 
 - Wowhead's interrupt table: Hex Volley (269972, Risen Hexer), Bind Soul (270920, Queen Wasi), Unholy Mending (270901, Seneschal M'bara), Wretched Discharge (267763, Half-Finished Mummy), Hex (270492, Phantom Hex Priest), Poison Nova (267273, Zanazal), Deathly Roar (269369, Reban). [L4 high P12.1 | kr-wowhead-guide]
 - Wowhead's purge and dispel table: Pit of Despair (276031, magic, only after a failed mechanic), Lingering Fluid (271564, poison), Putrid Seekers (1298104, poison), Hex (270492, curse, only after a failed mechanic), Savage Maul (1303490, bleed), Bound by Shadow (269935), Ancestral Fury (269976, enrage), Bestial Berserk (1297763, enrage), Captain's Bulwark (1296671), Unholy Mending (270901). [L4 high P12.1 | kr-wowhead-guide]
 
 ## Spell ids checked against the game files
+<!-- kind: spell_ids -->
 
 - The Golden Serpent: Spit Gold 265773, Molten Gold 265914, Lucre's Call 265923, Luster 265991, Tail Thrash 265910, Serpentine Gust 265781 and 1311987. [L1 high | kr-wowhead-spells, dgb-wago-spellname]
 - Mchimba: Drain Fluids 267618, Desiccation 267626, Burn Corruption 267639, Burning Ground 267874, Awakening Slam 1312146, Wretched Discharge 267763, Entomb 267702, Open Coffin 271290, Struggle 267764, Command Constructs 1312848, Embalm 1312569. [L1 high | kr-wowhead-spells, dgb-wago-spellname]
@@ -113,6 +126,7 @@ Retail patch 12.1.7, Midnight Season 2. Kings' Rest is a Battle for Azeroth dung
 - Trash damage and mechanics: Pit of Despair 273434, Heavy Slams 1310755, Suppression Slam 270003, Released Inhibitors 270016, Shadow Slash 1311942, Shadowfrost Bolt 1294815, Shadow Whirlwind 1305945, Vigilant Defense 269928, Forked Lightning 1296719, Overload 270889, Erupting Slam 1306056, Bladestorm 270927, Soul Bolt 1294972, Shoot 1294883, Shadow Volley 1305982, Serpent Strike 1306763, Hunting Leap 270500, Mortal Bleed 1297918, Blood Drain 1297970, Sudden Rupture 1297781, Purification Strike 270293, Embalming Fluid 271563, Entomb 271555, Wail of Mourning 271561, Frost Shock 270499, Spectral Bolt 1295125, Bloodthirsty Axe 1301851, Violent Lunge 270482, Soul Crush 1302028, Seismic Upheaval 270514, Shadow Barrage 272388, Pool of Darkness 273361, Dark Revelation 1298304. [L1 high | kr-wowhead-spells, dgb-wago-spellname]
 
 ## Oonolive's French video guide (23 minutes, 18 August)
+<!-- kind: guide -->
 
 Oonolive's guide is an ASR transcript: read names and numbers as low confidence unless another source agrees. It is a dungeon-mechanics source, ranked below Taeznak and the SimulationCraft list for class advice. He calls the dungeon linear, the trash basic, and says the bosses are where the particulars are.
 
@@ -137,6 +151,7 @@ Oonolive's guide is an ASR transcript: read names and numbers as low confidence 
 - Dazar: there are three possible safe zones; the add (Reban) pops and does a frontal, so step aside, always focus it and kick it. At Gilded Destruction the DoT hurts everyone and the tank never faces the raid. Dazar and T'zala share damage; kill the king first. Two small spear hits are better than one big one that one-shots and stuns. Blade Combo needs a tank defensive every time. He expects the boss to be nerfed. [L4 high P12.1 | kr-oonolive-guide@19:55, kr-wowhead-guide, kr-method-guide, kr-method-tracker]
 
 ## For an Unholy Death Knight
+<!-- kind: for_spec:death_knight_unholy -->
 
 - Wowhead's Unholy page says to use Death Grip to keep the mummies grouped and easy to deal with in Kings' Rest. [L3 med | wowhead-unholy-mplus]
 - Mind Freeze is the Unholy kick; the kicks that matter most are Hex Volley, Unholy Mending, Wretched Discharge and Hex, and Death Knights bring no purge or dispel, so Minions of Zul, Bound by Shadow, Ancestral Fury and the totems fall to other classes or to damage. [L5 low]
@@ -144,5 +159,6 @@ Oonolive's guide is an ASR transcript: read names and numbers as low confidence 
 - The only timing the guides give is to prepare healing and defensives for the damage windows (Awakening Slam, Gilded Destruction, Quaking Leap); nothing in them lines up Unholy burst with a phase. [L4 low P12.1 | kr-wowhead-guide, kr-method-guide]
 
 ## Gaps
+<!-- kind: gaps -->
 
 No percentage of trash count per pack is given by the sources read. No source after August speaks about this dungeon except the hotfixes.

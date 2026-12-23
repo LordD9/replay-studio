@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// First build whose Mythic+ timers `KNOWN` holds.
 const TIMER_BUILD: Build = Build { major: 12, minor: 1, patch: 7 };
@@ -51,12 +51,33 @@ impl serde::Serialize for Build {
     }
 }
 
+impl<'de> Deserialize<'de> for Build {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let text = String::deserialize(d)?;
+        Build::parse(&text).ok_or_else(|| serde::de::Error::custom(format!("{text:?} is not a build, `12.1.0`")))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Dungeon {
     pub challenge_mode_id: u32,
     pub map_id: u32,
     /// None for a dungeon outside Season 2.
     pub slug: Option<&'static str>,
+}
+
+/// What a stored `Dungeon` is read from: the slug is looked up again, so it stays a `&'static str`.
+#[derive(Deserialize)]
+struct DungeonIds {
+    challenge_mode_id: u32,
+    map_id: u32,
+}
+
+impl<'de> Deserialize<'de> for Dungeon {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let ids = DungeonIds::deserialize(d)?;
+        Ok(Dungeon::new(ids.challenge_mode_id, ids.map_id))
+    }
 }
 
 impl Dungeon {

@@ -11,6 +11,7 @@ mod fields;
 mod findings;
 mod model;
 mod parse;
+mod priorities;
 mod spec;
 mod time;
 
@@ -22,5 +23,6 @@ pub use findings::{
 };
 pub use model::*;
 pub use parse::{ParseError, Parsed, Skipped, parse, parse_report};
+pub use priorities::{FindingKey, Followed, Priority, Total, UnknownWhy, Verdict, follow, total};
 pub use spec::role_of_spec;
 pub use time::WallClock;

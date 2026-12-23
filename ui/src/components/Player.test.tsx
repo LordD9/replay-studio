@@ -77,6 +77,70 @@ describe("Player", () => {
     expect(video(container).currentTime).toBe(128);
   });
 
+  it("seeks to the moment of a WoW priority, which a review saves as a chapter", async () => {
+    stubApi(() =>
+      json({
+        summary: {
+          game: "wow",
+          id: "2026-08-19T20:00:50-584",
+          started_at: "2026-08-19T20:00:50",
+          duration_s: 2551.34,
+          outcome: "loss",
+          mode: "mythic_plus_10",
+          map: "the_blinding_vale",
+          players: [
+            {
+              id: "Player-1",
+              team: "party",
+              role: "shaman_elemental",
+              is_local: true,
+              is_ai: false,
+            },
+          ],
+          markers: [],
+        },
+        detail: {},
+        coaching: [
+          {
+            id: 1,
+            created_at: "2026-12-04 09:30:00",
+            summary: "You died to Solar Breath.",
+            chapters: [
+              {
+                start_s: 66.335,
+                end_s: 76.335,
+                title: "1. Solar Breath",
+                tone: "critical",
+                note: "Step out of it.",
+                annotations: [],
+              },
+              {
+                start_s: 916.304,
+                end_s: 926.304,
+                title: "2. Idle between casts",
+                tone: "info",
+                note: "Keep casting.",
+                annotations: [],
+              },
+            ],
+            diagrams: [],
+            wow_priorities: [],
+          },
+        ],
+        media: [COMPRESSED],
+        pins: [],
+      }),
+    );
+    const { container } = renderApp("/matches/wow/2026-08-19T20:00:50-584");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Play 2. Idle between casts from 15:16" }),
+    );
+    expect(video(container).currentTime).toBeCloseTo(916.304);
+    await userEvent.click(screen.getByRole("button", { name: "Play 1. Solar Breath from 01:06" }));
+    expect(video(container).currentTime).toBeCloseTo(66.335);
+  });
+
   it("draws a chapter's annotations only while it plays", async () => {
     const { container } = await openWith([COMPRESSED]);
     const element = video(container);

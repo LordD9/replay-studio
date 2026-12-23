@@ -5,6 +5,7 @@
 mod chat;
 mod dossier;
 mod prose;
+mod wow;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -17,6 +18,10 @@ use self::chat::{Chat, Message, Part};
 pub use self::dossier::{
     Count, Dossier, DossierFight, DossierMilestone, DossierPlayer, DossierProgression, DossierTier, Kpis, MatchFacts,
     ResourcePoint, Severity, Side, TimelineStep, UnreadableDetail, Window,
+};
+pub use self::wow::{
+    DossierFinding, KeyFacts, KeyResult, KnowledgeRef, LogFacts, Previous, PreviousPriority, PriorityAnswer, Progress,
+    VerdictWord, WowAnswer, WowDossier, WowFacts,
 };
 use crate::api::AppState;
 use crate::frames::{FrameView, clock, colour_legend, frame_at};
@@ -64,8 +69,12 @@ pub(crate) async fn review(state: &AppState, agent: &Agent, game: Game, id: &str
 async fn run(state: &AppState, agent: &Agent, game: Game, id: &str, usage: &mut TokenUsage) -> Result<(), String> {
     let found = state.get(game, id.to_owned()).await.map_err(|e| e.message())?;
     let language = state.preferences().await.map_err(|e| e.message())?.language;
-    let dossier = Dossier::of(&found, language).map_err(|e| e.to_string())?;
     let chat = Chat::new(agent)?;
+    match game {
+        Game::Dow4 => {}
+        Game::Wow => return wow::run(state, &chat, &found, language, usage).await,
+    }
+    let dossier = Dossier::of(&found, language).map_err(|e| e.to_string())?;
 
     let facts = &dossier.facts;
     let mut messages = vec![Message::system(INSTRUCTIONS), Message::user(first_request(&dossier)?)];

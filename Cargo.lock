@@ -4250,6 +4250,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ts-rs",
+ "wow",
 ]
 
 [[package]]

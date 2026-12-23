@@ -364,6 +364,35 @@ impl Store {
 
     /// Each setting is a row holding its JSON, so a setting added later needs no migration. A setting at its
     /// default has no row.
+    /// The newest review that has priorities, of a match `player_id` played that started before `started_at`: the
+    /// review the next one of that player follows. The match is returned with it.
+    pub fn last_prioritised_review(
+        &self,
+        game: Game,
+        player_id: &str,
+        started_at: &str,
+    ) -> Result<Option<(MatchSummary, StoredCoaching)>> {
+        let mut stmt = self.db.prepare(
+            "SELECT m.summary, c.id, c.created_at, c.body FROM matches m JOIN coaching c ON c.game = m.game AND c.match_id = m.id
+             WHERE m.game = ?1 AND m.started_at < ?2 ORDER BY m.started_at DESC, c.id DESC",
+        )?;
+        let rows = stmt.query_map([game.as_str(), started_at], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?))
+        })?;
+        for row in rows {
+            let (summary, id, created_at, body) = row?;
+            let summary: MatchSummary = serde_json::from_str(&summary)?;
+            if !summary.players.iter().any(|p| p.is_local && p.id == player_id) {
+                continue;
+            }
+            let coaching: Coaching = serde_json::from_str(&body)?;
+            if !coaching.wow_priorities.is_empty() {
+                return Ok(Some((summary, StoredCoaching { id, created_at, coaching })));
+            }
+        }
+        Ok(None)
+    }
+
     pub fn preferences(&self) -> Result<Preferences> {
         let row = |key: &str| -> Result<Option<String>> {
             Ok(self.db.query_row("SELECT value FROM preferences WHERE key = ?1", [key], |r| r.get(0)).optional()?)

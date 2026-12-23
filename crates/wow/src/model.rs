@@ -1,11 +1,11 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::dungeon::{Build, Dungeon};
 use crate::spec::role_of_spec;
 use crate::time::WallClock;
 
 /// A unit id as the log writes it, `Player-1390-0D72A411`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Guid(pub(crate) String);
 
@@ -20,7 +20,7 @@ impl Guid {
 /// Every `*_ms` is milliseconds since `started_at`, the first `CHALLENGE_MODE_START` of the key in the log. A key
 /// the player left and came back to (reload, disconnect) is one run: its second `CHALLENGE_MODE_START` continues the
 /// first.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Run {
     pub dungeon: Dungeon,
     pub level: u8,
@@ -45,13 +45,13 @@ pub struct Run {
 }
 
 /// A stretch of the run, in milliseconds since `Run::started_at`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Span {
     pub start_ms: u32,
     pub end_ms: u32,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CastOutcome {
     /// The creature's `SPELL_CAST_SUCCESS` followed its `SPELL_CAST_START`.
@@ -61,7 +61,7 @@ pub enum CastOutcome {
 }
 
 /// A cast a creature began (`SPELL_CAST_START`) and that ended in the log.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EnemyCast {
     /// When the cast began.
     pub t_ms: u32,
@@ -77,7 +77,7 @@ pub struct EnemyCast {
 }
 
 /// Where the log begins in the key.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LogStart {
     /// The key's first `CHALLENGE_MODE_START` follows the reset line the game writes when a key begins.
@@ -91,7 +91,7 @@ pub enum LogStart {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RunEnd {
     /// `duration_ms` is the game's own key time, death penalties included and time before the log too.
@@ -104,7 +104,7 @@ pub enum RunEnd {
     Abandoned { at_ms: u32 },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Player {
     pub guid: Guid,
     /// `Name-Realm-EU`, as the log writes it.
@@ -122,7 +122,7 @@ impl Player {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Boss {
     pub encounter_id: u32,
     pub start_ms: u32,
@@ -132,7 +132,7 @@ pub struct Boss {
 }
 
 /// What the player whose log it is did and took. Keyed on ids, never on names.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LocalPlayer {
     pub guid: Guid,
     /// Every `SPELL_CAST_SUCCESS`, in log order.
@@ -149,7 +149,7 @@ pub struct LocalPlayer {
     pub healing_taken: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hit {
     pub t_ms: u32,
     pub cause: Cause,
@@ -161,14 +161,14 @@ pub struct Hit {
     pub absorbed: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cast {
     pub t_ms: u32,
     pub spell_id: u32,
     pub target: Option<Guid>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Cause {
     Spell { spell_id: u32 },
@@ -176,7 +176,7 @@ pub enum Cause {
     Environment,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DamageTaken {
     pub cause: Cause,
     /// None for damage the log gives no source (a periodic effect whose caster left).
@@ -187,14 +187,14 @@ pub struct DamageTaken {
     pub hits: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Death {
     pub t_ms: u32,
     /// What hit and healed the player in the 10 s up to the death, oldest first.
     pub recap: Vec<RecapEvent>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RecapEvent {
     Damage {
@@ -216,7 +216,7 @@ pub enum RecapEvent {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Interrupt {
     pub t_ms: u32,
     /// The player's interrupt.
@@ -226,7 +226,7 @@ pub struct Interrupt {
     pub target: Guid,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuraKind {
     Buff,
@@ -234,7 +234,7 @@ pub enum AuraKind {
 }
 
 /// One aura on the player from applied to removed. Refreshes and stacks inside the window are not events of their own.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuraWindow {
     pub spell_id: u32,
     pub source: Option<Guid>,

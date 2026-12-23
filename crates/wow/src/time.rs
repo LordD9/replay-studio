@@ -1,4 +1,4 @@
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// A log timestamp, `M/D/YYYY HH:MM:SS.ffff`: the player's local time, with no zone. Kept as milliseconds since
 /// 1970-01-01T00:00:00 read as if it were UTC, so that differences are exact and nothing depends on the host.
@@ -44,6 +44,18 @@ impl Serialize for WallClock {
     }
 }
 
+/// Reads what `iso` wrote. The log's milliseconds are not in that text, so a clock read back is the stored second.
+impl<'de> Deserialize<'de> for WallClock {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let text = String::deserialize(d)?;
+        let (date, time) = text.split_once('T').unwrap_or_default();
+        let (year, rest) = date.split_once('-').unwrap_or_default();
+        let (month, day) = rest.split_once('-').unwrap_or_default();
+        WallClock::parse(&format!("{month}/{day}/{year} {time}"))
+            .ok_or_else(|| serde::de::Error::custom(format!("{text:?} is not a `YYYY-MM-DDTHH:mm:ss` time")))
+    }
+}
+
 /// Howard Hinnant's `days_from_civil`: days since 1970-01-01 of a proleptic Gregorian date.
 fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
@@ -76,6 +88,15 @@ mod tests {
         assert_eq!(t.iso(), "2026-08-19T20:00:50");
         let later = WallClock::parse("8/19/2026 20:21:28.1972").unwrap();
         assert_eq!(later.as_millis() - t.as_millis(), 1_237_491);
+    }
+
+    #[test]
+    fn reads_back_what_it_writes_to_the_second() {
+        let t = WallClock::parse("8/19/2026 20:00:50.7062").unwrap();
+        let back: WallClock = serde_json::from_str(&serde_json::to_string(&t).unwrap()).unwrap();
+        assert_eq!(back.iso(), "2026-08-19T20:00:50");
+        assert_eq!(back.as_millis(), t.as_millis() - 706);
+        assert!(serde_json::from_str::<WallClock>("\"yesterday\"").is_err());
     }
 
     #[test]

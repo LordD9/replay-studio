@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::data::{Ability, Kit, avoidable_in, interruptible_in, kit};
 use crate::model::*;
@@ -37,7 +37,7 @@ const IDLE_GAP_MS: u32 = 4000;
 const PRE_PULL_MS: u32 = 10_000;
 
 /// Time lost, in milliseconds so that costs add and sort exactly.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Cost(u32);
 

@@ -85,6 +85,44 @@ fn counts_what_the_local_player_did() -> R {
 }
 
 #[test]
+fn reads_the_loadout_of_the_local_player_at_their_latest_pull() -> R {
+    let loadout = the_run()?.local.loadout.ok_or("no loadout")?;
+    assert_eq!(loadout.talents.len(), 80);
+    assert_eq!(loadout.talents[0], TalentPick { node_id: 80978, entry_id: 101844, rank: 1 });
+    assert_eq!(loadout.talents[79], TalentPick { node_id: 94888, entry_id: 117485, rank: 1 });
+    assert_eq!(loadout.talents.iter().filter(|t| t.rank == 2).count(), 4);
+
+    // The log's equipment list has 18 entries: the shirt (3), the off hand (16) and nothing else is empty, and the
+    // tabard (17) is not read, so 15 items remain.
+    let worn: Vec<_> = loadout.items.iter().map(|i| (i.slot, i.item_id, i.item_level)).collect();
+    assert_eq!(
+        worn,
+        [
+            (Slot::Head, 251_220, 292),
+            (Slot::Neck, 251_234, 292),
+            (Slot::Shoulder, 249_977, 266),
+            (Slot::Chest, 249_982, 289),
+            (Slot::Waist, 49_810, 266),
+            (Slot::Legs, 249_978, 289),
+            (Slot::Feet, 249_377, 272),
+            (Slot::Wrist, 249_304, 276),
+            (Slot::Hands, 249_980, 276),
+            (Slot::Finger1, 256_986, 279),
+            (Slot::Finger2, 151_308, 276),
+            (Slot::Trinket1, 274_496, 295),
+            (Slot::Trinket2, 274_493, 295),
+            (Slot::Back, 193_763, 311),
+            (Slot::MainHand, 251_123, 292),
+        ]
+    );
+    // Nothing is enchanted or gemmed, and the main hand carries Flametongue (5400) as a temporary enchant.
+    assert!(loadout.items.iter().all(|i| i.enchant.is_none() && i.gems.is_empty()));
+    let temporary: Vec<_> = loadout.items.iter().filter_map(|i| Some((i.slot, i.temp_enchant?))).collect();
+    assert_eq!(temporary, [(Slot::MainHand, 5400)]);
+    Ok(())
+}
+
+#[test]
 fn the_death_carries_the_last_ten_seconds() -> R {
     let l = the_run()?.local;
     assert_eq!(l.deaths.len(), 1);

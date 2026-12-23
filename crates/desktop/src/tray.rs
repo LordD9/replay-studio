@@ -67,8 +67,8 @@ pub fn tray_text(report: &Report, uploads: Option<&Uploads>, language: Language)
             let what = match (part, fr) {
                 (None, false) => "Replay Studio stopped",
                 (None, true) => "Replay Studio s’est arrêté",
-                (Some(FailingPart::LogUpload), false) => "Uploading the match log failed",
-                (Some(FailingPart::LogUpload), true) => "L’envoi du journal de partie a échoué",
+                (Some(FailingPart::LogUpload), false) => "Uploading the game log failed",
+                (Some(FailingPart::LogUpload), true) => "L’envoi du journal de jeu a échoué",
                 (Some(FailingPart::Recorder), false) => "Recording failed",
                 (Some(FailingPart::Recorder), true) => "L’enregistrement a échoué",
                 (Some(FailingPart::Queue), false) => "Uploading a recording failed",
@@ -83,7 +83,7 @@ pub fn tray_text(report: &Report, uploads: Option<&Uploads>, language: Language)
         (Some(_), _, _) => line.clone(),
         (None, TrayState::Recording, _) => (if fr { "enregistrement en cours" } else { "recording" }).to_owned(),
         (None, _, Some(uploads)) => uploads,
-        (None, _, None) => (if fr { "en attente d’une partie" } else { "waiting for a match" }).to_owned(),
+        (None, _, None) => (if fr { "en attente d’un jeu" } else { "waiting for a game" }).to_owned(),
     };
     TrayText { state, tooltip: shorten(&format!("Replay Studio{}{about}", colon(fr))), line, opens }
 }

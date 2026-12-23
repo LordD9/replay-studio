@@ -84,7 +84,7 @@ fn the_tray_says_why_uploads_wait() {
     let recording = report(Activity { game_running: true, match_live: true, recording: true, ..IDLE });
     let text = tray_text(&recording, Some(&Uploads { paused: false, jobs: Vec::new() }), Language::En);
     assert_eq!((text.tooltip.as_str(), text.line.as_str()), ("Replay Studio: recording", "Uploads"));
-    assert_eq!(tray_text(&report(IDLE), None, Language::Fr).tooltip, "Replay Studio\u{a0}: en attente d’une partie");
+    assert_eq!(tray_text(&report(IDLE), None, Language::Fr).tooltip, "Replay Studio\u{a0}: en attente d’un jeu");
 }
 
 #[test]

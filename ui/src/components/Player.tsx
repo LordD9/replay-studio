@@ -304,6 +304,7 @@ export function Player({ match, media }: { match: StoredMatch; media: MediaInfo 
             </div>
           </section>
           <Timeline
+            game={match.summary.game}
             durationS={match.summary.duration_s}
             markers={match.summary.markers}
             chapters={chapters}

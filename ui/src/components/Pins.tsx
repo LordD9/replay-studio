@@ -7,7 +7,7 @@ import type { StoredMatch } from "../api/generated/StoredMatch";
 import { matchKey } from "../api/queries";
 import { failureText } from "../auth/failure";
 import { formatDuration } from "../format";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import { momentAt } from "../media";
 import { Button, Num, Pressable, useToast } from "../primitives";
 import type { Playback } from "./Timeline";
@@ -41,6 +41,7 @@ function wholeMatchPin(match: StoredMatch): Pin | undefined {
 
 export function PinMatchButton({ match }: { match: StoredMatch }) {
   const { m } = useI18n();
+  const item = useItem(match.summary.game);
   const { busy, run, game, id } = usePinChange(match);
   const pin = wholeMatchPin(match);
   return (
@@ -51,11 +52,11 @@ export function PinMatchButton({ match }: { match: StoredMatch }) {
       disabled={busy}
       onClick={() =>
         void (pin
-          ? run(() => removePin(game, id, pin.id), m.pins.matchUnpinned)
-          : run(() => addPin(game, id, null), m.pins.matchPinned))
+          ? run(() => removePin(game, id, pin.id), m.pins.matchUnpinned(item))
+          : run(() => addPin(game, id, null), m.pins.matchPinned(item)))
       }
     >
-      {pin ? m.pins.unpinMatch : m.pins.pinMatch}
+      {pin ? m.pins.unpinMatch(item) : m.pins.pinMatch(item)}
     </Button>
   );
 }

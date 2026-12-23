@@ -1,5 +1,7 @@
+import type { Game } from "./api/generated/Game";
 import type { MatchSummary } from "./api/generated/MatchSummary";
 import type { Outcome } from "./api/generated/Outcome";
+import { GAME_PARAM, paths } from "./paths";
 
 export const SORT_KEYS = ["date", "duration", "fights"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
@@ -42,6 +44,42 @@ export function withView(params: URLSearchParams, view: ListView): URLSearchPara
   set("sort", view.sort, DEFAULT.sort);
   set("order", view.order, DEFAULT.order);
   return next;
+}
+
+const MEMORY = "replay-studio-list-views";
+
+/** What each game's list showed last, as the query it is written in: `result=win&sort=duration`. */
+function remembered(): Record<string, string> {
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(MEMORY) ?? "{}");
+    return typeof stored === "object" && stored !== null
+      ? Object.fromEntries(Object.entries(stored).filter(([, v]) => typeof v === "string"))
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Kept for the tab's life, so a game picked again shows the filter and the sort it had. */
+export function rememberView(game: Game, view: ListView): void {
+  sessionStorage.setItem(
+    MEMORY,
+    JSON.stringify({ ...remembered(), [game]: withView(new URLSearchParams(), view).toString() }),
+  );
+}
+
+/** The address of `game`'s list, with the filter and the sort it had when it was left. */
+export function listPath(game: Game): string {
+  const params = new URLSearchParams({ [GAME_PARAM]: game });
+  for (const [key, value] of new URLSearchParams(remembered()[game] ?? "")) {
+    params.set(key, value);
+  }
+  return `${paths.matches}?${params.toString()}`;
+}
+
+/** The address of the list for a link: `game`'s own when there is one, else the plain list. */
+export function listLink(game: Game | null): string {
+  return game === null ? paths.matches : listPath(game);
 }
 
 /** A click on the sorted column flips its order, a click on another sorts it from the top. */

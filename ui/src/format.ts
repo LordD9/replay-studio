@@ -1,6 +1,10 @@
 import type { PlayerSummary } from "./api/generated/PlayerSummary";
 import type { Locale } from "./i18n";
 
+export function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(total / 60);

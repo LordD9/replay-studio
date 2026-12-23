@@ -347,7 +347,7 @@
       "date outcome"
       "map map"
       "players players"
-      "duration fights" / minmax(0, 1fr) minmax(0, 1fr);
+      "duration extra" / minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-2) var(--space-4);
     padding: var(--space-3) var(--space-4);
     border: var(--border-thin) solid var(--color-border);
@@ -379,7 +379,7 @@
       "game game"
       "map map"
       "players players"
-      "duration fights";
+      "duration extra";
   }
 
   .match-table td.row-date {
@@ -414,8 +414,9 @@
     grid-area: duration;
   }
 
-  .match-table td.row-fights {
-    grid-area: fights;
+  .match-table td.row-fights,
+  .match-table td.row-level {
+    grid-area: extra;
     justify-content: flex-end;
   }
 

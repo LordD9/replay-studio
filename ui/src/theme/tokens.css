@@ -47,6 +47,19 @@
   --dow4-faction-adeptus-mechanicus: #f2553d;
   --wow-accent: #ffc233;
   --wow-accent-2: #ff7a1a;
+  --wow-class-death-knight: #c41e3a;
+  --wow-class-demon-hunter: #a330c9;
+  --wow-class-druid: #ff7c0a;
+  --wow-class-evoker: #33937f;
+  --wow-class-hunter: #aad372;
+  --wow-class-mage: #3fc7eb;
+  --wow-class-monk: #00ff98;
+  --wow-class-paladin: #f48cba;
+  --wow-class-priest: #ffffff;
+  --wow-class-rogue: #fff468;
+  --wow-class-shaman: #0070dd;
+  --wow-class-warlock: #8788ee;
+  --wow-class-warrior: #c69b6d;
   --faction-unknown: #8f98ab;
 
   --accent: var(--brand-accent);

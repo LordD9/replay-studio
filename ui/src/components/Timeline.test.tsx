@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Timeline } from "./Timeline";
 
@@ -6,6 +6,7 @@ describe("Timeline", () => {
   it("places each fight on the match duration, coloured by importance", () => {
     render(
       <Timeline
+        game="dow4"
         durationS={600}
         markers={[
           {
@@ -28,6 +29,7 @@ describe("Timeline", () => {
   it("labels the axis every minute on a short match", () => {
     render(
       <Timeline
+        game="dow4"
         durationS={180}
         markers={[{ start_s: 0, end_s: 10, kind: "fight", importance: "high", label: "Rush" }]}
       />,
@@ -36,9 +38,47 @@ describe("Timeline", () => {
     expect(screen.getByText("01:00")).toBeInTheDocument();
   });
 
+  it("labels a 42 minute key every ten minutes, so the labels fit a phone", () => {
+    render(
+      <Timeline
+        game="wow"
+        durationS={2551}
+        markers={[{ start_s: 0, end_s: 10, kind: "fight", importance: "high", label: "Boss" }]}
+      />,
+    );
+    expect(screen.getByText("40:00")).toBeInTheDocument();
+    expect(screen.queryByText("05:00")).toBeNull();
+  });
+
+  it("puts the bosses and the findings of a key on their own rows", () => {
+    render(
+      <Timeline
+        game="wow"
+        durationS={600}
+        markers={[
+          {
+            start_s: 0,
+            end_s: 10,
+            kind: "fight",
+            importance: "high",
+            label: "encounter 1, killed",
+          },
+          { start_s: 20, end_s: 21, kind: "finding", importance: "low", label: "idle" },
+        ]}
+      />,
+    );
+    expect(
+      within(screen.getByRole("list", { name: "Bosses" })).getByText("encounter 1, killed"),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list", { name: "Findings" })).getByText("idle"),
+    ).toBeInTheDocument();
+  });
+
   it("labels each row it shows", () => {
     render(
       <Timeline
+        game="dow4"
         durationS={600}
         markers={[{ start_s: 0, end_s: 10, kind: "fight", importance: "high", label: "Rush" }]}
         chapters={[
@@ -52,7 +92,7 @@ describe("Timeline", () => {
   });
 
   it("shows nothing for a match without fights or chapters", () => {
-    const { container } = render(<Timeline durationS={0} markers={[]} />);
+    const { container } = render(<Timeline game="dow4" durationS={0} markers={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

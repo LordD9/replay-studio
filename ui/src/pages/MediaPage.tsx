@@ -8,7 +8,7 @@ import { MatchRef, useMatchSummaries } from "../components/MatchRef";
 import { QueryView } from "../components/QueryView";
 import { formatAgo, formatBytesOf, formatPercent, formatRate, formatUnix } from "../format";
 import { gameLabel } from "../games";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import { Badge, Card, EmptyState, Loading, Message, Num, Skeleton, Tabs } from "../primitives";
 import { StoragePanel } from "./StoragePanel";
 
@@ -30,6 +30,7 @@ function ListLoading() {
 
 function ReceptionItem({ reception }: { reception: Reception }) {
   const { m, locale } = useI18n();
+  const item = useItem(reception.game);
   const summaryOf = useMatchSummaries();
   const { state } = reception;
   const stalled = state.state === "receiving" && state.stalled;
@@ -41,7 +42,7 @@ function ReceptionItem({ reception }: { reception: Reception }) {
       : state.state === "complete"
         ? { tone: "good" as const, label: m.media.state.complete }
         : { tone: "critical" as const, label: m.media.state.failed };
-  const title = reception.match_ids.map((id) => m.storage.match(id)).join(", ");
+  const title = reception.match_ids.map((id) => m.storage.match(id, item)).join(", ");
   return (
     <li className="media-item">
       <div className="media-item-head">

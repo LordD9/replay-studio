@@ -7,11 +7,12 @@ import { analysisKey, matchKey, useAgent, useAnalysis } from "../api/queries";
 import { failureText } from "../auth/failure";
 import { formatCount } from "../format";
 import { isDesktop } from "../desktop/api";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import { Button, Message, useToast } from "../primitives";
 
 function Analysis({ game, id }: { game: Game; id: string }) {
   const { m, locale } = useI18n();
+  const item = useItem(game);
   const toast = useToast();
   const queryClient = useQueryClient();
   const status = useAnalysis(game, id);
@@ -65,7 +66,7 @@ function Analysis({ game, id }: { game: Game; id: string }) {
       )}
       {status.data?.state === "failed" && !running && (
         <Message tone="critical" role="alert">
-          {m.analysis.failed(status.data.reason)}
+          {m.analysis.failed(status.data.reason, item)}
         </Message>
       )}
       {error !== null && (

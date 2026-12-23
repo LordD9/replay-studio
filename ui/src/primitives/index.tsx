@@ -8,6 +8,7 @@ import {
   useId,
 } from "react";
 import { Link, type LinkProps } from "react-router";
+import type { Game } from "../api/generated/Game";
 import type { Outcome } from "../api/generated/Outcome";
 import type { Tone } from "../api/generated/Tone";
 import type { Faction } from "../games";
@@ -76,7 +77,7 @@ export function Card({
 }
 
 export type BadgeProps =
-  | { kind: "result"; outcome: Outcome; large?: boolean }
+  | { kind: "result"; game: Game; outcome: Outcome; large?: boolean }
   | { kind: "tier"; tone: Tone }
   | { kind: "revoked" }
   | { kind: "status"; tone: Tone; label: string }
@@ -107,7 +108,7 @@ export function Badge(props: BadgeProps) {
             props.large === true && "badge-lg",
           )}
         >
-          {m.outcome[props.outcome]}
+          {m.outcome[props.game][props.outcome]}
         </span>
       );
     case "tier":

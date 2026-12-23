@@ -11,7 +11,7 @@ import { failureText } from "../auth/failure";
 import { QueryView } from "../components/QueryView";
 import { formatBytes, formatPercent } from "../format";
 import { gameLabel } from "../games";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import {
   Button,
   Card,
@@ -98,6 +98,7 @@ function parse(draft: Draft): Parsed {
 
 function NextPass({ report }: { report: StorageReport }) {
   const { m, locale } = useI18n();
+  const item = useItem(report.game);
   return (
     <section className="storage-next" aria-label={m.storage.next}>
       <h3>
@@ -112,7 +113,7 @@ function NextPass({ report }: { report: StorageReport }) {
           {report.next_pass.map((step) => (
             <li key={`${step.sha256}-${step.reason.rule}`} className="storage-step">
               <Link to={paths.match(report.game, step.match_id)}>
-                {m.storage.match(step.match_id)}
+                {m.storage.match(step.match_id, item)}
               </Link>
               <span>{m.storage.action[step.action]}</span>
               <span className="muted">

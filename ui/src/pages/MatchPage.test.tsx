@@ -53,12 +53,12 @@ describe("MatchPage", () => {
 
     const switcher = await screen.findByLabelText("Game");
     expect(switcher).toHaveValue("dow4");
-    expect(screen.getByRole("link", { name: "All matches" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "All replays" })).toHaveAttribute(
       "href",
       "/?game=dow4",
     );
     await userEvent.selectOptions(switcher, "World of Warcraft");
-    expect(await screen.findByRole("heading", { name: "Matches" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Replays" })).toBeVisible();
     expect(screen.getByLabelText("Game")).toHaveValue("wow");
   });
 
@@ -270,7 +270,7 @@ describe("Attaching a video in the Windows app", () => {
 
     const offer = await screen.findByRole("group", { name: "Attach a video" });
     expect(offer).toHaveTextContent(
-      "A video matches this match in D:\\Videos\\Dawn of War IV. Attach it?",
+      "A video fits this match in D:\\Videos\\Dawn of War IV. Attach it?",
     );
     await userEvent.click(screen.getByRole("button", { name: "Attach" }));
     expect(

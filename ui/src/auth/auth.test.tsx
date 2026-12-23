@@ -372,7 +372,7 @@ describe("devices", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Revoke Gaming PC" }));
     expect(
       screen.getByText(
-        "Revoke Gaming PC? Its token stops working at once: it can no longer send matches until you add it again. Matches it already sent stay.",
+        "Revoke Gaming PC? Its token stops working at once: it can no longer send replays until you add it again. Replays it already sent stay.",
       ),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();

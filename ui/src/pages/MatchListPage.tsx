@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { MatchSummary } from "../api/generated/MatchSummary";
@@ -10,20 +10,22 @@ import { RECORD_BASELINES, useAuthState, useMatches, useRecordBaselines } from "
 import { failureText } from "../auth/failure";
 import { QueryView } from "../components/QueryView";
 import { isDesktop } from "../desktop/api";
-import {
-  formatDay,
-  formatDuration,
-  formatPercent,
-  formatTime,
-  groupByTeam,
-  humanize,
-} from "../format";
+import { formatDay, formatDuration, formatPercent, formatTime, groupByTeam } from "../format";
 import { useCurrentGame } from "../currentGame";
-import { factionOf, gameLabel } from "../games";
-import { useI18n } from "../i18n";
+import {
+  factionOf,
+  gameLabel,
+  hasStartingRecord,
+  type ListColumn,
+  listColumns,
+  mapName,
+  modeLabel,
+} from "../games";
+import { useI18n, useItem } from "../i18n";
 import {
   type ListView,
   OUTCOMES,
+  rememberView,
   shown,
   type SortKey,
   sortedBy,
@@ -50,30 +52,37 @@ import { latestFinishedAt, matchStats } from "../stats";
 import { paths } from "../paths";
 
 /** Says how matches arrive here, with the button that starts it. */
-function NoMatches() {
+function NoMatches({ game }: { game: Game }) {
   const { m } = useI18n();
+  const item = useItem(game);
   const auth = useAuthState();
+  const empty = m.list.empty[game];
+  const file = game === "wow" ? "WoWCombatLog.txt" : "Player.log";
+  const folder =
+    game === "wow"
+      ? "World of Warcraft\\_retail_\\Logs"
+      : "%USERPROFILE%\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4";
   if (isDesktop()) {
     return (
       <EmptyState
         icon="film"
-        title={m.list.empty.title}
+        title={m.list.empty.title(item)}
         action={
           <ButtonLink variant="primary" to={paths.settings}>
             {m.list.empty.checkSettings}
           </ButtonLink>
         }
       >
-        <p>{m.list.empty.desktop}</p>
+        <p>{empty.desktop(item)}</p>
       </EmptyState>
     );
   }
-  const url = `${window.location.origin}/api/v1/logs/dow4`;
+  const url = `${window.location.origin}/api/v1/logs/${game}`;
   const withAccount = auth.data?.state === "logged_in";
   return (
     <EmptyState
       icon="film"
-      title={m.list.empty.title}
+      title={m.list.empty.title(item)}
       {...(withAccount
         ? {
             action: (
@@ -86,19 +95,15 @@ function NoMatches() {
     >
       <p>
         {withAccount
-          ? m.list.empty.withToken(<code>{"Player.log"}</code>)
-          : m.list.empty.server(<code>{"Player.log"}</code>)}
+          ? empty.withToken(<code>{file}</code>, item)
+          : empty.server(<code>{file}</code>, item)}
       </p>
       <pre>
         {withAccount
-          ? `curl -H "Authorization: Bearer $TOKEN" --data-binary @Player.log \\\n  ${url}`
-          : `curl --data-binary @Player.log ${url}`}
+          ? `curl -H "Authorization: Bearer $TOKEN" --data-binary @${file} \\\n  ${url}`
+          : `curl --data-binary @${file} ${url}`}
       </pre>
-      <p className="muted">
-        {m.list.empty.where(
-          <code>{"%USERPROFILE%\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4"}</code>,
-        )}
-      </p>
+      <p className="muted">{empty.where(<code>{folder}</code>, item)}</p>
     </EmptyState>
   );
 }
@@ -113,6 +118,7 @@ function StatsStrip({
   baseline: RecordBaseline | null;
 }) {
   const { m, locale } = useI18n();
+  const item = useItem(scope);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -142,7 +148,7 @@ function StatsStrip({
     <Card as="section" className="stats" aria-label={m.list.stats.label}>
       <dl className="stats-grid">
         <Stat
-          label={m.list.stats.record}
+          label={m.list.stats.record[scope]}
           value={
             <Num>
               <span className="tone-text-win">{stats.wins}</span>
@@ -150,10 +156,10 @@ function StatsStrip({
               <span className="tone-text-loss">{stats.losses}</span>
             </Num>
           }
-          sub={m.list.stats.over(totalRecord)}
+          sub={m.list.stats.over(totalRecord, item)}
         />
         <Stat
-          label={m.list.stats.winRate}
+          label={m.list.stats.winRate[scope]}
           value={
             <Num>
               {stats.winRate === null ? m.common.none : formatPercent(stats.winRate, locale)}
@@ -176,111 +182,114 @@ function StatsStrip({
                 : formatDuration(stats.averageDurationS)}
             </Num>
           }
-          sub={m.list.stats.over(trackedFinished)}
+          sub={m.list.stats.over(trackedFinished, item)}
         />
         <Stat
-          label={m.list.stats.topFaction}
+          label={m.list.stats.topFaction[scope]}
           value={
             top === null ? (
               <Num>{m.common.none}</Num>
             ) : (
-              <Badge kind="faction" faction={factionOf(top.game, top.role)} />
+              <Badge kind="faction" faction={factionOf(top.game, top.role, locale)} />
             )
           }
-          {...(top === null ? {} : { sub: m.list.stats.played(top.count) })}
+          {...(top === null ? {} : { sub: m.list.stats.played(top.count, item) })}
         />
       </dl>
-      <Disclosure className="stats-baseline" summary={m.list.stats.baseline.toggle}>
-        <p className="muted">{m.list.stats.baseline.hint}</p>
-        <form
-          className="stats-baseline-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const nextWins = Number.parseInt(winsInput, 10);
-            const nextLosses = Number.parseInt(lossesInput, 10);
-            if (
-              !Number.isFinite(nextWins) ||
-              nextWins < 0 ||
-              !Number.isFinite(nextLosses) ||
-              nextLosses < 0
-            ) {
-              return;
-            }
-            const next: RecordBaseline = {
-              wins: nextWins,
-              losses: nextLosses,
-              since: latestFinishedAt(matches),
-            };
-            void change(() => saveRecordBaseline(scope, next), m.list.stats.baseline.saved);
-          }}
-        >
-          <Input
-            label={m.list.stats.baseline.wins}
-            type="number"
-            min={0}
-            step={1}
-            inputMode="numeric"
-            value={winsInput}
-            onChange={(e) => {
-              setWinsInput(e.target.value);
+      {hasStartingRecord(scope) && (
+        <Disclosure className="stats-baseline" summary={m.list.stats.baseline.toggle}>
+          <p className="muted">{m.list.stats.baseline.hint(item)}</p>
+          <form
+            className="stats-baseline-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const nextWins = Number.parseInt(winsInput, 10);
+              const nextLosses = Number.parseInt(lossesInput, 10);
+              if (
+                !Number.isFinite(nextWins) ||
+                nextWins < 0 ||
+                !Number.isFinite(nextLosses) ||
+                nextLosses < 0
+              ) {
+                return;
+              }
+              const next: RecordBaseline = {
+                wins: nextWins,
+                losses: nextLosses,
+                since: latestFinishedAt(matches),
+              };
+              void change(() => saveRecordBaseline(scope, next), m.list.stats.baseline.saved);
             }}
-          />
-          <Input
-            label={m.list.stats.baseline.losses}
-            type="number"
-            min={0}
-            step={1}
-            inputMode="numeric"
-            value={lossesInput}
-            onChange={(e) => {
-              setLossesInput(e.target.value);
-            }}
-          />
-          <div className="stats-baseline-actions">
-            <Button type="submit" variant="secondary" size="sm" disabled={busy}>
-              {m.list.stats.baseline.save}
-            </Button>
-            {baseline !== null && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  void change(
-                    () => removeRecordBaseline(scope),
-                    m.list.stats.baseline.cleared,
-                    () => {
-                      const resetStats = matchStats(matches);
-                      setWinsInput(String(resetStats.wins));
-                      setLossesInput(String(resetStats.losses));
-                    },
-                  );
-                }}
-              >
-                {m.list.stats.baseline.reset}
+          >
+            <Input
+              label={m.list.stats.baseline.wins}
+              type="number"
+              min={0}
+              step={1}
+              inputMode="numeric"
+              value={winsInput}
+              onChange={(e) => {
+                setWinsInput(e.target.value);
+              }}
+            />
+            <Input
+              label={m.list.stats.baseline.losses}
+              type="number"
+              min={0}
+              step={1}
+              inputMode="numeric"
+              value={lossesInput}
+              onChange={(e) => {
+                setLossesInput(e.target.value);
+              }}
+            />
+            <div className="stats-baseline-actions">
+              <Button type="submit" variant="secondary" size="sm" disabled={busy}>
+                {m.list.stats.baseline.save}
               </Button>
-            )}
-          </div>
-        </form>
-      </Disclosure>
+              {baseline !== null && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    void change(
+                      () => removeRecordBaseline(scope),
+                      m.list.stats.baseline.cleared,
+                      () => {
+                        const resetStats = matchStats(matches);
+                        setWinsInput(String(resetStats.wins));
+                        setLossesInput(String(resetStats.losses));
+                      },
+                    );
+                  }}
+                >
+                  {m.list.stats.baseline.reset}
+                </Button>
+              )}
+            </div>
+          </form>
+        </Disclosure>
+      )}
     </Card>
   );
 }
 
-function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean }) {
+function MatchRow({
+  match,
+  columns,
+  showGame,
+}: {
+  match: MatchSummary;
+  columns: readonly ListColumn[];
+  showGame: boolean;
+}) {
   const { m, locale } = useI18n();
   const navigate = useNavigate();
   const href = paths.match(match.game, match.id);
-  return (
-    <tr
-      className={`match-row result-${match.outcome}`}
-      onClick={(event) => {
-        if (!(event.target instanceof HTMLElement && event.target.closest("a"))) {
-          void navigate(href);
-        }
-      }}
-    >
-      <td className="row-date">
+  const cells: Record<ListColumn, ReactNode> = {
+    date: (
+      <td key="date" className="row-date">
         {match.started_at === null ? (
           <Link to={href} className="row-link">
             {m.common.unknownDate}
@@ -292,18 +301,28 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
           </Link>
         )}
       </td>
-      {showGame && <td className="row-game">{gameLabel(match.game)}</td>}
-      <td className="row-map">
+    ),
+    map: (
+      <td key="map" className="row-map">
         <div className="map-cell">
           {match.map === null ? (
-            <span className="row-unknown">{m.match.unknownMap}</span>
+            <span className="row-unknown">{m.match.unknownMap[match.game]}</span>
           ) : (
-            <strong>{match.map}</strong>
+            <strong>{mapName(match.game, match.map, locale)}</strong>
           )}
-          {match.mode !== null && <span className="row-mode">{humanize(match.mode)}</span>}
+          {match.mode !== null && !columns.includes("level") && (
+            <span className="row-mode">{modeLabel(match.game, match.mode)}</span>
+          )}
         </div>
       </td>
-      <td className="row-players">
+    ),
+    level: (
+      <td key="level" className="cell-num row-level" data-label={m.list.columns.level}>
+        <Num>{match.mode === null ? m.common.none : modeLabel(match.game, match.mode)}</Num>
+      </td>
+    ),
+    players: (
+      <td key="players" className="row-players">
         <div className="teams">
           {groupByTeam(match.players).map((team, index) => (
             <span key={team.team} className="team-inline">
@@ -312,7 +331,7 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
                 <Badge
                   key={player.id}
                   kind="faction"
-                  faction={factionOf(match.game, player.role)}
+                  faction={factionOf(match.game, player.role, locale)}
                   you={player.is_local}
                   ai={player.is_ai}
                 />
@@ -321,19 +340,42 @@ function MatchRow({ match, showGame }: { match: MatchSummary; showGame: boolean 
           ))}
         </div>
       </td>
-      <td className="row-outcome">
-        <Badge kind="result" outcome={match.outcome} />
+    ),
+    outcome: (
+      <td key="outcome" className="row-outcome">
+        <Badge kind="result" game={match.game} outcome={match.outcome} />
       </td>
-      <td className="cell-num row-duration" data-label={m.list.columns.duration}>
+    ),
+    duration: (
+      <td key="duration" className="cell-num row-duration" data-label={m.list.columns.duration}>
         <Num>{formatDuration(match.duration_s)}</Num>
       </td>
-      <td className="cell-num row-fights" data-label={m.list.columns.fights}>
+    ),
+    fights: (
+      <td key="fights" className="cell-num row-fights" data-label={m.list.columns.fights}>
         {match.outcome === "incomplete" ? (
           <span className="row-unknown">{m.common.none}</span>
         ) : (
           <Num>{match.markers.length}</Num>
         )}
       </td>
+    ),
+  };
+  return (
+    <tr
+      className={`match-row result-${match.outcome}`}
+      onClick={(event) => {
+        if (!(event.target instanceof HTMLElement && event.target.closest("a"))) {
+          void navigate(href);
+        }
+      }}
+    >
+      {columns.map((column, index) => (
+        <Fragment key={column}>
+          {index === 1 && showGame && <td className="row-game">{gameLabel(match.game)}</td>}
+          {cells[column]}
+        </Fragment>
+      ))}
     </tr>
   );
 }
@@ -373,33 +415,49 @@ function SortHeader({
 
 function MatchTable({
   matches,
+  scope,
   view,
   onView,
 }: {
   matches: readonly MatchSummary[];
+  scope: Game;
   view: ListView;
   onView: (view: ListView) => void;
 }) {
   const { m } = useI18n();
   const c = m.list.columns;
   const showGame = new Set(matches.map((match) => match.game)).size > 1;
+  const columns = listColumns(scope);
+  const headers: Record<ListColumn, ReactNode> = {
+    date: <SortHeader column="date" label={c.date} view={view} onView={onView} />,
+    map: <th scope="col">{c.map[scope]}</th>,
+    level: <th scope="col">{c.level}</th>,
+    players: <th scope="col">{c.players}</th>,
+    outcome: <th scope="col">{c.outcome}</th>,
+    duration: <SortHeader column="duration" label={c.duration} view={view} onView={onView} />,
+    fights: <SortHeader column="fights" label={c.fights} view={view} onView={onView} />,
+  };
   return (
     <div className="table-wrap">
       <table className="match-table">
         <thead>
           <tr>
-            <SortHeader column="date" label={c.date} view={view} onView={onView} />
-            {showGame && <th scope="col">{c.game}</th>}
-            <th scope="col">{c.map}</th>
-            <th scope="col">{c.players}</th>
-            <th scope="col">{c.outcome}</th>
-            <SortHeader column="duration" label={c.duration} view={view} onView={onView} />
-            <SortHeader column="fights" label={c.fights} view={view} onView={onView} />
+            {columns.map((column, index) => (
+              <Fragment key={column}>
+                {index === 1 && showGame && <th scope="col">{c.game}</th>}
+                {headers[column]}
+              </Fragment>
+            ))}
           </tr>
         </thead>
         <tbody>
           {matches.map((match) => (
-            <MatchRow key={`${match.game}/${match.id}`} match={match} showGame={showGame} />
+            <MatchRow
+              key={`${match.game}/${match.id}`}
+              match={match}
+              columns={columns}
+              showGame={showGame}
+            />
           ))}
         </tbody>
       </table>
@@ -445,6 +503,7 @@ function Matches({
   onView: (view: ListView) => void;
 }) {
   const { m } = useI18n();
+  const item = useItem(scope);
   const rows = shown(matches, view);
   const baselines = useRecordBaselines();
   return (
@@ -457,7 +516,7 @@ function Matches({
       {rows.length === 0 ? (
         <EmptyState
           icon="list"
-          title={m.list.filteredEmpty}
+          title={m.list.filteredEmpty(item)}
           action={
             <Button
               onClick={() => {
@@ -469,7 +528,7 @@ function Matches({
           }
         />
       ) : (
-        <MatchTable matches={rows} view={view} onView={onView} />
+        <MatchTable matches={rows} scope={scope} view={view} onView={onView} />
       )}
     </>
   );
@@ -481,6 +540,9 @@ export function MatchListPage() {
   const { game, listedGame } = useCurrentGame();
   const view = viewFrom(params);
   const query = useMatches(listedGame ?? undefined);
+  useEffect(() => {
+    rememberView(game, viewFrom(params));
+  }, [game, params]);
   const showView = (next: ListView) => {
     setParams(withView(params, next));
   };
@@ -498,7 +560,7 @@ export function MatchListPage() {
               value={view.outcome ?? ""}
               options={[
                 { value: "", label: m.list.allResults },
-                ...OUTCOMES.map((o) => ({ value: o, label: m.list.results[o] })),
+                ...OUTCOMES.map((o) => ({ value: o, label: m.list.results[game][o] })),
               ]}
               onChange={(value) => {
                 showView({ ...view, outcome: value === "" ? null : value });
@@ -510,7 +572,7 @@ export function MatchListPage() {
       <QueryView query={query} loading={<ListSkeleton />}>
         {(matches) =>
           matches.length === 0 ? (
-            <NoMatches />
+            <NoMatches game={game} />
           ) : (
             <Matches matches={matches} scope={game} view={view} onView={showView} />
           )

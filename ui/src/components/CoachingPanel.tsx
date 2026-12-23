@@ -5,7 +5,7 @@ import type { StoredMatch } from "../api/generated/StoredMatch";
 import { usePreferences } from "../api/queries";
 import { formatDuration, formatSavedAt } from "../format";
 import { gameLabel } from "../games";
-import { useI18n } from "../i18n";
+import { useI18n, useItem } from "../i18n";
 import {
   Badge,
   Button,
@@ -123,7 +123,8 @@ function Diagrams({
 function NoReview({ summary }: { summary: MatchSummary }) {
   const { m } = useI18n();
   const toast = useToast();
-  const request = m.coaching.request(gameLabel(summary.game), summary.id);
+  const item = useItem(summary.game);
+  const request = m.coaching.request(gameLabel(summary.game), summary.id, item);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(request);
@@ -147,7 +148,7 @@ function NoReview({ summary }: { summary: MatchSummary }) {
         </Button>
       }
     >
-      <p>{m.coaching.none}</p>
+      <p>{m.coaching.none(item)}</p>
       <blockquote className="coaching-request">{request}</blockquote>
       <Disclosure summary={m.coaching.developers}>
         <p>

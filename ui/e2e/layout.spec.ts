@@ -26,9 +26,21 @@ const SCREENS: Screen[] = [
   { name: "match", path: "/matches/dow4/S1", ready: /Overextended on the relic/ },
   {
     name: "list-two-games",
-    path: "/?game=wow",
+    path: "/?game=dow4",
     games: ["dow4", "wow"],
     ready: /Tarsis Ultra/,
+  },
+  {
+    name: "list-wow",
+    path: "/?game=wow",
+    games: ["dow4", "wow"],
+    ready: /Blinding Vale|val Aveuglant/,
+  },
+  {
+    name: "key",
+    path: "/matches/wow/2026-08-19T20%3A00%3A50-584?game=wow",
+    games: ["dow4", "wow"],
+    ready: /Blinding Vale|val Aveuglant/,
   },
   {
     name: "match-two-games",

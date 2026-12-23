@@ -1,6 +1,5 @@
 ---
 patch: "12.1.7"
-roles: [healer]
 topics: [healing, cooldowns, defensives, utility, mistakes]
 ---
 

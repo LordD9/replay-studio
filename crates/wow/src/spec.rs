@@ -49,25 +49,28 @@ pub fn role_of_spec(spec_id: u32) -> Option<&'static str> {
     SPECS.iter().find(|(id, _)| *id == spec_id).map(|(_, role)| *role)
 }
 
+/// The tank specs, as `PlayerSummary::role`.
+pub const TANKS: [&str; 6] = [
+    "death_knight_blood",
+    "demon_hunter_vengeance",
+    "druid_guardian",
+    "monk_brewmaster",
+    "paladin_protection",
+    "warrior_protection",
+];
+/// The healer specs, as `PlayerSummary::role`.
+pub const HEALERS: [&str; 7] = [
+    "druid_restoration",
+    "evoker_preservation",
+    "monk_mistweaver",
+    "paladin_holy",
+    "priest_discipline",
+    "priest_holy",
+    "shaman_restoration",
+];
+
 /// What a spec does in a group: `tank`, `healer` or `dps`. None for a role this parser does not know.
 pub fn group_role(role: &str) -> Option<&'static str> {
-    const TANKS: [&str; 6] = [
-        "death_knight_blood",
-        "demon_hunter_vengeance",
-        "druid_guardian",
-        "monk_brewmaster",
-        "paladin_protection",
-        "warrior_protection",
-    ];
-    const HEALERS: [&str; 7] = [
-        "druid_restoration",
-        "evoker_preservation",
-        "monk_mistweaver",
-        "paladin_holy",
-        "priest_discipline",
-        "priest_holy",
-        "shaman_restoration",
-    ];
     if !SPECS.iter().any(|(_, known)| *known == role) {
         return None;
     }

@@ -253,10 +253,7 @@ impl Ask<'_> {
             Scope::Role(role) if Some(role) == self.local => Some(Of::Coached),
             Scope::Role(role) if self.group.contains(&role) => Some(Of::Other),
             Scope::Map(map) if Some(map) == self.dungeon => Some(Of::Dungeon),
-            Scope::Always => {
-                let mine = self.local.and_then(wow::group_role)?;
-                front_list(doc.text, "roles").contains(&mine).then_some(Of::Coached)
-            }
+            Scope::AnyRole(roles) if self.local.is_some_and(|me| roles.contains(&me)) => Some(Of::Coached),
             _ => None,
         }
     }
@@ -287,28 +284,12 @@ impl Ask<'_> {
     }
 }
 
-/// The items of the front matter's `name: [a, b]` line.
-fn front_list<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
-    let Some((front, _)) = text.strip_prefix("---\n").and_then(|rest| rest.split_once("\n---\n")) else {
-        return Vec::new();
-    };
-    front
-        .lines()
-        .find_map(|l| l.strip_prefix(name)?.strip_prefix(": "))
-        .unwrap_or_default()
-        .trim_matches(['[', ']'])
-        .split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect()
-}
-
 impl KnowledgeBase {
     /// The notes a review of one key sends, for a game whose docs are cut into kinds (World of Warcraft).
     ///
     /// - The coached player's spec: what it is for, its priority, cooldowns, defensives, interrupts and utility, its
-    ///   mistakes. Its gear and its trinkets only with a gap in the matching part of the loadout. A role doc (`roles: [healer]` in its front matter,
-    ///   registered `Scope::Always`) the same, when the player has that role.
+    ///   mistakes. Its gear and its trinkets only with a gap in the matching part of the loadout. A doc shared by roles
+    ///   (`Scope::AnyRole`, the healer advice) the same, when the player plays one of them.
     /// - The other players' specs: what they bring the group, interrupts and utility, when a cast went through the
     ///   player's interrupt, and nothing otherwise.
     /// - The dungeon: timer, interrupts, avoidable damage, the sections of the bosses pulled in the log (and the way

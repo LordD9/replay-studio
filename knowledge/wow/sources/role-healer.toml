@@ -1,0 +1,35 @@
+# Sources for knowledge/wow/role-healer.md: advice for every healer spec, from three yumytv videos made on patches 12.0 and 12.0.5.
+# Whisper large-v3 transcripts (faster-whisper int8, beam 5, glossary prompt); YouTube subtitles were not used. `patch` is the WoW patch the video was made on.
+
+[[source]]
+id = "hlr-yumytv-resto-setup"
+kind = "pro"
+title = "Resto Druid Mythic+ Guide | Complete Setup & Rotation"
+url = "https://www.youtube.com/watch?v=nigQ8GqlJ80"
+author = "yumytv"
+published = "2026-03-16"
+patch = "12.0"
+accessed = "2026-12-23"
+note = "yumytv: Twitch streamer (138K followers, https://www.twitch.tv/yumytv) who describes himself as a high Mythic+ healer and posts healing videos for high keys (https://www.youtube.com/c/yumytv); Balraj named him as a reference. He credits Voulk's QE Live and Wowhead guide in the video (2:19). The video is a Restoration Druid guide for Midnight season 1; only advice that does not depend on the spec is cited here (externals, defensives, stops, drinking). Whisper large-v3 transcript, 18:30. The glossary pass made 5 corrections; one is wrong and not used: it turned 'follower dungeon' into 'Follow dungeon' at 17:07 (the mage food tip names a follower dungeon)."
+
+[[source]]
+id = "hlr-yumytv-healer-problem"
+kind = "pro"
+title = "The Problem With Healer Players"
+url = "https://www.youtube.com/watch?v=72wLk8yHyBo"
+author = "yumytv"
+published = "2026-03-23"
+patch = "12.0"
+accessed = "2026-12-23"
+note = "Same creator and credentials as hlr-yumytv-resto-setup. An opinion video on the habits healers fall into; spec-independent. Whisper large-v3 transcript, 22:10. The glossary pass changed 'communication' to 'Communion' five times, all wrong, so the claims use the raw word. Several stretches of the transcript are noise (about 1:59, 3:09 to 3:16, 5:09 to 5:39, 10:00 to 10:37, and the last 40 seconds) and are not cited."
+
+[[source]]
+id = "hlr-yumytv-good-great"
+kind = "pro"
+title = "What Separates Good and Great Healers in WoW"
+url = "https://www.youtube.com/watch?v=0nIRrVliIrE"
+author = "yumytv"
+published = "2026-06-12"
+patch = "12.0.5"
+accessed = "2026-12-23"
+note = "Same creator and credentials as hlr-yumytv-resto-setup. He walks through how Method's Xaelia (a Mistweaver Monk) healed a +23 Algeth'ar Academy and what the plan generalises to; made on Midnight season 1 content, patch 12.0.5 by its date. Whisper large-v3 transcript, 11:36. One glossary correction (Unleash to Unleashed) is in a quoted Reddit reply and is not cited."

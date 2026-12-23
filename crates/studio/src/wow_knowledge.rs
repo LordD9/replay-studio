@@ -44,6 +44,7 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("druid-restoration.md", Scope::Role("druid_restoration")),
         doc!("evoker-preservation.md", Scope::Role("evoker_preservation")),
         doc!("shaman-elemental.md", Scope::Role("shaman_elemental")),
+        doc!("role-healer.md", Scope::Always),
         doc!("dungeon-altar-of-fangs.md", Scope::Map("altar_of_fangs")),
         doc!("dungeon-den-of-nalorakk.md", Scope::Map("den_of_nalorakk")),
         doc!("dungeon-kings-rest.md", Scope::Map("kings_rest")),

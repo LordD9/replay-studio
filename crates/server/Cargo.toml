@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 studio.workspace = true
 store.workspace = true
+wow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

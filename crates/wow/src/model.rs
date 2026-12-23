@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::dungeon::{Build, Dungeon};
+use crate::loadout::Loadout;
 use crate::spec::role_of_spec;
 use crate::time::WallClock;
 
@@ -135,6 +136,9 @@ pub struct Boss {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LocalPlayer {
     pub guid: Guid,
+    /// What the player had on at their latest boss pull. None when the log holds no `COMBATANT_INFO` of the player,
+    /// which the game writes at each boss pull.
+    pub loadout: Option<Loadout>,
     /// Every `SPELL_CAST_SUCCESS`, in log order.
     pub casts: Vec<Cast>,
     /// Damage taken, one entry per spell (or melee, or environment) and source, biggest first.

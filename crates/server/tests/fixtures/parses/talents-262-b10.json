@@ -1,0 +1,1510 @@
+{
+ "_fixture": {
+  "source": "https://parses.gg/api/builds/262/b10/talents?partition=12.1&cohort=all",
+  "fetched": "2026-12-23 (09:11 UTC)",
+  "provider": "parses.gg open API, keyless",
+  "real_data": true,
+  "trimmed": "builds cut to the 3 most played, top-level picks cut to 5, player names and session ids replaced",
+  "issue": "https://github.com/LordD9/replay-studio/issues/158"
+ },
+ "kind": "ChallengeMode",
+ "pool": 518,
+ "tier": "b10",
+ "picks": [
+  {
+   "rank": 1,
+   "count": 518,
+   "nodeId": 80978,
+   "entryId": 101844,
+   "maxRank": 1,
+   "prevalence": 1.0
+  },
+  {
+   "rank": 1,
+   "count": 518,
+   "nodeId": 80981,
+   "entryId": 101850,
+   "maxRank": 1,
+   "prevalence": 1.0
+  },
+  {
+   "rank": 1,
+   "count": 518,
+   "nodeId": 80983,
+   "entryId": 101853,
+   "maxRank": 1,
+   "prevalence": 1.0
+  },
+  {
+   "rank": 1,
+   "count": 518,
+   "nodeId": 80988,
+   "entryId": 101859,
+   "maxRank": 1,
+   "prevalence": 1.0
+  },
+  {
+   "rank": 1,
+   "count": 518,
+   "nodeId": 80989,
+   "entryId": 101860,
+   "maxRank": 1,
+   "prevalence": 1.0
+  }
+ ],
+ "builds": [
+  {
+   "key": "80978:101844:1,80981:101850:1,80983:101853:1,80984:127924:1,80985:101855:1,80988:101859:1,80989:101860:1,80990:101861:1,80992:101864:1,80995:101867:1,80997:101870:1,80998:101871:1,80999:101872:1,81000:101874:1,81002:101876:1,81004:101879:1,81007:101883:1,81008:101885:1,81015:101892:1,94858:117455:1,94860:117457:1,94861:117458:1,94862:123632:1,94869:117466:1,94875:117472:1,94883:117480:1,94884:123630:1,94887:117484:1,94888:117485:1,94894:117491:1,99845:123377:1,103579:127851:1,103581:127854:1,103582:127855:2,103583:127856:1,103584:127857:1,103585:127858:1,103586:127859:1,103588:127861:1,103591:127864:1,103593:127868:1,103596:127871:1,103598:127873:1,103599:136567:1,103602:127877:1,103605:127880:1,103606:127881:1,103608:127884:1,103611:127888:1,103612:127889:1,103613:127890:1,103614:127891:2,103615:127892:1,103616:127893:1,103617:127894:2,103620:127899:1,103624:127905:1,103625:127906:1,103626:127908:1,103628:127910:1,103631:127913:1,103632:127914:2,103633:127915:1,103634:127916:1,103635:127917:1,103637:101884:1,103638:127919:1,103639:127920:1,103640:127921:1,109387:135591:1,109388:135592:1,109730:135988:1,109731:135989:1,109732:135990:1,110066:136561:1,110085:136585:1,110402:136972:1,110402:136973:2,110402:136974:1",
+   "top": {
+    "name": "Player1",
+    "rank": 5,
+    "realm": "Realm-XX",
+    "value": 325954.39767256094,
+    "fightId": 1,
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "encounterId": 584,
+    "encounterName": "The Blinding Vale"
+   },
+   "added": [],
+   "count": 59,
+   "picks": [
+    {
+     "rank": 1,
+     "nodeId": 80978,
+     "entryId": 101844
+    },
+    {
+     "rank": 1,
+     "nodeId": 80981,
+     "entryId": 101850
+    },
+    {
+     "rank": 1,
+     "nodeId": 80983,
+     "entryId": 101853
+    },
+    {
+     "rank": 1,
+     "nodeId": 80984,
+     "entryId": 127924
+    },
+    {
+     "rank": 1,
+     "nodeId": 80985,
+     "entryId": 101855
+    },
+    {
+     "rank": 1,
+     "nodeId": 80988,
+     "entryId": 101859
+    },
+    {
+     "rank": 1,
+     "nodeId": 80989,
+     "entryId": 101860
+    },
+    {
+     "rank": 1,
+     "nodeId": 80990,
+     "entryId": 101861
+    },
+    {
+     "rank": 1,
+     "nodeId": 80992,
+     "entryId": 101864
+    },
+    {
+     "rank": 1,
+     "nodeId": 80995,
+     "entryId": 101867
+    },
+    {
+     "rank": 1,
+     "nodeId": 80997,
+     "entryId": 101870
+    },
+    {
+     "rank": 1,
+     "nodeId": 80998,
+     "entryId": 101871
+    },
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 101872
+    },
+    {
+     "rank": 1,
+     "nodeId": 81000,
+     "entryId": 101874
+    },
+    {
+     "rank": 1,
+     "nodeId": 81002,
+     "entryId": 101876
+    },
+    {
+     "rank": 1,
+     "nodeId": 81004,
+     "entryId": 101879
+    },
+    {
+     "rank": 1,
+     "nodeId": 81007,
+     "entryId": 101883
+    },
+    {
+     "rank": 1,
+     "nodeId": 81008,
+     "entryId": 101885
+    },
+    {
+     "rank": 1,
+     "nodeId": 81015,
+     "entryId": 101892
+    },
+    {
+     "rank": 1,
+     "nodeId": 94858,
+     "entryId": 117455
+    },
+    {
+     "rank": 1,
+     "nodeId": 94860,
+     "entryId": 117457
+    },
+    {
+     "rank": 1,
+     "nodeId": 94861,
+     "entryId": 117458
+    },
+    {
+     "rank": 1,
+     "nodeId": 94862,
+     "entryId": 123632
+    },
+    {
+     "rank": 1,
+     "nodeId": 94869,
+     "entryId": 117466
+    },
+    {
+     "rank": 1,
+     "nodeId": 94875,
+     "entryId": 117472
+    },
+    {
+     "rank": 1,
+     "nodeId": 94883,
+     "entryId": 117480
+    },
+    {
+     "rank": 1,
+     "nodeId": 94884,
+     "entryId": 123630
+    },
+    {
+     "rank": 1,
+     "nodeId": 94887,
+     "entryId": 117484
+    },
+    {
+     "rank": 1,
+     "nodeId": 94888,
+     "entryId": 117485
+    },
+    {
+     "rank": 1,
+     "nodeId": 94894,
+     "entryId": 117491
+    },
+    {
+     "rank": 1,
+     "nodeId": 99845,
+     "entryId": 123377
+    },
+    {
+     "rank": 1,
+     "nodeId": 103579,
+     "entryId": 127851
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127854
+    },
+    {
+     "rank": 2,
+     "nodeId": 103582,
+     "entryId": 127855
+    },
+    {
+     "rank": 1,
+     "nodeId": 103583,
+     "entryId": 127856
+    },
+    {
+     "rank": 1,
+     "nodeId": 103584,
+     "entryId": 127857
+    },
+    {
+     "rank": 1,
+     "nodeId": 103585,
+     "entryId": 127858
+    },
+    {
+     "rank": 1,
+     "nodeId": 103586,
+     "entryId": 127859
+    },
+    {
+     "rank": 1,
+     "nodeId": 103588,
+     "entryId": 127861
+    },
+    {
+     "rank": 1,
+     "nodeId": 103591,
+     "entryId": 127864
+    },
+    {
+     "rank": 1,
+     "nodeId": 103593,
+     "entryId": 127868
+    },
+    {
+     "rank": 1,
+     "nodeId": 103596,
+     "entryId": 127871
+    },
+    {
+     "rank": 1,
+     "nodeId": 103598,
+     "entryId": 127873
+    },
+    {
+     "rank": 1,
+     "nodeId": 103599,
+     "entryId": 136567
+    },
+    {
+     "rank": 1,
+     "nodeId": 103602,
+     "entryId": 127877
+    },
+    {
+     "rank": 1,
+     "nodeId": 103605,
+     "entryId": 127880
+    },
+    {
+     "rank": 1,
+     "nodeId": 103606,
+     "entryId": 127881
+    },
+    {
+     "rank": 1,
+     "nodeId": 103608,
+     "entryId": 127884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103611,
+     "entryId": 127888
+    },
+    {
+     "rank": 1,
+     "nodeId": 103612,
+     "entryId": 127889
+    },
+    {
+     "rank": 1,
+     "nodeId": 103613,
+     "entryId": 127890
+    },
+    {
+     "rank": 2,
+     "nodeId": 103614,
+     "entryId": 127891
+    },
+    {
+     "rank": 1,
+     "nodeId": 103615,
+     "entryId": 127892
+    },
+    {
+     "rank": 1,
+     "nodeId": 103616,
+     "entryId": 127893
+    },
+    {
+     "rank": 2,
+     "nodeId": 103617,
+     "entryId": 127894
+    },
+    {
+     "rank": 1,
+     "nodeId": 103620,
+     "entryId": 127899
+    },
+    {
+     "rank": 1,
+     "nodeId": 103624,
+     "entryId": 127905
+    },
+    {
+     "rank": 1,
+     "nodeId": 103625,
+     "entryId": 127906
+    },
+    {
+     "rank": 1,
+     "nodeId": 103626,
+     "entryId": 127908
+    },
+    {
+     "rank": 1,
+     "nodeId": 103628,
+     "entryId": 127910
+    },
+    {
+     "rank": 1,
+     "nodeId": 103631,
+     "entryId": 127913
+    },
+    {
+     "rank": 2,
+     "nodeId": 103632,
+     "entryId": 127914
+    },
+    {
+     "rank": 1,
+     "nodeId": 103633,
+     "entryId": 127915
+    },
+    {
+     "rank": 1,
+     "nodeId": 103634,
+     "entryId": 127916
+    },
+    {
+     "rank": 1,
+     "nodeId": 103635,
+     "entryId": 127917
+    },
+    {
+     "rank": 1,
+     "nodeId": 103637,
+     "entryId": 101884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103638,
+     "entryId": 127919
+    },
+    {
+     "rank": 1,
+     "nodeId": 103639,
+     "entryId": 127920
+    },
+    {
+     "rank": 1,
+     "nodeId": 103640,
+     "entryId": 127921
+    },
+    {
+     "rank": 1,
+     "nodeId": 109387,
+     "entryId": 135591
+    },
+    {
+     "rank": 1,
+     "nodeId": 109388,
+     "entryId": 135592
+    },
+    {
+     "rank": 1,
+     "nodeId": 109730,
+     "entryId": 135988
+    },
+    {
+     "rank": 1,
+     "nodeId": 109731,
+     "entryId": 135989
+    },
+    {
+     "rank": 1,
+     "nodeId": 109732,
+     "entryId": 135990
+    },
+    {
+     "rank": 1,
+     "nodeId": 110066,
+     "entryId": 136561
+    },
+    {
+     "rank": 1,
+     "nodeId": 110085,
+     "entryId": 136585
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136972
+    },
+    {
+     "rank": 2,
+     "nodeId": 110402,
+     "entryId": 136973
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136974
+    }
+   ],
+   "removed": [],
+   "exportCode": "CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZZZMmhBAAAAsYmNYADY2YCMLAwsMzMjx2ipNmZMWmZmZMsMLGLzMjZmFAgZAwMjhhB",
+   "prevalence": 0.1138996138996139,
+   "medianValue": 178096.1652594005
+  },
+  {
+   "key": "80978:101844:1,80981:101850:1,80983:101853:1,80984:127924:1,80985:101855:1,80988:101859:1,80989:101860:1,80990:101861:1,80992:101864:1,80995:101867:1,80997:101870:1,80998:101871:1,80999:136714:1,81000:101874:1,81002:101876:1,81004:101879:1,81007:101883:1,81008:101885:1,81015:101892:1,81016:101893:1,94858:117455:1,94860:117457:1,94861:117458:1,94862:123632:1,94869:117466:1,94875:117472:1,94883:117480:1,94884:123630:1,94887:117484:1,94888:117485:1,94894:117491:1,99845:123377:1,103579:127851:1,103581:127853:1,103582:127855:2,103583:127856:1,103584:127857:1,103585:127858:1,103586:127859:1,103588:127861:1,103591:127864:1,103593:127868:1,103596:127871:1,103598:127873:1,103599:136567:1,103602:127877:1,103605:127880:1,103606:127881:1,103607:127882:1,103608:127884:1,103611:127888:1,103612:127889:1,103613:127890:1,103614:127891:2,103615:127892:1,103616:127893:1,103617:127894:2,103620:127899:1,103624:127905:1,103626:127908:1,103627:127909:1,103628:127910:1,103630:127912:1,103631:127913:1,103632:127914:2,103635:127917:1,103637:101884:1,103638:127919:1,103639:127920:1,103640:127921:1,109387:135591:1,109730:135988:1,109731:135989:1,109732:135990:1,110066:136561:1,110085:136585:1,110402:136972:1,110402:136973:2,110402:136974:1",
+   "top": {
+    "name": "Player2",
+    "rank": 13,
+    "realm": "Realm-XX",
+    "value": 179755.3575391279,
+    "fightId": 4,
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "encounterId": 249,
+    "encounterName": "Kings' Rest"
+   },
+   "added": [
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 136714
+    },
+    {
+     "rank": 1,
+     "nodeId": 81016,
+     "entryId": 101893
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127853
+    },
+    {
+     "rank": 1,
+     "nodeId": 103607,
+     "entryId": 127882
+    },
+    {
+     "rank": 1,
+     "nodeId": 103627,
+     "entryId": 127909
+    },
+    {
+     "rank": 1,
+     "nodeId": 103630,
+     "entryId": 127912
+    }
+   ],
+   "count": 27,
+   "picks": [
+    {
+     "rank": 1,
+     "nodeId": 80978,
+     "entryId": 101844
+    },
+    {
+     "rank": 1,
+     "nodeId": 80981,
+     "entryId": 101850
+    },
+    {
+     "rank": 1,
+     "nodeId": 80983,
+     "entryId": 101853
+    },
+    {
+     "rank": 1,
+     "nodeId": 80984,
+     "entryId": 127924
+    },
+    {
+     "rank": 1,
+     "nodeId": 80985,
+     "entryId": 101855
+    },
+    {
+     "rank": 1,
+     "nodeId": 80988,
+     "entryId": 101859
+    },
+    {
+     "rank": 1,
+     "nodeId": 80989,
+     "entryId": 101860
+    },
+    {
+     "rank": 1,
+     "nodeId": 80990,
+     "entryId": 101861
+    },
+    {
+     "rank": 1,
+     "nodeId": 80992,
+     "entryId": 101864
+    },
+    {
+     "rank": 1,
+     "nodeId": 80995,
+     "entryId": 101867
+    },
+    {
+     "rank": 1,
+     "nodeId": 80997,
+     "entryId": 101870
+    },
+    {
+     "rank": 1,
+     "nodeId": 80998,
+     "entryId": 101871
+    },
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 136714
+    },
+    {
+     "rank": 1,
+     "nodeId": 81000,
+     "entryId": 101874
+    },
+    {
+     "rank": 1,
+     "nodeId": 81002,
+     "entryId": 101876
+    },
+    {
+     "rank": 1,
+     "nodeId": 81004,
+     "entryId": 101879
+    },
+    {
+     "rank": 1,
+     "nodeId": 81007,
+     "entryId": 101883
+    },
+    {
+     "rank": 1,
+     "nodeId": 81008,
+     "entryId": 101885
+    },
+    {
+     "rank": 1,
+     "nodeId": 81015,
+     "entryId": 101892
+    },
+    {
+     "rank": 1,
+     "nodeId": 81016,
+     "entryId": 101893
+    },
+    {
+     "rank": 1,
+     "nodeId": 94858,
+     "entryId": 117455
+    },
+    {
+     "rank": 1,
+     "nodeId": 94860,
+     "entryId": 117457
+    },
+    {
+     "rank": 1,
+     "nodeId": 94861,
+     "entryId": 117458
+    },
+    {
+     "rank": 1,
+     "nodeId": 94862,
+     "entryId": 123632
+    },
+    {
+     "rank": 1,
+     "nodeId": 94869,
+     "entryId": 117466
+    },
+    {
+     "rank": 1,
+     "nodeId": 94875,
+     "entryId": 117472
+    },
+    {
+     "rank": 1,
+     "nodeId": 94883,
+     "entryId": 117480
+    },
+    {
+     "rank": 1,
+     "nodeId": 94884,
+     "entryId": 123630
+    },
+    {
+     "rank": 1,
+     "nodeId": 94887,
+     "entryId": 117484
+    },
+    {
+     "rank": 1,
+     "nodeId": 94888,
+     "entryId": 117485
+    },
+    {
+     "rank": 1,
+     "nodeId": 94894,
+     "entryId": 117491
+    },
+    {
+     "rank": 1,
+     "nodeId": 99845,
+     "entryId": 123377
+    },
+    {
+     "rank": 1,
+     "nodeId": 103579,
+     "entryId": 127851
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127853
+    },
+    {
+     "rank": 2,
+     "nodeId": 103582,
+     "entryId": 127855
+    },
+    {
+     "rank": 1,
+     "nodeId": 103583,
+     "entryId": 127856
+    },
+    {
+     "rank": 1,
+     "nodeId": 103584,
+     "entryId": 127857
+    },
+    {
+     "rank": 1,
+     "nodeId": 103585,
+     "entryId": 127858
+    },
+    {
+     "rank": 1,
+     "nodeId": 103586,
+     "entryId": 127859
+    },
+    {
+     "rank": 1,
+     "nodeId": 103588,
+     "entryId": 127861
+    },
+    {
+     "rank": 1,
+     "nodeId": 103591,
+     "entryId": 127864
+    },
+    {
+     "rank": 1,
+     "nodeId": 103593,
+     "entryId": 127868
+    },
+    {
+     "rank": 1,
+     "nodeId": 103596,
+     "entryId": 127871
+    },
+    {
+     "rank": 1,
+     "nodeId": 103598,
+     "entryId": 127873
+    },
+    {
+     "rank": 1,
+     "nodeId": 103599,
+     "entryId": 136567
+    },
+    {
+     "rank": 1,
+     "nodeId": 103602,
+     "entryId": 127877
+    },
+    {
+     "rank": 1,
+     "nodeId": 103605,
+     "entryId": 127880
+    },
+    {
+     "rank": 1,
+     "nodeId": 103606,
+     "entryId": 127881
+    },
+    {
+     "rank": 1,
+     "nodeId": 103607,
+     "entryId": 127882
+    },
+    {
+     "rank": 1,
+     "nodeId": 103608,
+     "entryId": 127884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103611,
+     "entryId": 127888
+    },
+    {
+     "rank": 1,
+     "nodeId": 103612,
+     "entryId": 127889
+    },
+    {
+     "rank": 1,
+     "nodeId": 103613,
+     "entryId": 127890
+    },
+    {
+     "rank": 2,
+     "nodeId": 103614,
+     "entryId": 127891
+    },
+    {
+     "rank": 1,
+     "nodeId": 103615,
+     "entryId": 127892
+    },
+    {
+     "rank": 1,
+     "nodeId": 103616,
+     "entryId": 127893
+    },
+    {
+     "rank": 2,
+     "nodeId": 103617,
+     "entryId": 127894
+    },
+    {
+     "rank": 1,
+     "nodeId": 103620,
+     "entryId": 127899
+    },
+    {
+     "rank": 1,
+     "nodeId": 103624,
+     "entryId": 127905
+    },
+    {
+     "rank": 1,
+     "nodeId": 103626,
+     "entryId": 127908
+    },
+    {
+     "rank": 1,
+     "nodeId": 103627,
+     "entryId": 127909
+    },
+    {
+     "rank": 1,
+     "nodeId": 103628,
+     "entryId": 127910
+    },
+    {
+     "rank": 1,
+     "nodeId": 103630,
+     "entryId": 127912
+    },
+    {
+     "rank": 1,
+     "nodeId": 103631,
+     "entryId": 127913
+    },
+    {
+     "rank": 2,
+     "nodeId": 103632,
+     "entryId": 127914
+    },
+    {
+     "rank": 1,
+     "nodeId": 103635,
+     "entryId": 127917
+    },
+    {
+     "rank": 1,
+     "nodeId": 103637,
+     "entryId": 101884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103638,
+     "entryId": 127919
+    },
+    {
+     "rank": 1,
+     "nodeId": 103639,
+     "entryId": 127920
+    },
+    {
+     "rank": 1,
+     "nodeId": 103640,
+     "entryId": 127921
+    },
+    {
+     "rank": 1,
+     "nodeId": 109387,
+     "entryId": 135591
+    },
+    {
+     "rank": 1,
+     "nodeId": 109730,
+     "entryId": 135988
+    },
+    {
+     "rank": 1,
+     "nodeId": 109731,
+     "entryId": 135989
+    },
+    {
+     "rank": 1,
+     "nodeId": 109732,
+     "entryId": 135990
+    },
+    {
+     "rank": 1,
+     "nodeId": 110066,
+     "entryId": 136561
+    },
+    {
+     "rank": 1,
+     "nodeId": 110085,
+     "entryId": 136585
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136972
+    },
+    {
+     "rank": 2,
+     "nodeId": 110402,
+     "entryId": 136973
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136974
+    }
+   ],
+   "removed": [
+    {
+     "rank": 1,
+     "nodeId": 103634,
+     "entryId": 127916
+    },
+    {
+     "rank": 1,
+     "nodeId": 103633,
+     "entryId": 127915
+    },
+    {
+     "rank": 1,
+     "nodeId": 109388,
+     "entryId": 135592
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127854
+    },
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 101872
+    },
+    {
+     "rank": 1,
+     "nodeId": 103625,
+     "entryId": 127906
+    }
+   ],
+   "exportCode": "CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmtZmZM2WMtxMz2YZmZmxwilZmlhxMzCAwAAzMGGGA",
+   "prevalence": 0.052123552123552123,
+   "medianValue": 201164.08546013336
+  },
+  {
+   "key": "80978:101844:1,80981:101850:1,80983:101853:1,80984:127924:1,80985:101855:1,80988:101859:1,80989:101860:1,80990:101861:1,80992:101864:1,80995:101867:1,80997:101870:1,80998:101871:1,80999:136714:1,81000:101874:1,81002:101876:1,81004:101879:1,81007:101883:1,81008:101885:1,81015:101892:1,81016:101893:1,94858:117455:1,94860:117457:1,94861:117458:1,94862:123632:1,94869:117466:1,94875:117472:1,94883:117480:1,94884:123630:1,94887:117484:1,94888:117485:1,94894:117491:1,99845:123377:1,103579:127851:1,103581:127853:1,103582:127855:2,103583:127856:1,103584:127857:1,103585:127858:1,103586:127859:1,103588:127861:1,103591:127864:1,103593:127868:1,103596:127871:1,103598:127873:1,103599:136567:1,103602:127877:1,103605:127880:1,103606:127881:1,103608:127884:1,103611:127888:1,103612:127889:1,103613:127890:1,103614:127891:2,103615:127892:1,103616:127893:1,103617:127894:2,103620:127899:1,103623:127903:1,103624:127905:1,103626:127908:1,103627:127909:1,103628:127910:1,103630:127912:1,103631:127913:1,103632:127914:2,103635:127917:1,103637:101884:1,103638:127919:1,103639:127920:1,103640:127921:1,109387:135591:1,109730:135988:1,109731:135989:1,109732:135990:1,110066:136561:1,110085:136585:1,110402:136972:1,110402:136973:2,110402:136974:1",
+   "top": {
+    "name": "Player3",
+    "rank": 1,
+    "realm": "Realm-XX",
+    "value": 376640.3516531037,
+    "fightId": 2,
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "encounterId": 588,
+    "encounterName": "Altar of Fangs"
+   },
+   "added": [
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 136714
+    },
+    {
+     "rank": 1,
+     "nodeId": 81016,
+     "entryId": 101893
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127853
+    },
+    {
+     "rank": 1,
+     "nodeId": 103623,
+     "entryId": 127903
+    },
+    {
+     "rank": 1,
+     "nodeId": 103627,
+     "entryId": 127909
+    },
+    {
+     "rank": 1,
+     "nodeId": 103630,
+     "entryId": 127912
+    }
+   ],
+   "count": 18,
+   "picks": [
+    {
+     "rank": 1,
+     "nodeId": 80978,
+     "entryId": 101844
+    },
+    {
+     "rank": 1,
+     "nodeId": 80981,
+     "entryId": 101850
+    },
+    {
+     "rank": 1,
+     "nodeId": 80983,
+     "entryId": 101853
+    },
+    {
+     "rank": 1,
+     "nodeId": 80984,
+     "entryId": 127924
+    },
+    {
+     "rank": 1,
+     "nodeId": 80985,
+     "entryId": 101855
+    },
+    {
+     "rank": 1,
+     "nodeId": 80988,
+     "entryId": 101859
+    },
+    {
+     "rank": 1,
+     "nodeId": 80989,
+     "entryId": 101860
+    },
+    {
+     "rank": 1,
+     "nodeId": 80990,
+     "entryId": 101861
+    },
+    {
+     "rank": 1,
+     "nodeId": 80992,
+     "entryId": 101864
+    },
+    {
+     "rank": 1,
+     "nodeId": 80995,
+     "entryId": 101867
+    },
+    {
+     "rank": 1,
+     "nodeId": 80997,
+     "entryId": 101870
+    },
+    {
+     "rank": 1,
+     "nodeId": 80998,
+     "entryId": 101871
+    },
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 136714
+    },
+    {
+     "rank": 1,
+     "nodeId": 81000,
+     "entryId": 101874
+    },
+    {
+     "rank": 1,
+     "nodeId": 81002,
+     "entryId": 101876
+    },
+    {
+     "rank": 1,
+     "nodeId": 81004,
+     "entryId": 101879
+    },
+    {
+     "rank": 1,
+     "nodeId": 81007,
+     "entryId": 101883
+    },
+    {
+     "rank": 1,
+     "nodeId": 81008,
+     "entryId": 101885
+    },
+    {
+     "rank": 1,
+     "nodeId": 81015,
+     "entryId": 101892
+    },
+    {
+     "rank": 1,
+     "nodeId": 81016,
+     "entryId": 101893
+    },
+    {
+     "rank": 1,
+     "nodeId": 94858,
+     "entryId": 117455
+    },
+    {
+     "rank": 1,
+     "nodeId": 94860,
+     "entryId": 117457
+    },
+    {
+     "rank": 1,
+     "nodeId": 94861,
+     "entryId": 117458
+    },
+    {
+     "rank": 1,
+     "nodeId": 94862,
+     "entryId": 123632
+    },
+    {
+     "rank": 1,
+     "nodeId": 94869,
+     "entryId": 117466
+    },
+    {
+     "rank": 1,
+     "nodeId": 94875,
+     "entryId": 117472
+    },
+    {
+     "rank": 1,
+     "nodeId": 94883,
+     "entryId": 117480
+    },
+    {
+     "rank": 1,
+     "nodeId": 94884,
+     "entryId": 123630
+    },
+    {
+     "rank": 1,
+     "nodeId": 94887,
+     "entryId": 117484
+    },
+    {
+     "rank": 1,
+     "nodeId": 94888,
+     "entryId": 117485
+    },
+    {
+     "rank": 1,
+     "nodeId": 94894,
+     "entryId": 117491
+    },
+    {
+     "rank": 1,
+     "nodeId": 99845,
+     "entryId": 123377
+    },
+    {
+     "rank": 1,
+     "nodeId": 103579,
+     "entryId": 127851
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127853
+    },
+    {
+     "rank": 2,
+     "nodeId": 103582,
+     "entryId": 127855
+    },
+    {
+     "rank": 1,
+     "nodeId": 103583,
+     "entryId": 127856
+    },
+    {
+     "rank": 1,
+     "nodeId": 103584,
+     "entryId": 127857
+    },
+    {
+     "rank": 1,
+     "nodeId": 103585,
+     "entryId": 127858
+    },
+    {
+     "rank": 1,
+     "nodeId": 103586,
+     "entryId": 127859
+    },
+    {
+     "rank": 1,
+     "nodeId": 103588,
+     "entryId": 127861
+    },
+    {
+     "rank": 1,
+     "nodeId": 103591,
+     "entryId": 127864
+    },
+    {
+     "rank": 1,
+     "nodeId": 103593,
+     "entryId": 127868
+    },
+    {
+     "rank": 1,
+     "nodeId": 103596,
+     "entryId": 127871
+    },
+    {
+     "rank": 1,
+     "nodeId": 103598,
+     "entryId": 127873
+    },
+    {
+     "rank": 1,
+     "nodeId": 103599,
+     "entryId": 136567
+    },
+    {
+     "rank": 1,
+     "nodeId": 103602,
+     "entryId": 127877
+    },
+    {
+     "rank": 1,
+     "nodeId": 103605,
+     "entryId": 127880
+    },
+    {
+     "rank": 1,
+     "nodeId": 103606,
+     "entryId": 127881
+    },
+    {
+     "rank": 1,
+     "nodeId": 103608,
+     "entryId": 127884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103611,
+     "entryId": 127888
+    },
+    {
+     "rank": 1,
+     "nodeId": 103612,
+     "entryId": 127889
+    },
+    {
+     "rank": 1,
+     "nodeId": 103613,
+     "entryId": 127890
+    },
+    {
+     "rank": 2,
+     "nodeId": 103614,
+     "entryId": 127891
+    },
+    {
+     "rank": 1,
+     "nodeId": 103615,
+     "entryId": 127892
+    },
+    {
+     "rank": 1,
+     "nodeId": 103616,
+     "entryId": 127893
+    },
+    {
+     "rank": 2,
+     "nodeId": 103617,
+     "entryId": 127894
+    },
+    {
+     "rank": 1,
+     "nodeId": 103620,
+     "entryId": 127899
+    },
+    {
+     "rank": 1,
+     "nodeId": 103623,
+     "entryId": 127903
+    },
+    {
+     "rank": 1,
+     "nodeId": 103624,
+     "entryId": 127905
+    },
+    {
+     "rank": 1,
+     "nodeId": 103626,
+     "entryId": 127908
+    },
+    {
+     "rank": 1,
+     "nodeId": 103627,
+     "entryId": 127909
+    },
+    {
+     "rank": 1,
+     "nodeId": 103628,
+     "entryId": 127910
+    },
+    {
+     "rank": 1,
+     "nodeId": 103630,
+     "entryId": 127912
+    },
+    {
+     "rank": 1,
+     "nodeId": 103631,
+     "entryId": 127913
+    },
+    {
+     "rank": 2,
+     "nodeId": 103632,
+     "entryId": 127914
+    },
+    {
+     "rank": 1,
+     "nodeId": 103635,
+     "entryId": 127917
+    },
+    {
+     "rank": 1,
+     "nodeId": 103637,
+     "entryId": 101884
+    },
+    {
+     "rank": 1,
+     "nodeId": 103638,
+     "entryId": 127919
+    },
+    {
+     "rank": 1,
+     "nodeId": 103639,
+     "entryId": 127920
+    },
+    {
+     "rank": 1,
+     "nodeId": 103640,
+     "entryId": 127921
+    },
+    {
+     "rank": 1,
+     "nodeId": 109387,
+     "entryId": 135591
+    },
+    {
+     "rank": 1,
+     "nodeId": 109730,
+     "entryId": 135988
+    },
+    {
+     "rank": 1,
+     "nodeId": 109731,
+     "entryId": 135989
+    },
+    {
+     "rank": 1,
+     "nodeId": 109732,
+     "entryId": 135990
+    },
+    {
+     "rank": 1,
+     "nodeId": 110066,
+     "entryId": 136561
+    },
+    {
+     "rank": 1,
+     "nodeId": 110085,
+     "entryId": 136585
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136972
+    },
+    {
+     "rank": 2,
+     "nodeId": 110402,
+     "entryId": 136973
+    },
+    {
+     "rank": 1,
+     "nodeId": 110402,
+     "entryId": 136974
+    }
+   ],
+   "removed": [
+    {
+     "rank": 1,
+     "nodeId": 103634,
+     "entryId": 127916
+    },
+    {
+     "rank": 1,
+     "nodeId": 103633,
+     "entryId": 127915
+    },
+    {
+     "rank": 1,
+     "nodeId": 109388,
+     "entryId": 135592
+    },
+    {
+     "rank": 1,
+     "nodeId": 103581,
+     "entryId": 127854
+    },
+    {
+     "rank": 1,
+     "nodeId": 80999,
+     "entryId": 101872
+    },
+    {
+     "rank": 1,
+     "nodeId": 103625,
+     "entryId": 127906
+    }
+   ],
+   "exportCode": "CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmtZmZM2WMtxMjxyMzMjxsYZmZZYMzsAAMAwMjhhB",
+   "prevalence": 0.03474903474903475,
+   "medianValue": 311261.4462201661
+  }
+ ],
+ "cohort": "all",
+ "fields": 8,
+ "sample": 518,
+ "specId": 262,
+ "cohorts": [
+  {
+   "key": "top1",
+   "label": "Top 1%",
+   "parses": 8
+  },
+  {
+   "key": "top10",
+   "label": "Top 10%",
+   "parses": 55
+  },
+  {
+   "key": "half",
+   "label": "Top 50%",
+   "parses": 261
+  },
+  {
+   "key": "all",
+   "label": "Everyone",
+   "parses": 518
+  }
+ ],
+ "unranked": 0,
+ "partition": "12.1",
+ "truncated": false,
+ "encounters": [
+  {
+   "name": "Altar of Fangs",
+   "parses": 87,
+   "encounterId": 588
+  },
+  {
+   "name": "Murder Row",
+   "parses": 79,
+   "encounterId": 587
+  },
+  {
+   "name": "Voidscar Arena",
+   "parses": 72,
+   "encounterId": 585
+  },
+  {
+   "name": "Den of Nalorakk",
+   "parses": 64,
+   "encounterId": 586
+  },
+  {
+   "name": "Ruby Life Pools",
+   "parses": 58,
+   "encounterId": 399
+  },
+  {
+   "name": "The Blinding Vale",
+   "parses": 58,
+   "encounterId": 584
+  },
+  {
+   "name": "Kings' Rest",
+   "parses": 55,
+   "encounterId": 249
+  },
+  {
+   "name": "Temple of Sethraliss",
+   "parses": 45,
+   "encounterId": 250
+  }
+ ],
+ "partitions": [
+  "12.1"
+ ],
+ "encounterId": null,
+ "avgItemLevel": 316.7124675029033,
+ "difficultyId": null,
+ "keystoneBand": 10,
+ "encounterName": null,
+ "keystoneLevel": null,
+ "distinctBuilds": 220
+}

@@ -11,7 +11,7 @@ use studio::{Coaching, Game, Knowledge, Language, MatchScope};
 use crate::analysis::begin_review;
 use crate::api::{ApiError, AppState, Limit};
 use crate::frames::{FrameView, clock, colour_legend, frame_at, is_recorded};
-use crate::parses::{KeystoneLevel, Spec, reference_build};
+use crate::parses::{KeystoneLevel, Spec, compare_loadout, reference_build};
 
 /// A call returns at most this many frames, so an answer stays small enough for a model to read.
 const MAX_FRAMES: usize = 6;
@@ -25,7 +25,8 @@ Write what you save in the `language` that get_knowledge returns. \
 When the player asks for a review of a match, prefer start_review: the Studio runs it with the player's own \
 review model, then read it with get_match once review_status says done. \
 For a World of Warcraft Mythic+ key, ground advice on talents and gear in get_reference_build and quote its \
-sample, never calling a `thin` build the meta.";
+sample, never calling a `thin` build the meta. \
+To hold a key's own talents and gear against it, call compare_loadout with the match id.";
 
 #[derive(Clone)]
 pub(crate) struct StudioMcp {
@@ -107,6 +108,12 @@ pub(crate) struct GetReferenceBuildParams {
     spec: String,
     /// The key level of the run, 2 or more.
     keystone_level: u32,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub(crate) struct CompareLoadoutParams {
+    /// Id of a World of Warcraft match, as returned in the `id` field of list_matches.
+    match_id: String,
 }
 
 #[derive(Serialize)]
@@ -268,6 +275,42 @@ impl StudioMcp {
             Err(why) => return Ok(unavailable(why.to_owned())),
         };
         match reference_build(client, spec, level).await {
+            Ok(answer) => reply(Ok::<_, ApiError>(answer)),
+            Err(e) => Ok(unavailable(e.to_string())),
+        }
+    }
+
+    #[tool(description = "Compare the loadout of the local player of a World of Warcraft Mythic+ key, read from the \
+        log's COMBATANT_INFO at their latest boss pull, with what players of the same spec ran at that key level on \
+        parses.gg (the data of get_reference_build). `reference` carries `source`, `spec`, `keystone_level`, \
+        `bracket`, `cohort`, `sample` and `thin`: always quote `sample` and `bracket`, and when `thin` is true say it \
+        is what a few players ran, never the meta. `talents` holds the most played build (`reference`, with its \
+        `count` and `share`, often low) and the picks by talent node and entry the player lacks (`missing`), has \
+        beyond it (`extra`), and has with another number of points (`rank_differs`), and `shared`, the picks that \
+        match. A choice node the player filled with the other entry is in both `missing` and `extra`. Talent nodes \
+        have no names here: say which differ and how many, and point to the build's `export_code` to import. `gear` \
+        has one entry per slot: the most worn item with its `share`, what the player wears (`player`, with `enchant`, \
+        `temp_enchant` and `gems`), `player_item_share` when the player's item is one of the most worn, \
+        `missing_enchant` (the slot's most used enchant, for a slot most parses enchant, when the piece carries none) \
+        and `missing_gems`. A slot with a `reference_worn_share` under 1 can be left empty. This is a comparison with \
+        what others play, not a verdict. Returns `{\"status\": \"compared\", ...}`, `{\"status\": \"no_data\", \
+        \"reason\"}` when parses.gg has nothing for that spec (say there is no reference), or `{\"status\": \
+        \"no_loadout\", \"reason\"}` when the key holds no loadout of the player. An unreachable parses.gg is a \
+        tool error.")]
+    async fn compare_loadout(
+        &self,
+        Parameters(p): Parameters<CompareLoadoutParams>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let stored = match self.state.get(Game::Wow, p.match_id).await {
+            Ok(stored) => stored,
+            Err(e) => return failure(e),
+        };
+        let unavailable = |why: String| CallToolResult::error(vec![ContentBlock::text(format!("parses.gg: {why}"))]);
+        let client = match self.state.parses() {
+            Ok(client) => client,
+            Err(why) => return Ok(unavailable(why.to_owned())),
+        };
+        match compare_loadout(client, &stored.detail).await {
             Ok(answer) => reply(Ok::<_, ApiError>(answer)),
             Err(e) => Ok(unavailable(e.to_string())),
         }

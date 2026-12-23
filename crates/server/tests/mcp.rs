@@ -79,6 +79,7 @@ async fn tools_return_the_json_of_the_http_routes() -> Result {
     assert_eq!(
         names,
         [
+            "compare_loadout",
             "get_frames",
             "get_knowledge",
             "get_match",

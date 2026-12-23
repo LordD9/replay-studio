@@ -1,0 +1,2186 @@
+{
+ "_fixture": {
+  "source": "https://parses.gg/api/builds/262/b10/gear?partition=12.1&cohort=all",
+  "fetched": "2026-12-23 (09:11 UTC)",
+  "provider": "parses.gg open API, keyless",
+  "real_data": true,
+  "trimmed": "per slot: 3 items, 2 gems, 2 enchants, 3 temporary enchants; overall gems cut to 3",
+  "issue": "https://github.com/LordD9/replay-studio/issues/158"
+ },
+ "gems": [
+  {
+   "id": 240908,
+   "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+   "name": "Flawless Masterful Garnet",
+   "count": 384,
+   "share": 0.22094361334867663,
+   "slots": [
+    "Finger 2",
+    "Finger 1",
+    "Neck",
+    "Wrist",
+    "Head",
+    "Waist"
+   ]
+  },
+  {
+   "id": 240898,
+   "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple.jpg",
+   "name": "Flawless Deadly Amethyst",
+   "count": 223,
+   "share": 0.1283084004602992,
+   "slots": [
+    "Finger 1",
+    "Finger 2",
+    "Neck",
+    "Wrist",
+    "Waist",
+    "Head"
+   ]
+  },
+  {
+   "id": 240900,
+   "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_nature_purple.jpg",
+   "name": "Flawless Quick Amethyst",
+   "count": 211,
+   "share": 0.12140391254315305,
+   "slots": [
+    "Neck",
+    "Finger 2",
+    "Finger 1",
+    "Waist",
+    "Wrist",
+    "Head"
+   ]
+  }
+ ],
+ "kind": "ChallengeMode",
+ "pool": 518,
+ "tier": "b10",
+ "slots": [
+  {
+   "gems": [
+    {
+     "id": 240908,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "name": "Flawless Masterful Garnet",
+     "count": 27,
+     "prevalence": 0.052123552123552123
+    },
+    {
+     "id": 240967,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_epic_gem_cut_orange.jpg",
+     "name": "Powerful Eversong Diamond",
+     "count": 21,
+     "prevalence": 0.04054054054054054
+    }
+   ],
+   "slot": "Head",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705647.jpg",
+     "name": "Serpent Crown of the Ophidian Oracle",
+     "count": 396,
+     "itemId": 271483,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 197,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 166
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3330
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 58
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 132
+       }
+      ],
+      "itemLevel": 320
+     },
+     "prevalence": 0.7644787644787645,
+     "avgItemLevel": 319.77525252525254
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_helm_mail_raidshamanmidnight_d_01.jpg",
+     "name": "Locus of the Primal Core",
+     "count": 41,
+     "itemId": 249979,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 161,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 123
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2299
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 55
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 109
+       }
+      ],
+      "itemLevel": 288
+     },
+     "prevalence": 0.07915057915057915,
+     "avgItemLevel": 287.6341463414634
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_helm_mail_dungeonharronir_c_01.jpg",
+     "name": "Voidscarred Crown",
+     "count": 19,
+     "itemId": 251220,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 177,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 141
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2731
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 111
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 65
+       }
+      ],
+      "itemLevel": 303
+     },
+     "prevalence": 0.03667953667953668,
+     "avgItemLevel": 303.4736842105263
+    }
+   ],
+   "avgGems": 0.1833976833976834,
+   "enchants": [
+    {
+     "id": 8017,
+     "icon": null,
+     "name": "Enchant Helm - Empowered Rune of Avoidance R2",
+     "count": 194,
+     "prevalence": 0.3745173745173745
+    },
+    {
+     "id": 7961,
+     "icon": null,
+     "name": "Enchant Helm - Empowered Hex of Leeching R2",
+     "count": 69,
+     "prevalence": 0.13320463320463322
+    }
+   ],
+   "enchanted": 0.6756756756756757,
+   "tempEnchants": []
+  },
+  {
+   "gems": [
+    {
+     "id": 240967,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_epic_gem_cut_orange.jpg",
+     "name": "Powerful Eversong Diamond",
+     "count": 129,
+     "prevalence": 0.24903474903474904
+    },
+    {
+     "id": 240983,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_epic_gem_cut_green.jpg",
+     "name": "Indecipherable Eversong Diamond",
+     "count": 128,
+     "prevalence": 0.2471042471042471
+    }
+   ],
+   "slot": "Neck",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_jewelry_devouringhost_necklace_silver2.jpg",
+     "name": "Graft of the Domanaar",
+     "count": 111,
+     "itemId": 251234,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1709
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 228
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 127
+       }
+      ],
+      "itemLevel": 312
+     },
+     "prevalence": 0.21428571428571427,
+     "avgItemLevel": 311.963963963964
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7866590.jpg",
+     "name": "Aqirbane Reliquary",
+     "count": 107,
+     "itemId": 268265,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2149
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 100
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 100
+       },
+       {
+        "kind": "secondary",
+        "name": "Versatility",
+        "amount": 100
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 100
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Ward of the Uncoiled"
+       }
+      ],
+      "itemLevel": 332
+     },
+     "prevalence": 0.20656370656370657,
+     "avgItemLevel": 331.803738317757
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7866594.jpg",
+     "name": "Strand of Warding Fangs",
+     "count": 80,
+     "itemId": 273781,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1809
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 208
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 158
+       }
+      ],
+      "itemLevel": 317
+     },
+     "prevalence": 0.15444015444015444,
+     "avgItemLevel": 316.95
+    }
+   ],
+   "avgGems": 1.106177606177606,
+   "enchants": [],
+   "enchanted": 0.0,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Shoulder",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705650.jpg",
+     "name": "Hissing Mantle of the Ophidian Oracle",
+     "count": 374,
+     "itemId": 271481,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 182,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 125
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2527
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 49
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 94
+       }
+      ],
+      "itemLevel": 321
+     },
+     "prevalence": 0.722007722007722,
+     "avgItemLevel": 321.2647058823529
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_shoulder_mail_raidshamanmidnight_d_01.jpg",
+     "name": "Tempests of the Primal Core",
+     "count": 60,
+     "itemId": 249977,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 144,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 88
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1625
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 35
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 85
+       }
+      ],
+      "itemLevel": 283
+     },
+     "prevalence": 0.11583011583011583,
+     "avgItemLevel": 282.6666666666667
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7871824.jpg",
+     "name": "Galerider's Mantle",
+     "count": 25,
+     "itemId": 272252,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 166,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 110
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2146
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 80
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 54
+       }
+      ],
+      "itemLevel": 307
+     },
+     "prevalence": 0.04826254826254826,
+     "avgItemLevel": 306.84
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 8001,
+     "icon": null,
+     "name": "Enchant Shoulders - Amirdrassil's Grace R2",
+     "count": 263,
+     "prevalence": 0.5077220077220077
+    },
+    {
+     "id": 8031,
+     "icon": null,
+     "name": "Enchant Shoulders - Silvermoon's Mending R2",
+     "count": 49,
+     "prevalence": 0.0945945945945946
+    }
+   ],
+   "enchanted": 0.694980694980695,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Chest",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705649.jpg",
+     "name": "Fanged Raiment of the Ophidian Oracle",
+     "count": 395,
+     "itemId": 271486,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 268,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 170
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3448
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 134
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 58
+       }
+      ],
+      "itemLevel": 323
+     },
+     "prevalence": 0.7625482625482626,
+     "avgItemLevel": 323.14177215189875
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_robe_mail_raidshamanmidnight_d_01.jpg",
+     "name": "Embrace of the Primal Core",
+     "count": 54,
+     "itemId": 249982,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 212,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 121
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2246
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 115
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 47
+       }
+      ],
+      "itemLevel": 286
+     },
+     "prevalence": 0.10424710424710425,
+     "avgItemLevel": 286.35185185185185
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7871829.jpg",
+     "name": "Chestguard of Corroded Scales",
+     "count": 15,
+     "itemId": 273789,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 251,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 155
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3073
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 85
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 99
+       }
+      ],
+      "itemLevel": 313
+     },
+     "prevalence": 0.02895752895752896,
+     "avgItemLevel": 312.6666666666667
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 7987,
+     "icon": null,
+     "name": "Enchant Chest - Mark of the Worldsoul R2",
+     "count": 356,
+     "prevalence": 0.6872586872586872
+    },
+    {
+     "id": 8013,
+     "icon": null,
+     "name": "Enchant Chest - Mark of the Magister R2",
+     "count": 65,
+     "prevalence": 0.12548262548262548
+    }
+   ],
+   "enchanted": 0.8359073359073359,
+   "tempEnchants": []
+  },
+  {
+   "gems": [
+    {
+     "id": 240908,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "name": "Flawless Masterful Garnet",
+     "count": 20,
+     "prevalence": 0.03861003861003861
+    },
+    {
+     "id": 240900,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_nature_purple.jpg",
+     "name": "Flawless Quick Amethyst",
+     "count": 10,
+     "prevalence": 0.019305019305019305
+    }
+   ],
+   "slot": "Waist",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_belt_mail_questbloodelf_b_01.jpg",
+     "name": "Farstrider's Trophy Belt",
+     "count": 138,
+     "itemId": 244581,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 106,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 134
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2737
+       }
+      ],
+      "itemLevel": 328
+     },
+     "prevalence": 0.26640926640926643,
+     "avgItemLevel": 327.8623188405797
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705642.jpg",
+     "name": "Serpentine Mixing Belt",
+     "count": 81,
+     "itemId": 268254,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 149,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 125
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2527
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 45
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 98
+       }
+      ],
+      "itemLevel": 321
+     },
+     "prevalence": 0.15637065637065636,
+     "avgItemLevel": 320.74074074074076
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7259230.jpg",
+     "name": "Behemoth Waistband",
+     "count": 77,
+     "itemId": 251228,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 145,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 121
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2412
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 85
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 55
+       }
+      ],
+      "itemLevel": 317
+     },
+     "prevalence": 0.14864864864864866,
+     "avgItemLevel": 316.5194805194805
+    }
+   ],
+   "avgGems": 0.11196911196911197,
+   "enchants": [],
+   "enchanted": 0.005791505791505791,
+   "tempEnchants": [
+    {
+     "id": 4223,
+     "icon": null,
+     "name": "Nitro Boosts",
+     "count": 3,
+     "prevalence": 0.005791505791505791
+    }
+   ]
+  },
+  {
+   "gems": [],
+   "slot": "Legs",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705648.jpg",
+     "name": "Leggings of the Ophidian Oracle",
+     "count": 329,
+     "itemId": 271482,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 230,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 166
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3330
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 66
+       },
+       {
+        "kind": "secondary",
+        "name": "Versatility",
+        "amount": 123
+       }
+      ],
+      "itemLevel": 320
+     },
+     "prevalence": 0.6351351351351351,
+     "avgItemLevel": 319.82978723404256
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_pant_mail_raidshamanmidnight_d_01.jpg",
+     "name": "Leggings of the Primal Core",
+     "count": 47,
+     "itemId": 249978,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 192,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 126
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2379
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 112
+       },
+       {
+        "kind": "secondary",
+        "name": "Versatility",
+        "amount": 54
+       }
+      ],
+      "itemLevel": 291
+     },
+     "prevalence": 0.09073359073359073,
+     "avgItemLevel": 290.74468085106383
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_pant_mail_dungeonharronir_c_01.jpg",
+     "name": "Lithiel's Linked Leggings",
+     "count": 34,
+     "itemId": 251141,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 229,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 164
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3292
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 115
+       },
+       {
+        "kind": "secondary",
+        "name": "Versatility",
+        "amount": 74
+       }
+      ],
+      "itemLevel": 319
+     },
+     "prevalence": 0.06563706563706563,
+     "avgItemLevel": 319.3529411764706
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 7935,
+     "icon": null,
+     "name": "+Intellect & +Stamina R2",
+     "count": 371,
+     "prevalence": 0.7162162162162162
+    },
+    {
+     "id": 7937,
+     "icon": null,
+     "name": "+Intellect & +$457616s1% Mana R2",
+     "count": 56,
+     "prevalence": 0.10810810810810811
+    }
+   ],
+   "enchanted": 0.8552123552123552,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Feet",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_boot_mail_questbloodelf_b_01.jpg",
+     "name": "Farstrider's Razor Talons",
+     "count": 199,
+     "itemId": 244577,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 118,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 135
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2768
+       }
+      ],
+      "itemLevel": 329
+     },
+     "prevalence": 0.3841698841698842,
+     "avgItemLevel": 329.2613065326633
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7789853.jpg",
+     "name": "Boots of the Reckless Wayfarer",
+     "count": 54,
+     "itemId": 268258,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 168,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 128
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2586
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 96
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 48
+       }
+      ],
+      "itemLevel": 323
+     },
+     "prevalence": 0.10424710424710425,
+     "avgItemLevel": 323.1111111111111
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7871826.jpg",
+     "name": "Galerider's Chausses",
+     "count": 48,
+     "itemId": 272248,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 153,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 112
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2198
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 52
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 84
+       }
+      ],
+      "itemLevel": 309
+     },
+     "prevalence": 0.09266409266409266,
+     "avgItemLevel": 309.125
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 7963,
+     "icon": null,
+     "name": "Enchant Boots - Lynx's Dexterity R2",
+     "count": 271,
+     "prevalence": 0.5231660231660231
+    },
+    {
+     "id": 7993,
+     "icon": null,
+     "name": "Enchant Boots - Shaladrassil's Roots R2",
+     "count": 61,
+     "prevalence": 0.11776061776061776
+    }
+   ],
+   "enchanted": 0.6872586872586872,
+   "tempEnchants": []
+  },
+  {
+   "gems": [
+    {
+     "id": 240908,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "name": "Flawless Masterful Garnet",
+     "count": 31,
+     "prevalence": 0.059845559845559844
+    },
+    {
+     "id": 240892,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_green.jpg",
+     "name": "Flawless Masterful Peridot",
+     "count": 29,
+     "prevalence": 0.055984555984555984
+    }
+   ],
+   "slot": "Wrist",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_bracer_mail_questbloodelf_b_01.jpg",
+     "name": "Farstrider's Plated Bracers",
+     "count": 277,
+     "itemId": 244584,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 93,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 99
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2029
+       }
+      ],
+      "itemLevel": 327
+     },
+     "prevalence": 0.5347490347490348,
+     "avgItemLevel": 327.4115523465704
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7259232.jpg",
+     "name": "Saptorbane Guards",
+     "count": 51,
+     "itemId": 251200,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 126,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 87
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1728
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 38
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 65
+       }
+      ],
+      "itemLevel": 313
+     },
+     "prevalence": 0.09845559845559845,
+     "avgItemLevel": 313.03921568627453
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7871827.jpg",
+     "name": "Galerider's Mesh Wraps",
+     "count": 33,
+     "itemId": 272254,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 119,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 81
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1572
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 61
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 38
+       }
+      ],
+      "itemLevel": 305
+     },
+     "prevalence": 0.0637065637065637,
+     "avgItemLevel": 304.6060606060606
+    }
+   ],
+   "avgGems": 0.19111969111969113,
+   "enchants": [],
+   "enchanted": 0.0,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Hands",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7705646.jpg",
+     "name": "Hexing Grips of the Ophidian Oracle",
+     "count": 346,
+     "itemId": 271484,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 147,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 123
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2469
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 43
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 99
+       }
+      ],
+      "itemLevel": 319
+     },
+     "prevalence": 0.667953667953668,
+     "avgItemLevel": 318.7514450867052
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_glove_mail_raidshamanmidnight_d_01.jpg",
+     "name": "Earthgrips of the Primal Core",
+     "count": 63,
+     "itemId": 249980,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 118,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 89
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1644
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 39
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 82
+       }
+      ],
+      "itemLevel": 284
+     },
+     "prevalence": 0.12162162162162163,
+     "avgItemLevel": 284.36507936507934
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7554478.jpg",
+     "name": "Aberrant Commander's Gauntlets",
+     "count": 27,
+     "itemId": 281238,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 163,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 141
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2932
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 105
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 45
+       }
+      ],
+      "itemLevel": 334
+     },
+     "prevalence": 0.052123552123552123,
+     "avgItemLevel": 334.0
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 8727,
+     "icon": null,
+     "name": "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r",
+     "count": 42,
+     "prevalence": 0.08108108108108109
+    },
+    {
+     "id": 8730,
+     "icon": null,
+     "name": "|cnIQ4:Ancient Hash'ey Battle Art: Eye of the Lynx|r",
+     "count": 32,
+     "prevalence": 0.06177606177606178
+    }
+   ],
+   "enchanted": 0.15637065637065636,
+   "tempEnchants": []
+  },
+  {
+   "gems": [
+    {
+     "id": 240908,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "name": "Flawless Masterful Garnet",
+     "count": 107,
+     "prevalence": 0.20656370656370657
+    },
+    {
+     "id": 240898,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple.jpg",
+     "name": "Flawless Deadly Amethyst",
+     "count": 87,
+     "prevalence": 0.16795366795366795
+    }
+   ],
+   "slot": "Finger 1",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7866600.jpg",
+     "name": "Band of the Amani Warlord",
+     "count": 59,
+     "itemId": 273792,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1809
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 133
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 234
+       }
+      ],
+      "itemLevel": 317
+     },
+     "prevalence": 0.1138996138996139,
+     "avgItemLevel": 317.3728813559322
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_jewelry_voidelf_ring_teal.jpg",
+     "name": "Signet of Snarling Servitude",
+     "count": 55,
+     "itemId": 251136,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1728
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 220
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 138
+       }
+      ],
+      "itemLevel": 313
+     },
+     "prevalence": 0.10617760617760617,
+     "avgItemLevel": 312.56363636363636
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_jewelry_devouringhost_ring_bronze2.jpg",
+     "name": "Sickening Signet of Atroxus",
+     "count": 55,
+     "itemId": 252258,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1748
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 247
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 113
+       }
+      ],
+      "itemLevel": 314
+     },
+     "prevalence": 0.10617760617760617,
+     "avgItemLevel": 314.23636363636365
+    }
+   ],
+   "avgGems": 0.8803088803088803,
+   "enchants": [
+    {
+     "id": 7967,
+     "icon": null,
+     "name": "Enchant Ring - Eyes of the Eagle R2",
+     "count": 365,
+     "prevalence": 0.7046332046332047
+    },
+    {
+     "id": 7969,
+     "icon": null,
+     "name": "Enchant Ring - Zul'jin's Mastery R2",
+     "count": 36,
+     "prevalence": 0.0694980694980695
+    }
+   ],
+   "enchanted": 0.8745173745173745,
+   "tempEnchants": []
+  },
+  {
+   "gems": [
+    {
+     "id": 240908,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_void_red.jpg",
+     "name": "Flawless Masterful Garnet",
+     "count": 118,
+     "prevalence": 0.2277992277992278
+    },
+    {
+     "id": 240900,
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_profession_jewelcrafting_rare_gem_cut_nature_purple.jpg",
+     "name": "Flawless Quick Amethyst",
+     "count": 71,
+     "prevalence": 0.13706563706563707
+    }
+   ],
+   "slot": "Finger 2",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_ring_80_03d.jpg",
+     "name": "Charged Sandstone Band",
+     "count": 76,
+     "itemId": 158366,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1788
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 208
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 156
+       }
+      ],
+      "itemLevel": 316
+     },
+     "prevalence": 0.14671814671814673,
+     "avgItemLevel": 316.39473684210526
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_12_jewelry_voidelf_ring_teal.jpg",
+     "name": "Signet of Snarling Servitude",
+     "count": 65,
+     "itemId": 251136,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1768
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 222
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 140
+       }
+      ],
+      "itemLevel": 315
+     },
+     "prevalence": 0.12548262548262548,
+     "avgItemLevel": 315.3692307692308
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7866600.jpg",
+     "name": "Band of the Amani Warlord",
+     "count": 65,
+     "itemId": 273792,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1748
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 131
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 229
+       }
+      ],
+      "itemLevel": 314
+     },
+     "prevalence": 0.12548262548262548,
+     "avgItemLevel": 314.0615384615385
+    }
+   ],
+   "avgGems": 0.8822393822393823,
+   "enchants": [
+    {
+     "id": 7967,
+     "icon": null,
+     "name": "Enchant Ring - Eyes of the Eagle R2",
+     "count": 365,
+     "prevalence": 0.7046332046332047
+    },
+    {
+     "id": 7969,
+     "icon": null,
+     "name": "Enchant Ring - Zul'jin's Mastery R2",
+     "count": 41,
+     "prevalence": 0.07915057915057915
+    }
+   ],
+   "enchanted": 0.862934362934363,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Trinket 1",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7956740.jpg",
+     "name": "Vile Vial of Volatile Venom",
+     "count": 167,
+     "itemId": 273796,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 160
+       }
+      ],
+      "effects": [
+       {
+        "kind": "use",
+        "name": "Empowering Venom",
+        "cooldown": 120
+       },
+       {
+        "kind": "equip",
+        "name": "Vile Vial of Volatile Venom"
+       }
+      ],
+      "itemLevel": 322
+     },
+     "prevalence": 0.3223938223938224,
+     "avgItemLevel": 321.5149700598802
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/4549224.jpg",
+     "name": "Gebbo's Bottomless Bag",
+     "count": 54,
+     "itemId": 270164,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 170
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Gebbo's Bottomless Bag"
+       }
+      ],
+      "itemLevel": 328
+     },
+     "prevalence": 0.10424710424710425,
+     "avgItemLevel": 327.6111111111111
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/8268563.jpg",
+     "name": "Twisted Horror's Tendril",
+     "count": 49,
+     "itemId": 281215,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 181
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Twisted Horror's Tendril"
+       },
+       {
+        "kind": "equip",
+        "name": "Twisted Horror's Tendril"
+       }
+      ],
+      "itemLevel": 335
+     },
+     "prevalence": 0.0945945945945946,
+     "avgItemLevel": 334.7142857142857
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [],
+   "enchanted": 0.0,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Trinket 2",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7956740.jpg",
+     "name": "Vile Vial of Volatile Venom",
+     "count": 129,
+     "itemId": 273796,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 160
+       }
+      ],
+      "effects": [
+       {
+        "kind": "use",
+        "name": "Empowering Venom",
+        "cooldown": 120
+       },
+       {
+        "kind": "equip",
+        "name": "Vile Vial of Volatile Venom"
+       }
+      ],
+      "itemLevel": 322
+     },
+     "prevalence": 0.24903474903474904,
+     "avgItemLevel": 322.27906976744185
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/4549224.jpg",
+     "name": "Gebbo's Bottomless Bag",
+     "count": 109,
+     "itemId": 270164,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 171
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Gebbo's Bottomless Bag"
+       }
+      ],
+      "itemLevel": 329
+     },
+     "prevalence": 0.21042471042471042,
+     "avgItemLevel": 328.95412844036696
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_enchant_essenceastrallarge.jpg",
+     "name": "Lightspire Core",
+     "count": 49,
+     "itemId": 250214,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility or Intellect",
+        "amount": 154
+       }
+      ],
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Lightspire Core"
+       }
+      ],
+      "itemLevel": 318
+     },
+     "prevalence": 0.0945945945945946,
+     "avgItemLevel": 317.85714285714283
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [],
+   "enchanted": 0.0,
+   "tempEnchants": []
+  },
+  {
+   "gems": [],
+   "slot": "Back",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_mail_dragondungeon_c_01_cape.jpg",
+     "name": "Fireproof Drape",
+     "count": 98,
+     "itemId": 193763,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 87
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1728
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 38
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 65
+       }
+      ],
+      "itemLevel": 313
+     },
+     "prevalence": 0.1891891891891892,
+     "avgItemLevel": 312.5612244897959
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_cape_leather_dungeonharronir_c_01.jpg",
+     "name": "Speakeasy Shroud",
+     "count": 85,
+     "itemId": 251132,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 69,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 89
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1768
+       },
+       {
+        "kind": "secondary",
+        "name": "Critical Strike",
+        "amount": 61
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 43
+       }
+      ],
+      "itemLevel": 315
+     },
+     "prevalence": 0.1640926640926641,
+     "avgItemLevel": 314.63529411764705
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_cape_mail_dungeonharronir_c_01.jpg",
+     "name": "Bloodthorn Burnous",
+     "count": 60,
+     "itemId": 251190,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 67,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Agility, Strength or Intellect",
+        "amount": 85
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1669
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 66
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 36
+       }
+      ],
+      "itemLevel": 310
+     },
+     "prevalence": 0.11583011583011583,
+     "avgItemLevel": 309.5833333333333
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [],
+   "enchanted": 0.005791505791505791,
+   "tempEnchants": [
+    {
+     "id": 4897,
+     "icon": null,
+     "name": "Goblin Glider",
+     "count": 2,
+     "prevalence": 0.003861003861003861
+    },
+    {
+     "id": 3605,
+     "icon": null,
+     "name": "Flexweave Underlay",
+     "count": 1,
+     "prevalence": 0.0019305019305019305
+    }
+   ]
+  },
+  {
+   "gems": [],
+   "slot": "Main Hand",
+   "worn": 518,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7893615.jpg",
+     "name": "Polished Lightwood Channeler",
+     "count": 91,
+     "itemId": 273778,
+     "quality": "RARE",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 491
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1704
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 53
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 42
+       }
+      ],
+      "weapon": {
+       "dps": 47.8,
+       "max": 108,
+       "min": 64,
+       "speed": 1.8
+      },
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Polished Lightwood Channeler"
+       }
+      ],
+      "itemLevel": 322
+     },
+     "prevalence": 0.17567567567567569,
+     "avgItemLevel": 321.54945054945057
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7850590.jpg",
+     "name": "Jan'thrazet, the Soul Fang",
+     "count": 63,
+     "itemId": 271092,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 559
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 2001
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 101
+       }
+      ],
+      "weapon": {
+       "dps": 54.4,
+       "max": 123,
+       "min": 73,
+       "speed": 1.8
+      },
+      "effects": [
+       {
+        "kind": "equip",
+        "name": "Jan'thrazet, the Soul Fang"
+       }
+      ],
+      "itemLevel": 336
+     },
+     "prevalence": 0.12162162162162163,
+     "avgItemLevel": 335.92063492063494
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_staff_2h_dungeonharronir_c_02.jpg",
+     "name": "Aln'hara Cane",
+     "count": 60,
+     "itemId": 245770,
+     "quality": "EPIC",
+     "tooltip": {
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 808
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 3733
+       }
+      ],
+      "weapon": {
+       "dps": 68.3,
+       "max": 283,
+       "min": 209,
+       "speed": 3.6
+      },
+      "itemLevel": 330
+     },
+     "prevalence": 0.11583011583011583,
+     "avgItemLevel": 330.0
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [
+    {
+     "id": 8689,
+     "icon": null,
+     "name": "Rite of the Hash'ey R2",
+     "count": 186,
+     "prevalence": 0.3590733590733591
+    },
+    {
+     "id": 8039,
+     "icon": null,
+     "name": "Enchant Weapon - Acuity of the Ren'dorei R2",
+     "count": 92,
+     "prevalence": 0.1776061776061776
+    }
+   ],
+   "enchanted": 1.0,
+   "tempEnchants": [
+    {
+     "id": 5400,
+     "icon": null,
+     "name": "Flametongue",
+     "count": 512,
+     "prevalence": 0.9884169884169884
+    },
+    {
+     "id": 8051,
+     "icon": null,
+     "name": "Thalassian Phoenix Oil R1",
+     "count": 2,
+     "prevalence": 0.003861003861003861
+    }
+   ]
+  },
+  {
+   "gems": [],
+   "slot": "Off Hand",
+   "worn": 402,
+   "items": [
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/inv_shield_1h_questbloodelf_b_01.jpg",
+     "name": "Spellbreaker's Rebuke",
+     "count": 127,
+     "itemId": 237831,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 1248,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Strength",
+        "amount": 92
+       },
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 281
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1888
+       }
+      ],
+      "itemLevel": 331
+     },
+     "prevalence": 0.31592039800995025,
+     "avgItemLevel": 330.8503937007874
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7392266.jpg",
+     "name": "Tempest's Shelter",
+     "count": 68,
+     "itemId": 251150,
+     "quality": "RARE",
+     "tooltip": {
+      "armor": 1190,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Strength",
+        "amount": 86
+       },
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 263
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1744
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 61
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 36
+       }
+      ],
+      "itemLevel": 324
+     },
+     "prevalence": 0.1691542288557214,
+     "avgItemLevel": 324.4117647058824
+    },
+    {
+     "icon": "https://render.worldofwarcraft.com/us/icons/56/7553253.jpg",
+     "name": "Bubblefin Splash Guard",
+     "count": 61,
+     "itemId": 268262,
+     "quality": "EPIC",
+     "tooltip": {
+      "armor": 1239,
+      "stats": [
+       {
+        "kind": "primary",
+        "name": "Strength",
+        "amount": 91
+       },
+       {
+        "kind": "primary",
+        "name": "Intellect",
+        "amount": 279
+       },
+       {
+        "kind": "stamina",
+        "name": "Stamina",
+        "amount": 1866
+       },
+       {
+        "kind": "secondary",
+        "name": "Haste",
+        "amount": 33
+       },
+       {
+        "kind": "secondary",
+        "name": "Mastery",
+        "amount": 66
+       }
+      ],
+      "itemLevel": 330
+     },
+     "prevalence": 0.1517412935323383,
+     "avgItemLevel": 329.62295081967216
+    }
+   ],
+   "avgGems": 0.0,
+   "enchants": [],
+   "enchanted": 0.0,
+   "tempEnchants": []
+  }
+ ],
+ "stats": {
+  "armor": 2360,
+  "block": 0,
+  "dodge": 0,
+  "parry": 0,
+  "speed": 34,
+  "agility": 641,
+  "mastery": 1034,
+  "stamina": 42835,
+  "strength": 272,
+  "avoidance": 116,
+  "critMelee": 921,
+  "critSpell": 921,
+  "intellect": 3353,
+  "lifesteal": 49,
+  "critRanged": 921,
+  "hasteMelee": 774,
+  "hasteSpell": 774,
+  "hasteRanged": 774,
+  "versatilityDamageDone": 237,
+  "versatilityDamageTaken": 237,
+  "versatilityHealingDone": 237
+ },
+ "cohort": "all",
+ "fields": 8,
+ "sample": 518,
+ "specId": 262,
+ "cohorts": [
+  {
+   "key": "top1",
+   "label": "Top 1%",
+   "parses": 8
+  },
+  {
+   "key": "top10",
+   "label": "Top 10%",
+   "parses": 55
+  },
+  {
+   "key": "half",
+   "label": "Top 50%",
+   "parses": 261
+  },
+  {
+   "key": "all",
+   "label": "Everyone",
+   "parses": 518
+  }
+ ],
+ "unranked": 0,
+ "partition": "12.1",
+ "truncated": false,
+ "encounters": [
+  {
+   "name": "Altar of Fangs",
+   "parses": 87,
+   "encounterId": 588
+  },
+  {
+   "name": "Murder Row",
+   "parses": 79,
+   "encounterId": 587
+  },
+  {
+   "name": "Voidscar Arena",
+   "parses": 72,
+   "encounterId": 585
+  },
+  {
+   "name": "Den of Nalorakk",
+   "parses": 64,
+   "encounterId": 586
+  },
+  {
+   "name": "Ruby Life Pools",
+   "parses": 58,
+   "encounterId": 399
+  },
+  {
+   "name": "The Blinding Vale",
+   "parses": 58,
+   "encounterId": 584
+  },
+  {
+   "name": "Kings' Rest",
+   "parses": 55,
+   "encounterId": 249
+  },
+  {
+   "name": "Temple of Sethraliss",
+   "parses": 45,
+   "encounterId": 250
+  }
+ ],
+ "partitions": [
+  "12.1"
+ ],
+ "encounterId": null,
+ "avgItemLevel": 316.7124675029033,
+ "difficultyId": null,
+ "keystoneBand": 10,
+ "encounterName": null,
+ "keystoneLevel": null
+}

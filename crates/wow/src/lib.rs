@@ -9,6 +9,7 @@ mod data;
 mod dungeon;
 mod fields;
 mod findings;
+mod loadout;
 mod model;
 mod parse;
 mod priorities;
@@ -21,6 +22,7 @@ pub use dungeon::{Build, Dungeon};
 pub use findings::{
     CooldownMisuse, Cost, DeathCause, Evidence, Finding, FindingKind, ReadyAbility, SpellDamage, findings,
 };
+pub use loadout::{EquippedItem, Gem, Loadout, Slot, TalentPick};
 pub use model::*;
 pub use parse::{ParseError, Parsed, Skipped, parse, parse_report};
 pub use priorities::{FindingKey, Followed, Priority, Total, UnknownWhy, Verdict, follow, total};

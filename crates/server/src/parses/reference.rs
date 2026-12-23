@@ -1,9 +1,9 @@
 use serde::Serialize;
 
 use super::bracket::{Bracket, choose};
-use super::client::{Client, Error};
+use super::client::{COHORT, Client, Error};
 use super::spec::Spec;
-use super::wire::{GearResponse, PickRow, SlotRow, TalentsResponse};
+use super::wire::{GearResponse, NamedRow, PickRow, SlotRow, TalentsResponse};
 
 /// Below this many parses, a build is what a few players ran, not the meta, and the answer says `thin`.
 pub const THIN_SAMPLE: u32 = 20;
@@ -48,21 +48,30 @@ pub enum Reference {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ReferenceBuild {
+    #[serde(flatten)]
+    pub summary: ReferenceSummary,
+    /// The most played builds, the most played first.
+    pub talents: Vec<TalentBuild>,
+    /// `None` when parses.gg holds talents for this tier but no gear.
+    pub gear: Option<Gear>,
+}
+
+/// Where a reference comes from and how much stands behind it. A comparison with a player carries it whole.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ReferenceSummary {
     pub source: &'static str,
     pub spec: Spec,
     /// The key level asked for.
     pub keystone_level: KeystoneLevel,
     pub bracket: Bracket,
+    /// Which parses of the bracket the shares are drawn from, parses.gg's `cohort` parameter: `all` is everyone.
+    pub cohort: &'static str,
     /// Player parses the shares below are drawn from: one player in one run counts once.
     pub sample: u32,
     /// `sample` is under `THIN_SAMPLE`. A thin build is what a few players ran and is not the meta.
     pub thin: bool,
     /// Different talent builds in the sample.
     pub distinct_builds: u32,
-    /// The most played builds, the most played first.
-    pub talents: Vec<TalentBuild>,
-    /// `None` when parses.gg holds talents for this tier but no gear.
-    pub gear: Option<Gear>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -94,8 +103,20 @@ pub struct GearSlot {
     /// Most worn first.
     pub items: Vec<WornItem>,
     pub enchants: Vec<Named>,
-    /// Share of the parses wearing something here whose piece carries an enchant.
+    /// Share of the parses wearing something here whose piece carries an enchant, a temporary one included.
     pub enchanted: f64,
+    /// Weapon oils and imbues. Like `picks`, the loadout comparison reads these and the JSON leaves them out.
+    #[serde(skip)]
+    pub temp_enchants: Vec<Named>,
+    /// The gems worn in this slot, most used first.
+    #[serde(skip)]
+    pub gems: Vec<Named>,
+    /// Gems per piece worn here.
+    #[serde(skip)]
+    pub avg_gems: f64,
+    /// Share of the parses with something in this slot: a spec with a two-handed weapon leaves the off hand empty.
+    #[serde(skip)]
+    pub worn_share: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -159,6 +180,12 @@ impl TalentBuild {
     }
 }
 
+impl Named {
+    fn of(row: &NamedRow) -> Self {
+        Self { id: row.id, name: row.name.clone(), count: row.count, share: share(row.prevalence) }
+    }
+}
+
 impl Gear {
     fn of(gear: &GearResponse) -> Self {
         let slot = |s: &SlotRow| GearSlot {
@@ -175,13 +202,12 @@ impl Gear {
                     avg_item_level: i.avg_item_level.map(|l| round(l, 1)),
                 })
                 .collect(),
-            enchants: s
-                .enchants
-                .iter()
-                .take(MAX_ENCHANTS)
-                .map(|e| Named { id: e.id, name: e.name.clone(), count: e.count, share: share(e.prevalence) })
-                .collect(),
+            enchants: s.enchants.iter().take(MAX_ENCHANTS).map(Named::of).collect(),
             enchanted: share(s.enchanted),
+            temp_enchants: s.temp_enchants.iter().take(MAX_ENCHANTS).map(Named::of).collect(),
+            gems: s.gems.iter().take(MAX_GEMS).map(Named::of).collect(),
+            avg_gems: s.avg_gems,
+            worn_share: if gear.sample == 0 { 0.0 } else { share(f64::from(s.worn) / f64::from(gear.sample)) },
         };
         Self {
             sample: gear.sample,
@@ -215,13 +241,16 @@ pub async fn reference_build(client: &Client, spec: &Spec, level: KeystoneLevel)
     let gear = client.gear(spec.id, &bracket.tier, &bracket.partition).await?.map(|g| Gear::of(&g));
     let sample = gear.as_ref().map_or(talents.sample, |g| g.sample.min(talents.sample));
     Ok(Reference::Found(Box::new(ReferenceBuild {
-        source: "parses.gg",
-        spec: *spec,
-        keystone_level: level,
-        bracket,
-        sample,
-        thin: sample < THIN_SAMPLE,
-        distinct_builds: talents.distinct_builds,
+        summary: ReferenceSummary {
+            source: "parses.gg",
+            spec: *spec,
+            keystone_level: level,
+            bracket,
+            cohort: COHORT,
+            sample,
+            thin: sample < THIN_SAMPLE,
+            distinct_builds: talents.distinct_builds,
+        },
         talents: TalentBuild::of(&talents),
         gear,
     })))

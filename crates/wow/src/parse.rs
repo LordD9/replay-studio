@@ -3,6 +3,7 @@ use std::fmt;
 
 use crate::dungeon::{Build, Dungeon};
 use crate::fields::Fields;
+use crate::loadout::Loadout;
 use crate::model::*;
 use crate::time::WallClock;
 
@@ -141,6 +142,8 @@ struct Member {
     guid: Guid,
     name: Option<String>,
     spec_id: Option<u32>,
+    /// From the player's latest `COMBATANT_INFO`.
+    loadout: Option<Loadout>,
 }
 
 #[derive(Default)]
@@ -271,7 +274,7 @@ impl Active {
         let i = match self.member_index.get(guid) {
             Some(&i) => i,
             None => {
-                self.members.push(Member { guid: Guid(guid.to_owned()), name: None, spec_id: None });
+                self.members.push(Member { guid: Guid(guid.to_owned()), name: None, spec_id: None, loadout: None });
                 self.member_index.insert(guid.to_owned(), self.members.len() - 1);
                 self.members.len() - 1
             }
@@ -318,6 +321,7 @@ impl Active {
             return Err(Skip::NoAdvancedLogging);
         }
         let local = self.local.take().ok_or(Skip::NoLocalPlayer)?;
+        let loadout = self.members.iter_mut().find(|m| m.guid == local).and_then(|m| m.loadout.take());
         let at = self.last;
         self.close_boss(at, false);
         self.close_auras(at);
@@ -366,6 +370,7 @@ impl Active {
             bosses: self.bosses,
             local: LocalPlayer {
                 guid: local,
+                loadout,
                 casts: self.casts,
                 damage_taken,
                 deaths: self.deaths,
@@ -572,7 +577,10 @@ impl<'a> Parser<'a> {
         let at = if a.build.major >= 12 { 25 } else { 24 };
         let spec_id = num(f.get(at)?)?;
         f.get(at + 1)?.starts_with('[').then_some(())?;
-        a.member(guid, None).spec_id = Some(spec_id);
+        let member = a.member(guid, None);
+        member.spec_id = Some(spec_id);
+        // The talent list and the gear list follow the spec, with the PvP talents between them.
+        member.loadout = Some(Loadout::parse(f.get(at + 1)?, f.get(at + 3)?)?);
         Some(())
     }
 

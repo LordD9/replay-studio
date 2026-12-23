@@ -82,15 +82,25 @@ pub struct GearResponse {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SlotRow {
     pub slot: String,
     /// Parses with something in this slot.
     pub worn: u32,
     /// Most worn first.
     pub items: Vec<ItemRow>,
-    pub enchants: Vec<EnchantRow>,
-    /// Share of the worn items that carry an enchant.
+    pub enchants: Vec<NamedRow>,
+    /// Temporary enchants: weapon oils, shaman imbues.
+    #[serde(default)]
+    pub temp_enchants: Vec<NamedRow>,
+    /// Share of the worn items that carry an enchant, a temporary one included.
     pub enchanted: f64,
+    /// The gems of this slot, most used first.
+    #[serde(default)]
+    pub gems: Vec<NamedRow>,
+    /// Gems per item worn here.
+    #[serde(default)]
+    pub avg_gems: f64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,8 +113,9 @@ pub struct ItemRow {
     pub avg_item_level: Option<f64>,
 }
 
+/// An enchant or a gem of one slot, with how many parses used it.
 #[derive(Debug, Clone, Deserialize)]
-pub struct EnchantRow {
+pub struct NamedRow {
     pub id: u32,
     pub name: String,
     pub count: u32,

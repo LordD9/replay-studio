@@ -312,11 +312,22 @@ fn each_spec_of_a_wow_key_gets_its_own_notes() {
 }
 
 #[test]
+fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_both() {
+    let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "guardian_druid", false)];
+    assert_eq!(wow_files(&ele, None), ["shaman-elemental.md"]);
+    let two = [player("me", "1", "shaman_elemental", true), player("dps", "1", "death_knight_unholy", false)];
+    assert_eq!(
+        wow_files(&two, Some("murder_row")),
+        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "shaman-elemental.md", "dungeon-murder-row.md"]
+    );
+}
+
+#[test]
 fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
-    assert_eq!(kb.select(&[]).docs.len(), 15);
+    assert_eq!(kb.select(&[]).docs.len(), 16);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
         ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
@@ -331,6 +342,7 @@ fn explicit_roles_and_map_pick_the_notes_without_a_match() {
             "druid-balance.md",
             "druid-restoration.md",
             "evoker-preservation.md",
+            "shaman-elemental.md",
             "dungeon-voidscar-arena.md"
         ]
     );

@@ -4,6 +4,8 @@ use ts_rs::TS;
 
 const MAX_SVG_BYTES: usize = 200 * 1024;
 const MAX_CHAPTERS: usize = 50;
+/// A World of Warcraft review names the three findings that cost the most.
+pub const MAX_WOW_PRIORITIES: usize = 3;
 const MAX_DIAGRAMS: usize = 10;
 const MAX_ZONES: usize = 8;
 const MAX_GROUPS: usize = 16;
@@ -25,6 +27,13 @@ pub struct Coaching {
     /// Tactical diagrams, for positioning or matchup plans.
     #[serde(default)]
     pub diagrams: Vec<Diagram>,
+    /// World of Warcraft: the findings the review put first, as `wow::Priority` values, which the next review of the
+    /// same player checks against their next key. Each is also a chapter at its `at_s`. Set by the server's review,
+    /// not by a model or an MCP client.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(with = "Vec<serde_json::Value>")]
+    #[ts(type = "Array<unknown>", optional)]
+    pub wow_priorities: Vec<wow::Priority>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
@@ -271,6 +280,7 @@ impl From<TacticalCoaching> for Coaching {
             summary: c.summary,
             chapters: c.chapters,
             diagrams: c.diagrams.into_iter().map(|d| Diagram::Tactical(d.into())).collect(),
+            wow_priorities: Vec::new(),
         }
     }
 }
@@ -297,6 +307,14 @@ impl Coaching {
                 if !a.in_frame() {
                     return fail(format!("chapter {i}: annotation outside the 0..100 frame"));
                 }
+            }
+        }
+        if self.wow_priorities.len() > MAX_WOW_PRIORITIES {
+            return fail(format!("{} priorities, at most {MAX_WOW_PRIORITIES}", self.wow_priorities.len()));
+        }
+        for (i, p) in self.wow_priorities.iter().enumerate() {
+            if !(p.at_s.is_finite() && (0.0..=duration_s).contains(&p.at_s)) {
+                return fail(format!("priority {i}: at_s {} is outside the match 0..={duration_s} s", p.at_s));
             }
         }
         if self.diagrams.len() > MAX_DIAGRAMS {

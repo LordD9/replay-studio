@@ -17,4 +17,10 @@ chapters: Array<Chapter>,
 /**
  * Tactical diagrams, for positioning or matchup plans.
  */
-diagrams: Array<Diagram>, };
+diagrams: Array<Diagram>, 
+/**
+ * World of Warcraft: the findings the review put first, as `wow::Priority` values, which the next review of the
+ * same player checks against their next key. Each is also a chapter at its `at_s`. Set by the server's review,
+ * not by a model or an MCP client.
+ */
+wow_priorities?: Array<unknown>, };

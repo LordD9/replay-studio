@@ -206,3 +206,40 @@ fn the_server_models_diagram_cannot_leave_at_s_out() -> Result {
     assert_eq!(d.at_s, Some(12.5));
     Ok(())
 }
+
+fn priority(at_s: f64) -> Value {
+    json!({
+        "key": { "kind": "idle_in_combat" }, "at_s": at_s,
+        "total": { "cost": 5000, "occurrences": 2 }, "log_start": { "kind": "key_start" },
+    })
+}
+
+fn wow_review(priorities: Vec<Value>) -> serde_json::Result<Coaching> {
+    serde_json::from_value(json!({ "summary": "Keep casting.", "wow_priorities": priorities }))
+}
+
+#[test]
+fn wow_priorities_round_trip_and_a_review_without_them_writes_none() -> Result {
+    let review = wow_review(vec![priority(30.0)])?;
+    assert_eq!(review.wow_priorities.len(), 1);
+    assert_eq!(serde_json::to_value(&review)?["wow_priorities"], json!([priority(30.0)]));
+    let plain = wow_review(vec![])?;
+    assert!(serde_json::to_value(&plain)?.get("wow_priorities").is_none());
+    Ok(())
+}
+
+#[test]
+fn wow_priorities_are_three_at_most_and_inside_the_match() -> Result {
+    assert_eq!(wow_review(vec![priority(0.0), priority(600.0)])?.validate(600.0), Ok(()));
+    let late = wow_review(vec![priority(600.5)])?;
+    assert_eq!(
+        late.validate(600.0).map_err(|e| e.to_string()),
+        Err("invalid coaching: priority 0: at_s 600.5 is outside the match 0..=600 s".to_owned())
+    );
+    let four = wow_review(vec![priority(1.0), priority(2.0), priority(3.0), priority(4.0)])?;
+    assert_eq!(
+        four.validate(600.0).map_err(|e| e.to_string()),
+        Err("invalid coaching: 4 priorities, at most 3".to_owned())
+    );
+    Ok(())
+}

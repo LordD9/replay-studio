@@ -46,8 +46,12 @@ fn players_carry_their_class_and_spec_as_role() -> R {
 #[test]
 fn the_bosses_are_fight_markers() -> R {
     let m = the_key()?.summary;
-    let markers: Vec<_> =
-        m.markers.iter().map(|k| (k.kind, k.importance, k.start_s, k.end_s, k.label.as_str())).collect();
+    let markers: Vec<_> = m
+        .markers
+        .iter()
+        .filter(|k| k.kind == MarkerKind::Fight)
+        .map(|k| (k.kind, k.importance, k.start_s, k.end_s, k.label.as_str()))
+        .collect();
     assert_eq!(
         markers,
         [
@@ -55,6 +59,33 @@ fn the_bosses_are_fight_markers() -> R {
             (MarkerKind::Fight, Importance::High, 922.127, 1237.11, "encounter 3202, killed"),
         ]
     );
+    Ok(())
+}
+
+#[test]
+fn each_finding_is_a_marker_at_its_moment_in_time_order() -> R {
+    let m = the_key()?.summary;
+    let findings: Vec<_> = m
+        .markers
+        .iter()
+        .filter(|k| k.kind == MarkerKind::Finding)
+        .map(|k| (k.start_s, k.end_s, k.importance, k.label.as_str()))
+        .collect();
+    assert_eq!(
+        findings,
+        [
+            (6.039, 14.238, Importance::Low, "not casting in a fight, 5.7 s"),
+            (66.335, 85.564, Importance::High, "death by spell 1242138, 24.2 s lost"),
+            (172.33, 177.556, Importance::Low, "not casting in a fight, 1.9 s"),
+            (267.601, 267.601, Importance::Medium, "missed interrupt on spell 1239821"),
+            (541.654, 548.873, Importance::Low, "not casting in a fight, 3.5 s"),
+            (765.418, 765.418, Importance::Medium, "missed interrupt on spell 1301834"),
+            (916.304, 923.804, Importance::Low, "not casting in a fight, 11.3 s"),
+        ]
+    );
+    // Bosses and findings share the timeline, in order.
+    assert!(m.markers.windows(2).all(|w| w[0].start_s <= w[1].start_s));
+    assert_eq!(m.markers.len(), 9);
     Ok(())
 }
 

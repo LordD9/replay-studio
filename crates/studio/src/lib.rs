@@ -268,6 +268,8 @@ pub struct Marker {
 #[ts(export)]
 pub enum MarkerKind {
     Fight,
+    /// A mistake a game crate computed from the log, and what it cost (WoW: `wow::findings`).
+    Finding,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]

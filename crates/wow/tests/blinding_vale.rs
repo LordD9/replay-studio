@@ -121,3 +121,98 @@ fn keeps_every_aura_window_of_the_player() -> R {
     );
     Ok(())
 }
+
+#[test]
+fn reads_the_fights_enemy_casts_hits_and_healing() -> R {
+    let r = the_run()?;
+    assert_eq!(r.log_end_ms, 1_237_491);
+    // The log opens in a fight and the two bosses sit inside the fights around them.
+    assert_eq!(
+        r.combat,
+        [
+            Span { start_ms: 39, end_ms: 224_095 },
+            Span { start_ms: 230_379, end_ms: 453_066 },
+            Span { start_ms: 501_258, end_ms: 605_894 },
+            Span { start_ms: 613_613, end_ms: 823_989 },
+            Span { start_ms: 839_218, end_ms: 1_237_110 },
+        ]
+    );
+    assert_eq!((r.local.hits.len(), r.local.healing_taken), (404, 38_116_155));
+    assert_eq!(
+        r.local.hits.iter().map(|h| u64::from(h.amount)).sum::<u64>(),
+        r.local.damage_taken.iter().map(|d| d.amount).sum::<u64>()
+    );
+    assert_eq!(r.enemy_casts.len(), 437);
+    // The 6 interrupts of the player stopped casts; Warden's Wrath (1239821) was stopped 5 times in all, by the group.
+    let stopped = |spell: u32| {
+        r.enemy_casts.iter().filter(|c| c.spell_id == spell && c.outcome == CastOutcome::Interrupted).count()
+    };
+    assert_eq!((stopped(1_239_821), stopped(1_238_294), stopped(1_301_834)), (5, 8, 3));
+    Ok(())
+}
+
+#[test]
+fn the_findings_of_the_key_are_one_death_two_missed_kicks_and_idle_time() -> R {
+    let r = the_run()?;
+    let list = findings(&r);
+    let seen: Vec<_> = list.iter().map(|f| (f.kind(), f.cost.as_millis(), f.at_ms)).collect();
+    assert_eq!(
+        seen,
+        [
+            (FindingKind::Death, 24_229, 66_335),
+            (FindingKind::IdleInCombat, 11_336, 916_304),
+            (FindingKind::IdleInCombat, 5664, 6039),
+            (FindingKind::IdleInCombat, 3476, 541_654),
+            (FindingKind::IdleInCombat, 1902, 172_330),
+            (FindingKind::MissedInterrupt, 1500, 267_601),
+            (FindingKind::MissedInterrupt, 1500, 765_418),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn the_death_at_1_06_was_solar_breath_an_avoidable_frontal_with_no_defensive_ready() -> R {
+    let r = the_run()?;
+    let death = findings(&r).into_iter().find(|f| f.kind() == FindingKind::Death).ok_or("a death")?;
+    let Evidence::Death { dead_ms, penalty_ms, cause, last_seconds, defensives_ready } = death.evidence else {
+        return Err("a death".into());
+    };
+    // Back at the next cast, 19.2 s later.
+    assert_eq!((dead_ms, penalty_ms), (19_229, 5000));
+    let DeathCause::KillingBlow { cause, source, amount, overkill, avoidable } = cause else {
+        return Err("a blow".into());
+    };
+    assert_eq!(
+        (cause, source.map(|g| g.as_str().to_owned()), amount, overkill, avoidable),
+        (
+            Cause::Spell { spell_id: 1_242_138 },
+            Some("Creature-0-3891-2859-48556-246871-000085EA4C".to_owned()),
+            716_563,
+            87_883,
+            true
+        )
+    );
+    assert_eq!(last_seconds.iter().map(|d| (d.damage, d.hits)).collect::<Vec<_>>(), [(716_563, 1)]);
+    // Astral Shift, a 120 s cooldown, was cast at 5:49 of the log: known, but not ready 66 s in, as far as the log
+    // knows.
+    assert_eq!(defensives_ready, []);
+    Ok(())
+}
+
+#[test]
+fn the_missed_kicks_went_through_close_to_the_player_while_wind_shear_was_ready() -> R {
+    let r = the_run()?;
+    let missed: Vec<_> = findings(&r)
+        .into_iter()
+        .filter_map(|f| match f.evidence {
+            Evidence::MissedInterrupt { enemy_spell_id, distance_yd, ready_by_base_cooldown_since_ms, .. } => {
+                Some((f.at_ms, enemy_spell_id, distance_yd, ready_by_base_cooldown_since_ms))
+            }
+            _ => None,
+        })
+        .collect();
+    // Warden's Wrath at 4:27 and Light Bolt Volley at 12:45, both 17 yards off.
+    assert_eq!(missed, [(267_601, 1_239_821, 17, 246_592), (765_418, 1_301_834, 17, 690_314)]);
+    Ok(())
+}

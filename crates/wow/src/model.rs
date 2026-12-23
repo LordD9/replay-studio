@@ -33,6 +33,47 @@ pub struct Run {
     /// Only the pulls the log holds. A run that is `LogStart::MidKey` lacks the bosses killed before it.
     pub bosses: Vec<Boss>,
     pub local: LocalPlayer,
+    /// The time of the last line of the key in the log. A completed key's own duration is longer: it holds the death
+    /// penalties, and for a run that is `LogStart::MidKey` the time before the log.
+    pub log_end_ms: u32,
+    /// When the group fought, in order and apart: the stretches where a group player and a creature hurt each other
+    /// (`COMBAT_GAP_MS` of quiet ends one), with the boss fights. The game writes no line for entering or leaving
+    /// combat, so this is read from the damage.
+    pub combat: Vec<Span>,
+    /// The casts of creatures that ended in the log, a stop or a completion, with where they stood from the player.
+    pub enemy_casts: Vec<EnemyCast>,
+}
+
+/// A stretch of the run, in milliseconds since `Run::started_at`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Span {
+    pub start_ms: u32,
+    pub end_ms: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CastOutcome {
+    /// The creature's `SPELL_CAST_SUCCESS` followed its `SPELL_CAST_START`.
+    Completed,
+    /// A `SPELL_INTERRUPT` stopped it, by anyone.
+    Interrupted,
+}
+
+/// A cast a creature began (`SPELL_CAST_START`) and that ended in the log.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct EnemyCast {
+    /// When the cast began.
+    pub t_ms: u32,
+    /// When it ended, by completing or by a stop.
+    pub end_ms: u32,
+    pub source: Guid,
+    pub spell_id: u32,
+    pub outcome: CastOutcome,
+    /// From the creature where its cast completed to the player where the log last placed them, at most 3 s before,
+    /// in the log's own yards. None for a stopped cast (the log gives no position then) and when no position of the
+    /// player was that fresh.
+    pub distance_yd: Option<u32>,
 }
 
 /// Where the log begins in the key.
@@ -102,6 +143,22 @@ pub struct LocalPlayer {
     pub interrupts: Vec<Interrupt>,
     /// Every aura the player had, buff or debuff, in the order it started.
     pub auras: Vec<AuraWindow>,
+    /// Every hit the player took, in log order. `damage_taken` is the same hits summed.
+    pub hits: Vec<Hit>,
+    /// What heals did for the player, overhealing and healing absorbed left out, over the whole key.
+    pub healing_taken: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Hit {
+    pub t_ms: u32,
+    pub cause: Cause,
+    pub source: Option<Guid>,
+    /// The log's `amount`: overkill included, absorbed damage not.
+    pub amount: u32,
+    /// 0 when the hit did not kill (the log writes -1).
+    pub overkill: u32,
+    pub absorbed: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

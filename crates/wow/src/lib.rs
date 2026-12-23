@@ -5,15 +5,21 @@
 //! are keyed on their ids.
 
 mod cut;
+mod data;
 mod dungeon;
 mod fields;
+mod findings;
 mod model;
 mod parse;
 mod spec;
 mod time;
 
 pub use cut::{Cut, KeyCutter, KeyEnd};
+pub use data::{avoidable_spells, interruptible_spells};
 pub use dungeon::{Build, Dungeon};
+pub use findings::{
+    CooldownMisuse, Cost, DeathCause, Evidence, Finding, FindingKind, ReadyAbility, SpellDamage, findings,
+};
 pub use model::*;
 pub use parse::{ParseError, Parsed, Skipped, parse, parse_report};
 pub use spec::role_of_spec;

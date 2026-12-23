@@ -10,6 +10,7 @@ topics: [mythic-plus, rotation, cooldowns, defensives, interrupts, utility, hero
 Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Frost action priority list, the Season 2 profiles and the class module. Khazak wrote that list and the Wowhead Frost guides, so the list and the Wowhead guides are one voice, not two. Taeznak's Method guide (he also maintains the SimulationCraft Death Knight module) is the second voice. Obli's 12.1 Frost guide video and the October podcast (Obli, Bicepspump, Waalpen) are the third. Bloodmallet (SimulationCraft runs) gives the trinket and stat numbers. Where a guide differs from SimulationCraft, SimulationCraft's value comes first and the guide is written as an alternative. Where sources only add timing to the same action, one claim carries the action and the timing. Spell ids are written as `(spell N)`; they are the ids of the combat log. Tag `P12.1` marks a claim whose newest source predates 12.1.7.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch; Blizzard's hotfix post of 21 December 2026 is filed under it. [L1 high | dkf-wow-12-1-7-notes, dkf-wow-hotfixes-2026-12-21]
 - Midnight Season 2 is the current Mythic+ season. The 12.1.5 update added its mid-season refresh. [L1 high P12.1.5 | dkf-wow-12-1-5-live]
@@ -19,6 +20,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Method says Frost received only tuning changes in 12.1; Wowhead says Frost has no ability or talent change in Season 2, only a rebalanced damage profile. [L3 high | dkf-method-intro, dkf-wowhead-overview]
 
 ## What the spec does in M+
+<!-- kind: role -->
 
 - Frost is a two-handed or dual-wield plate melee DPS dealing physical and Frost damage. Killing Machine (spell 51128) makes Obliterate (spell 49020) a guaranteed critical hit. [L3 high | dkf-wowhead-overview, dkf-method-playstyle]
 - Wowhead's M+ verdict: a good damage profile that "lives and dies on its tuning", strong at cleaving off a priority target, with nothing truly unique. [L3 high | dkf-wowhead-mplus]
@@ -30,6 +32,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Panelists say Frost can compete with Unholy in the right scenarios and that both specs are in a good place. [L3 low P12.1 | dkf-dk-state-podcast-2026-10@16:06, dkf-dk-state-podcast-2026-10@17:24]
 
 ## Tuning history this season
+<!-- kind: tuning -->
 
 - 12.1.0 changed Frost: all ability damage -10%, melee damage -20%, Pillar of Frost (spell 51271) Strength +20% (was +30%), Howling Blast (spell 49184) +100%, Empower Rune Weapon (spell 47568) +30%, Glacial Advance (spell 194913) +30%, Icy Death Torrent +30%, Frost Fever (spell 55095) +100%, Remorseless Winter (spell 196770) +40%, Frostscythe (spell 207230) +20%, Frost Strike (spell 49143) +25%, Obliterate -12.5%, Breath of Sindragosa -20%, Frostbane (spell 455993) -30%, Frostwyrm's Fury (spell 279302) -20%. These are the 12.1.0 values. [L1 high P12.1 | dkf-wow-12-1-notes]
 - 12.1.0 Deathbringer changes: Wither Away (spell 441894) now makes Frost Fever tick 75% faster (was 100%), Deathly Blows (spell 1265932) raises Frost Strike by 35% (was 15%), Reaper's Mark (spell 439843) damage -25%, Exterminate (spell 441378) damage -17%. 12.1.0 Rider change: Whitemane's Undeath (spell 444633) damage -30%. [L1 high P12.1 | dkf-wow-12-1-notes]
@@ -39,6 +42,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Wowhead's abilities page still describes Wither Away (spell 441894) as halving the Frost Fever tick (every 1.5 seconds instead of 3); the 12.1 notes say it is 75% faster. Read tooltip numbers on the guide pages with care. [L3 low | dkf-wowhead-abilities, dkf-wow-12-1-notes]
 
 ## Resources and core loop
+<!-- kind: core_loop -->
 
 - Frost has two resources, Runes and Runic Power. Spending Runes builds Runic Power; spending Runic Power gives a chance to regain a Rune through Runic Empowerment (spell 81229). Spend both without waste. [L3 high | dkf-wowhead-overview, dkf-method-playstyle, dkf-simc-spelldata]
 - Method's number: each Runic Power spent has a 1.8% chance of a Rune, so a 35 Runic Power Frost Strike (spell 49143) or Glacial Advance (spell 194913) has about a 63% chance. [L3 med | dkf-method-playstyle]
@@ -55,6 +59,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Gathering Storm (spell 194912) is hard to keep outside Bloodlust (spell 2825) because it takes many Runes; Method still wants as many stacks and as much uptime as possible, mostly in multi-target. Obli: each Rune spent during Remorseless Winter adds 10% damage and 0.5 seconds of duration, and keeping it running keeps the tier set's Freezing Tempest stacking. [L3 med | dkf-method-playstyle, dkf-obli-frost-12-1@9:15, dkf-obli-frost-12-1@9:20, dkf-obli-frost-12-1@9:26]
 
 ## Priority: single target and AoE
+<!-- kind: priority -->
 
 - Single target, Wowhead order (Deathbringer): Empower Rune Weapon at 2 charges; Reaper's Mark; Pillar of Frost; Breath of Sindragosa; Frostwyrm's Fury; Obliterate at 2 Killing Machine, or at 1 Killing Machine with Exterminate; Howling Blast with Rime; Frostbane (spell 1228433) when it procs; Frost Strike to avoid Runic Power waste; Obliterate with Killing Machine; Empower Rune Weapon to make Killing Machine; Frost Strike; Obliterate without Killing Machine; Howling Blast. [L3 high | dkf-wowhead-rotation]
 - Single target, Wowhead order (Rider): the same list without Reaper's Mark and without the Exterminate clause. [L3 high | dkf-wowhead-rotation]
@@ -79,6 +84,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Save Empower Rune Weapon in Pillar of Frost until the Exterminate charges are spent, because each Exterminate cast costs 1 Rune and Empower Rune Weapon makes the next Killing Machine spend free inside Pillar, so keep 2 Runes for it. Each Exterminate cast gives a Killing Machine, so chain the spends. [L3 med P12.1 | dkf-obli-frost-12-1@4:02, dkf-obli-frost-12-1@4:54]
 
 ## Cooldowns and alignment
+<!-- kind: cooldowns -->
 
 - Pillar of Frost (spell 51271): 12 seconds, 45-second cooldown. Use it on cooldown and stack the other cooldowns inside it; do not hold it to the point of losing a use. [L3 high | dkf-wowhead-rotation, dkf-method-playstyle, dkf-simc-frost-apl, dkf-simc-spelldata]
 - With Obliteration talented, pool 3 or 4 Runes before Pillar of Frost so the window is not rune-starved, and spend its globals on Killing Machine spenders, Frost Strike and Howling Blast. Remorseless Winter (without Frozen Dominion) and Reaper's Mark do not make Killing Machine, so press them before the window. [L3 med | dkf-method-playstyle]
@@ -100,6 +106,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Murder Row (Wowhead): save cooldowns on Kystia Manaheart (npc 252458) until she has Destabilized (spell 1265412). The damage amp is strong enough to be worth missing a cooldown use to fit it in. [L3 high | dkf-wowhead-mplus]
 
 ## Defensives and when to press them
+<!-- kind: defensives -->
 
 - Anti-Magic Shell (spell 48707): absorbs magic damage and stops magic debuffs from applying, for 5 seconds on a 60-second cooldown; each 1% of max health absorbed gives about 0.83 Runic Power, so a full cast gives roughly 25 to 40. [L3 high | dkf-wowhead-abilities, dkf-method-playstyle, dkf-simc-spelldata]
 - Anti-Magic Shell does not remove a debuff already on you unless you take Unyielding Will (spell 457574). Press it before the debuff or the ground effect, not after. [L3 high | dkf-method-playstyle, dkf-wowhead-abilities]
@@ -116,6 +123,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Death's Advance (spell 48265): 10 seconds of extra speed, cannot be slowed below 100% normal speed, immune to knockbacks and forced movement; 45-second recharge, 2 charges with Death's Echo (spell 356367). Wraith Walk (spell 212552) is the other mobility choice; Death Charge (spell 444010, Rider) raises the speed bonus to 100% from 35%. [L3 high | dkf-wowhead-abilities, dkf-method-playstyle, dkf-simc-spelldata]
 
 ## Interrupts and utility
+<!-- kind: interrupts_utility -->
 
 - Mind Freeze (spell 47528) is the interrupt: 15 yards, 15-second cooldown. Wowhead says Frost's main utility in keys is stopping casts: Mind Freeze, Death Grip (spell 49576) and Blinding Sleet (spell 207167). [L3 high | dkf-wowhead-mplus, dkf-simc-spelldata]
 - Coldthirst (spell 378848): a Mind Freeze that interrupts a cast gives Runic Power and takes time off its cooldown. [L3 high | dkf-wowhead-abilities]
@@ -136,6 +144,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Wowhead's dungeon tips, continued: Murder Row: Anti-Magic Shell skips Malefic Wave (spell 1217384) without losing uptime. Voidscar Arena: Death's Advance breaks the pull of Unstable Singularity (spell 1264191). Temple of Sethraliss: Death's Advance makes you immune to the push of Gale Force (spell 1289062); Anti-Magic Shell lengthens how long you can soak Lightning Spire (spell 1291598). Kings' Rest: Anti-Magic Shell blocks the damage of Gilded Destruction (spell 1303267). Ruby Life Pools: Death's Advance makes you immune to the push of Source of Magic (spell 372581). [L3 high | dkf-wowhead-mplus]
 
 ## Hero trees and talent builds in M+
+<!-- kind: talents -->
 
 - Deathbringer wins in all multi-target situations through better tuning (Wowhead). Rider of the Apocalypse can be better in single-target Patchwerk-style fights, when high mobility is needed (Death Charge), or when big spikes every 90 seconds matter. Deathbringer fits fights with frequent cooldown phases, with adds about 45 seconds apart. Obli at 12.1 launch says the same: Rider wins single target, Deathbringer is decent in keys with more burst in the 45-second window while Rider has the better 1.5-minute window. [L3 high | dkf-wowhead-talents, dkf-wowhead-overview, dkf-obli-frost-12-1@1:07, dkf-obli-frost-12-1@1:17]
 - SimulationCraft's default Frost profile is Deathbringer; Rider has its own Season 2 profile. [L3 high | dkf-simc-profile-frost, dkf-simc-profile-frost-rider]
@@ -152,6 +161,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Rider's Mograine stands in a Death and Decay whose aura gives you 5% critical strike and damage (Mograine's Might, spell 444047); Nazgrim gives a 3% Strength buff that grows with enemy deaths and Rune spending. [L3 med | dkf-method-talents]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Casting Frostwyrm's Fury without Pillar of Frost: the Pillar extension and Chosen of Frostbrood are wasted. [L3 high | dkf-wowhead-rotation]
 - Putting Reaper's Mark on a target that already has it, which ends the mark early. [L3 high | dkf-wowhead-rotation]
@@ -167,6 +177,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Sending Frostwyrm's Fury into enemies the group did not want to pull. [L3 low P12.1 | dkf-dk-state-podcast-2026-10@23:35]
 
 ## Gear: reference set, alternatives and stats
+<!-- kind: gear -->
 
 - Stat priority, Wowhead's stat page: Strength, then Critical Strike, Mastery, Haste, Versatility, the same for Deathbringer and Rider, also in AoE. Its overview says Critical Strike >= Mastery > Haste > Versatility, its gear page Critical Strike >> Mastery = Haste >> Versatility. Item level upgrades usually beat perfect itemization. [L3 high | dkf-wowhead-stats, dkf-wowhead-overview, dkf-wowhead-bis]
 - Method's ranking is Strength > Critical Strike > Mastery >= Haste > Versatility, the same for single and multi-target. Mastery pulls ahead of Haste in multi-target. [L3 high | dkf-method-stats]
@@ -192,6 +203,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Races: Wowhead names Pandaren (Epicurean, spell 107072) for the Horde and Dark Iron Dwarf (Fireblood, spell 265221) for the Alliance; Method names Mag'har Orc, Tauren and Pandaren for the Horde and Dwarf, Human and Pandaren for the Alliance; SimulationCraft's profile is Human. Both say the gain is small. [L3 low | dkf-wowhead-overview, dkf-method-stats, dkf-simc-profile-frost]
 
 ## Trinkets (Bloodmallet, simulation)
+<!-- kind: trinkets -->
 
 - Bloodmallet simulates Frost with SimulationCraft build 6fb04ed on 16 December 2026, dual-wield Deathbringer with the SimulationCraft Season 2 gear and tier set, at three fight styles: castingpatchwerk (1 target), castingpatchwerk3 (3 targets) and castingpatchwerk5 (5 targets). It has no dungeon-style fight for Frost, so the 3 and 5 target charts are the closest to M+. [L3 high | dkf-bm-trinkets-1t, dkf-bm-trinkets-3t, dkf-bm-trinkets-5t]
 - Each row is the DPS gain at item level 318 over the chart's baseline profile: 1 target / 3 targets / 5 targets, in percent. [L3 high | dkf-bm-trinkets-1t, dkf-bm-trinkets-3t, dkf-bm-trinkets-5t]
@@ -221,6 +233,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - SimulationCraft pairs an on-use buff trinket with Pillar of Frost and, when only one trinket gives a buff, uses the other on cooldown. [L3 high | dkf-simc-frost-apl]
 
 ## Spell ids (combat log)
+<!-- kind: spell_ids -->
 
 - Core rotation spells: Obliterate (spell 49020), Howling Blast (spell 49184), Frost Strike (spell 49143), Glacial Advance (spell 194913), Frostscythe (spell 207230), Empower Rune Weapon (spell 47568), Remorseless Winter (spell 196770), Raise Dead (spell 46585), Death and Decay (spell 43265). [L1 high | dkf-simc-spelldata, dkf-wago-spellname]
 - Cooldowns: Pillar of Frost (spell 51271), Frostwyrm's Fury (spell 279302), Breath of Sindragosa (spell 1249658), Reaper's Mark (spell 439843). [L1 high | dkf-simc-spelldata, dkf-wago-spellname]
@@ -236,6 +249,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Dungeon and affix spells from Wowhead's tips: Synchronized Venom (spell 1299189), Mass Envenom (spell 1307567), Bloodthorn Roots (spell 1236658), Lightblossom Beam (spell 1235564), Destabilized (spell 1265412), Malefic Wave (spell 1217384), Unstable Singularity (spell 1264191), Gale Force (spell 1289062), Lightning Spire (spell 1291598), Gilded Destruction (spell 1303267), Source of Magic (spell 372581), Rift Essence (spell 465136). The spell names match the wago table; the SimulationCraft Death Knight dump does not hold non-Death Knight spells. [L3 high | dkf-wowhead-mplus, dkf-wago-spellname]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Pillar of Frost casts should be about 45 seconds apart and Breath of Sindragosa and Frostwyrm's Fury about 90 seconds apart; long gaps point to held cooldowns. [L5 low]
 - With Deathbringer, Reaper's Mark should be cast within one global cooldown of Pillar of Frost; Frostwyrm's Fury should come right after it and never without Pillar of Frost up. [L5 low]
@@ -245,5 +259,6 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Enemy casts that finished while Mind Freeze was ready are missed interrupts. [L5 low]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Dungeon-by-dungeon pull plans, the Frost changes of 12.1.5 and 12.1.7 (the fetched notes hold none), Icy Veins and every site built on Warcraft Logs or Archon data (excluded), Acherus Discord (invite wall), delve and PvP play, and a video from a proven Frost player on 12.1.7 (Obli's Frost video is the 12.1 launch one, and the October podcast is raid-heavy). The M+ talent builds were read from import strings; the picks inside choice nodes follow the SimulationCraft trait data.

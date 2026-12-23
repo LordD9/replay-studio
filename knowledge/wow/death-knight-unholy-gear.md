@@ -12,12 +12,14 @@ Retail patch 12.1.7, Midnight Season 2. Ids matter more than names here: item id
 How the sources rank. SimulationCraft is the base: its Unholy profile is a single gear set, not a ranked list, and it is written by Taeznak, who also writes the Wowhead and Method guides. So the SimC profile, Wowhead and Method are one voice. Bloodmallet gives sim charts built on that profile. parses.gg shows what 234 players wear (popularity, not quality). Where SimC and Wowhead or bloodmallet differ, SimC's value is the pick (Balraj's rule: SimulationCraft is the reference) and the other value is written as an alternative with its reason.
 
 ## Reading the sims
+<!-- kind: gear -->
 
 - The SimC profile's last commit is 2026-09-29, before the Kith'ix raid and 12.1.7, but bloodmallet's run of 2026-12-16 uses the same 15 item ids, so the profile was not changed for 12.1.7. [L3 med | gear-simc-profile-rider, gear-bloodmallet-trinkets-st]
 - Bloodmallet charts exist only for 1, 3 and 5 permanent targets (fight styles castingpatchwerk, castingpatchwerk3, castingpatchwerk5). They are non-movement fights of 300 seconds at 0.1% target error, not dungeon pulls, so Mythic+ is read between the 3 and 5 target charts. [L3 high | gear-bloodmallet-trinkets-st, gear-bloodmallet-trinkets-3t, gear-bloodmallet-trinkets-5t]
 - Every bloodmallet percentage below is the DPS of the profile with that one trinket in one slot, over the same profile with that slot empty. It overstates the gain of swapping one real trinket for another, and it ignores the second trinket. [L3 high | gear-bloodmallet-trinkets-st]
 
 ## Stat priority
+<!-- kind: gear -->
 
 - Strength first: item level is usually the best upgrade, more than tuned secondaries. [L3 med | gear-wowhead-stats, gear-wowhead-bis, gear-method-stats]
 - Secondary order, Wowhead: Critical Strike, then Mastery, then Haste, then Versatility. The same order holds for San'layn and for Rider of the Apocalypse. Crit is slightly ahead of Mastery on average, Haste closely behind, Versatility as close to 0 as possible. [L3 med | gear-wowhead-stats]
@@ -32,6 +34,7 @@ How the sources rank. SimulationCraft is the base: its Unholy profile is a singl
 - Both hero trees have the same stat order in Wowhead. The SimC San'layn and Rider profiles carry the same gear. [L3 med | gear-wowhead-stats, gear-simc-profile-rider, gear-simc-profile-sanlayn]
 
 ## Best in slot, slot by slot
+<!-- kind: gear -->
 
 Each line: SimC profile pick with ids, Wowhead's BiS pick where it differs, alternatives for Mythic+.
 
@@ -62,6 +65,7 @@ Each line: SimC profile pick with ids, Wowhead's BiS pick where it differs, alte
 - Item names and ids above: Maze-roa 268213, Aqirbane Reliquary 268265, Silken Voodoo Drape 268253, Girdle of Toxic Regret 268259, Vile Alchemist's Band 268249, Sickening Signet of Atroxus 252258, Spellbreaker's Bracers 237834, Spellbreaker's March 237828, Voracious Heart of Ula'tek 270175, Zul'jin's Guillotine Technique 270173. [L1 high | gear-simc-item-data, gear-wago-itemsparse]
 
 ## Tier set
+<!-- kind: gear -->
 
 - The set is "Baleful Grave-Knight's Crucible", five slots: head 271474 (Casque), shoulders 271472 (Gibbets), chest 271477 (Breastplate), hands 271475 (Deathgrips), legs 271473 (Greaves). The SimC profile wears all five. [L1 high | gear-simc-set-bonus, gear-wago-itemsparse]
 - 2-piece: your Magus of the Dead and Lord of the Dead cast a more powerful Necrotic Bolt instead of Frostbolt, and Withering Grasp instead of Shadow Bolt. 4-piece: Necrotic Bolt's damage is up 130%, and Withering Grasp's damage is up 130%, against enemies below 35% health. SimC's spell data holds the same text and values. [L3 high | gear-wowhead-bis, gear-method-gearing, simc-dk-spelldata]
@@ -71,11 +75,13 @@ Each line: SimC profile pick with ids, Wowhead's BiS pick where it differs, alte
 - Mythic+ dungeons give three of the five tier slots through the Catalyst in Method's Mythic+ list: head and shoulders from Murder Row, chest from Ruby Life Pools, hands from King's Rest. [L3 med | gear-method-gearing]
 
 ## Weapon and trinket set bonus
+<!-- kind: gear -->
 
 - "Bite of Zul'jan" is a 2-piece set made of Zul'jin's Guillotine Technique (270173), Aman'muso, Warlord's Vengeance (268209) and Maze-roa (268213), for all classes. The SimC profile wears Guillotine and Maze-roa and counts the bonus as active. [L3 med | gear-simc-set-bonus, gear-simc-profile-rider, gear-wago-itemsparse]
 - Wowhead and Method both say Guillotine has a bonus with Maze-roa, and Method says Guillotine does well on 1 to 2 targets and falls off in mass AoE. [L3 med | gear-wowhead-bis, gear-method-gearing]
 
 ## Trinkets
+<!-- kind: trinkets -->
 
 Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 318" is the item level shared by raid and dungeon trinkets; Darkmoon Dominion and Alchemist Stone do not have 318 (315 and 321), so they are compared at 328. "Top" is the best level up to 334 (334 for raid trinkets, 331 for dungeon ones). Percent is the gain over the empty slot, shown as 1 target / 3 targets / 5 targets.
 
@@ -99,6 +105,7 @@ Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 31
 - Community use, parses.gg, Mythic+ keystone band 10, 234 Unholy players: the trinkets most worn in slot 1 are Light Company Guidon (item 249344, 41 players), Vile Vial of Volatile Venom (32) and Zul'jin's Guillotine Technique (29). Voracious Heart is not in the top four of either slot. Light Company Guidon and Gaze of the Alnseer (item 249343) are not in bloodmallet's trinket charts or the guides read here. [L4 low P12.1 | gear-parses-gg-m10]
 
 ## Embellishments
+<!-- kind: gear -->
 
 - Method: Arcanoweave Lining is easily the best embellishment for Unholy. Best on cloak and bracers once close to BiS; before that, crafting other slots to raise item level can be worth it. [L3 med | gear-method-gearing]
 - The SimC profile puts Arcanoweave Lining (bonus id 12384, item 208649, spell 1283697) on both crafted pieces, the bracers and the boots. [L3 high | gear-simc-embellishment, gear-simc-profile-rider]
@@ -106,11 +113,13 @@ Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 31
 - Method adds that the weapon is the slot with the biggest damage gain, and that most Season 2 raid bosses give Crit or Mastery from Sigil: Hunt. This is a raid statement; its effect in dungeons is not shown by any source here. [L3 low | gear-method-gearing]
 
 ## Upgrades (Venomforge, bonus rolls)
+<!-- kind: gear -->
 
 - Voidforge can raise fully upgraded Hero or Myth track weapons and trinkets to Venomforged: +6 item levels over the previous maximum, so Myth reaches 340 and Hero 328; crafted items made with Myth crests get +7 and reach 338. Method's priority is weapon, then trinkets, then neck. [L3 med | gear-method-gearing]
 - Method's high-priority bonus-roll targets (Nebulous Voidcore): from The Coiled Altar Maze-roa and Zul'jin's Guillotine Technique, from Ula'tek Voracious Heart of Ula'tek, Aqirbane Reliquary and Chausses of Unbound Rancor. [L3 med | gear-method-gearing]
 
 ## Enchants
+<!-- kind: gear -->
 
 - Weapon: Rune of the Apocalypse, enchant 6245. SimC, Wowhead and Method agree; Wowhead calls it the best Death Knight runeforge. [L1 high | gear-simc-permanent-enchant, gear-wago-enchantment]
 - Weapon enchant pick: SimC, Wowhead and Method all give Rune of the Apocalypse. [L3 high | gear-simc-profile-rider, gear-wowhead-enchants, gear-method-stats]
@@ -126,6 +135,7 @@ Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 31
 - Hands, wrists, waist and neck carry no enchant in the SimC profile. [L3 med | gear-simc-profile-rider]
 
 ## Gems
+<!-- kind: gear -->
 
 - Diamond (epic) gem: Indecipherable Eversong Diamond, item 240983 (+primary stat; the lower-quality twin is 240982). The profile has one, on the head, and Wowhead names it as the diamond to use. [L1 high | gear-simc-item-data, gear-wago-itemsparse]
 - Method sees little difference between Indecipherable (+32 primary stat) and Powerful Eversong Diamond (item 240967, +23 primary stat and +0.15% critical effect per unique Midnight gem colour) and says to sim which is better for your gear. [L3 med | gear-method-stats, gear-simc-gem-data]
@@ -136,6 +146,7 @@ Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 31
 - Community use, parses.gg, 234 players, 874 gems counted: Flawless Masterful Garnet 296 (33.9%), Indecipherable Eversong Diamond 191 (21.9%), Flawless Deadly Amethyst 184 (21.1%), Flawless Masterful Peridot (item 240892) 74 (8.5%). [L4 med P12.1 | gear-parses-gg-m10]
 
 ## Consumables
+<!-- kind: gear -->
 
 - Flask: Flask of the Magisters (items 241322 and 241323, the two qualities) is the SimC default for the Rider profile, and Wowhead and Method name it. [L3 high | gear-simc-profile-rider, gear-wowhead-enchants, gear-method-stats]
 - Flask alternatives: Wowhead lists Flask of the Shattered Sun (items 241326, 241327) as equal for most players and says to check Flask of the Blood Knights (items 241324, 241325) as Haste gains value with gear. SimC's San'layn profile uses Blood Knights. [L3 med | gear-wowhead-enchants, gear-simc-profile-sanlayn]
@@ -150,6 +161,7 @@ Gains below are bloodmallet's, tier MID2, SimC build 6fb04ed, 2026-12-16. "At 31
 - Consumable ids found only in wago.tools (SimC's item table has no row for them): 241304 Silvermoon Health Potion, 271883 Concentrated Silvermoon Health Potion, 243733 Thalassian Phoenix Oil, 237370 Refulgent Whetstone, 237367 Refulgent Weightstone, 244640 Forest Hunter's Armor Kit. [L4 med | gear-wago-itemsparse]
 
 ## Where sources disagree
+<!-- kind: gear -->
 
 SimC's value is the pick; the other is the alternative.
 
@@ -160,6 +172,7 @@ SimC's value is the pick; the other is the alternative.
 - Head and boots enchant: SimC, Wowhead and Method pick Blessing of Speed and Farstrider's Hunt. The community wears Avoidance (44.0%) and Lynx's Dexterity (45.3%) more; popularity is not a sim result, so these stay alternatives. [L4 low | gear-simc-profile-rider, gear-wowhead-enchants, gear-method-stats, gear-parses-gg-m10]
 
 ## Gaps
+<!-- kind: gaps -->
 
 - No source here ranks items in a slot from a sim: SimC gives one gear set, Wowhead and Method give lists. Item level on each track is not given for most alternatives. [L5 low]
 - Trinket pairs (use trinket plus passive) are not simmed by bloodmallet, only one trinket at a time. [L5 low]

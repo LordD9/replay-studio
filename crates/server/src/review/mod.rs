@@ -20,8 +20,8 @@ pub use self::dossier::{
     ResourcePoint, Severity, Side, TimelineStep, UnreadableDetail, Window,
 };
 pub use self::wow::{
-    DossierFinding, KeyFacts, KeyResult, KnowledgeRef, LogFacts, Previous, PreviousPriority, PriorityAnswer, Progress,
-    VerdictWord, WowAnswer, WowDossier, WowFacts,
+    DossierFinding, DossierLoadout, GearGaps, KeyFacts, KeyResult, KnowledgeRef, LogFacts, Previous, PreviousPriority,
+    PriorityAnswer, Progress, TalentGap, VerdictWord, WowAnswer, WowDossier, WowFacts,
 };
 use crate::api::AppState;
 use crate::frames::{FrameView, clock, colour_legend, frame_at};

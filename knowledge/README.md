@@ -32,6 +32,34 @@ Video sources need a timestamp. Two datamine sites that disagree on a value make
 
 A WoW doc may open with a `---` block: `patch`, `season`, `specs`, `dungeons`, `topics`. Agents read it with the doc. A test checks `patch` against `KnowledgeBase::patch`, `specs` against the doc's `Scope::Role` and `dungeons` against its `Scope::Map`, so the registry stays the one source. DoW4 docs have none.
 
+## Section kinds (World of Warcraft)
+
+A review of a key does not send whole files. Each `##` section of a WoW doc says what it is about on the line under its heading, and the Studio sends the sections the key needs (`KnowledgeBase::select_sections`, `crates/studio/src/wow_notes.rs`):
+
+```
+## Priority: single target and AoE
+<!-- kind: priority -->
+```
+
+A `###` has its `##`'s kind unless it carries its own. A test (`crates/studio/tests/wow_notes.rs`) fails on a section with no kind or an unknown one, and on a boss id that is not the dungeon's. The marker is not sent.
+
+| Kind | Holds | Sent |
+|---|---|---|
+| `role`, `priority`, `cooldowns`, `defensives`, `mistakes` | the spec's place in M+, what to press, its cooldowns and defensives, common mistakes | for the coached player's spec |
+| `interrupts_utility` | what the spec brings the group | for the coached spec; for the others when a cast went through the player's interrupt |
+| `gear`, `trinkets` | gear, stats, enchants, gems; trinket sims | for the coached spec, with a gap in the loadout (a missing enchant or gems; a trinket outside the most worn), against a reference that is not thin |
+| `core_loop`, `talents`, `dungeon_utility`, `affixes`, `damage`, `tuning`, `patch` | the rest of a spec doc | only when the section names a spell of the findings |
+| `spell_ids`, `log_checks`, `gaps` | lists of ids, hypotheses, what is not covered | never |
+| `timer`, `interrupts_and_stops`, `avoidable` | the dungeon's timer, its casts to stop, the heading of its mechanics | for the dungeon |
+| `boss:<id>[,<id>]` | an encounter and the pulls on the way to it. Ids are `ENCOUNTER_START`'s (`DungeonEncounter` of wago.tools) | when the log pulled one of them |
+| `route` | the way in | for a key logged from its start |
+| `for_spec:<class_spec>` | what the dungeon asks of that spec | for the coached player's spec |
+| `guide` | a video guide's summary | only when the section names a spell of the findings |
+
+A section that names a spell id of the findings is sent whatever its kind, except `patch`, `spell_ids`, `gear`, `trinkets`, `log_checks` and `gaps`, and never for the others' specs. A doc whose front matter says `roles: [healer]` (registered `Scope::Always`) is sent, with the same rules, to a player of that role.
+
+A claim an answer cites must be in a section that was sent: the Studio checks it against those sections, not the file.
+
 ## Sources
 
 `<game>/sources/*.toml` lists every source once. It is never sent to agents. Each source is cited at least once.

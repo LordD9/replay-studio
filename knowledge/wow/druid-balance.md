@@ -10,6 +10,7 @@ topics: [mythic-plus, rotation, cooldowns, eclipse, defensives, interrupts, util
 Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one community: the SimulationCraft Balance rotation list (commits by itsGamz and Chicken6), Wowhead's guides (chickenxd), Method's guide (Gamz) and the Dreamgrove Compendium (Arctic, Vinter) are all Dreamgrove-Discord theorycraft, so they count as one voice, not four. SimulationCraft is the owner's reference and wins where it models the question. The Dreamgrove Compendium was last updated for 12.1.5 (31 October), so claims that rest on it alone carry the tag P12.1.5. Where sources disagree, both values are written at low confidence and the winner is named.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch. [L1 high | bal-wow-12-1-7-notes]
 - The SimulationCraft spell data used here is the live build 12.1.7.71586. [L1 high | bal-simc-spelldata, bal-wago-spellname]
@@ -22,6 +23,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - 12.1.5 had no Balance changes (Dreamgrove). The hotfix posts of 24 November and 21 December have no Balance entry, and the copy of the 12.1.7 notes that was fetched has no class section. [L4 med | bal-dreamgrove-compendium, bal-wow-hotfixes-12-1-5, bal-wow-hotfixes-2026-12-21]
 
 ## What the spec does in M+
+<!-- kind: role -->
 
 - Balance is a ranged builder-spender caster: Wrath (spell 190984), Starfire (spell 194153) and the DoTs build Astral Power, Starsurge (spell 78674) and Starfall (spell 191034) spend it, and Eclipse (spell 1239669) and Celestial Alignment (spell 194223)/Incarnation (spell 102560) set the burst windows. [L3 high | bal-wh-overview, bal-method-intro, bal-dreamgrove-compendium]
 - Strengths in M+: some of the strongest utility in the game; Bear Form (spell 5487) as a defensive against one-shot mechanics; Mark of the Wild (spell 1126) gives the party 3% damage and 1.5% damage reduction; very consistent AoE; solid single target with Elune's Chosen. [L3 high | bal-wh-mplus]
@@ -32,6 +34,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - The spec rewards planning: know what mechanic is coming 10 to 15 seconds ahead and keep Astral Power for the movement. [L3 high | bal-method-playstyle, bal-wh-rotation, bal-dreamgrove-compendium]
 
 ## Core loop and resources
+<!-- kind: core_loop -->
 
 - Wrath (spell 190984) is the Nature builder (1.5 second cast). Starfire (spell 194153) is the Arcane builder (2.25 second base cast); it hits every enemy within 10 yards of the target and generates 8 Astral Power. [L3 high | bal-simc-spelldata, bal-wh-abilities]
 - Starsurge (spell 78674) costs 40 Astral Power and Starfall (spell 191034) costs 50; both are instant. [L3 high | bal-simc-spelldata, bal-wh-abilities]
@@ -46,6 +49,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Mastery: Astral Invocation (spell 393014) raises Arcane and Nature damage. Astral damage (Starsurge, Starfall) counts as both, so it gets both Eclipse (spell 1239669) bonuses. [L3 high | bal-wh-abilities, bal-dreamgrove-compendium]
 
 ## Eclipse, Celestial Alignment and Incarnation
+<!-- kind: priority -->
 
 - Eclipse (spell 1239669) is a button with a 32-second recharge, and the game data gives it 1 charge (Improved Eclipse (spell 1240906) adds a second). A cast enters Solar Eclipse (spell 1233346) if your last builder was Wrath (spell 190984), Lunar Eclipse (spell 1233272) if it was Starfire (spell 194153). It lasts 15 seconds. [L3 high | bal-simc-spelldata, bal-wh-rotation, bal-dreamgrove-compendium]
 - Sculpt the Stars (spell 1240188) shortens the Eclipse recharge by 3 seconds (official 12.1 notes, Wowhead). Dreamgrove's remark that Eclipse takes no cooldown reduction is general advice written for 12.1.5 and does not address this talent, so the two do not conflict. [L1 med | bal-wow-12-1-notes, bal-wh-abilities]
@@ -64,6 +68,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Because the 4-piece peaks at the start and end of an Eclipse, dump Astral Power at both ends unless you must pool for a bigger window such as Celestial Alignment with an on-use trinket. In AoE the end of the Eclipse goes Starfall at 6 to 7% of the buff and Starfire at 8 to 10%; on one target use Starsurge at the end for its up-front damage, then rebuild with Starfire. Tettles calls the 4-piece a small gain that only matters at those two points. [L3 med | bal-wh-s2, bal-method-gearing, bal-yt-tettles@6:09, bal-yt-tettles@6:31]
 
 ## Priority: single target and bosses
+<!-- kind: priority -->
 
 - Elune's Chosen single target, Wowhead order (cooldowns): Lunar Eclipse (spell 1233272) at 2 charges; DoTs that would expire before the coming Celestial Alignment (spell 194223)/Incarnation (spell 102560) window ends; Fury of Elune (spell 202770) with Astral Power for 2 Starsurges when Incarnation or Lunar Eclipse is ready; the on-use trinket with Celestial Alignment/Incarnation; Celestial Alignment/Incarnation on the GCD after Fury of Elune (or if the fight ends before Fury of Elune is back); Lunar Eclipse on the GCD after Fury of Elune; Fury of Elune on cooldown if you play Lunation (spell 429539). [L3 high | bal-wh-rotation]
 - Elune's Chosen outside Eclipse (spell 1239669): refresh Moonfire (spell 8921) and Sunfire (spell 93402) in pandemic; Lunar Eclipse with Astral Power for at least 2 Starsurges if it fits before the next overlap of Fury of Elune and Celestial Alignment/Incarnation; Starfall (spell 191034) on a Touch the Cosmos (spell 450356) or Starweaver's Warp (spell 393942) proc; Starsurge (spell 78674) to avoid capping or on a Touch the Cosmos or Starweaver's Weft (spell 393944) proc; Starfire (spell 194153) to build. [L3 high | bal-wh-rotation]
@@ -81,6 +86,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - At Altar of Fangs' last boss (The Writhing Coil), keep a charge of Incarnation for the intermission where the boss splits into adds, because damage done to the adds also hits the boss. [L3 med | bal-wh-mplus]
 
 ## Priority: AoE and pulls
+<!-- kind: priority -->
 
 - Eclipse (spell 1239669) choice by target count (Keeper of the Grove): Solar Eclipse (spell 1233346) and Wrath (spell 190984) up to and including 3 targets, Lunar Eclipse (spell 1233272) and Starfire (spell 194153) from 4. Elune's Chosen is always in Lunar Eclipse with Starfire. [L3 high | bal-wh-rotation, bal-method-playstyle, bal-dreamgrove-compendium]
 - Inside Celestial Alignment (spell 194223) or Incarnation (spell 102560), Starfire is the builder from 3 targets (Wrath at 2 or fewer). SimulationCraft uses Starfire above 2 targets in its Keeper of the Grove list. [L3 high | bal-wh-rotation, bal-dreamgrove-compendium, bal-simc-apl]
@@ -95,6 +101,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Both hero trees want cleave: Elune's Chosen excels at stacked cleave where Fury of Elune hits every mob, Keeper of the Grove at spread AoE and reacting to procs. [L3 high | bal-wh-talents, bal-method-talents, bal-dreamgrove-compendium]
 
 ## Cooldowns and alignment
+<!-- kind: cooldowns -->
 
 - Force of Nature (spell 205636): 60-second recharge, 3 treants for 10 seconds, 20 Astral Power on cast; Early Spring (spell 428937) cuts it by 15 seconds and Bounteous Bloom (spell 429215) adds 4 seconds of duration. The treants deal little damage themselves; the value is Harmony of the Grove (spell 428731). [L3 high | bal-simc-spelldata, bal-wh-abilities, bal-wh-rotation, bal-method-playstyle]
 - Harmony of the Grove gives 4% damage per active treant (SimulationCraft shows a 4-stack aura lasting 10 seconds), which Wowhead and Dreamgrove sum to 12% with 3 treants (16% with 4). Maxroll writes 8% per treant, which the game data contradicts, so it loses. [L3 med | bal-simc-spelldata, bal-wh-abilities, bal-dreamgrove-compendium, bal-maxroll-mplus]
@@ -111,6 +118,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Voidbound affix: pool Astral Power to burst the Void Emissary. Wowhead says Balance is poor at killing it and relies on the group. [L3 high | bal-wh-mplus]
 
 ## Defensives and when to press them
+<!-- kind: defensives -->
 
 - Barkskin (spell 22812): 60-second cooldown, not on the global cooldown, usable while stunned or feared; base 20% less damage for 8 seconds, which Improved Barkskin (spell 327993) (+4 seconds) and Oakskin (spell 449191) (+10%) turn into 30% for 12 seconds. Press it before the damage, not after. [L3 high | bal-simc-spelldata, bal-wh-abilities, bal-method-playstyle, bal-method-talents]
 - Bear Form (spell 5487) is the strongest defensive: +220% armor, +25% stamina, but you stop doing about all your damage until you return to Moonkin Form (spell 24858). Use Barkskin and other defensives first so you shapeshift less. [L3 high | bal-wh-abilities, bal-wh-mplus, bal-method-playstyle]
@@ -124,6 +132,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Baseline defensives are poor (Method). Tell the group before pressing Stampeding Roar (spell 106898), which shifts you into Bear Form and costs casting uptime. [L3 high | bal-method-playstyle]
 
 ## Interrupts and utility
+<!-- kind: interrupts_utility -->
 
 - Solar Beam (spell 78675) is your ranged interrupt: 60-second cooldown, an 8-second silence that covers every mob in the area, so it is strongest on a pack held together by Ursol's Vortex (spell 102793). Light of the Sun (spell 202918) cuts its cooldown when it interrupts and Method takes it in M+. [L3 high | bal-simc-spelldata, bal-wh-mplus, bal-wh-abilities, bal-method-talents]
 - Ursol's Vortex: 60-second cooldown, 10 seconds, slows mobs inside and pulls them back the first time they try to leave. Pair it with Typhoon (spell 132469) to stack mobs, and use it so the tank can kite. [L3 high | bal-simc-spelldata, bal-wh-mplus]
@@ -142,6 +151,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Dungeon cautions in the Wowhead M+ guide: Murder Row's Cutpurse bleed is dangerous when it overlaps other damage; Temple of Sethraliss's Serrated Charge bleeds and knocks back (stand with a wall behind you) and Merektha wants you near melee range; at Ruby Life Pools the big dragons see through stealth and you swap to the add on Kokia Blazehoof. [L3 med | bal-wh-mplus]
 
 ## Hero talents in M+
+<!-- kind: talents -->
 
 - Wowhead and Method recommend Elune's Chosen for Mythic+, and Tettles expects both M+ and raid to play it in 12.1. Dreamgrove calls its talents by far the best performing for M+. Wowhead sees a case for Keeper of the Grove on dungeons with smaller or more spread-out pulls. [L3 high | bal-wh-talents, bal-wh-rotation, bal-method-talents, bal-dreamgrove-compendium, bal-yt-tettles@0:00]
 - Elune's Chosen: Lunar Calling (spell 429523) locks you into Lunar Eclipse (spell 1233272) and doubles Starfire (spell 194153) damage; Starfire becomes your builder at every target count. Lunation (spell 429539) (each Arcane/Astral cast shortens Fury of Elune (spell 202770) or New Moon (spell 274281); with Starfire as filler it brings Fury of Elune to about 30 seconds) is the M+ and multi-target choice, so send Fury of Elune on cooldown; Arcane Affinity (spell 429540) (3% more Arcane damage) is the single-target and raid choice. [L3 high | bal-wh-talents, bal-wh-overview, bal-method-talents]
@@ -161,6 +171,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Class tree for M+ (Method): must-have damage talents Nurturing Instinct (spell 33873), Lycara's Teachings (spell 378988), Starlight Conduit (spell 451211), Circle of the Heavens (spell 474541) and Lore of the Grove (spell 449185); take Typhoon (spell 132469) and Incapacitating Roar (spell 99) without giving up defence; drop Innervate (spell 29166) or Typhoon if the group does not need them, and drop Remove Corruption (spell 2782) unless the key has Devour (see the affix line in the utility section). [L3 high | bal-method-talents]
 
 ## Gear, stats and trinkets
+<!-- kind: gear -->
 
 - Stat priority. Wowhead: Intellect > Mastery > Haste = Critical Strike > Versatility for Keeper of the Grove, and Intellect > Mastery > Haste > Versatility > Critical Strike for Elune's Chosen (its own BiS page prints Mastery > Critical Strike = Haste >> Versatility). Method: Mastery > Haste = Critical Strike > Versatility. Tettles: Mastery, then Haste, some value in Critical Strike, Versatility close to worthless. Dreamgrove says to sim your character and not follow a priority. [L3 low | bal-wh-stats, bal-wh-bis, bal-method-stats, bal-dreamgrove-compendium, bal-yt-tettles@6:48]
 - Convoke the Spirits (spell 391528) and Starfall (spell 191034) do not scale with Haste, so Keeper of the Grove with Convoke wants less Haste and more Critical Strike; Astral Smolder (spell 1263250) makes Critical Strike valuable. [L3 high | bal-wh-overview, bal-method-stats]
@@ -177,6 +188,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - SimulationCraft has no Season 2 Balance profile: MID2_Raid.simc lists the Balance profile commented out, and the only Balance profile at the pinned commit is MID1_Druid_Balance (Season 1 gear, item level 288.5). Its gear is listed here only as the simulator baseline: head branches_of_the_luminous_bloom 250024; neck amulet_of_the_abyssal_hymn 250247; shoulders seedpods_of_the_luminous_bloom 250022; back adherents_silken_shroud 239656; chest trunk_of_the_luminous_bloom 250027; wrists voidskinned_bracers 249327; hands gloves_of_viscous_goo 251113; waist snapvine_cinch 251082; legs phloemwraps_of_the_luminous_bloom 250023; feet canopy_walkers_footwraps 249382; finger1 occlusion_of_void 251217; finger2 omission_of_light 251093; trinket1 vaelgors_final_stare 249346; trinket2 gaze_of_the_alnseer 249343; main_hand splitshroud_stinger 251111; off_hand alnhara_lantern 245769. [L4 med | bal-simc-mid2-raid, bal-simc-profile]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Treating Eclipse (spell 1239669) as an always-on buff, or sitting at 2 charges. [L3 high | bal-dreamgrove-compendium, bal-wh-rotation]
 - Casting Moonfire (spell 8921) or Sunfire (spell 93402), Force of Nature (spell 205636) or Fury of Elune (spell 202770) inside the burst window instead of before it. [L3 high | bal-dreamgrove-compendium, bal-wh-rotation]
@@ -192,6 +204,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Spreading Moonfire so early that you pull threat. [L3 med | bal-wh-rotation]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Eclipse (spell 1239669) charges that sat at 2 for a long time, or Celestial Alignment (spell 194223)/Incarnation (spell 102560) cast while the Eclipse buff was up, should be visible in the log. [L5 low]
 - Starfall (spell 191034) cast on 1 target without a Warp or Touch the Cosmos (spell 450356) proc, and Starsurge (spell 78674) cast on 3 or more targets, point to wrong spenders. [L5 low]
@@ -200,6 +213,7 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Barkskin (spell 22812) cast within a second after a big hit rather than before it was probably too late. [L5 low]
 
 ## Spell ids for the combat log
+<!-- kind: spell_ids -->
 
 - Builders, spenders and DoTs: Wrath 190984; Starfire 194153; Starsurge 78674; Starfall 191034; Moonfire 8921; Sunfire 93402; Shooting Stars 202342. [L1 high | bal-simc-spelldata, bal-wago-spellname]
 - Eclipse and burst: Eclipse 1239669; Solar Eclipse 1233346; Lunar Eclipse 1233272; Celestial Alignment 194223; Incarnation: Chosen of Elune 102560; Force of Nature 205636; Fury of Elune 202770; Convoke the Spirits 391528; New Moon 274281; Half Moon 274282; Full Moon 274283; Wild Mushroom 88747; Moonkin Form 24858. [L1 high | bal-simc-spelldata, bal-wago-spellname]
@@ -215,5 +229,6 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Racials and consumables named above: Shadowmeld 58984; War Stomp 20549; Bull Rush 255654; Berserking 26297; Light's Potential 1236616; Potion of Recklessness 1230859; Power Infusion 10060. [L4 med | bal-wago-spellname]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Dungeon-by-dungeon packs and bosses (separate dungeon files), raid, PvP, Season 3 and 12.2 changes (PTR). Bloodmallet has no Balance Druid chart: on 22 December 2026 its chart endpoint answered "No standard chart with these values found" for trinkets in castingpatchwerk, castingpatchwerk3, castingpatchwerk5, dungeonslice, hecticaddcleave and patchwerk, while the Feral chart exists (its own page says it uses the tier-appropriate SimulationCraft profile, and the Season 2 list has no Balance one), so no Bloodmallet number is cited and trinket ranks come from Wowhead and Dreamgrove only. Video sources are listed in the report only if they could be transcribed with timestamps.

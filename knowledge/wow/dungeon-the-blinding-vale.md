@@ -10,16 +10,19 @@ topics: [mythic-plus, timer, bosses, trash, interrupts, avoidable-damage, dps-no
 Retail patch 12.1.7, Midnight Season 2. The Blinding Vale is the four-boss dungeon in Harandar, where the Lightbloom has overgrown the rutaani. Spell names and ids come from the Dungeon Journal text and spell data on Wowhead, checked against the 12.1.7 spell-name table from wago.tools. Pack and boss advice comes from Tactyks (Method, updated 14 October 2026), a Wowhead guide and a French video by Oonolive. Tag `P12.1.5` marks a claim whose newest source predates 12.1.7 but follows the 12.1.5 update; tag `P12.1` marks a claim from before it.
 
 ## Timer and pack count
+<!-- kind: timer -->
 
 - The Mythic+ timer is 30:00. The +2 threshold is 24:00 and the +3 threshold is 18:00. [L1 high | da-wago-challengemode, da-thewowdb-season2]
 - Wowhead's Blinding Vale page and its PTR-based season overview print 31:00. That is an older value. The client data above, from the live 12.1.7 build and from 12.1.5, shows 30:00. [L4 low P12.1 | bv-wh-guide, da-wowhead-s2-overview]
 - Blizzard's 25 August hotfix raised the required enemy forces to 686 from 655, removed one Radiant Spellsower before Ziekket and thinned the spawns in the last area. The Potatoad Matriarch now counts for 60 forces, up from 30. [L1 high P12.1 | da-hotfix-0825]
 
 ## Spell ids
+<!-- kind: spell_ids -->
 
 - This file writes 68 distinct spell ids next to ability names. A script compared each id with the 12.1.7 spell-name table and found the written name for every one. No name differs. Where several ids carry one name and text, they are variants of the same ability and the combat log may carry any of them. [L1 high | da-wago-spellname, bv-wh-journal]
 
 ## Interrupts and stops
+<!-- kind: interrupts_and_stops -->
 
 - Light Bolt Volley (spell 1301834), Radiant Spellsower: interrupt every cast. Its Light Bolt gets spare interrupts. At low health it casts Call the Grove (spell 1267029) to wake nearby Dormant Lashers: crowd-control and focus it. [L3 high P12.1.5 | bv-method, bv-wh-journal, bv-wh-spells]
 - Disorienting Screech (spell 1238294), Lightfeather Petalwing: interrupt every cast. [L3 high P12.1.5 | bv-method, bv-wh-journal]
@@ -30,14 +33,17 @@ Retail patch 12.1.7, Midnight Season 2. The Blinding Vale is the four-boss dunge
 - Death Knight tools: Mind Freeze for rotating kicks. Asphyxiate or Blinding Sleet on the Petalwing's Screech. Untested. [L5 low]
 
 ## Avoidable damage and dangerous mechanics
+<!-- kind: avoidable -->
 
-Start and the choice of wing
+### Start and the choice of wing
+<!-- kind: route -->
 
 - The route splits at the start: left goes to the Lightblossom Trinity, right to Ikuzz the Light Hunter. Both bosses are killed before the group flies to Ruia. [L3 high P12.1.5 | bv-method, bv-wh-guide]
 - Left holds the Light-Starved Blossom, which Paladins, Priests and Herbalists with 25 Midnight skill can use for Flourishing Stride: 20% speed and 5% haste for 2 minutes. Right holds the Baby Grovecrawler, which Hunters and Druids free for a minute of combat help. Tactyks recommends left. [L3 med P12.1.5 | bv-method]
 - Oonolive says the right wing suits a physical group because of the key kick on the Petalwing's screech, and the left wing is constant clicking plus an add that slows the pull by creating an absorb. On the right he also lists a buff from a mob that gives 5% haste and movement speed per stack for 2 minutes, which does not match Method's Flourishing Stride on the left. [L4 low P12.1 | bv-oonolive@1:05, bv-oonolive@4:31]
 
-Trinity trash
+### Trinity trash
+<!-- kind: boss:3199,3200 -->
 
 - Lasher: its melee leaves a Spore Spines DoT (spells 1238084 and 1238085) on the tank. Use defensives, freedom effects or Magic dispels. [L3 high P12.1.5 | bv-method, bv-wh-spells]
 - Radiant Spellsower: when you see one, a Lightgorged Lasher is empowered. While it is empowered, Oonolive says the adds around it cannot be stunned or kicked and it heals 5% every 2 seconds, so break its shield and focus it first. [L4 med P12.1 | bv-oonolive@1:37, bv-oonolive@2:00, bv-oonolive@4:17]
@@ -53,7 +59,8 @@ Trinity trash
 - Overgrown Hydra (immune to crowd control): Lightmaw Beams (spells 1238368 and 1238463) channel onto three random players. Avoid your allies and use a defensive or combat drop. Avoid the lines of Bullet Seeds (spells 1238638 and 1238642). [L3 high P12.1.5 | bv-method, bv-wh-spells]
 - Spineshield Beetle: its Spiny Shield (spells 1238588 and 1238581) hurts attackers. [L3 med P12.1.5 | bv-method, bv-wh-spells]
 
-Lightblossom Trinity
+### Lightblossom Trinity
+<!-- kind: boss:3199 -->
 
 - Meittik, Lekshi and Kezkitt share all damage taken (Thicket's Trinity, spell 1253028). [L1 high | bv-wh-journal, da-wago-spellname]
 - Bedrock Slam (spell 1234753) hits the tank hard and leaves three patches of Fertile Loam (spell 1234782). In Mythic+ it also causes Bedrock Surge (spell 1276586), periodic damage on the group. Tanks need a defensive. Position the bosses near one of the circles and avoid the Lightsower Dash (spell 1234850) line that crosses all three. [L3 high P12.1.5 | bv-method, bv-wh-journal]
@@ -62,7 +69,8 @@ Lightblossom Trinity
 - Oonolive's boss one plan: pull everything together, kick Kezkitt (the only one you can kick), keep melee next to the boss and casters further out, and do not stand between the flowers where Lightsower Dash crosses. [L4 med P12.1 | bv-oonolive@5:58, bv-oonolive@6:51, bv-oonolive@7:04]
 - At a high key level an unkicked Light Bolt can one-shot and an unsoaked Lightblossom beam wipes the group, since the flowers stay and keep damaging. Soak the flowers: each soak means damage every 2 seconds, and new flowers appear after the old ones explode. [L4 med P12.1 | bv-oonolive@7:51, bv-oonolive@8:00, bv-oonolive@7:16]
 
-Ikuzz the Light Hunter
+### Ikuzz the Light Hunter
+<!-- kind: boss:3200 -->
 
 - Bloodthorn Roots (spell 1236658) root players until the roots are destroyed. Cleave them or use freedom effects. [L3 high P12.1.5 | bv-method, bv-wh-journal]
 - Verdant Stomp (spell 1236746) knocks the group back and, after a short delay, roots appear under every player in Mythic+. Group near the boss so the roots are easy to cleave, or use a freedom effect, and do not get pushed into an existing root. [L3 high P12.1.5 | bv-method, bv-wh-journal]
@@ -71,7 +79,8 @@ Ikuzz the Light Hunter
 - Bloodthirsty Gaze (spell 1237090) fixates a random player for 10 seconds. Run, and kite him over existing roots to destroy them. Incise (spell 1237166) bleeds the player and Crunched (spell 1272290) stuns them for 5 seconds. [L3 high P12.1.5 | bv-method, bv-wh-journal]
 - Thorncaller Roar (spell 1236709) pulses group damage. Lightcrazed Frenzy (spell 1237073) starts at 50% health and makes roots especially dangerous. [L3 high P12.1.5 | bv-method, bv-wh-journal]
 
-Ruia trash and Lightwarden Ruia
+### Ruia trash and Lightwarden Ruia
+<!-- kind: boss:3201 -->
 
 - After both first bosses a bird flies the group to Ruia's area. Many mobs there carry Lightwarden's Blight (spell 1242200): they explode on death and leave a puddle. [L3 high P12.1.5 | bv-method, bv-wh-spells]
 - Luminous Thornmaw (immune to crowd control): Grievous Gash (spell 1242135) hits the tank with a bleed, so use bleed removals or self-healing. Avoid the random-target frontal of Solar Breath (spell 1242138). [L3 high P12.1.5 | bv-method, bv-wh-spells]
@@ -84,7 +93,8 @@ Ruia trash and Lightwarden Ruia
 - Oonolive says Bloodlust, potions and cooldowns have been used in the first phase of Ruia, where there is only a kick and stepping out, with cooldowns coming back for the last phase in very high keys. [L4 low P12.1 | bv-oonolive@20:00]
 - The puddles that small adds leave in Ruia's room: Oonolive first says they stay until the end, then that they disappear after about three minutes, so do not kill adds in the middle of the room. [L4 med P12.1 | bv-oonolive@15:10, bv-oonolive@20:00]
 
-Ziekket trash and Ziekket
+### Ziekket trash and Ziekket
+<!-- kind: boss:3202 -->
 
 - Potatoad Matriarch (immune to crowd control): Tongue Toss (spell 1250100) launches the tank, so mind positioning. Toxic Spew (spell 1250937) is a group DoT, so use Poison dispels. Kill the eggs from Toadspawn (spells 1250199 and 1250200) before they hatch into Newborn Potadpoles, whose Potad-Toss (spells 1250831 and 1250829) knocks a random player back. [L3 high P12.1.5 | bv-method, bv-wh-spells]
 - Oonolive says the packs before Ziekket are linked, a knockback mob and the birds with their screech, and tells the group to stay on the right edge. The Overgrown Hydra targets three players with damage every second and casts a large frontal. A final pack of casters needs the Light Bolt Volley kicked. [L4 med P12.1 | bv-oonolive@21:18, bv-oonolive@22:34, bv-oonolive@23:04, bv-oonolive@23:13]
@@ -100,6 +110,7 @@ Ziekket trash and Ziekket
 - Thornspike (spell 1247685) is a tank hit with knockback and a bleed. Use a defensive or a bleed cleanse. [L3 high P12.1.5 | bv-method, bv-wh-journal]
 
 ## For an Unholy Death Knight
+<!-- kind: for_spec:death_knight_unholy -->
 
 - Blizzard cut Lightbloom's Essence periodic damage by 25% on 17 August. [L1 high P12.1 | da-hotfix-0817]
 - Priority targets: the Radiant Spellsower, shielded Lightgorged Lashers, the Sporeblight Belcher's pulses, and the Potatoad Matriarch's eggs. [L3 med P12.1.5 | bv-method, bv-wh-guide]
@@ -107,11 +118,13 @@ Ziekket trash and Ziekket
 - Wowhead lists Lightgorged Lashers and Sporeblight Belchers as the dangerous trash. [L4 high P12.1 | bv-wh-guide]
 
 ## Tuning since the dungeon went live
+<!-- kind: tuning -->
 
 - 17 August: Ziekket's Lightbloom's Essence periodic damage cut by 25% and the Thorny Saptor leap marker improved. [L1 high P12.1 | da-hotfix-0817]
 - 13 October: Belch Spores fires 3 projectiles per tick, not 5, and Vicious Regrowth is 20%, per a third-party summary of Blizzard's notes. [L4 med P12.1.5 | da-pullwise-1012]
 
 ## Gaps
+<!-- kind: gaps -->
 
 No unambiguous spell id was found for the Radiant Spellsower's own Light Bolt cast or for the Thorny Saptor's Hunting Leap. Oonolive and Method disagree on the dispel type of Spore Spines, and Oonolive's pre-launch numbers (35% for the last Ruia phase, the right-wing haste buff) differ from Method's.
 Oonolive's video was uploaded on 24 August on a Mythic 0 run, in French, and read through speech recognition.

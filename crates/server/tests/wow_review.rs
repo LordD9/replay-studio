@@ -1,8 +1,11 @@
 //! The review of two real keys in a row, with a stubbed model: the first gives three priorities, the second is asked to
 //! say which of them stuck. A +10 The Blinding Vale (the log opens mid-key), then a +9 Den of Nalorakk of the same
-//! evening and the same local player, see `crates/wow/tests/fixtures/README.md`. Issue: #161.
+//! evening and the same local player, see `crates/wow/tests/fixtures/README.md`. Issues: #161, and #172 for the notes
+//! each key is sent.
 #[path = "common/model.rs"]
 mod model;
+#[path = "common/parses.rs"]
+mod parses;
 
 use std::io::Read;
 use std::time::Duration;
@@ -30,6 +33,14 @@ const MOVEMENT: &str =
     "Letting a movement event cancel casts instead of spending Spiritwalker's Grace or Nature's Swiftness on it.";
 const ARC_LIGHTNING: &str =
     "Arc Lightning (spell 1297778), Stormbound Mystic: it arcs to up to three players. Interrupt every cast.";
+
+/// A claim of the Ikuzz section, a boss the Blinding Vale key did not pull.
+const IKUZZ_ROOTS: &str =
+    "Bloodthorn Roots (spell 1236658) root players until the roots are destroyed. Cleave them or use freedom effects.";
+/// A claim of the Elemental Shaman's talent section, which no key is sent.
+const FARSEER: &str = "Farseer's Chain Lightning hitting 5 targets makes it a valid pick for M+ and AoE";
+/// A claim of the Elemental Shaman's gear section, sent only for a loadout with a gap.
+const STAT_RANKING: &str = "Method's stat ranking: Farseer Mastery > Haste >= Critical Strike > Versatility";
 
 fn gunzip(bytes: &[u8]) -> Result<Vec<u8>> {
     let mut out = Vec::new();
@@ -65,7 +76,12 @@ async fn evening() -> Result<Evening> {
     let mut store = Store::open(dir.path())?;
     let vale = store.ingest_log(Game::Wow, &gunzip(VALE)?)?.match_ids.remove(0);
     let nalorakk = store.ingest_log(Game::Wow, &gunzip(NALORAKK)?)?.match_ids.remove(0);
-    Ok(Evening { app: router(AppState::new(store, None)?), vale, nalorakk, _dir: dir })
+    Ok(Evening {
+        app: router(AppState::new(store, None)?.with_parses(parses::client().await?)),
+        vale,
+        nalorakk,
+        _dir: dir,
+    })
 }
 
 async fn use_model(app: &Router, script: Vec<(StatusCode, String)>) -> Result<Fake> {
@@ -280,6 +296,16 @@ async fn the_other_answers_the_studio_cannot_save_are_refused_by_what_is_wrong_w
             edit(&|a| a["priorities"][0]["knowledge"]["claim"] = json!("Always stand in the fire for the damage.")),
             "priority 0: knowledge.claim is not a passage of dungeon-the-blinding-vale.md",
         ),
+        (
+            edit(&|a| a["priorities"][0]["knowledge"]["claim"] = json!(IKUZZ_ROOTS)),
+            "priority 0: knowledge.claim is not a passage of dungeon-the-blinding-vale.md",
+        ),
+        (
+            edit(&|a| {
+                a["priorities"][1]["knowledge"]["claim"] = json!(FARSEER);
+            }),
+            "priority 1: knowledge.claim is not a passage of shaman-elemental.md",
+        ),
         (edit(&|a| a["priorities"][0]["instead"] = json!("Be out of it by 1:06.5 s.")), "writes \"06.5 s\""),
         (
             edit(&|a| a["progress"] = json!([{ "previous": 0, "verdict": "fixed", "note": "Done." }])),
@@ -394,4 +420,178 @@ fn the_schema_of_the_answer_is_generated_from_the_type() -> Result {
     let required: Vec<&str> = schema["required"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     assert_eq!(required, ["summary", "priorities"]);
     Ok(())
+}
+
+/// The `##` and `###` titles of a doc of the dossier.
+fn headings(dossier: &Value, file: &str) -> Vec<String> {
+    let docs = dossier["knowledge"]["docs"].as_array().into_iter().flatten();
+    let text = docs.filter(|d| d["file"] == file).filter_map(|d| d["text"].as_str()).next().unwrap_or_default();
+    text.lines().filter(|l| l.starts_with("##")).map(|l| l.trim_start_matches('#').trim().to_owned()).collect()
+}
+
+fn files(dossier: &Value) -> Vec<&str> {
+    dossier["knowledge"]["docs"].as_array().into_iter().flatten().filter_map(|d| d["file"].as_str()).collect()
+}
+
+/// Before #172 the dossier of this key was 194 857 bytes, 192 430 of them notes: every file of the three specs of the
+/// group that have notes and the whole dungeon. The Den of Nalorakk key was 143 016 bytes, 139 386 of notes.
+#[tokio::test]
+async fn the_blinding_vale_is_sent_the_sections_of_this_key_and_its_loadout_gaps() -> Result {
+    let e = evening().await?;
+    let fake = use_model(&e.app, vec![completion(vale_answer(), 1, 1)]).await?;
+    assert_eq!(review(&e.app, &e.vale).await?["state"], "done");
+    let facts = dossier(&fake.seen()[0])?;
+
+    let size = facts.to_string().len();
+    println!(
+        "Blinding Vale dossier: {size} bytes, notes {}, findings {}, loadout {}",
+        facts["knowledge"].to_string().len(),
+        facts["findings"].to_string().len(),
+        facts["loadout"].to_string().len()
+    );
+    for file in files(&facts) {
+        println!("  {file}: {:?}", headings(&facts, file));
+    }
+    assert!(size < 80_000, "{size} bytes");
+    assert_eq!(
+        files(&facts),
+        ["death-knight-blood.md", "druid-balance.md", "shaman-elemental.md", "dungeon-the-blinding-vale.md"]
+    );
+    // The others bring their interrupts and utility, since a cast went through the player's interrupt.
+    assert_eq!(headings(&facts, "death-knight-blood.md"), ["Grips, kiting and utility", "Interrupts and stops"]);
+    assert_eq!(headings(&facts, "druid-balance.md"), ["Interrupts and utility"]);
+    assert_eq!(
+        headings(&facts, "shaman-elemental.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target and AoE",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes",
+            "Gear: reference set, alternatives and stats",
+            "Trinkets (Bloodmallet, simulation)",
+        ]
+    );
+    // The log opens after the Trinity and Ikuzz: only the pulls it walks.
+    assert_eq!(
+        headings(&facts, "dungeon-the-blinding-vale.md"),
+        [
+            "Timer and pack count",
+            "Interrupts and stops",
+            "Avoidable damage and dangerous mechanics",
+            "Ruia trash and Lightwarden Ruia",
+            "Ziekket trash and Ziekket",
+        ]
+    );
+    // The sample and its thinness come with every comparison; only the slots that differ are listed.
+    let loadout = &facts["loadout"];
+    assert_eq!(loadout["reference"]["sample"], 518);
+    assert_eq!(loadout["reference"]["thin"], false);
+    assert!(loadout["gear"]["slots"].as_array().is_some_and(|slots| !slots.is_empty() && slots.len() < 16));
+    assert_eq!(loadout["talents"]["shared"], 76);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_nalorakk_key_has_no_loadout_so_no_gear_and_no_group_notes_without_a_missed_interrupt() -> Result {
+    let e = evening().await?;
+    let fake = use_model(&e.app, vec![completion(nalorakk_answer_alone(), 1, 1)]).await?;
+    assert_eq!(review(&e.app, &e.nalorakk).await?["state"], "done");
+    let facts = dossier(&fake.seen()[0])?;
+
+    let size = facts.to_string().len();
+    println!(
+        "Den of Nalorakk dossier: {size} bytes, notes {}, findings {}",
+        facts["knowledge"].to_string().len(),
+        facts["findings"].to_string().len()
+    );
+    for file in files(&facts) {
+        println!("  {file}: {:?}", headings(&facts, file));
+    }
+    assert!(size < 50_000, "{size} bytes");
+    assert_eq!(facts["loadout"], Value::Null);
+    assert_eq!(files(&facts), ["shaman-elemental.md", "dungeon-den-of-nalorakk.md"]);
+    assert_eq!(headings(&facts, "shaman-elemental.md").len(), 6);
+    // All three bosses were pulled: their sections and the pulls on the way to them.
+    assert_eq!(headings(&facts, "dungeon-den-of-nalorakk.md").len(), 9);
+    Ok(())
+}
+
+fn nalorakk_answer_alone() -> Value {
+    json!({
+        "summary": "Another death, and the idle time did not move.",
+        "progress": [],
+        "priorities": [
+            priority(0, 1417.608, "Death", "dungeon-den-of-nalorakk.md", ARC_LIGHTNING),
+            priority(1, 911.188, "Idle between casts", "shaman-elemental.md", MOVEMENT),
+        ],
+    })
+}
+
+#[tokio::test]
+async fn a_claim_is_taken_from_the_sections_sent_and_from_no_other() -> Result {
+    let e = evening().await?;
+    // The gear section is sent with the Blinding Vale's loadout gap, and the stat ranking is in it.
+    let mut gear = vale_answer();
+    gear["priorities"][1]["knowledge"]["claim"] = json!(STAT_RANKING);
+    use_model(&e.app, vec![completion(gear, 1, 1)]).await?;
+    assert_eq!(review(&e.app, &e.vale).await?["state"], "done");
+
+    // The Den of Nalorakk key was compared with nothing: the same claim is not in what the model was sent. A store
+    // of its own, so that the Blinding Vale review above is not its previous one.
+    let e = evening().await?;
+    let mut wrong = nalorakk_answer_alone();
+    wrong["priorities"][1]["knowledge"]["claim"] = json!(STAT_RANKING);
+    let fake = use_model(&e.app, vec![completion(wrong.clone(), 1, 1), completion(wrong, 1, 1)]).await?;
+    assert_eq!(review(&e.app, &e.nalorakk).await?["state"], "failed");
+    let refusal = fake.seen()[1].body["messages"][3]["content"].as_str().unwrap_or_default().to_owned();
+    assert!(refusal.contains("priority 1: knowledge.claim is not a passage of shaman-elemental.md"), "{refusal}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_priorities_are_the_mistakes_that_cost_the_most_in_the_order_they_cost() -> Result {
+    let e = evening().await?;
+    let seen = |answer: Value| async {
+        let fake = use_model(&e.app, vec![completion(answer.clone(), 1, 1), completion(answer, 1, 1)]).await?;
+        let outcome = review(&e.app, &e.vale).await?;
+        let refusal = fake.seen().get(1).and_then(|s| s.body["messages"][3]["content"].as_str().map(str::to_owned));
+        Result::Ok((outcome["state"].as_str().unwrap_or_default().to_owned(), refusal.unwrap_or_default()))
+    };
+    // The idle gaps cost 0:22 in all, the death 0:24, each missed interrupt 0:01.
+    let (state, refusal) = seen(vale_with(&[(0, 66.335), (5, 267.601), (6, 765.418)])).await?;
+    assert_eq!(state, "failed");
+    assert!(
+        refusal.contains(
+            "finding 1 is a mistake that costs 0:22 in all, more than the last priority's 0:01: the priorities are the mistakes that cost the most"
+        ),
+        "{refusal}"
+    );
+    let (state, refusal) = seen(vale_with(&[(1, 916.304), (0, 66.335), (5, 267.601)])).await?;
+    assert_eq!(state, "failed");
+    assert!(
+        refusal.contains(
+            "priority 1: finding 0 costs 0:24 in all, more than priority 0 before it, 0:22: the costliest first"
+        ),
+        "{refusal}"
+    );
+    // A tie with the third is no mistake: either missed interrupt may close the list.
+    let (state, _) = seen(vale_with(&[(0, 66.335), (1, 916.304), (6, 765.418)])).await?;
+    assert_eq!(state, "done");
+    Ok(())
+}
+
+/// The answer of `vale_answer` with the findings `chosen` (index, at_s), as the notes of the dungeon support them.
+fn vale_with(chosen: &[(usize, f64)]) -> Value {
+    let mut answer = vale_answer();
+    answer["priorities"] = Value::Array(
+        chosen
+            .iter()
+            .map(|(finding, at_s)| {
+                priority(*finding, *at_s, "A mistake", "dungeon-the-blinding-vale.md", KEEP_INTERRUPTS)
+            })
+            .collect(),
+    );
+    answer
 }

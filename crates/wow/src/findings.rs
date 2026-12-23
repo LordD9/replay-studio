@@ -89,6 +89,35 @@ impl Finding {
     }
 }
 
+impl Evidence {
+    /// Every spell id the evidence names: the spell that killed, the spells that hurt in the seconds before and the
+    /// defensives that were ready, the avoidable or interruptible spell, the cooldown and the interrupt.
+    pub fn spell_ids(&self) -> Vec<u32> {
+        let of_cause = |cause: &Cause| match cause {
+            Cause::Spell { spell_id } => Some(*spell_id),
+            Cause::Melee | Cause::Environment => None,
+        };
+        match self {
+            Evidence::Death { cause, last_seconds, defensives_ready, .. } => {
+                let killing = match cause {
+                    DeathCause::KillingBlow { cause, .. } => of_cause(cause),
+                    DeathCause::Unknown => None,
+                };
+                killing
+                    .into_iter()
+                    .chain(last_seconds.iter().filter_map(|s| of_cause(&s.cause)))
+                    .chain(defensives_ready.iter().map(|d| d.spell_id))
+                    .collect()
+            }
+            Evidence::AvoidableDamage { spell_id, .. } | Evidence::HeldCooldown { spell_id, .. } => vec![*spell_id],
+            Evidence::MissedInterrupt { enemy_spell_id, interrupt_spell_id, .. } => {
+                vec![*enemy_spell_id, *interrupt_spell_id]
+            }
+            Evidence::IdleInCombat { .. } => Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Evidence {

@@ -10,6 +10,7 @@ topics: [mythic-plus, rotation, cooldowns, defensives, interrupts, utility, hero
 Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writes the Wowhead and Method guides and maintains the SimulationCraft Death Knight module. Those guides and the SimulationCraft rotation list are one voice, not several. Bicepspump is the independent second voice, from 12.1 videos. Tag `P12.1` marks a claim whose newest source predates 12.1.7. Where sources disagree, both values are written at low confidence.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch; Blizzard's hotfix post of 21 December 2026 is filed under it. [L1 high | wow-12-1-7-notes, wow-hotfixes-2026-12-21]
 - Midnight Season 2 is the current Mythic+ season. The 12.1.5 update added its mid-season refresh and Keystone Mythic. [L1 high P12.1.5 | wow-12-1-5-live]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Method dates its Unholy guide 2 December for 12.1.7, Wowhead's M+ page was updated 17 December without naming a patch, and SimulationCraft's Death Knight spell data comes from the live build 12.1.7.71586. [L3 med | method-unholy-intro, wowhead-unholy-mplus, simc-dk-spelldata]
 
 ## What the spec does in M+
+<!-- kind: role -->
 
 - Unholy is a two-handed plate melee DPS built on plagues and undead pets, with a very bursty profile in single target and AoE. [L3 high | wowhead-unholy-overview, wowhead-unholy-rotation]
 - Dark Transformation (45-second cooldown) and Army of the Dead (90-second cooldown) set the burst windows. San'layn plays around the 45-second cycle, Rider around the 90-second one. [L3 high | wowhead-unholy-overview, method-unholy-playstyle, simc-dk-spelldata]
@@ -28,6 +30,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - In early Season 2 (October podcast), a panelist who mainly plays M+ said Unholy feels amazing in M+ when its timings line up and very meh when they do not, and answered yes when asked whether it is S tier in M+. [L3 med P12.1 | dk-state-podcast-2026-10@8:51]
 
 ## Resources and core loop
+<!-- kind: core_loop -->
 
 - Six runes recharge in about 10 seconds each (shorter with haste), at most three recharging at once. Each rune spent gives 10 Runic Power. [L3 high | method-unholy-playstyle, simc-dk-spelldata, bicepspump-rotation-12-1@0:40]
 - Festering Strike costs two runes and gives Lesser Ghoul stacks. Festering Scythe costs no rune, gives stacks and refreshes the Festering Scythe buff. Scourge Strike spends one stack to summon a Lesser Ghoul. [L3 high | method-unholy-talents, simc-dk-spelldata, bicepspump-rotation-12-1@1:08]
@@ -40,6 +43,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Resource priority depends on the hero tree. Rider: spend runes first. San'layn: spend Runic Power first. Either way, spend Sudden Doom procs. [L3 med P12.1 | bicepspump-rotation-12-1@3:28]
 
 ## Changes since Season 1 that old advice misses
+<!-- kind: tuning -->
 
 - Army of the Dead: 8 Lesser Ghouls for 30 seconds. While it is up, Scourge Strike gives Orders (Death Order, Epidemic Order) to the existing ghouls instead of summoning new ones. [L1 high | wow-12-1-notes, wowhead-unholy-overview, bicepspump-overview-12-1@0:32]
 - Soul Reaper no longer spends Putrefy charges. It now spends up to 3 Lesser Ghoul stacks to summon them. [L1 high | wow-12-1-notes, wowhead-unholy-overview, method-unholy-intro, bicepspump-overview-12-1@1:47]
@@ -51,6 +55,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Wowhead says Lord of the Dead is now close to a forced capstone pick, together with the Season 2 tier set. [L3 high | wowhead-unholy-overview]
 
 ## Priority: single target and AoE
+<!-- kind: priority -->
 
 - Single target outside Forbidden Knowledge, Wowhead order: Outbreak if Virulent Plague is missing; Festering Strike before Dark Transformation at 3 stacks or fewer; Soul Reaper under 35%; Blightfall; Army of the Dead; Dark Transformation; Soul Reaper about 7 seconds after Dark Transformation; Putrefy while Dark Transformation is active; Festering Scythe if its buff is about to end; Death Coil on Sudden Doom; Festering Strike with no stacks; Scourge Strike with stacks; Death Coil. [L3 high | wowhead-unholy-rotation]
 - AoE outside Forbidden Knowledge, Wowhead order: Outbreak if Virulent Plague is missing; Festering Strike before Dark Transformation at 5 stacks or fewer; Blightfall; Army of the Dead; Dark Transformation; Festering Scythe if due; Soul Reaper on cooldown; Putrefy while Dark Transformation is active; Death and Decay if targets stay in it; Epidemic on Sudden Doom; Festering Strike with no stacks; Scourge Strike with stacks; Epidemic. [L3 high | wowhead-unholy-rotation]
@@ -67,6 +72,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Single-target opener in Wowhead and Method: Outbreak, Festering Strike, Festering Scythe, then Army of the Dead and Dark Transformation with the on-use trinket and potion. [L3 high | wowhead-unholy-rotation, method-unholy-playstyle]
 
 ## Cooldowns and alignment
+<!-- kind: cooldowns -->
 
 - Dark Transformation has a 45-second cooldown and is off the global cooldown. Army of the Dead has 90 seconds. Press both together every second Dark Transformation and never let them drift apart; if they do, wait and realign. [L3 high | wowhead-unholy-rotation, method-unholy-playstyle, simc-dk-spelldata, bicepspump-rotation-12-1@2:55]
 - Macro Dark Transformation into Army of the Dead so one press does both; Dark Transformation is off the global cooldown. [L3 high | wowhead-unholy-rotation, method-unholy-talents]
@@ -84,6 +90,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Voidbound affix: keep single-target cooldowns for the Void Emissary when it is about to spawn. [L3 high | wowhead-unholy-mplus]
 
 ## Defensives and when to press them
+<!-- kind: defensives -->
 
 - Anti-Magic Shell: absorbs magic damage and blocks magic debuffs and DoTs applied while it is up, for 5 seconds on a 60-second base cooldown. Magic damage absorbed gives Runic Power. [L3 high | wowhead-unholy-abilities, method-unholy-playstyle, simc-dk-spelldata]
 - Anti-Magic Shell does not remove debuffs already on you, unless you take Unyielding Will. Press it before the debuff or the ground effect, not after. [L3 high | wowhead-unholy-abilities, method-unholy-playstyle, wowhead-unholy-mplus]
@@ -100,6 +107,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Death's Advance gives immunity to knockbacks and forced movement. [L3 high | wowhead-unholy-abilities, method-unholy-playstyle, simc-dk-spelldata]
 
 ## Interrupts and utility
+<!-- kind: interrupts_utility -->
 
 - Mind Freeze is the interrupt: 15 yards, 15-second cooldown. Wowhead says to use it to stop enemy casts. [L3 high | wowhead-unholy-mplus, wowhead-unholy-abilities, simc-dk-spelldata]
 - Coldthirst: a Mind Freeze that interrupts a cast gives 10 Runic Power and 3 seconds off its cooldown. [L3 high | wowhead-unholy-abilities, simc-dk-spelldata]
@@ -115,6 +123,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Affix Pulsar: soak the orbs with Death's Advance; no talent swap needed. Affix Devour: Anti-Magic Shell stops the application but also skips the buff, so it is a last resort; otherwise Death Strike helps the healer remove it. [L3 high | wowhead-unholy-mplus]
 
 ## Hero talents in M+
+<!-- kind: talents -->
 
 - Wowhead marks the San'layn M+ build as best and says San'layn is almost always the better pick. [L3 high | wowhead-unholy-talents]
 - Wowhead: in higher M+ the 45-second San'layn cycle usually wins, but it needs steady build-up. Rider needs less setup and is easier to learn. [L3 high | wowhead-unholy-overview]
@@ -127,6 +136,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Gorefiend's Grasp is a Blood spec talent in the game data, not an Unholy one, so Unholy cannot take it. [L4 med | simc-dk-spelldata, simc-dk-module]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Pressing Scourge Strike with no Lesser Ghoul stack. [L3 high | method-unholy-talents, bicepspump-rotation-12-1@1:53]
 - Letting Dark Transformation and Army of the Dead drift apart. [L3 high | bicepspump-rotation-12-1@3:06, wowhead-unholy-rotation]
@@ -138,6 +148,7 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Taking Control Undead and losing your main ghoul. [L3 high | wowhead-unholy-abilities]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Dark Transformation casts should be about 45 seconds apart and Army of the Dead about 90 seconds apart; long gaps point to held cooldowns. [L5 low]
 - Sudden Doom procs that expired or were overwritten, and low uptime of the Festering Scythe buff or Dread Plague, should be visible in the log. [L5 low]
@@ -145,5 +156,6 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Enemy casts that finished while Mind Freeze was ready are missed interrupts. [L5 low]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Dungeon-by-dungeon plans, trinkets and gear. The copy of the 12.1.7 notes that was fetched has no Unholy entry.

@@ -10,6 +10,7 @@ topics: [mythic-plus, healing, cooldowns, defensives, interrupts, utility, hero-
 Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carry this file, and they are independent of each other. Voulk writes the Wowhead guides (healing theorycrafter, author of the QE Live gearing app). Cryve writes the Method guide (raider.io Cryve, Twisting Nether EU: 4,067.8 Mythic+ score in Season 1, rank 10 in the world and 4 in EU among Preservation Evokers; 3,445.6 in Season 2). SimulationCraft has no Preservation priority list and does not model healing, so it is cited only for spell data: ids, base cooldowns, durations and the talent tree. Where the sources differ, Wowhead is written first and both values are given at low confidence. Tag `P12.1` or `P12.1.5` marks a claim whose newest source predates 12.1.7. No video source is used: see the end of the file.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Method dates its Preservation guide 2 December 2026 for patch 12.1.7 and says 12.1.7 has no Preservation class changes, so Flameshaper stays the default for raid and Mythic+. [L3 med | prv-method-intro]
 - Wowhead's Preservation pages were updated 17 December 2026 for Midnight Season 2 and print no patch number. 12.1.7 has been live since 1 December. [L3 med | prv-wh-overview, prv-wh-mplus]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - SimulationCraft's spell data for 12.1.7 (build 12.1.7.71586) lists 81 Preservation talent entries. That list is the reference for which abilities exist this patch. [L4 med | prv-simc-evoker-spelldata]
 
 ## Role in Mythic+
+<!-- kind: role -->
 
 - Wowhead calls Preservation generally not a top-tier Mythic+ spec: strong damage, flexible healing and a lot of crowd control, but no good group buff like Mark of the Wild (spell 1126), so throughput has to make up for it. It adds that several Preservation players finish in the top 0.1% every season. [L3 high | prv-wh-mplus]
 - Wowhead strengths in Mythic+: Rewind (spell 363534), Dream Breath (spell 355936) and Zephyr (spell 374227) are among the strongest healing spells in the game; broad utility; strong mobility; a short-cooldown damage spell in Fire Breath (spell 357208); and Obsidian Scales (spell 363916) against one-shot abilities in high keys. [L3 high | prv-wh-mplus]
@@ -32,6 +34,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Method names Leech and Avoidance as very strong for the same reason, and prefers a piece with them over a slightly higher item level piece without a tertiary. [L3 med | prv-method-stats]
 
 ## Resources and core loop
+<!-- kind: core_loop -->
 
 - Mana and Essence are the two resources. Echo (spell 364343) costs 2 Essence, Emerald Blossom (spell 355913) 3 and Disintegrate (spell 356995) is the damage spender. [L4 high | prv-simc-evoker-spelldata, prv-method-playstyle]
 - Essence Burst (spell 369297) makes the next Essence spell free, in Essence and in mana. Method: Reversion (spell 367364) gives a 15% chance per cast (also on echoed copies) and Living Flame (spell 361469) 20%. Wowhead names the same two sources. [L3 high | prv-method-playstyle, prv-wh-rotation]
@@ -49,6 +52,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Twin Echoes (spell 1242031): Emerald Blossom gives your next Echo an extra target, and the buff stacks to 2. Emerald Blossom is therefore the Essence spell to weave into an Echo ramp. [L3 high | prv-wh-rotation, prv-method-playstyle, prv-method-talents]
 
 ## Changes since Season 1 that old advice misses
+<!-- kind: tuning -->
 
 - Dream Breath's up-front healing was cut by 50% and its periodic healing raised by 118%, so it is a HoT spell first. [L1 high P12.1 | prv-wow-12-1-notes]
 - Wowhead says the Season 2 buff to the Dream Breath HoT (with a smaller up-front heal) fits next to Verdant Embrace and Merithra's Blessing, which are the burst heals. [L3 high | prv-wh-overview]
@@ -65,6 +69,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Spiritbloom: Wowhead's Mythic+ page still tells you to save "bursty group heals like Spiritbloom" for the Devour affix. The 12.1.7 spell data gives Spiritbloom no Preservation talent entry, and no other 12.1.7 Wowhead or Method Preservation page names it. [L3 low | prv-wh-mplus, prv-simc-evoker-spelldata, prv-wh-rotation, prv-method-playstyle]
 
 ## Healing priority
+<!-- kind: priority -->
 
 - Preservation heals by preparing first and cashing in the preparation when damage hits. A ramp is a set of Echoes placed before damage, then consumed by one strong spell. [L3 high | prv-method-playstyle, prv-wh-rotation]
 - Method splits Mythic+ healing in two layers. Layer 1 is maintenance: Reversion on the whole group (double on important targets), Dream Breath HoTs on before damage, Fire Breath on enemies. Layer 2 answers damage with the other spells. [L3 med | prv-method-playstyle]
@@ -87,6 +92,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - The record cannot show the position of the group or the damage you saw coming. Whether a ramp was placed in time needs the replay or the log timeline, not this file. [L5 low]
 
 ## Cooldowns and when to press them
+<!-- kind: cooldowns -->
 
 - Wowhead: plan cooldowns for the most dangerous moments instead of keeping them back "just in case", which costs mana and raises the chance of a death. Method: in Mythic+ you plan them yourself, shorter ones first, medium next, the longest last. [L3 high | prv-wh-rotation, prv-method-playstyle]
 - Rewind (spell 363534): one of the strongest healing cooldowns in the game and a top 3, per Wowhead. Press it right after a heavy hit or burst when the last 5 seconds hold the most damage, not early in a long channel. It can also stabilise a tank in Mythic+ if you will not need it for the next couple of minutes. Common mistakes: light chip damage and pressing too soon. [L3 high | prv-wh-rotation, prv-method-playstyle]
@@ -107,6 +113,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Zephyr (spell 374227): 120-second cooldown, 8 seconds, 20% less area damage taken for you and the nearest allies. Cast before AoE damage; Wowhead says to take it in every dungeon and lists effects it reduces in each Season 2 dungeon. [L3 high | prv-wh-mplus, prv-wh-rotation, prv-simc-evoker-spelldata]
 
 ## Damage contribution
+<!-- kind: damage -->
 
 - Wowhead says Preservation adds decent damage; Method says healer damage is tuned very low in Midnight, so Mastery's lack of damage matters little. Method's rule: convert free globals into damage without hurting healing. [L3 med | prv-wh-mplus, prv-method-stats, prv-method-playstyle]
 - Method's damage order: Fire Breath on cooldown, Deep Breath (spell 357210) when it hits 2 or more targets, then Disintegrate (with Energy Loop) or Living Flame as fillers. [L3 high | prv-method-playstyle]
@@ -119,6 +126,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Deep Breath with Terror of the Skies (spell 371032) is an area stun; Stretch Time (spell 410352) makes Deep Breath stagger damage taken. [L3 high | prv-wh-abilities, prv-method-talents, prv-wh-mplus]
 
 ## Defensives
+<!-- kind: defensives -->
 
 - Obsidian Scales (spell 363916): 30% less damage taken for 12 seconds, 90-second recharge. Obsidian Bulwark (spell 375406) adds a second charge; the charges recharge one after the other. [L3 high | prv-method-playstyle, prv-wh-abilities, prv-simc-evoker-spelldata]
 - Renewing Blaze (spell 374348): heals back over time the damage Obsidian Scales prevented (heal over 8 seconds, spell 374349). Method says to effectively always take it; Wowhead says it makes Obsidian Scales one of the strongest defensives in the game. Foci of Life (spell 375574) speeds the healing up. [L3 high | prv-method-playstyle, prv-wh-abilities, prv-method-talents, prv-simc-evoker-spelldata]
@@ -132,6 +140,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Flameshaper's Lifecinders (spell 444322) shares Obsidian Scales with an ally as an extra external, which Method calls very valuable in Mythic+. Draconic Instincts (spell 445958) is the passive alternative. [L3 high | prv-method-playstyle, prv-method-talents]
 
 ## Interrupts and utility
+<!-- kind: interrupts_utility -->
 
 - Wowhead's affix table and Ascendant paragraph tell you to interrupt with Quell (spell 351338), but the 12.1.7 spell data lists Quell only in the Devastation and Augmentation trees. Check in game before relying on it. [L3 low | prv-wh-mplus, prv-simc-evoker-spelldata]
 - Backup stops: Sleep Walk (spell 360806) works as a backup interrupt on most enemies, and Wowhead names Tail Swipe (spell 368970), Wing Buffet (spell 357214) and Terror of the Skies as ways to stop casts. [L3 high | prv-wh-mplus, prv-wh-abilities]
@@ -150,6 +159,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Zephyr applies in The Blinding Vale against Hulking Juggernaut's Deafening Roar (spell 1256047) and Zil'jan's Ritual Drums (spell 1259887), and in Den of Nalorakk against Null Sentinel's Dreadbellow (spell 1252406) and Lightwrought's Burning Radiance (spell 1277557). [L3 high | prv-wh-mplus]
 
 ## Hero talents in M+
+<!-- kind: talents -->
 
 - Both authors recommend Flameshaper for Mythic+. Method lists two Flameshaper builds, one for +11 and lower and one for +12 and higher, and Chronowarden as a viable alternative. The difference between the two Flameshaper builds was not decoded. [L3 high | prv-wh-talents, prv-wh-rotation, prv-method-talents]
 - Wowhead: Flameshaper handles low and medium keys well because the buffed Dream Breath and Reversion HoTs absorb much of the unavoidable damage. It also brings two Obsidian Scales charges, two Time Dilation charges and an extra Dream Breath charge. [L3 high | prv-wh-talents]
@@ -167,6 +177,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Wowhead: many Preservation talent nodes are close in value, so five or more can be traded for little change in healing or playstyle. Spiritual Clarity is very powerful but the path to it runs through two fairly weak nodes, Lifebind among them. [L3 med | prv-wh-talents]
 
 ## Stats, gear and trinkets
+<!-- kind: gear -->
 
 - Stat priority in Mythic+ is not agreed. Wowhead's stat page: Intellect, Crit, Haste, Mastery, Versatility. Wowhead's overview: Haste above Mastery and Crit, then Versatility, with item level mattering more than the optimum. Method, healing focus: Intellect, Mastery, Crit, Haste, Versatility; damage focus: Intellect, Crit, Haste, Mastery, Versatility. [L3 low | prv-wh-stats, prv-wh-overview, prv-method-stats]
 - Method: about 20% Haste is a comfortable point in Mythic+ (smoother, shorter Temporal Anomaly, Verdant Embrace and Reversion cooldowns), not a hard breakpoint; after that and about 1380 Mastery rating, add Crit. [L3 med | prv-method-stats]
@@ -181,6 +192,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Omnium Folio in Mythic+: Method uses Rune of Overload instead of Rune of Echoes because the healing lands at once. 12.1.7 added Rune of Empowerment and Rune of Critical Mass. [L3 med | prv-method-gearing, prv-method-intro]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Using Rewind on light chip damage or too early in a long channel. [L3 high | prv-method-playstyle, prv-wh-rotation]
 - Keeping cooldowns "just in case" and then running short on mana or dying. [L3 high | prv-wh-rotation, prv-method-playstyle]
@@ -193,6 +205,7 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Casting Disintegrate without Energy Loop in raid. [L3 med | prv-method-playstyle]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Temporal Anomaly should be cast about every 15 seconds in busy pulls and roughly before each pull. Long gaps point to mana or positioning problems. [L5 low]
 - Essence Burst procs that expire, or Echo casts made with a Burst available and no 2 Twin Echoes, should show in the log. [L5 low]
@@ -202,5 +215,6 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Interrupt and stop casts (Tail Swipe, Wing Buffet, Sleep Walk) against enemy casts that finished are missed stops. [L5 low]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Dungeon-by-dungeon plans: Wowhead's Preservation pages still say "will release soon" for all eight Season 2 dungeons, so only the utility lines Wowhead gives per dungeon are used. No video source is used: the YouTube searches for Cryve and other Preservation players waited behind other workers on the shared lock and did not return in time, so Cryve's Method guide stands in for his playstyle (his credentials are in the first paragraph). The Wyrmrest Temple and Evoker Discords are linked by Method and were not read. Wowhead's best-in-slot page did not load in a readable form, so the gear lines come from Method only. Emerald Communion, Spiritbloom and Quell on 12.1.7 are open (see above). Mana cost per ramp and the values of talents that the 12.1 notes do not list are not sourced.

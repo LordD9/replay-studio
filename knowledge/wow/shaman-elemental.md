@@ -10,6 +10,7 @@ topics: [mythic-plus, rotation, cooldowns, defensives, interrupts, utility, hero
 Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Elemental action priority list (maintained by MadBubble), the Season 2 profiles and the spell data of build 12.1.7.71586. HawkCorrigan writes the Wowhead Elemental guides and maintains the SimulationCraft Elemental module, so the Wowhead guides and the list overlap and count as one voice, not two. Celz's Method guide is the independent second voice. Bloodmallet (SimulationCraft runs) gives the trinket and stat numbers. Where a guide differs from SimulationCraft, SimulationCraft's value is the one to apply; where Wowhead and Method differ, Wowhead is written first. Advice on timing (hold it, wait, do not use it early) refines the advice to use an ability, so each ability gets one claim that keeps both. Tag `P12.1` marks a claim whose newest source predates 12.1.7. Where sources disagree, both values are written at low confidence.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch; Blizzard's hotfix post of 21 December 2026 is filed under it. [L1 high | ele-wow-12-1-7-notes, ele-wow-hotfixes-2026-12-21]
 - Midnight Season 2 is the current Mythic+ season. Its eight dungeons are Altar of Fangs, Den of Nalorakk, Kings' Rest, Murder Row, Ruby Life Pools, Temple of Sethraliss, The Blinding Vale and Voidscar Arena. [L3 high | ele-wowhead-mplus]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Dates: the Wowhead Elemental guides were updated 17 December 2026, the Method guide 2 December 2026 for 12.1.7, the SimulationCraft Elemental list last changed 25 September 2026 (read at commit 518c670), and the Bloodmallet runs are of 23 December 2026 on that commit. [L3 high | ele-wowhead-overview, ele-method-intro, ele-simc-apl, ele-bm-trinkets-1t]
 
 ## What the spec does in M+
+<!-- kind: role -->
 
 - Elemental is a ranged, mail-wearing caster that plays a priority list, not a fixed rotation. Lightning Bolt (spell 188196), Chain Lightning (spell 188443) and Lava Burst (spell 51505) generate Maelstrom; Earth Shock (spell 8042) or Elemental Blast (spell 117014) spend it on one target and Earthquake (spell 61882) on many. Almost every spell can Elemental Overload, which casts it a second time automatically. [L3 high | ele-wowhead-overview, ele-wowhead-rotation, ele-method-intro]
 - Wowhead's M+ verdict for 12.1: Elemental competes for a slot in the meta team, with good AoE, solid single target and a large number of dispel options, above all the poison removal, which is hard to bring through other classes in Season 2. [L3 med | ele-wowhead-mplus]
@@ -28,6 +30,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Wowhead lists no combat resurrection for Elemental: Ancestral Spirit (spell 2008) raises an ally only out of combat, and Reincarnation (spell 20608) is a self-resurrection with a 30-minute cooldown. [L3 high | ele-wowhead-abilities, ele-simc-spelldata]
 
 ## What changed in 12.1 that old advice misses
+<!-- kind: tuning -->
 
 - Power of the Maelstrom (spell 191861) was redesigned: Lightning Bolt and Chain Lightning have a 15% chance to make your next Lava Burst deal 20% more damage, stacking twice, and Lava Burst consumes one stack at a time. [L1 high P12.1 | ele-wow-12-1-notes]
 - Stormkeeper (spell 191634) no longer gives Lightning Bolt an extra Elemental Overload. [L1 high P12.1 | ele-wow-12-1-notes]
@@ -44,6 +47,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Hotfix of 15 December: the Omnium Folio damage and healing runes were raised by 200% and Rune of Empowerment to 50% (was 20%). [L1 high | ele-wow-hotfixes-2026-12-21]
 
 ## Resources and core loop
+<!-- kind: core_loop -->
 
 - Elemental runs a priority list on three rules: avoid Maelstrom waste, always be casting, and react to procs. [L3 high | ele-wowhead-overview, ele-wowhead-rotation, ele-method-playstyle]
 - Costs from the spell data: Earth Shock 60 Maelstrom, Earthquake 60, Elemental Blast 90 (50% more than Earth Shock). Eye of the Storm (spell 381708) takes 5 off Earth Shock and Earthquake and 10 off Elemental Blast. Maximum Maelstrom is 100, +50 with Swelling Maelstrom (spell 381707) and +25 more with Farseer's Primordial Capacity (spell 443448), up to 175. [L3 high | ele-simc-spelldata, ele-wowhead-abilities]
@@ -58,6 +62,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Pre-pull checks: Skyfury on the group; Lightning Shield (spell 192106) with Lightning Capacitor (spell 462862), Earth Shield (spell 974) otherwise or with Elemental Orbit; Flametongue Weapon (spell 318038) if that talent is taken. With Instinctive Imbuements (spell 1270350) one Lightning Shield cast applies shields and imbues and gives 3% Intellect. [L3 high | ele-wowhead-rotation, ele-method-talents, ele-simc-apl]
 
 ## Priority: single target and AoE
+<!-- kind: priority -->
 
 - Single target, Farseer, Wowhead order: Spiritwalker's Grace (spell 79206) and Nature's Swiftness (spell 378081) for movement; Stormkeeper on cooldown; Ancestral Swiftness (spell 443454) on cooldown; Ascendance roughly on cooldown, always after Stormkeeper; Elemental Blast with Overcharge! up, within 15 Maelstrom of the cap, with Master of the Elements, else when available; Earth Shock on the same conditions (the page lists both, a build has one); Lava Burst without Master of the Elements; Lava Burst; Lightning Bolt to spend Master of the Elements; refresh Flame Shock inside the 30% pandemic window (or with Voltaic Blaze) when Master of the Elements is not up; Lightning Bolt as filler. [L3 high | ele-wowhead-rotation]
 - Single target, Stormbringer, Wowhead order: Stormkeeper on cooldown; Ascendance after it; refresh Flame Shock or Voltaic Blaze in the pandemic window; Lava Burst without Master of the Elements if you will not overcap, or with a Lava Surge proc; Tempest to spend Master of the Elements; Stormkeeper-buffed Lightning Bolt to spend it; Elemental Blast; Earth Shock; Lightning Bolt or Tempest as filler. [L3 high | ele-wowhead-rotation]
@@ -78,6 +83,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Pooling: Wowhead says to pool Maelstrom and Tempest procs before Ascendance and to use the spells that overload more (Stormkeeper, Voltaic Blaze with Purging Flames in AoE) before you go in. SimulationCraft spends Stormkeeper charges as Lightning Bolts just before Ascendance when it has the 4-piece (at one target, or with Tempest). [L3 high | ele-wowhead-rotation, ele-simc-apl]
 
 ## Cooldowns and alignment
+<!-- kind: cooldowns -->
 
 - Stormkeeper (spell 191634): cast it on cooldown (60-second cooldown). Holding it is a timing refinement: Method holds it for damage amps or more targets, but not more than 10 seconds; the SimulationCraft list holds it only when Ascendance comes off cooldown within 10 seconds, and with the Season 2 4-piece it casts it as soon as the previous charges are spent. [L3 med | ele-wowhead-rotation, ele-method-playstyle, ele-simc-apl, ele-simc-spelldata]
 - Stormkeeper amplifies the next 2 Lightning Bolts by 150% or makes Chain Lightning overload on every target hit; it is stronger in AoE. For Farseer it also calls an Ancestor. [L3 high | ele-wowhead-rotation, ele-wowhead-abilities]
@@ -94,6 +100,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Voidbound affix: the Void Emissary must die before its Dark Prayer (spell 462508) finishes, and short-cooldown burst (Voltaic Blaze, Stormkeeper) helps. [L3 high | ele-wowhead-mplus]
 
 ## Defensives and when to press them
+<!-- kind: defensives -->
 
 - Astral Shift (spell 108271): 40% less damage for 12 seconds, 120-second cooldown. Planes Traveler (spell 381647) cuts the cooldown to 90 seconds and is Method's default, since 40% is usually enough; Astral Bulwark (spell 377933) is the alternative. [L3 high | ele-simc-spelldata, ele-wowhead-abilities, ele-method-talents]
 - Astral Bulwark value: Wowhead says 55% damage reduction; the SimulationCraft data adds 20 points to the 40% base. [L3 low | ele-wowhead-abilities, ele-simc-spelldata]
@@ -108,6 +115,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Spiritwalker's Aegis (spell 378077), the alternative to Graceful Spirit, protects Spiritwalker's Grace from silences and interrupts; Wowhead calls it only useful in PvP and possibly selected dungeon boss fights. [L3 med | ele-wowhead-abilities]
 
 ## Interrupts and utility
+<!-- kind: interrupts_utility -->
 
 - Wind Shear (spell 57994) is the interrupt: 30 yards, 12-second cooldown, a 4-second lockout of the school. Wowhead calls it the shortest-cooldown interrupt in the game and warns about the 30-yard range; Method calls it the best kick in the game. [L3 high | ele-wowhead-abilities, ele-method-talents, ele-simc-spelldata]
 - Capacitor Totem (spell 192058): a stun 2 seconds after it lands, for 3 seconds, 60-second cooldown. Static Charge (spell 265046) takes 10 seconds per rank off, up to 20. Because of the delay it has to go down ahead of the cast you want to stop; Wowhead says timing it is one of the hardest things in the spec. [L3 high | ele-wowhead-abilities, ele-method-talents, ele-simc-spelldata]
@@ -124,6 +132,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Only some utility fits at once: Method says pick and choose per encounter or dungeon; Wowhead gives a build per dungeon (all eight are the same string, with utility swaps listed per dungeon below). [L3 high | ele-method-talents, ele-wowhead-mplus]
 
 ## Utility by dungeon and affix
+<!-- kind: dungeon_utility -->
 
 - Altar of Fangs: no mandatory utility. Poison Cleansing Totem (spell 383013) is a recovery tool against Envenom and Mass Envenom (spell 1307567) after the interrupts run out. Spirit Walk (spell 58875), Thunderous Paws (spell 378075) and Jet Stream (spell 462817) remove the slow from Paralyzing Shots (spell 1294569) (rated impactful). Earthbind Totem (spell 2484) slows fixating adds. [L3 high | ele-wowhead-mplus, ele-wago-spellname]
 - The Blinding Vale: little utility. Poison Cleansing Totem (impactful) against Toxic Spew (spell 1250937); Spirit Walk (nice to have) against Bloodthorn Roots (spell 1236658) and Spore Spines (spell 1238084), which also cheeses the second boss's root; Jet Stream (niche) against Spore Spines. [L3 high | ele-wowhead-mplus, ele-wago-spellname]
@@ -138,6 +147,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Xal'atath's Bargain: Pulsar: no tool needed; position near a party member so the orbit orb is caught. [L3 high | ele-wowhead-mplus]
 
 ## Hero trees and talent builds in M+
+<!-- kind: talents -->
 
 - Wowhead: Farseer is currently the better choice in all PvE and PvP content, with easier play, better defence and steadier damage; Stormbringer is struggling to find synergies after the overload nerfs, so the flat damage of the Ancestors works better. [L3 high | ele-wowhead-overview, ele-wowhead-talents]
 - Farseer's Chain Lightning hitting 5 targets makes it a valid pick for M+ and AoE; Wowhead marks the Farseer M+ build best and gives a Stormbringer M+ build without a recommendation mark. [L3 high | ele-wowhead-talents, ele-wow-12-1-notes]
@@ -152,6 +162,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - The picks inside the import strings were not decoded in this file; the builds are described from the guides' text. [L5 low]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Casting Ascendance before Stormkeeper. [L3 high | ele-wowhead-rotation, ele-method-playstyle, ele-simc-apl]
 - Casting two Lava Bursts in a row with Master of the Elements, or Lava Burst with the buff up instead of a spender. [L3 high | ele-method-playstyle, ele-wowhead-rotation]
@@ -166,6 +177,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Playing 12.1 with pre-12.1 numbers: Ascendance is no longer the damage; the damage is in the spells. [L3 high | ele-wow-12-1-notes, ele-method-intro]
 
 ## Gear: reference set, alternatives and stats
+<!-- kind: gear -->
 
 - Stat priority, Wowhead's stat page: Mastery to about 1200 rating, then Haste and Critical Strike, then Versatility, the same for Farseer and Stormbringer. Its overview says Mastery > Critical Strike = Haste > Versatility and its gear page Mastery > Haste = Critical Strike >> Versatility. Item level upgrades usually beat perfect itemization. [L3 high | ele-wowhead-stats, ele-wowhead-overview, ele-wowhead-bis]
 - Method's stat ranking: Farseer Mastery > Haste >= Critical Strike > Versatility; Stormbringer Mastery > Critical Strike > Haste > Versatility. Method says Mastery lost value in 12.1 but is still first by a small margin. [L3 high | ele-method-stats]
@@ -192,6 +204,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Races: Wowhead names Dwarf and Tauren for damage, Dwarf for M+ and utility; Method names Tauren and Dwarf; SimulationCraft's profile is Tauren. Both say the gap is small. [L3 high | ele-wowhead-overview, ele-method-stats, ele-simc-profile-farseer]
 
 ## Trinkets (Bloodmallet, simulation)
+<!-- kind: trinkets -->
 
 - Bloodmallet simulates Elemental with SimulationCraft build 518c670 on 23 December 2026, with the Farseer profile (Tauren, the SimulationCraft Season 2 gear and tier set), at three fight styles: castingpatchwerk (1 target), castingpatchwerk3 (3 targets) and castingpatchwerk5 (5 targets). It has no dungeon-style fight for Elemental, so the 3 and 5 target charts are the closest to M+. [L3 high | ele-bm-trinkets-1t, ele-bm-trinkets-3t, ele-bm-trinkets-5t]
 - Each row is the DPS gain at item level 318 over the chart's baseline DPS (230341 at 1 target, 348082 at 3, 555843 at 5): 1 target / 3 targets / 5 targets, in percent. Rows are ordered by the sum of the three. [L3 high | ele-bm-trinkets-1t, ele-bm-trinkets-3t, ele-bm-trinkets-5t]
@@ -220,6 +233,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Among the trinkets Bloodmallet labels as dungeon drops, the best at 3 and 5 targets are Vile Vial of Volatile Venom, Freightrunner's Flask and Lightspire Core; Wowhead's Mythic+ pair is Vile Vial with Freightrunner's Flask, Method's is Lightspire Core with Vile Vial. SimulationCraft's profile uses Gebbo's Bottomless Bag (raid) with Vile Vial. [L3 med | ele-bm-trinkets-3t, ele-bm-trinkets-5t, ele-wowhead-bis, ele-method-gearing, ele-simc-profile-farseer]
 
 ## Spell ids (combat log)
+<!-- kind: spell_ids -->
 
 - Builders and spenders: Lightning Bolt (spell 188196), Chain Lightning (spell 188443), Lava Burst (spell 51505), Earth Shock (spell 8042), Elemental Blast (spell 117014), Earthquake (spell 61882), Earthquake (spell 462620), Flame Shock (spell 470411), Voltaic Blaze (spell 470057), Frost Shock (spell 196840). [L1 high | ele-simc-spelldata, ele-wago-spellname]
 - Damage and debuff ids that differ from the cast: Flame Shock (spell 188389), Lava Burst (spell 285452), Earthquake (spell 77478), Voltaic Blaze (spell 1259101), Tempest (spell 452201), Lightning Rod (spell 197209), Purging Flames (spell 1259491), Power of the Maelstrom (spell 191877), Master of the Elements (spell 260734). [L1 high | ele-simc-spelldata, ele-wago-spellname]
@@ -240,6 +254,7 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Spell 381764, which Wowhead prints for the Earth Elemental health talent, is not in the wago table; the talent is Primordial Bond (spell 381755). [L3 high | ele-wowhead-abilities, ele-method-talents, ele-wago-spellname]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Stormkeeper (spell 191634) casts should be about 60 seconds apart and Ascendance (spell 114050) about 120 to 180 seconds apart; a long gap points to a held cooldown. [L5 low]
 - An Ascendance cast with no Stormkeeper cast in the 15 seconds before it breaks the "always after Stormkeeper" rule. [L5 low]
@@ -251,5 +266,6 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - The spell data has separate ids for overload hits and for the Lava Burst hit; whether the log shows them as listed in the id section needs a log sample. [L5 low]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Videos and streams of proven Elemental players (the one transcript attempted did not finish, and YouTube subtitles were refused), dungeon-by-dungeon pull plans and boss mechanics, the picks inside the import strings (the builds are read from guide text), Delves and PvP, the Earthshrine Discord (not readable in public; the community site stormearthandlava.com has no Midnight posts), Icy Veins and every site built on Warcraft Logs, Archon or Murlok data (excluded), and Elemental changes of 12.1.5 and 12.1.7 beyond the Omnium Folio (the fetched notes hold none).

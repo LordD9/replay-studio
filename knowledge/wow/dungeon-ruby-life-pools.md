@@ -10,6 +10,7 @@ topics: [mythic-plus, timer, season-2-changes, bosses, trash, avoidable-damage, 
 Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeon in the Waking Shores, back in the rotation with design and quality-of-life updates; three bosses: Melidrussa Chillworn, Kokia Blazehoof, Kyrakka and Erkhart Stormvein. Blizzard tuned it more than any other dungeon of this file: the 18 and 25 August hotfixes and the 13 October (12.1.5) hotfix are written as official below, and the mechanics lines from guides written before the October hotfix carry the P12.1 tag. The Method guide of 14 October is the newest guide read (P12.1.5). Spell ids are the ones the combat log carries.
 
 ## Timer
+<!-- kind: timer -->
 
 - Keystone timer 28 minutes (1680 s). [L1 high | dgb-wago-challenge-mode, dgb-raiderio-static]
 - The +2 limit is 22:24 (1344 s) and the +3 limit is 16:48 (1008 s) in the game table; one data site only, Raider.IO does not carry them. [L4 med | dgb-wago-challenge-mode]
@@ -17,6 +18,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - The trash count needs almost everything in the dungeon: all but one of the dragon minibosses and some trash in the first room. A door in front of the first boss opens only once Defier Draghar is dead. [L4 med P12.1 | rlp-wowhead-first-look, rlp-wowhead-guide]
 
 ## Season 2 changes (official)
+<!-- kind: tuning -->
 
 - Blizzard lists Ruby Life Pools among the returning dungeons with design and quality-of-life updates for Season 2. [L1 high P12.1 | wow-12-1-notes]
 - PTR notes before launch: the final explosion location of Kokia's Molten Boulder is shown as soon as the cast begins; Kyrakka gets more time after landing for the final phase before she attacks. [L1 high P12.1 | dgb-wowhead-qol-ptr]
@@ -29,8 +31,10 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Wowhead's preview adds, on the PTR: Frigid Shard is now interruptible; Chillstorm deals damage more slowly for longer with a weaker pull; Flamegullet's damage stacks are capped; the Winds of Change push less far; trash to the last boss is easier with no important kicks left. [L4 low P12.1 | rlp-wowhead-first-look]
 
 ## Bosses
+<!-- kind: avoidable -->
 
 ### Melidrussa Chillworn
+<!-- kind: boss:2609 -->
 
 - Frigid Shard (372808): an interruptible tank hit; keeping it interrupted cuts the tank's damage. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker]
 - Hailburst (396044): a frost wave on everyone and a Hailbomb (384024) under each player that knocks up and gives -50% haste for 20 seconds if touched. Stay grouped so the ice lands in one spot, then rotate around the room as it fills. Its cast is 3 seconds since 18 August. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1]
@@ -39,6 +43,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - The Whelps' Cold Claws (1305233 in the journal, 1305234 in the tracker) stack a 2% slow and freeze a player (Frozen Solid, 373593) for 5 seconds at 20 stacks: dispel or use freedom before 20. The Cold Claws cooldown was raised on 13 October. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1-5]
 
 ### Kokia Blazehoof
+<!-- kind: boss:2606 -->
 
 - Ritual of Blazebinding (372863): at 100 energy a 12-yard fire AoE on a random player that summons a Blazebound Firestorm (npc 189886) there. Move to an accessible spot that does not cleave the group, then kill the add. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker]
 - The Firestorm casts Blaze Volley (373017), which must be interrupted, and Inferno (384823), a raid hit and a stacking 8-second DoT the healer prepares for; on death it explodes in a 20-yard Burnout (373087). Its health and damage were cut on 13 October. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1-5]
@@ -47,6 +52,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Scorched Earth (372820): fire on the ground that hurts every second. [L4 med P12.1 | rlp-wowhead-guide]
 
 ### Kyrakka and Erkhart Stormvein
+<!-- kind: boss:2623 -->
 
 - Priority: kill the dragon, Kyrakka, whenever it is in range, because she puts the fire circles on players. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide]
 - Phase one: Kyrakka flies. Inferno Spit (381602, 381607 or 381862 in the journal) is a 6-second fire DoT on two players that explodes when it ends and leaves Flaming Embers (384773); move out of the group to drop the puddles. Roaring Firebreath (381525): Kyrakka lands near a random player and breathes a frontal; step out of it. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker]
@@ -55,6 +61,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Phase two: Erkhart mounts Kyrakka and Inferno Spit hits three players until they die. Method puts the switch after one boss reaches 50% health, Wowhead's journal at 40%. Pool damage, healing and defensives. [L4 low P12.1.5 | rlp-method-guide, rlp-wowhead-guide]
 
 ## Trash before Melidrussa
+<!-- kind: boss:2609 -->
 
 - Primal Juggernaut (lieutenant, immune to CC): Excavating Blast (1305201) is an AoE with an 8-second DoT and circles under two random players; Crushing Smash (372730) is a tank hit: defensive. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker]
 - Deepstone Earthshaper: Tectonic Strike (1305225) stacks damage taken on the tank (25% for 8 seconds since 25 August, was 35%); tank defensive, short internal cooldown of about 16 seconds. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1]
@@ -65,6 +72,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Scorchling: Fiery Demise (1307372) leaves a puddle on death. [L4 med P12.1.5 | rlp-method-tracker]
 
 ## Trash before Kokia
+<!-- kind: boss:2606 -->
 
 - Primalist Cinderweaver: interrupt Cinderbolt (384194). Living Bomb (373693) is a 6-second magic DoT; dispel it, which no longer triggers the explosion since 13 October, and avoid cleaving allies if it will go off. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1-5]
 - Ashseer Flamelasher: Flaming Barrage (385536) is a 10-second channel on the tank: stop it with crowd control. On death Blaze of Glory (373972) gives a magic absorb and CC immunity and puts circles for 15 seconds: avoid the swirlies or purge it to end the cast. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker]
@@ -75,6 +83,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Ruinous Stormbringer (lieutenant, immune to CC): interrupt Storm Bolt (385310); Lightning Rod (385313) is a 6-second DoT ending in a large nature hit: defensive; Thunderstorm (385311) at 100 energy is a 20-yard AoE and knockback. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker]
 
 ## Trash before Kyrakka and Erkhart
+<!-- kind: boss:2623 -->
 
 - Storm Warrior: Thunder Stomper (1307476) now and then makes an AoE nature hit, with a 16-second internal cooldown; its damage was cut 18% on 13 October. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1-5]
 - Primal Thundercloud: Stormcloud Barrier (391031) is a magic absorb of 85% of its health; purging it triggers Stormcloud Detonation (392399), which charges the furthest player and destroys the cloud. Many clouds losing their shield together make heavy damage. [L4 high P12.1.5 | rlp-wowhead-guide, rlp-method-guide, rlp-method-tracker]
@@ -82,12 +91,14 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - High Channeler Ryvati (lieutenant, immune to CC): Lightning Torrent as above; Tempest Stormshield (1310355) is an absorb of 15% of her health that pulses damage and ends in an AoE and a 4-second stun if it is not burned down in time; Summon Thunderclouds (1307511) adds four Primal Thunderclouds. [L4 high P12.1.5 | rlp-method-guide, rlp-method-tracker, dgb-hotfixes-12-1-5]
 
 ## Casts to interrupt or stop (ids)
+<!-- kind: interrupts_and_stops -->
 
 - Wowhead's interrupt table: Ice Shield (372743, Flashfrost Chillweaver), Frigid Shard (372808, Melidrussa), Fiery Blast (1305955, Blazebound Destroyer), Blaze Volley (373017, Kokia's Firestorm). [L4 high P12.1 | rlp-wowhead-guide]
 - Wowhead's dispel and purge table: Cold Claws (1305234, magic), Rolling Thunder (392641, magic), Stormslam (381515 in the table, 381512 in the journal; magic), Blaze of Glory (373972, purge), Stormcloud Barrier (391031, purge). [L4 high P12.1 | rlp-wowhead-guide]
 - Method's tracker adds spare kicks on Frostbolt (371984), Cinderbolt (384194), Storm Bolt (385310) and Thunder Blast (392576), and stops on Flaming Barrage (385536) and Ice Shield. [L4 med P12.1.5 | rlp-method-tracker]
 
 ## Spell ids checked against the game files
+<!-- kind: spell_ids -->
 
 - Melidrussa: Frigid Shard 372808, Hailburst 396044, Hailbombs 384024, Chillstorm 372851, Storm's Eye 372963, Awaken Whelps 373046, Frost Overload 373680, Ice Bulwark 372988, Cold Claws 1305233 and 1305234, Frozen Solid 373593. [L1 high | rlp-wowhead-spells, dgb-wago-spellname]
 - Kokia: Ritual of Blazebinding 372863, Blaze Volley 373017, Inferno 384823, Burnout 373087, Scorched Earth 372820, Molten Boulder 372107, Searing Blows 372858, Searing Wounds 372860. [L1 high | rlp-wowhead-spells, dgb-wago-spellname]
@@ -96,6 +107,7 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Other trash: Crushing Smash 372730, Excavating Blast 1305201, Tectonic Strike 1305225, Earthbound's Imprint 1307205, Steel Barrage 372047, Blazing Rush 372087, Fiery Demise 1307372, Inferno 373692, Burnout 373614, Summon Scorchlings 384139, Flame Breath 391723, Fire Maw 392394, Molten Blood 392569, Storm Breath 391726, Thunder Jaw 392395, Lightning Rod 385313, Thunderstorm 385311, Thunder Stomper 1307476, Stormcloud Detonation 392399, Lightning Torrent 1306366, Summon Thunderclouds 1307502 and 1307511, Tempest Stormshield 1310355. [L1 high | rlp-wowhead-spells, dgb-wago-spellname]
 
 ## For an Unholy Death Knight
+<!-- kind: for_spec:death_knight_unholy -->
 
 - Wowhead's Unholy page says nothing Death Knight specific can be done in Ruby Life Pools. [L3 med | wowhead-unholy-mplus]
 - Mind Freeze is the Unholy kick for Ice Shield, Frigid Shard, Fiery Blast and Blaze Volley; Death Knights bring no purge or dispel, so Blaze of Glory, Stormcloud Barrier, Cold Claws, Living Bomb, Rolling Thunder and Stormslam need other classes. [L5 low]
@@ -103,5 +115,6 @@ Retail patch 12.1.7, Midnight Season 2. Ruby Life Pools is a Dragonflight dungeo
 - Cooldown windows the guides give: burst Melidrussa's Ice Bulwark at 66% and 33%; use offensive and defensive cooldowns when Flamegullet reaches 50% health; pool damage, healing and defensives for the second phase of Kyrakka and Erkhart. [L4 high P12.1.5 | rlp-method-guide]
 
 ## Gaps
+<!-- kind: gaps -->
 
 The Oonolive channel has no Ruby Life Pools guide in its last 300 videos, so this file has no video source; Tactyks' YouTube guide to the dungeon is the same author as the Method guide and was not transcribed. Method's Ruby Life Pools tracker page carries no date on the cached copy; the guide page says 14 October. A 29-minute timer figure was not found in any allowed source read; the game files and Raider.IO both say 28.

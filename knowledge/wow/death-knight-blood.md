@@ -10,6 +10,7 @@ topics: [mythic-plus, tank, active-mitigation, rotation, defensives, grips, inte
 Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Blood Death Knight does for the group, not only its damage. Two recognised Blood authors give most of the advice. Mandl writes the Wowhead Blood guides. Reholy writes the Method Blood guide and pushes high keys on Blood. They are two people, so they count as two voices; the SimulationCraft action list is a third source, for the rotation only. It does not model mitigation timing, routing or grips, so those come from the guides. Tag `P12.1` marks a claim whose newest source predates 12.1.7. Where two sources give different values for the same thing, both are written at low confidence. Where one source gives the action and another the timing, they are merged into one claim.
 
 ## Patch and season
+<!-- kind: patch -->
 
 - Patch 12.1.7 (Echoes of the Worldcore) is the live retail patch. Midnight Season 2 began with patch 12.1, a week after launch (18 August), and is the current Mythic+ season. [L1 high | dkb-wow-12-1-7-notes, dkb-wow-12-1-notes]
 - Wowhead's Blood pages show an update on 17 December 2026 and Method's Blood guide is written for 12.1.7, so both describe the current patch. [L3 high | dkb-wowhead-blood-mplus, dkb-method-blood-intro]
@@ -25,6 +26,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Season 2 tier set (Baleful Grave-Knight's Lament): 2-piece, each Death Strike gives a stack of Blood Debt (spell 1310372), 0.5% Strength per stack up to 10, and at 10 stacks Marrowrend (spell 195182) consumes them for 10% Strength for 10 seconds. 4-piece, consuming Blood Debt gives 3 extra Bone Shield charges and a burst of damage on the target and nearby enemies. Set bonus spells 1296650 (2-piece) and 1296651 (4-piece). [L3 high | dkb-wowhead-blood-season2, dkb-method-blood-gearing]
 
 ## What the spec does in M+
+<!-- kind: role -->
 
 - Blood is a reactive self-healing tank. It builds Runic Power from runes and spends it on Death Strike (spell 49998), which heals it back from the damage it took. Wowhead says it is tuned to take bigger hits first and heal afterwards, which is why newcomers see "unavoidable one-shots". [L3 high | dkb-wowhead-blood-overview, dkb-method-blood-intro]
 - Wowhead rates Blood as doing well in M+ in a dungeon pool of large pulls of mostly trivial enemies. Its defence gained passive and active buffs in 12.1 and its damage is outsized for a tank. [L3 high | dkb-wowhead-blood-mplus, dkb-wowhead-blood-season2]
@@ -35,6 +37,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Blood asks for planning: Wowhead says play is decided by looking up to 30 seconds ahead to avoid wasteful Marrowrend casts, and Method says the skill ceiling rises sharply in M+ and poor play is punished quickly. [L3 high | dkb-wowhead-blood-overview, dkb-method-blood-intro]
 
 ## Active mitigation: Death Strike, Bone Shield, Marrowrend
+<!-- kind: priority -->
 
 - Death Strike costs 45 Runic Power at melee range. It heals for 25% of the damage taken in the last 5 seconds, or 7% of maximum health if that is higher, and its healing creates Mastery: Blood Shield (spell 77513) from the raw healing done. Improved Death Strike (spell 374277) takes 5 Runic Power off the cost and adds 5% healing. [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata]
 - Cast Death Strike when you need healing, or when you are above about 75 Runic Power. Wowhead gives 75 so that two Death Strikes are always available and 45 Runic Power of Heart Strikes (two to three) cannot overcap you, and Method uses the same 75. The SimulationCraft list dumps Runic Power near the cap (Runic Power deficit under 20, or under 26 during Dancing Rune Weapon, in the Deathbringer list). [L3 high | dkb-wowhead-blood-rotation, dkb-method-blood-playstyle, dkb-simc-blood-apl]
@@ -52,6 +55,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Death Coil (spell 47541) stays in the book but Wowhead says you will never use it. [L3 high | dkb-wowhead-blood-abilities]
 
 ## Priority (what to press)
+<!-- kind: priority -->
 
 - Deathbringer, single target and AoE, Wowhead order: Death Strike if you need healing or are above 75 Runic Power; keep 5 Bone Shield charges (Marrowrend or Exterminate); Death and Decay if you are not in its buff, and on a Crimson Scourge proc; Reaper's Mark on cooldown; Dancing Rune Weapon on cooldown; Blood Boil during Dancing Rune Weapon if the target has no Blood Plague, or to avoid capping charges; spend the Exterminate charges from Echoing Fury before Reaper's Mark detonates; Consumption at rank 1 when the hard-cast Dancing Rune Weapon is not up; Blood Boil on a Boiling Point (spell 1265790) proc; Heart Strike as filler (in AoE Blood Boil is also a filler when a charge is available, before Heart Strike). [L3 high | dkb-wowhead-blood-rotation]
 - Method's Deathbringer order: Death Strike to prevent death or above 75 Runic Power; 5 Bone Shield via Exterminate or Marrowrend; Death and Decay as a maintenance buff; Reaper's Mark and Dancing Rune Weapon on cooldown; consume Blood Debt through Exterminate; Blood Boil to avoid overcapping or for Boiling Point; Consumption rank 1; Blood Boil, then Heart Strike as fillers. [L3 high | dkb-method-blood-playstyle]
@@ -67,6 +71,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Tier-set timing: San'layn consumes Blood Debt on the last global before Dancing Rune Weapon when it reaches 10 stacks within 5 seconds of it, otherwise at once. In M+ bank a 10-stack proc at the end of a pull and detonate it on the next gather, especially across long gaps such as Kings' Rest; Blood Debt has no duration. Deathbringer consumes it through Exterminate and pops Reaper's Mark inside the Strength window. [L3 high | dkb-wowhead-blood-season2, dkb-method-blood-gearing]
 
 ## Defensive cooldowns and when to press them
+<!-- kind: defensives -->
 
 - Vampiric Blood (spell 55233): 90-second cooldown, 10 seconds. It raises maximum health and healing received by 30%, and Improved Vampiric Blood (spell 317133) adds 5%/10% and 2/4 seconds. Method says it takes precedence in a cooldown plan because it is available most often and works against every damage type; its absorb does not raise the Mastery: Blood Shield cap. Red Thirst (spell 205723) cuts its cooldown by 2 seconds per 10 Runic Power spent. [L3 high | dkb-wowhead-blood-abilities, dkb-method-blood-playstyle, dkb-method-blood-talents, dkb-simc-dk-spelldata]
 - Vampiric Blood also lets you snapshot Anti-Magic Shell for 30% more value. Umbilicus Eternus (spell 391517) turns the Blood Plague damage dealt during Vampiric Blood into an absorb when it ends, up to maximum health. [L3 med | dkb-wowhead-blood-abilities]
@@ -84,6 +89,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - San'layn defence: Blood-Soaked Ground, Bloody Fortitude (spell 434136) for up to 20% more damage reduction from Icebound Fortitude when near death, and Newly Turned (spell 433934) which gives a 20% absorb shield to you and your ally when you resurrect them. [L3 high | dkb-wowhead-blood-abilities, dkb-wowhead-blood-overview]
 
 ## Grips, kiting and utility
+<!-- kind: interrupts_utility -->
 
 - Death Grip: 30 yards, 25-second cooldown, pulls the target and taunts it (it forces the enemy to attack you). It counts as a soft interrupt: Wowhead uses it to cancel casts and channels that cannot be kicked. It also re-positions single mobs and refreshes Bone Shield. [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata, dkb-wowhead-blood-mplus, dkb-method-blood-playstyle]
 - Death Grip taunts, and Wowhead warns that abusing it leads to taunt immunity. Method has a mouseover macro: `/cast [@mouseover, harm, nodead][]Death Grip`. [L3 high | dkb-wowhead-blood-abilities, dkb-method-blood-playstyle, dkb-method-blood-macros]
@@ -100,6 +106,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Wowhead's dungeon sections stress positioning and routing more than any button: where bosses and mobs stand, which packs not to pull together, and grips to fix positions. [L3 high | dkb-wowhead-blood-mplus]
 
 ## Interrupts and stops
+<!-- kind: interrupts_utility -->
 
 - Mind Freeze (spell 47528): 15 yards, 15-second cooldown, interrupts the cast and locks that school for 5 seconds. Use a focus macro to kick without changing target: `/cast [@focus][] Mind Freeze`. [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata, dkb-method-blood-macros]
 - Coldthirst (spell 378848): a successful Mind Freeze gives 10 Runic Power and cuts Mind Freeze's cooldown to 12 seconds. Method pairs Coldthirst and Asphyxiate with Death Grip to lock down individual targets. [L3 high | dkb-wowhead-blood-abilities, dkb-method-blood-talents]
@@ -108,6 +115,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Death Grip stops casts without being an interrupt, and Gorefiend's Grasp silences everything it pulls for 3 seconds. Wowhead gives examples: in The Blinding Vale grip filler bolts and other interruptible dangerous spells; in Murder Row grip a very large number of spells (Health Funnel, spell 1214980; Seduction, spell 1201554); in Altar of Fangs grip High Evolutionists when they channel Tempest Stormshield (spell 1306375); in Ruby Life Pools grip the Flashfrost Chillweavers' Ice Shield channel on its first tick so the kicks are kept for Frostbolt. [L3 high | dkb-wowhead-blood-mplus, dkb-wowhead-blood-abilities]
 
 ## Hero trees in M+
+<!-- kind: talents -->
 
 - Both authors favour San'layn for damage. Method recommends San'layn in all content. Wowhead says San'layn is back for everything, particularly single target and up to 5-8 consistent targets, that it pulls ahead significantly once targets persist or are alive while Dancing Rune Weapon is up, and that the current recommendation is San'layn everywhere except pure single target, where Deathbringer ties. [L3 high | dkb-method-blood-playstyle, dkb-wowhead-blood-overview, dkb-wowhead-blood-talents, dkb-wowhead-blood-rotation]
 - Wowhead also rates Deathbringer as very good for M+ because it is far easier: a near-permanent 7.5% damage reduction, doubled Blood Plague healing, and Bone Shield managed for you through Exterminate, at a large cost in single-target and AoE damage. Wowhead's M+ build table marks one San'layn and one Deathbringer build as best. [L3 high | dkb-wowhead-blood-overview, dkb-wowhead-blood-talents]
@@ -120,6 +128,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Apex talent Dance of Midnight: Method says to invest all 4 points, and ranks 1 and 3 matter most. Rank 3 gives about a 12% chance per rune spent to summon an extra Dancing Rune Weapon for 6 seconds, which overwrites an active hard-cast weapon, and Wowhead calls the apex feast-or-famine in M+. [L3 high | dkb-method-blood-talents, dkb-wowhead-blood-abilities, dkb-wowhead-blood-season2]
 
 ## Dungeon-specific uses (Wowhead's Blood guide for the Season 2 dungeons)
+<!-- kind: dungeon_utility -->
 
 - Altar of Fangs: Anti-Magic Zone covers planned magic pulses on trash and bosses, and can cover the group during Ritual of the Fang (spell 1300876) if the party plays together. Pre-cast Anti-Magic Shell for Corrosive Fangs (spell 1294845), Noxious Spray (spell 1294934), Toxic Breath (spell 1306668) and Ritual of the Fang. Control Rav'i's position so he cannot scavenge a bone pile with meat on it. [L3 high | dkb-wowhead-blood-mplus]
 - The Blinding Vale: Anti-Magic Shell is invaluable on the first boss trio and on Ziekket, whose tank mechanics are nature, physical or holy. Grip filler bolts and interruptible spells. [L3 high | dkb-wowhead-blood-mplus]
@@ -131,6 +140,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Ruby Life Pools: pre-cast Anti-Magic Shell on Crushing Smash (spell 372730). Deepstone Earthshapers gained Tectonic Strike (spell 1305225), which stacks and refreshes about every kick cycle: ask for an AoE stun or use Blinding Sleet to reset. Melidrussa's Frigid Shard is physical and now kickable, and she casts it at once. Kokia's Searing Blows is a fire damage over time Anti-Magic Shell can mitigate, and it still benefits from Dancing Rune Weapon. [L3 high | dkb-wowhead-blood-mplus]
 
 ## Affixes (Xal'atath's Bargain)
+<!-- kind: affixes -->
 
 - Wowhead's swap table: Ascendant (affix 148): Blinding Sleet and Gorefiend's Grasp or Abomination Limb; Voidbound (affix 158): no swap; Pulsar (affix 162): March of Darkness, optional; Devour (affix 160): Death Strike. [L3 high | dkb-wowhead-blood-mplus]
 - Gorefiend's Grasp removes many stacked orbs at once, but they are equally easy for the rest of the party to take; Abomination Limb can grab a few more but its random targeting is risky. [L3 med | dkb-wowhead-blood-mplus]
@@ -139,6 +149,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Voidbound (no talent swap): Wowhead's advice is to do damage with the base kit, since Soul Reaper is not a Blood tool. [L3 med | dkb-wowhead-blood-mplus]
 
 ## Common mistakes
+<!-- kind: mistakes -->
 
 - Pressing Anti-Magic Shell after the magic effect has landed instead of before it. [L3 high | dkb-wowhead-blood-mplus, dkb-wowhead-blood-abilities]
 - Pressing Anti-Magic Shell on a debuff you are supposed to clear with Death Strike (Devour). [L3 high | dkb-wowhead-blood-mplus]
@@ -152,6 +163,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Not positioning the boss or the pack: Wowhead repeats it for Rav'i, Zaen Bladesorrow, the Golden Serpent, Mchimba, Dazar and others. [L3 high | dkb-wowhead-blood-mplus]
 
 ## Gear, stats and trinkets
+<!-- kind: gear -->
 
 - Stat priority for San'layn: Strength, then Haste, then Critical Strike, Mastery and Versatility about equal. Deathbringer: Strength, then Critical Strike, Mastery and Versatility about equal, then Haste last. Item level outweighs the secondary choice on pieces that carry Strength. [L3 high | dkb-wowhead-blood-season2, dkb-wowhead-blood-overview, dkb-method-blood-stats]
 - Wowhead's gear page gives a finer order: San'layn Item Level, then Haste (up to roughly its first diminishing point) at least equal to Critical Strike, then Mastery, then Versatility; Deathbringer Item Level, then Critical Strike at least equal to Mastery, then Versatility at least equal to Haste. [L3 high | dkb-wowhead-blood-gear]
@@ -170,6 +182,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Omnium Folio (Method): runes of Unleashed Fire, Self-Mending, Lingering, Critical Power, and Overload for M+ (Residual Energy in raid); in 12.1.7 add Empowerment and Critical Mass. [L3 med | dkb-method-blood-gearing]
 
 ## Log checks (hypotheses, not sourced)
+<!-- kind: log_checks -->
 
 - Death Strike casts should follow big hits: long stretches with Runic Power above 75 and no Death Strike mean wasted resource. [L5 low]
 - Bone Shield uptime and charges at pull start should be 5 or more; refreshes at 9-10 charges are waste. [L5 low]
@@ -179,6 +192,7 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Vampiric Blood, Icebound Fortitude and Dancing Rune Weapon overlapping within a few seconds of each other point to a wasted cooldown plan. [L5 low]
 
 ## Spell ids in the combat log
+<!-- kind: spell_ids -->
 
 - Core abilities: Death Strike (spell 49998), Heart Strike (spell 206930), Marrowrend (spell 195182), Blood Boil (spell 50842), Death's Caress (spell 195292), Death and Decay (spell 43265), Death Coil (spell 47541), Consumption (spell 1263824). [L1 high | dkb-wago-spellname, dkb-simc-dk-spelldata]
 - Buffs, debuffs and procs to track: Bone Shield (spell 195181), Blood Plague (spell 55078), Crimson Scourge (spell 81136), Hemostasis (spell 273946), Coagulopathy (spell 391477), Ossuary (spell 219786), Boiling Point (spell 1265790), Mastery: Blood Shield (spell 77513), Blood Debt (spell 1310372), Death Knight Blood 12.1 Class Set 2pc (spell 1296650), Death Knight Blood 12.1 Class Set 4pc (spell 1296651). [L1 high | dkb-wago-spellname, dkb-simc-dk-spelldata]
@@ -194,5 +208,6 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Trinket and weapon effect spells named above: Voracious Heart of Ula'tek (spells 1297760, 1297761), Guillotine (spell 1291728), Gebbo's Bottomless Bag (spell 1292291), Keeper's Seething Core (spell 1292065), Seed of the Devouring Wild (spells 1250580, 1259351), Crawling Plague (spell 1250589), Sapling of the Dawnroot (spell 1250604), Nalorakk's Rage (spell 1250567), Bound by Fire and Blaze (spell 383926). [L1 high | dkb-simc-items, dkb-wago-spellname]
 
 ## Not covered
+<!-- kind: gaps -->
 
 Boss-by-boss tank plans, the Season 2 trash packs beyond Wowhead's Blood tips, and a measured cooldown plan per dungeon. The fetched copy of the 12.1.7 notes has no Blood entry, so Method's 12.1.7 description of the San'layn AoE nerf is unconfirmed. Wowhead's trinket tier list and dynamic item lists are not in the page text. Icy Veins, Archon, Warcraft Logs and Murlok are excluded.

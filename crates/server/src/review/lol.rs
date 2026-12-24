@@ -183,8 +183,8 @@ pub struct LolChapterAnswer {
 
 impl LolDossier {
     pub fn of(found: &StoredMatch, language: Language) -> Result<Self, String> {
-        let detail: LolMatchDetail =
-            serde_json::from_value(found.detail.clone()).map_err(|e| format!("the stored match cannot be read: {e}"))?;
+        let detail: LolMatchDetail = serde_json::from_value(found.detail.clone())
+            .map_err(|e| format!("the stored match cannot be read: {e}"))?;
         let scope = MatchScope::for_match(&found.summary);
         let knowledge = Game::Lol.knowledge().select_for(&scope);
         let duration_s = found.summary.duration_s;
@@ -237,12 +237,8 @@ impl LolDossier {
             });
         }
         chapters.sort_by(|a, b| a.start_s.total_cmp(&b.start_s));
-        let coaching = Coaching {
-            summary: summary.to_owned(),
-            chapters,
-            diagrams: Vec::new(),
-            wow_priorities: Vec::new(),
-        };
+        let coaching =
+            Coaching { summary: summary.to_owned(), chapters, diagrams: Vec::new(), wow_priorities: Vec::new() };
         coaching.validate(duration_s).map_err(|e| e.to_string())?;
         prose::check(&coaching, self.facts.language)?;
         Ok(coaching)

@@ -253,7 +253,9 @@ mod tests {
         assert_eq!(m.kpis.barons_killed, 1);
         assert_eq!(m.kpis.phase_deaths, PhaseDeaths { early: 1, mid: 0, late: 0 });
         assert!(m.events.iter().any(|e| e.event_name == "ChampionKill"));
-        assert!(m.events.iter().any(|e| e.event_name == "DragonKill" && e.dragon_type.as_deref() == Some("FIRE_DRAGON")));
+        assert!(
+            m.events.iter().any(|e| e.event_name == "DragonKill" && e.dragon_type.as_deref() == Some("FIRE_DRAGON"))
+        );
         assert!(m.events.iter().any(|e| e.event_name == "BaronKill"));
         assert_eq!(m.highlights.len(), 3);
         assert!(m.highlights[0].is_finding);

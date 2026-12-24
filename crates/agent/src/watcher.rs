@@ -246,7 +246,9 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     ) -> Self {
         let (keys, live_lol) = match profile.reading() {
             LogReading::MythicPlusKeys => (Some(KeyTail::new(log.clone(), studio::MAX_UNPACKED_LOG_BYTES)), None),
-            LogReading::LiveClientApi => (None, Some(LiveLolTail::new(DEFAULT_LIVE_LOL_URL, studio::MAX_UNPACKED_LOG_BYTES))),
+            LogReading::LiveClientApi => {
+                (None, Some(LiveLolTail::new(DEFAULT_LIVE_LOL_URL, studio::MAX_UNPACKED_LOG_BYTES)))
+            }
             LogReading::Matches(_) => (None, None),
         };
         Self {

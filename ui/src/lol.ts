@@ -61,7 +61,10 @@ export function lolTeamColor(team: string): string {
 
 /** Localised map name for known LoL map slugs/ids, or `null`. */
 export function lolMapName(map: string, locale: Locale): string | null {
-  const key = map.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const key = map
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
   return MAP_NAMES[key]?.[locale] ?? null;
 }
 

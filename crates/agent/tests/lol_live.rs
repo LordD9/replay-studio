@@ -164,9 +164,7 @@ impl Setup {
         let mock = MockLive::default();
         let mock_listener = TcpListener::bind("127.0.0.1:0").await?;
         let mock_addr: SocketAddr = mock_listener.local_addr()?;
-        let mock_app = Router::new()
-            .route("/liveclientdata/allgamedata", get(live_handler))
-            .with_state(mock.clone());
+        let mock_app = Router::new().route("/liveclientdata/allgamedata", get(live_handler)).with_state(mock.clone());
         tokio::spawn(async move { axum::serve(mock_listener, mock_app).await });
 
         let calls = Calls::default();
@@ -198,12 +196,7 @@ async fn records_complete_lol_match_and_uploads_win() -> Result {
     assert!(s.calls.get().is_empty());
 
     // GameStart snapshot -> recorder starts.
-    s.mock.set(Some(snapshot(
-        10.0,
-        json!([{"EventID": 0, "EventName": "GameStart", "EventTime": 0.0}]),
-        0,
-        0,
-    )));
+    s.mock.set(Some(snapshot(10.0, json!([{"EventID": 0, "EventName": "GameStart", "EventTime": 0.0}]), 0, 0)));
     s.agent.tick().await;
     assert_eq!(s.calls.get(), ["start"]);
     assert!(s.store()?.list_matches(Some(Game::Lol), 10)?.is_empty());
@@ -256,12 +249,7 @@ async fn records_complete_lol_match_and_uploads_win() -> Result {
 async fn interrupted_lol_match_uploads_as_incomplete_when_game_closes() -> Result {
     let mut s = Setup::new().await?;
 
-    s.mock.set(Some(snapshot(
-        120.0,
-        json!([{"EventID": 0, "EventName": "GameStart", "EventTime": 0.0}]),
-        1,
-        14,
-    )));
+    s.mock.set(Some(snapshot(120.0, json!([{"EventID": 0, "EventName": "GameStart", "EventTime": 0.0}]), 1, 14)));
     s.agent.tick().await;
     assert_eq!(s.calls.get(), ["start"]);
 

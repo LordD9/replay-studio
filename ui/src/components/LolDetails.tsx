@@ -35,11 +35,7 @@ export function LolDetails({ detail }: { detail: LolDetail | null }) {
               : `${m.lol.kdaRatio(kdaRatio)} · ${m.lol.kp(formatPercent(kpis.kill_participation, locale))}`
           }
         />
-        <Stat
-          label={m.lol.cs}
-          value={String(kpis.creep_score)}
-          sub={m.lol.csPerMin(csPerMin)}
-        />
+        <Stat label={m.lol.cs} value={String(kpis.creep_score)} sub={m.lol.csPerMin(csPerMin)} />
         <Stat label={m.lol.wardScore} value={wardScore} />
         <Stat
           label={m.lol.phaseDeaths}
@@ -107,7 +103,7 @@ export function LolDetails({ detail }: { detail: LolDetail | null }) {
         ) : (
           <ol className="lol-items">
             {kpis.item_timings.map((item) => (
-              <li key={`${item.item_id}-${item.t_s}`}>
+              <li key={`${String(item.item_id)}-${String(item.t_s)}`}>
                 <Num>{formatDuration(item.t_s)}</Num> <span>{item.display_name}</span>
               </li>
             ))}

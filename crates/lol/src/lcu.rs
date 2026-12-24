@@ -4,9 +4,7 @@ use serde::Deserialize;
 
 use crate::analysis;
 use crate::match_v5::{epoch_ms_to_iso, map_name_from_id, resolve_name, team_from_id};
-use crate::model::{
-    LolEvent, LolItem, LolMatch, LolPlayer, LolTimelinePoint, Outcome, Position, champion_slug,
-};
+use crate::model::{LolEvent, LolItem, LolMatch, LolPlayer, LolTimelinePoint, Outcome, Position, champion_slug};
 use crate::parse::ParseError;
 
 #[derive(Debug, Deserialize)]
@@ -195,8 +193,7 @@ fn position_from_lcu(lane: &str, role: &str) -> Position {
 /// Parse a wrapped local LCU match-history JSON document
 /// (`{"format":"lol_lcu","puuid":...,"champions":{...},"game":{...},"timeline":{...}}`).
 pub fn parse_lcu(input: &str) -> Result<LolMatch, ParseError> {
-    let wrapper: RawLcuWrapper =
-        serde_json::from_str(input).map_err(|source| ParseError::Json { line: 1, source })?;
+    let wrapper: RawLcuWrapper = serde_json::from_str(input).map_err(|source| ParseError::Json { line: 1, source })?;
 
     let mut id_to_puuid: BTreeMap<u32, String> = BTreeMap::new();
     let mut id_to_name: BTreeMap<u32, String> = BTreeMap::new();
@@ -304,11 +301,8 @@ pub fn parse_lcu(input: &str) -> Result<LolMatch, ParseError> {
                                 running_assists += 1;
                             }
                         }
-                        let assisters: Vec<String> = ev
-                            .assisting_participant_ids
-                            .iter()
-                            .filter_map(|id| id_to_name.get(id).cloned())
-                            .collect();
+                        let assisters: Vec<String> =
+                            ev.assisting_participant_ids.iter().filter_map(|id| id_to_name.get(id).cloned()).collect();
                         events.push(LolEvent {
                             event_id: next_event_id,
                             event_name: "ChampionKill".to_owned(),

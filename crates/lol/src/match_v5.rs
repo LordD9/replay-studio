@@ -3,9 +3,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use crate::analysis;
-use crate::model::{
-    LolEvent, LolItem, LolMatch, LolPlayer, LolTimelinePoint, Outcome, Position, Team, champion_slug,
-};
+use crate::model::{LolEvent, LolItem, LolMatch, LolPlayer, LolTimelinePoint, Outcome, Position, Team, champion_slug};
 use crate::parse::ParseError;
 
 #[derive(Debug, Deserialize)]
@@ -215,8 +213,7 @@ pub(crate) fn resolve_name(id: Option<u32>, map: &BTreeMap<u32, String>) -> Opti
 
 /// Parse a wrapped Riot Match-V5 JSON document (`{"format":"riot_match_v5","puuid":...,"match":...,"timeline":...}`).
 pub fn parse_match_v5(input: &str) -> Result<LolMatch, ParseError> {
-    let wrapper: RawWrapper =
-        serde_json::from_str(input).map_err(|source| ParseError::Json { line: 1, source })?;
+    let wrapper: RawWrapper = serde_json::from_str(input).map_err(|source| ParseError::Json { line: 1, source })?;
 
     let mut id_to_name: BTreeMap<u32, String> = BTreeMap::new();
     let mut local_pid: Option<u32> = None;
@@ -310,11 +307,8 @@ pub fn parse_match_v5(input: &str) -> Result<LolMatch, ParseError> {
                                 running_assists += 1;
                             }
                         }
-                        let assisters: Vec<String> = ev
-                            .assisting_participant_ids
-                            .iter()
-                            .filter_map(|id| id_to_name.get(id).cloned())
-                            .collect();
+                        let assisters: Vec<String> =
+                            ev.assisting_participant_ids.iter().filter_map(|id| id_to_name.get(id).cloned()).collect();
                         events.push(LolEvent {
                             event_id: next_event_id,
                             event_name: "ChampionKill".to_owned(),

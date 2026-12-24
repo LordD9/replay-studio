@@ -306,12 +306,9 @@ pub fn parse(input: &str) -> Result<LolMatch, ParseError> {
         })
         .collect();
 
-    let outcome = events
-        .iter()
-        .rev()
-        .find(|e| e.event_name == "GameEnd")
-        .and_then(|e| e.result.as_deref())
-        .map_or(Outcome::Incomplete, |res| {
+    let outcome = events.iter().rev().find(|e| e.event_name == "GameEnd").and_then(|e| e.result.as_deref()).map_or(
+        Outcome::Incomplete,
+        |res| {
             if res.eq_ignore_ascii_case("Win") {
                 Outcome::Win
             } else if res.eq_ignore_ascii_case("Lose") || res.eq_ignore_ascii_case("Loss") {
@@ -319,19 +316,14 @@ pub fn parse(input: &str) -> Result<LolMatch, ParseError> {
             } else {
                 Outcome::Incomplete
             }
-        });
+        },
+    );
 
-    let duration_s = events
-        .iter()
-        .map(|e| e.t_s)
-        .chain(std::iter::once(last.game_data.game_time))
-        .fold(0.0_f64, f64::max);
+    let duration_s =
+        events.iter().map(|e| e.t_s).chain(std::iter::once(last.game_data.game_time)).fold(0.0_f64, f64::max);
 
-    let local_names: Vec<String> = [&local_riot_id, &local_game_name]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .cloned()
-        .collect();
+    let local_names: Vec<String> =
+        [&local_riot_id, &local_game_name].into_iter().filter(|s| !s.is_empty()).cloned().collect();
 
     let kpis = analysis::compute_kpis(&players, &events, &timeline, duration_s, &local_names, item_timings);
     let highlights = analysis::compute_highlights(&players, &events, duration_s, &local_names);

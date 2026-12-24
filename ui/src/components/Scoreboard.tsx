@@ -38,8 +38,7 @@ function TeamColumn({
       <ul className="team-players">
         {team.players.map((player) => {
           const base = factionOf(game, player.role, locale);
-          const faction =
-            game === "lol" ? { ...base, color: lolTeamColor(player.team) } : base;
+          const faction = game === "lol" ? { ...base, color: lolTeamColor(player.team) } : base;
           return (
             <li
               key={player.id}

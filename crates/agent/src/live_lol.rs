@@ -61,13 +61,9 @@ impl LiveLolTail {
         let mut val: Value = res.json().await.ok()?;
         let obj = val.as_object_mut()?;
         let game_time = obj.get("gameData")?.get("gameTime")?.as_f64()?;
-        let is_over = obj
-            .get("events")
-            .and_then(|e| e.get("Events"))
-            .and_then(Value::as_array)
-            .is_some_and(|events| {
-                events.iter().any(|ev| ev.get("EventName").and_then(Value::as_str) == Some("GameEnd"))
-            });
+        let is_over = obj.get("events").and_then(|e| e.get("Events")).and_then(Value::as_array).is_some_and(|events| {
+            events.iter().any(|ev| ev.get("EventName").and_then(Value::as_str) == Some("GameEnd"))
+        });
 
         let (match_id, started_at) = match (&self.match_id, &self.started_at) {
             (Some(id), Some(started)) => (id.clone(), started.clone()),
@@ -144,13 +140,8 @@ fn local_champion_slug(root: &serde_json::Map<String, Value>) -> String {
             non_empty_str(player, "riotIdGameName"),
             non_empty_str(player, "summonerName"),
         ];
-        let matched = active_ids
-            .iter()
-            .flatten()
-            .any(|aid| player_ids.iter().flatten().any(|pid| pid == aid));
-        if matched
-            && let Some(champ) = non_empty_str(player, "championName")
-        {
+        let matched = active_ids.iter().flatten().any(|aid| player_ids.iter().flatten().any(|pid| pid == aid));
+        if matched && let Some(champ) = non_empty_str(player, "championName") {
             let slug = lol::champion_slug(champ);
             if !slug.is_empty() {
                 return slug;

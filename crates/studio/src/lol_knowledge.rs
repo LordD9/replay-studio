@@ -178,15 +178,7 @@ pub const CHAMPIONS: [&str; 173] = [
 ];
 
 /// Jungle champions scoped to `role-jungle.md`.
-pub const JUNGLE_CHAMPIONS: [&str; 7] = [
-    "amumu",
-    "fiddlesticks",
-    "kayn",
-    "rammus",
-    "viego",
-    "warwick",
-    "zac",
-];
+pub const JUNGLE_CHAMPIONS: [&str; 7] = ["amumu", "fiddlesticks", "kayn", "rammus", "viego", "warwick", "zac"];
 
 /// Map ids registered as `Scope::Map` docs.
 pub const MAPS: [&str; 2] = ["summoners_rift", "howling_abyss"];

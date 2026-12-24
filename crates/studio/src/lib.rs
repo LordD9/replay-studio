@@ -21,6 +21,7 @@ pub use coaching::{
 };
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Scope, retain_sections};
+pub use lol_summary::parse_lol_log;
 pub use preferences::{
     Accent, Accents, EnabledGames, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames,
     Preferences, Rgb,
@@ -28,7 +29,6 @@ pub use preferences::{
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
-pub use lol_summary::parse_lol_log;
 pub use wow_notes::{Ask, LoadoutGap, Notes, Section, SectionKind, parse_sections};
 pub use wow_summary::parse_wow_log;
 

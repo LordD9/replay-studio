@@ -1,6 +1,4 @@
-use crate::model::{
-    ItemTiming, LolEvent, LolHighlight, LolKpis, LolPlayer, LolTimelinePoint, PhaseDeaths, Severity,
-};
+use crate::model::{ItemTiming, LolEvent, LolHighlight, LolKpis, LolPlayer, LolTimelinePoint, PhaseDeaths, Severity};
 use crate::parse::matches_any;
 
 const EARLY_END_S: f64 = 14.0 * 60.0;
@@ -31,8 +29,7 @@ pub(crate) fn compute_kpis(
     };
 
     let team_kills: u32 = players.iter().filter(|p| p.team == me.team).map(|p| p.kills).sum();
-    let kill_participation =
-        (team_kills > 0).then(|| f64::from(me.kills + me.assists) / f64::from(team_kills));
+    let kill_participation = (team_kills > 0).then(|| f64::from(me.kills + me.assists) / f64::from(team_kills));
 
     let kda_ratio = if me.deaths == 0 {
         f64::from(me.kills + me.assists)

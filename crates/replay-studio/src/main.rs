@@ -306,12 +306,7 @@ fn encode_path_segment(s: &str) -> String {
 }
 
 async fn riot_get_json(client: &reqwest::Client, url: &str, api_key: &str) -> Result<serde_json::Value, String> {
-    let resp = client
-        .get(url)
-        .header("X-Riot-Token", api_key)
-        .send()
-        .await
-        .map_err(|e| format!("GET {url}: {e}"))?;
+    let resp = client.get(url).header("X-Riot-Token", api_key).send().await.map_err(|e| format!("GET {url}: {e}"))?;
     let status = resp.status();
     if !status.is_success() {
         let body = resp.text().await.unwrap_or_default();
@@ -333,12 +328,7 @@ fn import_lol(
         _ => env::var("RIOT_API_KEY").map_err(|_| "missing --api-key or RIOT_API_KEY".to_owned())?,
     };
     let champ_filter: Vec<String> = champions
-        .map(|s| {
-            s.split(',')
-                .map(|c| lol::champion_slug(c.trim()))
-                .filter(|c| !c.is_empty())
-                .collect()
-        })
+        .map(|s| s.split(',').map(|c| lol::champion_slug(c.trim())).filter(|c| !c.is_empty()).collect())
         .unwrap_or_default();
 
     let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
@@ -439,11 +429,7 @@ fn import_lol(
 
 fn find_lcu_lockfile(explicit: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(p) = explicit {
-        return if p.exists() {
-            Ok(p.to_path_buf())
-        } else {
-            Err(format!("lockfile not found at {}", p.display()))
-        };
+        return if p.exists() { Ok(p.to_path_buf()) } else { Err(format!("lockfile not found at {}", p.display())) };
     }
     let candidates: &[&str] = if cfg!(windows) {
         &[r"C:\Riot Games\League of Legends\lockfile", r"D:\Riot Games\League of Legends\lockfile"]
@@ -452,14 +438,10 @@ fn find_lcu_lockfile(explicit: Option<&Path>) -> Result<PathBuf, String> {
     } else {
         &[]
     };
-    candidates
-        .iter()
-        .map(PathBuf::from)
-        .find(|p| p.exists())
-        .ok_or_else(|| {
-            "League of Legends client lockfile not found. Open the League client first, or pass --lockfile <path>."
-                .to_owned()
-        })
+    candidates.iter().map(PathBuf::from).find(|p| p.exists()).ok_or_else(|| {
+        "League of Legends client lockfile not found. Open the League client first, or pass --lockfile <path>."
+            .to_owned()
+    })
 }
 
 fn read_lcu_credentials(path: &Path) -> Result<(u16, String), String> {
@@ -479,12 +461,7 @@ async fn lcu_get_json(
     password: &str,
 ) -> Result<serde_json::Value, String> {
     let url = format!("{base}{path}");
-    let res = http
-        .get(&url)
-        .basic_auth("riot", Some(password))
-        .send()
-        .await
-        .map_err(|e| format!("GET {path}: {e}"))?;
+    let res = http.get(&url).basic_auth("riot", Some(password)).send().await.map_err(|e| format!("GET {path}: {e}"))?;
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
@@ -502,9 +479,8 @@ fn import_lol_lcu(
     let lockfile = find_lcu_lockfile(explicit_lockfile)?;
     let (port, password) = read_lcu_credentials(&lockfile)?;
     let base = format!("https://127.0.0.1:{port}");
-    let champ_filter: Vec<String> = champions
-        .map(|s| s.split(',').map(lol::champion_slug).filter(|c| !c.is_empty()).collect())
-        .unwrap_or_default();
+    let champ_filter: Vec<String> =
+        champions.map(|s| s.split(',').map(lol::champion_slug).filter(|c| !c.is_empty()).collect()).unwrap_or_default();
 
     let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
     let http = reqwest::Client::builder()
@@ -578,14 +554,10 @@ fn import_lol_lcu(
                 }
             }
 
-            let timeline = lcu_get_json(
-                &http,
-                &base,
-                &format!("/lol-match-history/v1/game-timelines/{game_id}"),
-                &password,
-            )
-            .await
-            .ok();
+            let timeline =
+                lcu_get_json(&http, &base, &format!("/lol-match-history/v1/game-timelines/{game_id}"), &password)
+                    .await
+                    .ok();
 
             let wrapped = serde_json::json!({
                 "format": "lol_lcu",

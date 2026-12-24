@@ -167,7 +167,7 @@ fn format_riot_id(game_name: Option<&str>, tagline: Option<&str>, summoner: Opti
     summoner.map(str::trim).unwrap_or("").to_owned()
 }
 
-fn team_from_id(team_id: u32) -> Team {
+pub(crate) fn team_from_id(team_id: u32) -> Team {
     match team_id {
         100 => Team::Blue,
         200 => Team::Red,
@@ -175,7 +175,7 @@ fn team_from_id(team_id: u32) -> Team {
     }
 }
 
-fn map_name_from_id(map_id: Option<u32>) -> Option<String> {
+pub(crate) fn map_name_from_id(map_id: Option<u32>) -> Option<String> {
     map_id.map(|id| match id {
         11 => "Map11".to_owned(),
         12 => "Map12".to_owned(),
@@ -184,7 +184,7 @@ fn map_name_from_id(map_id: Option<u32>) -> Option<String> {
 }
 
 /// Convert Unix epoch milliseconds to UTC `YYYY-MM-DDTHH:mm:ss` using integer math.
-fn epoch_ms_to_iso(ms: i64) -> Option<String> {
+pub(crate) fn epoch_ms_to_iso(ms: i64) -> Option<String> {
     if ms <= 0 {
         return None;
     }
@@ -209,7 +209,7 @@ fn epoch_ms_to_iso(ms: i64) -> Option<String> {
     Some(format!("{year:04}-{m:02}-{d:02}T{hour:02}:{minute:02}:{second:02}"))
 }
 
-fn resolve_name(id: Option<u32>, map: &BTreeMap<u32, String>) -> Option<String> {
+pub(crate) fn resolve_name(id: Option<u32>, map: &BTreeMap<u32, String>) -> Option<String> {
     id.and_then(|pid| map.get(&pid).cloned())
 }
 

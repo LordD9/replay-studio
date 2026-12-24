@@ -182,9 +182,12 @@ pub fn parse(input: &str) -> Result<LolMatch, ParseError> {
     let head = input.trim_start();
     if head.starts_with('{')
         && let Ok(val) = serde_json::from_str::<serde_json::Value>(head)
-        && val.get("format").and_then(serde_json::Value::as_str) == Some("riot_match_v5")
     {
-        return crate::match_v5::parse_match_v5(head);
+        match val.get("format").and_then(serde_json::Value::as_str) {
+            Some("riot_match_v5") => return crate::match_v5::parse_match_v5(head),
+            Some("lol_lcu") => return crate::lcu::parse_lcu(head),
+            _ => {}
+        }
     }
 
     let mut snapshots: Vec<RawSnapshot> = Vec::new();

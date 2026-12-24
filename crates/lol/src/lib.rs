@@ -1,6 +1,7 @@
 //! Parser and analyzer for League of Legends Live Client Data API snapshots (JSONL).
 
 mod analysis;
+mod lcu;
 mod match_v5;
 mod model;
 mod parse;
@@ -70,6 +71,82 @@ mod tests {
     #[test]
     fn rejects_empty_input() {
         assert!(matches!(parse("   \n  "), Err(ParseError::Empty)));
+    }
+
+    #[test]
+    fn parses_lcu_game_and_timeline() -> Result<(), ParseError> {
+        let json = r#"{
+            "format": "lol_lcu",
+            "puuid": "local-puuid",
+            "champions": { "141": "Kayn", "64": "Lee Sin" },
+            "game": {
+                "gameId": 987654321,
+                "gameCreation": 1766595600000,
+                "gameDuration": 1800,
+                "gameMode": "CLASSIC",
+                "mapId": 11,
+                "participantIdentities": [
+                    { "participantId": 1, "player": { "puuid": "local-puuid", "gameName": "Saussette", "tagLine": "UWU" } },
+                    { "participantId": 2, "player": { "puuid": "enemy-puuid", "gameName": "Rival", "tagLine": "EUW" } }
+                ],
+                "participants": [
+                    {
+                        "participantId": 1,
+                        "teamId": 100,
+                        "championId": 141,
+                        "timeline": { "lane": "JUNGLE", "role": "NONE" },
+                        "stats": {
+                            "win": true, "kills": 7, "deaths": 3, "assists": 9,
+                            "totalMinionsKilled": 20, "neutralMinionsKilled": 160,
+                            "visionScore": 28, "champLevel": 16, "item0": 6692
+                        }
+                    },
+                    {
+                        "participantId": 2,
+                        "teamId": 200,
+                        "championId": 64,
+                        "timeline": { "lane": "JUNGLE", "role": "NONE" },
+                        "stats": {
+                            "win": false, "kills": 3, "deaths": 7, "assists": 4,
+                            "totalMinionsKilled": 15, "neutralMinionsKilled": 135,
+                            "visionScore": 18, "champLevel": 14
+                        }
+                    }
+                ]
+            },
+            "timeline": {
+                "frames": [
+                    {
+                        "timestamp": 600000,
+                        "participantFrames": { "1": { "level": 6, "currentGold": 900, "minionsKilled": 8, "jungleMinionsKilled": 56 } },
+                        "events": [
+                            { "type": "CHAMPION_KILL", "timestamp": 420000, "killerId": 2, "victimId": 1, "assistingParticipantIds": [] },
+                            { "type": "ELITE_MONSTER_KILL", "timestamp": 510000, "killerId": 1, "monsterType": "DRAGON", "monsterSubType": "FIRE_DRAGON" }
+                        ]
+                    },
+                    {
+                        "timestamp": 1500000,
+                        "participantFrames": { "1": { "level": 14, "currentGold": 1500, "minionsKilled": 18, "jungleMinionsKilled": 130 } },
+                        "events": [
+                            { "type": "ELITE_MONSTER_KILL", "timestamp": 1440000, "killerId": 1, "monsterType": "BARON_NASHOR" }
+                        ]
+                    }
+                ]
+            }
+        }"#;
+        let m = parse(json)?;
+        assert_eq!(m.match_id, "LCU_987654321");
+        assert_eq!(m.outcome, Outcome::Win);
+        assert_eq!(m.map_name.as_deref(), Some("Map11"));
+        assert_eq!(m.players[0].champion_slug, "kayn");
+        assert_eq!(m.players[0].position, Position::Jungle);
+        assert_eq!(m.kpis.cs_at_10, Some(64));
+        assert_eq!(m.kpis.cs_per_min, 6.0);
+        assert_eq!(m.kpis.dragons_killed, 1);
+        assert_eq!(m.kpis.barons_killed, 1);
+        assert_eq!(m.kpis.phase_deaths, PhaseDeaths { early: 1, mid: 0, late: 0 });
+        assert_eq!(m.highlights.len(), 3);
+        Ok(())
     }
 
     #[test]

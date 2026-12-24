@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
 ### Added
 
 - League of Legends, by Saussette. A new `lol` game crate parses a match into the typed model. The agent records a running match from the client's Live Client Data API (`127.0.0.1:2999`). Two CLI commands import past matches: `import-lol` from Riot's Match-V5 API (key from `--api-key` or `RIOT_API_KEY`), and `import-lol-lcu` from the local League client's match history, with no key. The knowledge base gets Patch 16.24.1 notes (core mechanics, maps, jungle, a replay rubric and one note per champion), the coach gets League review instructions, and the web UI shows a match's champions, teams and item timings.

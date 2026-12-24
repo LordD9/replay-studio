@@ -249,12 +249,14 @@ export const fr: Messages = {
   outcome: {
     dow4: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
     wow: { win: "Time", loss: "Deplete", incomplete: "Abandonnée" },
+    lol: { win: "Victoire", loss: "Défaite", incomplete: "Inachevée" },
   },
   tone: { good: "Bien joué", info: "Note", warn: "Attention", critical: "Critique" },
   importance: {
     legend: {
       dow4: { low: "Escarmouche", medium: "Combat", high: "Combat majeur" },
       wow: { low: "Mineur", medium: "Notable", high: "Majeur" },
+      lol: { low: "Événement mineur", medium: "Objectif / combat", high: "Moment majeur" },
     },
     spoken: { low: "faible", medium: "moyenne", high: "forte" },
     described: (label: string, range: string, level: string) =>
@@ -270,6 +272,7 @@ export const fr: Messages = {
     results: {
       dow4: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
       wow: { win: "Time", loss: "Deplete", incomplete: "Abandonnées" },
+      lol: { win: "Victoires", loss: "Défaites", incomplete: "Inachevées" },
     },
     filteredEmpty: (item: Item) =>
       `${item.feminine ? "Aucune" : "Aucun"} ${item.one} avec ce résultat`,
@@ -277,7 +280,7 @@ export const fr: Messages = {
     columns: {
       date: "Date",
       game: "Jeu",
-      map: { dow4: "Carte", wow: "Donjon" },
+      map: { dow4: "Carte", wow: "Donjon", lol: "Carte" },
       level: "Niveau",
       players: "Joueurs",
       outcome: "Résultat",
@@ -286,10 +289,14 @@ export const fr: Messages = {
     },
     stats: {
       label: "Votre bilan",
-      record: { dow4: "Victoires / défaites", wow: "Time / deplete" },
-      winRate: { dow4: "Taux de victoire", wow: "Taux de time" },
+      record: { dow4: "Victoires / défaites", wow: "Time / deplete", lol: "Victoires / défaites" },
+      winRate: { dow4: "Taux de victoire", wow: "Taux de time", lol: "Taux de victoire" },
       averageDuration: "Durée moyenne",
-      topFaction: { dow4: "Faction favorite", wow: "Classe favorite" },
+      topFaction: {
+        dow4: "Faction favorite",
+        wow: "Classe favorite",
+        lol: "Champion favori",
+      },
       over: (count: number, item: Item) =>
         `Sur ${String(count)} ${count > 1 ? item.other : item.one}`,
       played: (count: number, item: Item) =>
@@ -359,11 +366,36 @@ export const fr: Messages = {
           </>
         ),
       },
+      lol: {
+        desktop: (item: Item) =>
+          `Lancez une ${item.one} de League of Legends. Replay Studio lit l’API locale Live Client Data pendant la ${item.one} et l’envoie dès qu’elle se termine.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez une capture "}
+            {file}
+            {` de League of Legends au serveur avec un jeton d’appareil. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            {"Envoyez une capture "}
+            {file}
+            {` de League of Legends au serveur. Il l’analyse et les ${item.other} apparaissent ici.`}
+          </>
+        ),
+        where: (folder: ReactNode) => (
+          <>
+            {"En jeu, Riot expose l’API locale à l’adresse "}
+            {folder}
+            {"."}
+          </>
+        ),
+      },
     },
   },
   match: {
     back: "Tous les replays",
-    unknownMap: { dow4: "Carte inconnue", wow: "Donjon inconnu" },
+    unknownMap: { dow4: "Carte inconnue", wow: "Donjon inconnu", lol: "Carte inconnue" },
     notFoundTitle: (item: Item) => `${capitalise(item.one)} introuvable`,
     notFound: (item: Item) =>
       `${item.feminine ? "Cette" : "Ce"} ${item.one} n’est pas sur le serveur. ${item.feminine ? "Elle a peut-être été supprimée" : "Il a peut-être été supprimé"}, ou le lien est faux.`,
@@ -467,7 +499,7 @@ export const fr: Messages = {
     label: (item: Item) => `Chronologie ${item.feminine ? "de la" : "du"} ${item.one}`,
     chapters: "Chapitres du coaching",
     chaptersRow: "Chapitres",
-    fights: { dow4: "Combats", wow: "Boss" },
+    fights: { dow4: "Combats", wow: "Boss", lol: "Temps forts" },
     findings: "Constats",
     play: (label: string, from: string) => `Lire «${NBSP}${label}${NBSP}» à partir de ${from}`,
     pinned: "Épinglé",
@@ -799,6 +831,7 @@ export const fr: Messages = {
     about: {
       dow4: "Lit Player.log et enregistre vos sessions JcJ.",
       wow: "Donjons Mythique+, lus dans le journal de combat.",
+      lol: "Lit l’API locale Live Client Data de Riot en jeu.",
     },
   },
   log: {
@@ -817,6 +850,36 @@ export const fr: Messages = {
       missing:
         "Aucun dossier Logs trouvé. Choisissez le dossier Logs de votre installation de World of Warcraft, en général _retail_\\Logs.",
     },
+    lol: {
+      title: "Live Client Data de League of Legends",
+      hint: "Replay Studio interroge l’API locale Live Client Data de Riot en jeu. Aucun dossier ni journal n’est nécessaire.",
+      label: "Live Client Data",
+      found: "Aucun dossier local requis — la lecture démarre automatiquement en jeu.",
+      missing: "Aucun dossier local requis.",
+    },
+  },
+  lol: {
+    title: "Détails de la performance",
+    kda: "KDA",
+    kdaRatio: (ratio) => `Ratio ${ratio}`,
+    kp: (share) => `${share} KP`,
+    cs: "CS",
+    csPerMin: (rate) => `${rate} / min`,
+    csBenchmarks: "Paliers de CS",
+    csAt10: "CS@10",
+    csAt15: "CS@15",
+    csAt20: "CS@20",
+    wardScore: "Score de vision",
+    phaseDeaths: "Morts par phase",
+    phaseDeathsHint: "Début / Milieu / Fin",
+    objectives: "Objectifs",
+    dragons: "Dragons",
+    heralds: "Héraut",
+    grubs: "Larves",
+    barons: "Baron",
+    turrets: "Tourelles",
+    itemTimings: "Timing des objets",
+    noItems: "Aucun objet complet enregistré.",
   },
   startup: {
     title: "Démarrer avec Windows",

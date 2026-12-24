@@ -72,6 +72,42 @@ enum Command {
     },
     /// Install the newest release now if it is newer and correctly signed.
     Update,
+    /// Import League of Legends matches from Riot Match-V5 into the local store.
+    ImportLol {
+        /// Riot ID (`GameName#TagLine`), repeatable.
+        #[arg(long = "riot-id", required = true)]
+        riot_ids: Vec<String>,
+        /// Routing region (`europe`, `americas`, `asia`).
+        #[arg(long, default_value = "europe")]
+        region: String,
+        /// Riot API key. Falls back to RIOT_API_KEY.
+        #[arg(long)]
+        api_key: Option<String>,
+        /// Maximum matching games to import per account.
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        /// Comma-separated champion slugs to filter on (e.g. `kayn,zac`).
+        #[arg(long)]
+        champions: Option<String>,
+        /// Store data directory containing `studio.db`.
+        #[arg(long)]
+        data_dir: PathBuf,
+    },
+    /// Import recent League of Legends matches from the local running LoL client (LCU, no Riot API key).
+    ImportLolLcu {
+        /// Path to the League client `lockfile`. Auto-detected when omitted.
+        #[arg(long)]
+        lockfile: Option<PathBuf>,
+        /// Maximum matching games to import.
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+        /// Comma-separated champion slugs to filter on (e.g. `kayn,zac`).
+        #[arg(long)]
+        champions: Option<String>,
+        /// Store data directory containing `studio.db`.
+        #[arg(long)]
+        data_dir: PathBuf,
+    },
 }
 
 #[derive(Args)]
@@ -111,6 +147,12 @@ fn main() -> ExitCode {
         Command::Send { log, server, token: flag } => send(&log, &server, flag).map(|()| Exit::Done),
         Command::ResetPassword { data_dir, username } => reset_password(&data_dir, &username).map(|()| Exit::Done),
         Command::Update => update().map(|()| Exit::Done),
+        Command::ImportLol { riot_ids, region, api_key, limit, champions, data_dir } => {
+            import_lol(&riot_ids, &region, api_key, limit, champions.as_deref(), &data_dir).map(|()| Exit::Done)
+        }
+        Command::ImportLolLcu { lockfile, limit, champions, data_dir } => {
+            import_lol_lcu(lockfile.as_deref(), limit, champions.as_deref(), &data_dir).map(|()| Exit::Done)
+        }
     };
     match result {
         Ok(Exit::Done) => ExitCode::SUCCESS,
@@ -248,6 +290,308 @@ fn send(log: &Path, server: &str, flag: Option<String>) -> Result<(), String> {
     let ingested = runtime()?.block_on(client.upload_log(Game::Dow4, bytes)).map_err(|e| e.to_string())?;
     println!("{} match(es): {}", ingested.match_ids.len(), ingested.match_ids.join(", "));
     Ok(())
+}
+
+fn encode_path_segment(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for byte in s.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            out.push(byte as char);
+        } else {
+            use std::fmt::Write;
+            let _ = write!(&mut out, "%{byte:02X}");
+        }
+    }
+    out
+}
+
+async fn riot_get_json(client: &reqwest::Client, url: &str, api_key: &str) -> Result<serde_json::Value, String> {
+    let resp = client.get(url).header("X-Riot-Token", api_key).send().await.map_err(|e| format!("GET {url}: {e}"))?;
+    let status = resp.status();
+    if !status.is_success() {
+        let body = resp.text().await.unwrap_or_default();
+        return Err(format!("GET {url} failed ({status}): {body}"));
+    }
+    resp.json().await.map_err(|e| format!("decode {url}: {e}"))
+}
+
+fn import_lol(
+    riot_ids: &[String],
+    region: &str,
+    api_key_flag: Option<String>,
+    limit: usize,
+    champions: Option<&str>,
+    data_dir: &Path,
+) -> Result<(), String> {
+    let api_key = match api_key_flag {
+        Some(k) if !k.is_empty() => k,
+        _ => env::var("RIOT_API_KEY").map_err(|_| "missing --api-key or RIOT_API_KEY".to_owned())?,
+    };
+    let champ_filter: Vec<String> = champions
+        .map(|s| s.split(',').map(|c| lol::champion_slug(c.trim())).filter(|c| !c.is_empty()).collect())
+        .unwrap_or_default();
+
+    let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
+    let http = reqwest::Client::new();
+    let rt = runtime()?;
+
+    rt.block_on(async {
+        for rid in riot_ids {
+            let Some((game_name, tag_line)) = rid.split_once('#') else {
+                return Err(format!("invalid Riot ID `{rid}`, expected GameName#TagLine"));
+            };
+            let account_url = format!(
+                "https://{region}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{}/{}",
+                encode_path_segment(game_name.trim()),
+                encode_path_segment(tag_line.trim()),
+            );
+            let account = riot_get_json(&http, &account_url, &api_key).await?;
+            let puuid = account
+                .get("puuid")
+                .and_then(serde_json::Value::as_str)
+                .ok_or_else(|| format!("missing puuid in response for `{rid}`"))?;
+
+            let ids_url = format!(
+                "https://{region}.api.riotgames.com/lol/match/v5/matches/by-puuid/{}/ids?start=0&count=50",
+                encode_path_segment(puuid),
+            );
+            let ids_val = riot_get_json(&http, &ids_url, &api_key).await?;
+            let match_ids: Vec<String> = ids_val
+                .as_array()
+                .map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
+                .unwrap_or_default();
+
+            let mut imported = 0usize;
+            for match_id in match_ids {
+                if imported >= limit {
+                    break;
+                }
+                let match_url = format!(
+                    "https://{region}.api.riotgames.com/lol/match/v5/matches/{}",
+                    encode_path_segment(&match_id),
+                );
+                let match_val = riot_get_json(&http, &match_url, &api_key).await?;
+
+                let local_champ = match_val
+                    .pointer("/info/participants")
+                    .and_then(serde_json::Value::as_array)
+                    .and_then(|arr| {
+                        arr.iter().find(|p| p.get("puuid").and_then(serde_json::Value::as_str) == Some(puuid))
+                    })
+                    .and_then(|p| p.get("championName").and_then(serde_json::Value::as_str))
+                    .map(lol::champion_slug);
+
+                if !champ_filter.is_empty()
+                    && !local_champ.as_deref().is_some_and(|slug| champ_filter.iter().any(|f| f == slug))
+                {
+                    continue;
+                }
+
+                let timeline_url = format!(
+                    "https://{region}.api.riotgames.com/lol/match/v5/matches/{}/timeline",
+                    encode_path_segment(&match_id),
+                );
+                let timeline_val = riot_get_json(&http, &timeline_url, &api_key).await?;
+                let wrapped = serde_json::json!({
+                    "format": "riot_match_v5",
+                    "puuid": puuid,
+                    "match": match_val,
+                    "timeline": timeline_val,
+                });
+                let bytes = serde_json::to_vec(&wrapped).map_err(|e| e.to_string())?;
+                store.ingest_log(Game::Lol, &bytes).map_err(|e| format!("{match_id}: {e}"))?;
+
+                let parsed = lol::parse(&String::from_utf8_lossy(&bytes)).map_err(|e| format!("{match_id}: {e}"))?;
+                let local = parsed.players.iter().find(|p| p.is_local);
+                let champ = local.map_or("unknown", |p| p.champion_name.as_str());
+                let pos = local.map_or("unknown", |p| p.position.as_str());
+                let pd = parsed.kpis.phase_deaths;
+                println!(
+                    "{match_id} | {champ} ({pos}) | {:?} | {}/{}/{} | {:.2} CS/m | deaths e/m/l={}/{}/{}",
+                    parsed.outcome,
+                    parsed.kpis.kills,
+                    parsed.kpis.deaths,
+                    parsed.kpis.assists,
+                    parsed.kpis.cs_per_min,
+                    pd.early,
+                    pd.mid,
+                    pd.late
+                );
+                imported += 1;
+            }
+            if imported == 0 {
+                println!("{rid}: no matching games imported");
+            }
+        }
+        Ok(())
+    })
+}
+
+fn find_lcu_lockfile(explicit: Option<&Path>) -> Result<PathBuf, String> {
+    if let Some(p) = explicit {
+        return if p.exists() { Ok(p.to_path_buf()) } else { Err(format!("lockfile not found at {}", p.display())) };
+    }
+    let candidates: &[&str] = if cfg!(windows) {
+        &[r"C:\Riot Games\League of Legends\lockfile", r"D:\Riot Games\League of Legends\lockfile"]
+    } else if cfg!(target_os = "macos") {
+        &["/Applications/League of Legends.app/Contents/LoL/lockfile"]
+    } else {
+        &[]
+    };
+    candidates.iter().map(PathBuf::from).find(|p| p.exists()).ok_or_else(|| {
+        "League of Legends client lockfile not found. Open the League client first, or pass --lockfile <path>."
+            .to_owned()
+    })
+}
+
+fn read_lcu_credentials(path: &Path) -> Result<(u16, String), String> {
+    let raw = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let parts: Vec<&str> = raw.trim().split(':').collect();
+    if parts.len() < 4 {
+        return Err(format!("{}: unexpected lockfile format", path.display()));
+    }
+    let port: u16 = parts[2].parse().map_err(|_| format!("{}: invalid LCU port `{}`", path.display(), parts[2]))?;
+    Ok((port, parts[3].to_owned()))
+}
+
+async fn lcu_get_json(
+    http: &reqwest::Client,
+    base: &str,
+    path: &str,
+    password: &str,
+) -> Result<serde_json::Value, String> {
+    let url = format!("{base}{path}");
+    let res = http.get(&url).basic_auth("riot", Some(password)).send().await.map_err(|e| format!("GET {path}: {e}"))?;
+    let status = res.status();
+    if !status.is_success() {
+        let body = res.text().await.unwrap_or_default();
+        return Err(format!("LCU API {status} for {path}: {body}"));
+    }
+    res.json::<serde_json::Value>().await.map_err(|e| format!("invalid JSON from {path}: {e}"))
+}
+
+fn import_lol_lcu(
+    explicit_lockfile: Option<&Path>,
+    limit: usize,
+    champions: Option<&str>,
+    data_dir: &Path,
+) -> Result<(), String> {
+    let lockfile = find_lcu_lockfile(explicit_lockfile)?;
+    let (port, password) = read_lcu_credentials(&lockfile)?;
+    let base = format!("https://127.0.0.1:{port}");
+    let champ_filter: Vec<String> =
+        champions.map(|s| s.split(',').map(lol::champion_slug).filter(|c| !c.is_empty()).collect()).unwrap_or_default();
+
+    let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
+    let http = reqwest::Client::builder()
+        .danger_accept_invalid_certs(true)
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    runtime()?.block_on(async {
+        let summoner = lcu_get_json(&http, &base, "/lol-summoner/v1/current-summoner", &password).await?;
+        let puuid = summoner
+            .get("puuid")
+            .and_then(serde_json::Value::as_str)
+            .ok_or("missing puuid from /lol-summoner/v1/current-summoner")?
+            .to_owned();
+
+        let champ_summary =
+            lcu_get_json(&http, &base, "/lol-game-data/assets/v1/champion-summary.json", &password).await?;
+        let mut champ_map = serde_json::Map::new();
+        if let Some(arr) = champ_summary.as_array() {
+            for item in arr {
+                if let (Some(id), Some(name)) = (
+                    item.get("id").and_then(serde_json::Value::as_i64),
+                    item.get("name").and_then(serde_json::Value::as_str),
+                ) && id > 0
+                {
+                    champ_map.insert(id.to_string(), serde_json::Value::String(name.to_owned()));
+                }
+            }
+        }
+
+        let history_path = format!(
+            "/lol-match-history/v1/products/lol/{}/matches?begIndex=0&endIndex=20",
+            encode_path_segment(&puuid)
+        );
+        let history = lcu_get_json(&http, &base, &history_path, &password).await?;
+        let game_ids: Vec<u64> = history
+            .pointer("/games/games")
+            .and_then(serde_json::Value::as_array)
+            .map(|arr| arr.iter().filter_map(|g| g.get("gameId").and_then(serde_json::Value::as_u64)).collect())
+            .unwrap_or_default();
+
+        let mut imported = 0usize;
+        for game_id in game_ids {
+            if imported >= limit {
+                break;
+            }
+            let game = lcu_get_json(&http, &base, &format!("/lol-match-history/v1/games/{game_id}"), &password).await?;
+
+            if !champ_filter.is_empty() {
+                let local_pid = game
+                    .get("participantIdentities")
+                    .and_then(serde_json::Value::as_array)
+                    .and_then(|arr| {
+                        arr.iter().find(|i| {
+                            i.pointer("/player/puuid").and_then(serde_json::Value::as_str) == Some(puuid.as_str())
+                        })
+                    })
+                    .and_then(|i| i.get("participantId").and_then(serde_json::Value::as_u64));
+                let local_champ = local_pid
+                    .and_then(|pid| {
+                        game.get("participants").and_then(serde_json::Value::as_array).and_then(|arr| {
+                            arr.iter().find(|p| p.get("participantId").and_then(serde_json::Value::as_u64) == Some(pid))
+                        })
+                    })
+                    .and_then(|p| p.get("championId").and_then(serde_json::Value::as_i64))
+                    .and_then(|cid| champ_map.get(&cid.to_string()).and_then(serde_json::Value::as_str))
+                    .map(lol::champion_slug);
+                if !local_champ.as_deref().is_some_and(|slug| champ_filter.iter().any(|f| f == slug)) {
+                    continue;
+                }
+            }
+
+            let timeline =
+                lcu_get_json(&http, &base, &format!("/lol-match-history/v1/game-timelines/{game_id}"), &password)
+                    .await
+                    .ok();
+
+            let wrapped = serde_json::json!({
+                "format": "lol_lcu",
+                "puuid": puuid,
+                "champions": champ_map,
+                "game": game,
+                "timeline": timeline,
+            });
+            let bytes = serde_json::to_vec(&wrapped).map_err(|e| e.to_string())?;
+            store.ingest_log(Game::Lol, &bytes).map_err(|e| format!("LCU_{game_id}: {e}"))?;
+
+            let parsed = lol::parse(&String::from_utf8_lossy(&bytes)).map_err(|e| format!("LCU_{game_id}: {e}"))?;
+            let local = parsed.players.iter().find(|p| p.is_local);
+            let champ = local.map_or("unknown", |p| p.champion_name.as_str());
+            let pos = local.map_or("unknown", |p| p.position.as_str());
+            let pd = parsed.kpis.phase_deaths;
+            println!(
+                "LCU_{game_id} | {champ} ({pos}) | {:?} | {}/{}/{} | {:.2} CS/m | deaths e/m/l={}/{}/{}",
+                parsed.outcome,
+                parsed.kpis.kills,
+                parsed.kpis.deaths,
+                parsed.kpis.assists,
+                parsed.kpis.cs_per_min,
+                pd.early,
+                pd.mid,
+                pd.late
+            );
+            imported += 1;
+        }
+        if imported == 0 {
+            println!("no matching LCU games imported");
+        }
+        Ok(())
+    })
 }
 
 fn agent(server: &str, token: Option<String>, pc: &PcArgs, data_dir: &Path) -> Result<PcAgent, String> {

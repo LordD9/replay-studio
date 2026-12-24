@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { factionOf, itemOf, mapName, matchPanels, modeLabel, pickGame } from "./games";
+import {
+  factionOf,
+  gameLabel,
+  gameShortLabel,
+  itemOf,
+  mapName,
+  matchPanels,
+  modeLabel,
+  pickGame,
+} from "./games";
 import { listPath, rememberView } from "./listing";
+import { championName, lolDetail, lolTeamColor, lolTeamName } from "./lol";
 import { wowKey } from "./wow";
 import { paths } from "./paths";
 
@@ -11,6 +21,12 @@ describe("the game registry", () => {
 
   it("gives a World of Warcraft key the shared header and video, and says when the log starts mid-key", () => {
     expect(matchPanels("wow")).toEqual(["scoreboard", "logNote", "recording"]);
+  });
+
+  it("gives a League of Legends match the scoreboard, LoL breakdown, and recording", () => {
+    expect(matchPanels("lol")).toEqual(["scoreboard", "lolDetails", "recording"]);
+    expect(gameLabel("lol")).toBe("League of Legends");
+    expect(gameShortLabel("lol")).toBe("LoL");
   });
 });
 
@@ -98,5 +114,84 @@ describe("a list filter", () => {
     expect(listPath("wow")).toBe("/?game=wow&result=loss&sort=duration&order=asc");
     expect(listPath("dow4")).toBe("/?game=dow4");
     sessionStorage.clear();
+  });
+});
+
+describe("League of Legends support", () => {
+  it("names a match in English and a feminine partie in French", () => {
+    expect([itemOf("lol", "en").one, itemOf("lol", "en").other]).toEqual(["match", "matches"]);
+    expect(itemOf("lol", "fr")).toEqual({ one: "partie", other: "parties", feminine: true });
+  });
+
+  it("formats champion slugs and maps cleanly", () => {
+    expect(championName("lee_sin")).toBe("Lee Sin");
+    expect(championName("kaisa")).toBe("Kai'Sa");
+    expect(factionOf("lol", "lee_sin")).toMatchObject({
+      name: "Lee Sin",
+      color: "var(--lol-champion)",
+    });
+    expect(mapName("lol", "summoners_rift", "en")).toBe("Summoner's Rift");
+    expect(mapName("lol", "map11", "fr")).toBe("Faille de l’invocateur");
+    expect(lolTeamName("blue", "en")).toBe("Blue team");
+    expect(lolTeamName("red", "fr")).toBe("Équipe rouge");
+    expect(lolTeamColor("blue")).toBe("var(--lol-team-blue)");
+    expect(lolTeamColor("red")).toBe("var(--lol-team-red)");
+  });
+
+  it("extracts KPIs, objectives, phase deaths, and item timings from match detail", () => {
+    expect(lolDetail(null)).toBeNull();
+    expect(lolDetail({})).toBeNull();
+    expect(
+      lolDetail({
+        kpis: {
+          kills: 7,
+          deaths: 2,
+          assists: 9,
+          kda_ratio: 8.0,
+          creep_score: 210,
+          cs_per_min: 7.5,
+          cs_at_10: 78,
+          cs_at_15: 124,
+          cs_at_20: 168,
+          ward_score: 28.5,
+          kill_participation: 0.64,
+          phase_deaths: { early: 1, mid: 1, late: 0 },
+          dragons_killed: 3,
+          heralds_killed: 1,
+          horde_killed: 4,
+          barons_killed: 1,
+          turrets_killed: 6,
+          item_timings: [{ t_s: 690, item_id: 6692, display_name: "Eclipse", price: 2900 }],
+        },
+        players: [{ champion_slug: "lee_sin", team: "blue" }],
+      }),
+    ).toEqual({
+      kpis: {
+        kills: 7,
+        deaths: 2,
+        assists: 9,
+        kda_ratio: 8.0,
+        creep_score: 210,
+        cs_per_min: 7.5,
+        cs_at_10: 78,
+        cs_at_15: 124,
+        cs_at_20: 168,
+        ward_score: 28.5,
+        kill_participation: 0.64,
+        phase_deaths: { early: 1, mid: 1, late: 0 },
+        dragons_killed: 3,
+        heralds_killed: 1,
+        horde_killed: 4,
+        barons_killed: 1,
+        turrets_killed: 6,
+        item_timings: [{ t_s: 690, item_id: 6692, display_name: "Eclipse", price: 2900 }],
+      },
+      playerTeams: { lee_sin: "blue" },
+    });
+  });
+
+  it("picks lol when requested and enabled", () => {
+    expect(pickGame(["dow4", "wow", "lol"], "lol")).toBe("lol");
+    expect(pickGame(["dow4"], "lol", true)).toBe("lol");
   });
 });

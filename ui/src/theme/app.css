@@ -1164,6 +1164,68 @@ kbd {
   list-style: none;
 }
 
+.lol-details {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lol-details-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.lol-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-stat-min), 1fr));
+  gap: var(--space-3);
+}
+
+.lol-row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lol-section-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.lol-kv-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.lol-kv-list > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.lol-kv-list dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.lol-kv-list dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.lol-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .shot-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--size-stat-min), 1fr));

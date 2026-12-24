@@ -1,0 +1,129 @@
+[[source]]
+id = "ddragon-16-24-1"
+kind = "official"
+title = "Riot Data Dragon versions.json (patch 16.24.1)"
+url = "https://ddragon.leagueoflegends.com/api/versions.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-amumu"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Amumu"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Amumu.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-fiddlesticks"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Fiddlesticks"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Fiddlesticks.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-gwen"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Gwen"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Gwen.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-kayn"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Kayn"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Kayn.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-lulu"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Lulu"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Lulu.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-lux"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Lux"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Lux.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-rammus"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Rammus"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Rammus.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-samira"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Samira"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Samira.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-viego"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Viego"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Viego.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-warwick"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Warwick"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Warwick.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-zac"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - Zac"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion/Zac.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"
+
+[[source]]
+id = "ddragon-16-24-1-champions"
+kind = "official"
+title = "Riot Data Dragon 16.24.1 - championFull.json"
+url = "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/championFull.json"
+author = "Riot Games"
+published = "2026-12-24"
+patch = "16.24.1"
+accessed = "2026-12-24"

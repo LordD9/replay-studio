@@ -3,4 +3,4 @@
 /**
  * Every supported game. Adding one is a new variant, and the compiler lists every place to update.
  */
-export type Game = "dow4" | "wow";
+export type Game = "dow4" | "wow" | "lol";

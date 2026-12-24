@@ -24,7 +24,7 @@ export interface Draft {
 export type Problem = "games" | "server_url" | "sign_in" | "gallery" | "player_log" | "wow_logs";
 
 /** What is missing when a game is enabled without its log. */
-const LOG_PROBLEM: Record<Game, Problem> = { dow4: "player_log", wow: "wow_logs" };
+const LOG_PROBLEM: Partial<Record<Game, Problem>> = { dow4: "player_log", wow: "wow_logs" };
 
 /** The player's log of each game, as the form first shows it. */
 function logsFrom(state: DesktopState): Record<Game, string> {
@@ -78,8 +78,10 @@ function serverProblem(draft: Draft): Problem | null {
 }
 
 function logsProblem(draft: Draft): Problem | null {
-  const missing = draft.games.find((game) => draft.logs[game].trim() === "");
-  return missing === undefined ? null : LOG_PROBLEM[missing];
+  const missing = draft.games.find(
+    (game) => LOG_PROBLEM[game] !== undefined && draft.logs[game].trim() === "",
+  );
+  return missing === undefined ? null : (LOG_PROBLEM[missing] ?? null);
 }
 
 /** What each wizard step asks for, in step order. */

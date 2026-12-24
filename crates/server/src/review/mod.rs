@@ -4,6 +4,7 @@
 
 mod chat;
 mod dossier;
+mod lol;
 mod prose;
 mod wow;
 
@@ -73,6 +74,7 @@ async fn run(state: &AppState, agent: &Agent, game: Game, id: &str, usage: &mut 
     match game {
         Game::Dow4 => {}
         Game::Wow => return wow::run(state, &chat, &found, language, usage).await,
+        Game::Lol => return lol::run(state, &chat, &found, language, usage).await,
     }
     let dossier = Dossier::of(&found, language).map_err(|e| e.to_string())?;
 

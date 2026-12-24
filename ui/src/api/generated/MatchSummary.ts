@@ -19,4 +19,4 @@ started_at: string | null, duration_s: number, outcome: Outcome, mode: string | 
 /**
  * The local player's tech progression. None when the match was stored before it existed.
  */
-progression: Progression | null, } | { "game": "wow", });
+progression: Progression | null, } | { "game": "wow", } | { "game": "lol", });

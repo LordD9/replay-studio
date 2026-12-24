@@ -8,6 +8,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Added
 
+- League of Legends, by Saussette. A new `lol` game crate parses a match into the typed model. The agent records a running match from the client's Live Client Data API (`127.0.0.1:2999`). Two CLI commands import past matches: `import-lol` from Riot's Match-V5 API (key from `--api-key` or `RIOT_API_KEY`), and `import-lol-lcu` from the local League client's match history, with no key. The knowledge base gets Patch 16.24.1 notes (core mechanics, maps, jungle, a replay rubric and one note per champion), the coach gets League review instructions, and the web UI shows a match's champions, teams and item timings.
 - A colour per game. The *Games* page has a row of six swatches for each game (pink, gold, blue, green, red, violet): the choice applies at once to the whole app for that game, so WoW can be gold while Dawn of War IV stays pink, and it survives a reload. It is stored on the server as `accents` in `GET` and `PUT /api/v1/preferences`, a map from a game to an accent, and a game with no entry is pink. A test keeps the text on every palette at 4.5:1 contrast, so a new palette cannot make a button unreadable.
 
 ### Changed

@@ -13,7 +13,7 @@ const DICTIONARIES = ["i18n/en.tsx", "i18n/fr.tsx"];
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    return entry.isDirectory() ? files(path) : [relative(SRC, path)];
+    return entry.isDirectory() ? files(path) : [relative(SRC, path).replaceAll("\\", "/")];
   });
 }
 

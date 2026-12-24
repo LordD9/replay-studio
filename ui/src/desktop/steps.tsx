@@ -354,7 +354,7 @@ export function RecordingStep({
 }
 
 /** What the "browse" button of each game's log asks the OS for. */
-const LOG_PICK: Record<Game, Pick> = { dow4: "player_log", wow: "wow_logs" };
+const LOG_PICK: Partial<Record<Game, Pick>> = { dow4: "player_log", wow: "wow_logs" };
 
 /** The games played on this PC. At least one, since the Studio has nothing to watch without one. */
 export function GamesStep({ draft, change }: StepProps) {
@@ -378,25 +378,37 @@ export function LogStep({ draft, change, detected }: StepProps & { detected: Det
   const { m } = useI18n();
   return (
     <>
-      {draft.games.map((game) => (
-        <Card key={game} className="step">
-          <h2>{m.log[game].title}</h2>
-          <p className="muted">{m.log[game].hint}</p>
-          <PathField
-            label={m.log[game].label}
-            value={draft.logs[game]}
-            what={LOG_PICK[game]}
-            onChange={(path) => {
-              change({ logs: { ...draft.logs, [game]: path } });
-            }}
-          />
-          {detected.logs[game]?.exists === true ? (
-            <Message tone="good">{m.log[game].found}</Message>
-          ) : (
-            <Message tone="muted">{m.log[game].missing}</Message>
-          )}
-        </Card>
-      ))}
+      {draft.games.map((game) => {
+        const pick = LOG_PICK[game];
+        if (pick === undefined) {
+          return (
+            <Card key={game} className="step">
+              <h2>{m.log[game].title}</h2>
+              <p className="muted">{m.log[game].hint}</p>
+              <Message tone="good">{m.log[game].found}</Message>
+            </Card>
+          );
+        }
+        return (
+          <Card key={game} className="step">
+            <h2>{m.log[game].title}</h2>
+            <p className="muted">{m.log[game].hint}</p>
+            <PathField
+              label={m.log[game].label}
+              value={draft.logs[game]}
+              what={pick}
+              onChange={(path) => {
+                change({ logs: { ...draft.logs, [game]: path } });
+              }}
+            />
+            {detected.logs[game]?.exists === true ? (
+              <Message tone="good">{m.log[game].found}</Message>
+            ) : (
+              <Message tone="muted">{m.log[game].missing}</Message>
+            )}
+          </Card>
+        );
+      })}
     </>
   );
 }

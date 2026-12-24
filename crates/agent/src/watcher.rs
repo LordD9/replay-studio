@@ -16,6 +16,7 @@ use crate::client::{Client, ClientError};
 use crate::game_watch::GameWatch;
 use crate::games::{GameProfile, LogReading, PvpMatch};
 use crate::key_tail::{KeyTail, gzip};
+use crate::live_lol::{DEFAULT_LIVE_LOL_URL, LiveLolTail};
 use crate::queue::{Origin, Queue, UploadOutcome};
 use crate::recorder::{Recorder, RecorderError};
 use crate::recovery::{PickupMiss, Recovery, Suggestion, find_covering};
@@ -221,6 +222,8 @@ pub struct Agent<R, W> {
     keys: Option<KeyTail>,
     /// Keys to upload, each a gzip of its own log, oldest first.
     pending_keys: Vec<Vec<u8>>,
+    /// Set for League of Legends, polled via the Live Client Data API.
+    live_lol: Option<LiveLolTail>,
     log_retry: Backoff,
     queue_retry: Backoff,
     /// Of the last recorder call, while it failed.
@@ -241,9 +244,12 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         recorder: Option<R>,
         watch: W,
     ) -> Self {
-        let keys = match profile.reading() {
-            LogReading::MythicPlusKeys => Some(KeyTail::new(log.clone(), studio::MAX_UNPACKED_LOG_BYTES)),
-            LogReading::Matches(_) => None,
+        let (keys, live_lol) = match profile.reading() {
+            LogReading::MythicPlusKeys => (Some(KeyTail::new(log.clone(), studio::MAX_UNPACKED_LOG_BYTES)), None),
+            LogReading::LiveClientApi => {
+                (None, Some(LiveLolTail::new(DEFAULT_LIVE_LOL_URL, studio::MAX_UNPACKED_LOG_BYTES)))
+            }
+            LogReading::Matches(_) => (None, None),
         };
         Self {
             profile,
@@ -259,6 +265,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
             pending_logs: Vec::new(),
             keys,
             pending_keys: Vec::new(),
+            live_lol,
             log_retry: Backoff::new(),
             queue_retry: Backoff::new(),
             recorder_error: None,
@@ -270,6 +277,14 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     /// Cancelling `stop` ends a recording upload in progress, so the tick returns within one request.
     pub fn with_stop(mut self, stop: CancellationToken) -> Self {
         self.stop = stop;
+        self
+    }
+
+    /// Overrides the League of Legends Live Client Data API endpoint (used by tests).
+    pub fn with_live_lol_url(mut self, url: impl Into<String>) -> Self {
+        if let Some(live_lol) = self.live_lol.as_mut() {
+            live_lol.set_url(url);
+        }
         self
     }
 
@@ -302,6 +317,9 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     pub async fn tick(&mut self) {
         if self.keys.is_some() {
             return self.tick_keys().await;
+        }
+        if self.live_lol.is_some() {
+            return self.tick_live_lol().await;
         }
         let running = self.watch.game_running();
         let changed = match self.tail.poll() {
@@ -429,6 +447,53 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         if let Err(e) = recovery.suggest(&suggestion) {
             warn!("cannot keep the suggested video: {e}");
         }
+    }
+
+    /// One pass for League of Legends: poll the Live Client Data API while the game runs, record the active match,
+    /// and upload the JSONL log when the match ends or the game closes.
+    async fn tick_live_lol(&mut self) {
+        let running = self.watch.game_running();
+        if running {
+            let update = match self.live_lol.as_mut() {
+                Some(live_lol) => live_lol.poll().await,
+                None => return,
+            };
+            if let Some(update) = update {
+                if update.over {
+                    let times = match_times(&PvpMatch {
+                        id: update.match_id.clone(),
+                        over: true,
+                        started_at: Some(update.started_at),
+                        duration_s: update.duration_s,
+                    });
+                    if let Some((match_id, buf)) = self.live_lol.as_mut().and_then(LiveLolTail::take_log) {
+                        info!(match_id = %match_id, bytes = buf.len(), "live LoL match over");
+                        self.queue_log(buf);
+                        self.generation += 1;
+                        self.flush_logs().await;
+                    }
+                    if let Some(live) = self.live.take() {
+                        self.stop(live, times).await;
+                    }
+                } else if self.live.is_none() {
+                    self.start(update.match_id).await;
+                }
+            }
+        } else {
+            if self.live_lol.as_ref().is_some_and(LiveLolTail::has_match)
+                && let Some((match_id, buf)) = self.live_lol.as_mut().and_then(LiveLolTail::take_log)
+            {
+                info!(match_id = %match_id, bytes = buf.len(), "the game closed, live LoL match is over");
+                self.queue_log(buf);
+                self.generation += 1;
+                self.flush_logs().await;
+                if let Some(live) = self.live.take() {
+                    self.stop(live, None).await;
+                }
+            }
+            self.drain_queue().await;
+        }
+        self.was_running = Some(running);
     }
 
     /// One pass for a game that logs whole play sessions: read what the game appended, upload each key that ended,

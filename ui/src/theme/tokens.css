@@ -53,6 +53,9 @@
   --wow-class-shaman: #0070dd;
   --wow-class-warlock: #8788ee;
   --wow-class-warrior: #c69b6d;
+  --lol-champion: #c89b3c;
+  --lol-team-blue: #4f8dff;
+  --lol-team-red: #ff5468;
   --faction-unknown: #8f98ab;
 
   --font-body: "Inter Variable", system-ui, sans-serif;

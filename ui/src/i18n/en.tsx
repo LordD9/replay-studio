@@ -235,12 +235,14 @@ export const en = {
   outcome: {
     dow4: { win: "Win", loss: "Loss", incomplete: "Incomplete" },
     wow: { win: "Timed", loss: "Depleted", incomplete: "Abandoned" },
+    lol: { win: "Victory", loss: "Defeat", incomplete: "Incomplete" },
   },
   tone: { good: "Good", info: "Note", warn: "Warning", critical: "Critical" },
   importance: {
     legend: {
       dow4: { low: "Minor fight", medium: "Fight", high: "Major fight" },
       wow: { low: "Minor", medium: "Notable", high: "Major" },
+      lol: { low: "Minor event", medium: "Objective / fight", high: "Major moment" },
     },
     spoken: { low: "low", medium: "medium", high: "high" },
     described: (label: string, range: string, level: string) =>
@@ -256,13 +258,14 @@ export const en = {
     results: {
       dow4: { win: "Wins", loss: "Losses", incomplete: "Unfinished" },
       wow: { win: "Timed", loss: "Depleted", incomplete: "Abandoned" },
+      lol: { win: "Victories", loss: "Defeats", incomplete: "Unfinished" },
     },
     filteredEmpty: (item: Item) => `No ${item.one} with this result`,
     showAll: "Show every result",
     columns: {
       date: "Date",
       game: "Game",
-      map: { dow4: "Map", wow: "Dungeon" },
+      map: { dow4: "Map", wow: "Dungeon", lol: "Map" },
       level: "Level",
       players: "Players",
       outcome: "Result",
@@ -271,10 +274,14 @@ export const en = {
     },
     stats: {
       label: "Your record",
-      record: { dow4: "Wins / losses", wow: "Timed / depleted" },
-      winRate: { dow4: "Win rate", wow: "Timed rate" },
+      record: { dow4: "Wins / losses", wow: "Timed / depleted", lol: "Wins / losses" },
+      winRate: { dow4: "Win rate", wow: "Timed rate", lol: "Win rate" },
       averageDuration: "Average duration",
-      topFaction: { dow4: "Most played", wow: "Most played class" },
+      topFaction: {
+        dow4: "Most played",
+        wow: "Most played class",
+        lol: "Most played champion",
+      },
       over: (count: number, item: Item) =>
         `Over ${String(count)} ${count === 1 ? item.one : item.other}`,
       played: (count: number, item: Item) =>
@@ -335,11 +342,30 @@ export const en = {
           <>On Windows the logs are in {folder}. Turn on advanced combat logging before the key.</>
         ),
       },
+      lol: {
+        desktop: (item: Item) =>
+          `Play a League of Legends ${item.one}. Replay Studio polls Riot's Live Client Data while you play and uploads the ${item.one} when it ends.`,
+        withToken: (file: ReactNode, item: Item) => (
+          <>
+            Send a League of Legends {file} snapshot to the server with a device token. The server
+            parses it and the {item.other} show up here.
+          </>
+        ),
+        server: (file: ReactNode, item: Item) => (
+          <>
+            Send a League of Legends {file} snapshot to the server. The server parses it and the{" "}
+            {item.other} show up here.
+          </>
+        ),
+        where: (folder: ReactNode) => (
+          <>During a live game, Riot exposes the local API at {folder}.</>
+        ),
+      },
     },
   },
   match: {
     back: "All replays",
-    unknownMap: { dow4: "Unknown map", wow: "Unknown dungeon" },
+    unknownMap: { dow4: "Unknown map", wow: "Unknown dungeon", lol: "Unknown map" },
     notFoundTitle: (item: Item) => `${capitalise(item.one)} not found`,
     notFound: (item: Item) =>
       `This ${item.one} is not on the server. It may have been removed, or the link is wrong.`,
@@ -442,7 +468,7 @@ export const en = {
     label: (item: Item) => `${capitalise(item.one)} timeline`,
     chapters: "Coaching chapters",
     chaptersRow: "Chapters",
-    fights: { dow4: "Fights", wow: "Bosses" },
+    fights: { dow4: "Fights", wow: "Bosses", lol: "Highlights" },
     findings: "Findings",
     play: (label: string, from: string) => `Play ${label} from ${from}`,
     pinned: "Pinned",
@@ -758,6 +784,7 @@ export const en = {
     about: {
       dow4: "Reads Player.log and records your PvP sessions.",
       wow: "Mythic+ runs, read from the combat log.",
+      lol: "Reads Riot's local Live Client Data API while you play.",
     },
   },
   log: {
@@ -777,6 +804,36 @@ export const en = {
       missing:
         "No Logs folder found. Choose the Logs folder of your World of Warcraft install, usually _retail_\\Logs.",
     },
+    lol: {
+      title: "League of Legends Live Client Data",
+      hint: "Replay Studio polls Riot's local Live Client Data API during your game. No folder or log file is required.",
+      label: "Live Client Data",
+      found: "No local log folder needed — polling starts automatically when a game opens.",
+      missing: "No local log folder needed.",
+    },
+  },
+  lol: {
+    title: "Performance breakdown",
+    kda: "KDA",
+    kdaRatio: (ratio: string) => `${ratio} ratio`,
+    kp: (share: string) => `${share} KP`,
+    cs: "CS",
+    csPerMin: (rate: string) => `${rate} / min`,
+    csBenchmarks: "CS checkpoints",
+    csAt10: "CS@10",
+    csAt15: "CS@15",
+    csAt20: "CS@20",
+    wardScore: "Ward score",
+    phaseDeaths: "Deaths by phase",
+    phaseDeathsHint: "Early / Mid / Late",
+    objectives: "Objectives",
+    dragons: "Dragons",
+    heralds: "Herald",
+    grubs: "Grubs",
+    barons: "Baron",
+    turrets: "Turrets",
+    itemTimings: "Item timings",
+    noItems: "No completed items recorded.",
   },
   startup: {
     title: "Start with Windows",

@@ -252,14 +252,13 @@ pub fn parse_match_v5(input: &str) -> Result<LolMatch, ParseError> {
             let items: Vec<LolItem> = raw_items
                 .into_iter()
                 .enumerate()
-                .filter_map(|(slot, item_id)| {
-                    (item_id != 0).then(|| LolItem {
-                        item_id,
-                        display_name: format!("Item {item_id}"),
-                        count: 1,
-                        price: 0,
-                        slot: slot as u8,
-                    })
+                .filter(|&(_, item_id)| item_id != 0)
+                .map(|(slot, item_id)| LolItem {
+                    item_id,
+                    display_name: format!("Item {item_id}"),
+                    count: 1,
+                    price: 0,
+                    slot: slot as u8,
                 })
                 .collect();
 

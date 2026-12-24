@@ -88,7 +88,7 @@ impl LiveLolTail {
             obj.insert("matchId".to_owned(), Value::String(match_id.clone()));
             obj.insert("startedAt".to_owned(), Value::String(started_at.clone()));
             if let Ok(line) = serde_json::to_vec(&val)
-                && self.buf.len() + line.len() + 1 <= self.max_bytes
+                && self.buf.len() + line.len() < self.max_bytes
             {
                 self.buf.extend_from_slice(&line);
                 self.buf.push(b'\n');

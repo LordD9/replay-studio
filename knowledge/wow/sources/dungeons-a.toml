@@ -321,3 +321,26 @@ published = "2026-08-24"
 patch = "12.1"
 accessed = "2026-12-22"
 note = "French-language dungeon guide uploaded 24 August 2026 (YouTube metadata), recorded on Mythic 0 at the PTR boss values. Same author, credentials and caveats as aof-oonolive. Transcript is Whisper large-v3-turbo speech recognition in French."
+
+[[source]]
+id = "don-yoda-tank"
+kind = "pro"
+title = "Why Your Tank is Dying in Den of Nalorakk..."
+url = "https://www.youtube.com/watch?v=mK-BtK4UuCg"
+author = "YoDaTV (Yodadkt)"
+published = "2026-09-30"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Same player as dkb-yoda-guide-12-1 (Night Elf Blood Death Knight, Area 52 US, 4,323.9 Season 2 tank score, Blood rank 74 of the world on raider.io, read 2026-12-22). A 6:37 tank walk-through made before 12.1.5; the 17 and 25 August hotfixes were already live. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt). The ASR writes 'Blood Decay' for Blood Death Knight and 'Starvation Energy' for Insatiable Hunger (read from the 15% stack), 'wombo combo' is his word. The first 30 seconds of the video (the intro and the first pull) are lost in the transcript."
+
+[[source]]
+id = "bv-yoda-tank"
+kind = "pro"
+title = "Why Your Tank is Dying in the Blinding Vale..."
+url = "https://www.youtube.com/watch?v=0YdOxFrna30"
+author = "YoDaTV (Yodadkt)"
+published = "2026-09-30"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Same player and caveats as don-yoda-tank (Blood rank 74 of the world on raider.io, 4,323.9 Season 2 tank score). A 6:58 tank walk-through made before 12.1.5; the 17 August Blinding Vale hotfixes were live. Whisper large-v3 transcript. The ASR writes 'Blood Decay' for Blood Death Knight, 'Potatoed' for Potatoad, 'Thorncaller Root' for the Verdant Stomp root, 'Tiger's Loss' for Tiger's Lust, 'Earthruptor Strike' for Earthrupture Strike and 'BDH' is the Vengeance Demon Hunter. The pull after Thorncaller (6:08) is cut short in the transcript."
+

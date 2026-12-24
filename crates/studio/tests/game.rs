@@ -115,7 +115,7 @@ fn dow4_progression(
         .into_iter()
         .map(|p| match p.summary.details {
             GameDetails::Dow4 { progression } => progression,
-            GameDetails::Wow {} => None,
+            GameDetails::Wow {} | GameDetails::Lol {} => None,
         })
         .collect())
 }

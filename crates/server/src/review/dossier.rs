@@ -334,7 +334,7 @@ impl Dossier {
             players: players(summary),
             progression: match &summary.details {
                 GameDetails::Dow4 { progression } => progression.as_ref().map(DossierProgression::of),
-                GameDetails::Wow {} => None,
+                GameDetails::Wow {} | GameDetails::Lol {} => None,
             },
             fights: fights(&detail),
             timeline: timeline(&detail.events),

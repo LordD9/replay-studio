@@ -2,6 +2,7 @@ mod client;
 mod game_watch;
 mod games;
 mod key_tail;
+mod live_lol;
 mod monitor;
 mod queue;
 mod recorder;

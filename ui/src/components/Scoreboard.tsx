@@ -13,6 +13,7 @@ import {
 import { useI18n } from "../i18n";
 import { Badge, Card, cssVars, FactionIcon, Num, Tooltip } from "../primitives";
 import { keyLevel } from "../wow";
+import { lolTeamColor, lolTeamName } from "../lol";
 
 function TeamColumn({
   game,
@@ -24,13 +25,21 @@ function TeamColumn({
   side: "left" | "right";
 }) {
   const { m, locale } = useI18n();
-  const name = teamNames(game) === "group" ? m.key.group : m.match.team(team.team);
+  const teamMode = teamNames(game);
+  const name =
+    teamMode === "group"
+      ? m.key.group
+      : teamMode === "side"
+        ? (lolTeamName(team.team, locale) ?? m.match.team(team.team))
+        : m.match.team(team.team);
   return (
     <section className={`team team-${side}`} aria-label={name}>
       <h3 className="team-name">{name}</h3>
       <ul className="team-players">
         {team.players.map((player) => {
-          const faction = factionOf(game, player.role, locale);
+          const base = factionOf(game, player.role, locale);
+          const faction =
+            game === "lol" ? { ...base, color: lolTeamColor(player.team) } : base;
           return (
             <li
               key={player.id}

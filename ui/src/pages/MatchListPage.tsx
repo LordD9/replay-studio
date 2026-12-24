@@ -57,11 +57,14 @@ function NoMatches({ game }: { game: Game }) {
   const item = useItem(game);
   const auth = useAuthState();
   const empty = m.list.empty[game];
-  const file = game === "wow" ? "WoWCombatLog.txt" : "Player.log";
+  const file =
+    game === "wow" ? "WoWCombatLog.txt" : game === "lol" ? "Live Client Data" : "Player.log";
   const folder =
     game === "wow"
       ? "World of Warcraft\\_retail_\\Logs"
-      : "%USERPROFILE%\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4";
+      : game === "lol"
+        ? "https://127.0.0.1:2999/liveclientdata"
+        : "%USERPROFILE%\\AppData\\LocalLow\\KingArt GmbH\\DawnOfWar4";
   if (isDesktop()) {
     return (
       <EmptyState

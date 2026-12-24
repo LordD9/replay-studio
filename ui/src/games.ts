@@ -2,6 +2,7 @@ import type { Game } from "./api/generated/Game";
 import { humanize } from "./format";
 import type { Locale } from "./i18n";
 import { dungeonName, keyLevel, wowRole } from "./wow";
+import { championName, lolMapName } from "./lol";
 
 /** How a faction looks everywhere. Names stay as the game shows them, in every language. */
 export interface Faction {
@@ -31,18 +32,20 @@ export type Fact = "mode" | "level" | "duration" | "date" | "game";
 export type ListColumn = "date" | "map" | "level" | "players" | "outcome" | "duration" | "fights";
 
 /** A block of the match page. The same id is the same component for every game. */
-export type MatchPanel = "scoreboard" | "logNote" | "progression" | "recording";
+export type MatchPanel = "scoreboard" | "logNote" | "progression" | "lolDetails" | "recording";
 
 interface GameInfo {
   label: string;
+  /** A short label for compact controls, when a game has a common abbreviation. */
+  shortLabel?: string;
   /** What the game calls one match, the only place a page learns it. */
   item: Readonly<Record<Locale, Item>>;
   /** The match page's blocks, top to bottom. */
   panels: readonly MatchPanel[];
   /** What the header says under the title, left to right. */
   facts: readonly Fact[];
-  /** A team is numbered in DoW4, and WoW's one team is the group. */
-  teamNames: "numbered" | "group";
+  /** A team is numbered in DoW4, WoW's one team is the group, and LoL uses blue/red sides. */
+  teamNames: "numbered" | "group" | "side";
   /** The replay list's columns, left to right. */
   columns: readonly ListColumn[];
   /** Whether the list can start its win and loss record from the player's in-game one. */
@@ -101,6 +104,20 @@ const GAMES_INFO: Record<Game, GameInfo> = {
     startingRecord: false,
     factions: {},
   },
+  lol: {
+    label: "League of Legends",
+    shortLabel: "LoL",
+    item: {
+      en: { one: "match", other: "matches", feminine: false },
+      fr: { one: "partie", other: "parties", feminine: true },
+    },
+    panels: ["scoreboard", "lolDetails", "recording"],
+    facts: ["mode", "duration", "date", "game"],
+    teamNames: "side",
+    columns: ["date", "map", "players", "outcome", "duration", "fights"],
+    startingRecord: false,
+    factions: {},
+  },
 };
 
 export function isGame(value: string): value is Game {
@@ -112,6 +129,10 @@ export const ALL_GAMES: readonly Game[] = Object.keys(GAMES_INFO).filter(isGame)
 
 export function gameLabel(game: Game): string {
   return GAMES_INFO[game].label;
+}
+
+export function gameShortLabel(game: Game): string {
+  return GAMES_INFO[game].shortLabel ?? GAMES_INFO[game].label;
 }
 
 export function matchPanels(game: Game): readonly MatchPanel[] {
@@ -139,9 +160,15 @@ export function itemOf(game: Game, locale: Locale): Item {
   return GAMES_INFO[game].item[locale];
 }
 
-/** DoW4 names a map by its scenario id. WoW sends the dungeon's slug, which `locale` names. */
+/** DoW4 names a map by its scenario id. WoW sends the dungeon's slug, and LoL sends the map id/slug. */
 export function mapName(game: Game, map: string, locale: Locale): string {
-  return (game === "wow" ? dungeonName(map, locale) : null) ?? map;
+  if (game === "wow") {
+    return dungeonName(map, locale) ?? map;
+  }
+  if (game === "lol") {
+    return lolMapName(map, locale) ?? map;
+  }
+  return map;
 }
 
 /** DoW4 sends the mode as a word. WoW sends `mythic_plus_12`, which is the key level, `+12`. */
@@ -170,6 +197,13 @@ export function factionOf(game: Game, role: string, locale: Locale = "en"): Fact
   if (game === "wow") {
     const { wowClass, spec } = wowRole(role, locale);
     return { ...wowClass, icon: DIAMOND, ...(spec === null ? {} : { detail: spec }) };
+  }
+  if (game === "lol") {
+    return {
+      name: championName(role),
+      color: "var(--lol-accent)",
+      icon: DIAMOND,
+    };
   }
   return (
     GAMES_INFO[game].factions[role] ?? {

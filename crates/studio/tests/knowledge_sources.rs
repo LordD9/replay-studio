@@ -68,7 +68,7 @@ impl Patch {
             .collect::<Result<Vec<u32>, String>>()?;
         let (shape, game_shape) = match game {
             Game::Dow4 => (1..=1, "one number"),
-            Game::Wow => (2..=3, "major.minor or major.minor.patch"),
+            Game::Wow | Game::Lol => (2..=3, "major.minor or major.minor.patch"),
         };
         if !shape.contains(&parts.len()) {
             return Err(format!("`{text}` is not a {game} patch: {game_shape} expected"));
@@ -79,9 +79,11 @@ impl Patch {
     fn of_source(game: Game, raw: &RawPatch) -> Result<Patch, String> {
         match (game, raw) {
             (Game::Dow4, RawPatch::Number(n)) => Ok(Patch(vec![*n])),
-            (Game::Wow, RawPatch::Text(t)) => Patch::parse(game, t),
+            (Game::Wow | Game::Lol, RawPatch::Text(t)) => Patch::parse(game, t),
             (Game::Dow4, RawPatch::Text(t)) => Err(format!("patch = \"{t}\": {game} patches are integers")),
-            (Game::Wow, RawPatch::Number(n)) => Err(format!("patch = {n}: {game} patches are dotted strings")),
+            (Game::Wow | Game::Lol, RawPatch::Number(n)) => {
+                Err(format!("patch = {n}: {game} patches are dotted strings"))
+            }
         }
     }
 }

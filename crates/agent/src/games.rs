@@ -21,6 +21,8 @@ pub(crate) enum LogReading {
     /// A folder of logs, each a whole play session. The agent follows the newest by its byte offset and cuts it into
     /// Mythic+ keys as it grows, so it never holds more than the key in progress.
     MythicPlusKeys,
+    /// Polls the League of Legends Live Client Data API while the game runs and buffers snapshots as JSONL.
+    LiveClientApi,
 }
 
 /// Everything the agent knows about one game: how to see it run, where its log is, and how to read matches from it.
@@ -37,6 +39,7 @@ impl GameProfile {
         match game {
             Game::Dow4 => DOW4,
             Game::Wow => WOW,
+            Game::Lol => LOL,
         }
     }
 
@@ -63,6 +66,17 @@ const WOW: GameProfile = GameProfile {
     default_log: wow_logs,
     reading: LogReading::MythicPlusKeys,
 };
+
+const LOL: GameProfile = GameProfile {
+    game: Game::Lol,
+    process_names: &["League of Legends.exe"],
+    default_log: lol_log,
+    reading: LogReading::LiveClientApi,
+};
+
+fn lol_log() -> Option<PathBuf> {
+    None
+}
 
 /// The `Logs` folder of the retail client in its default install, when it exists. Other installs and OSes
 /// are picked by the player.

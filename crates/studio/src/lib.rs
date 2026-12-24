@@ -4,6 +4,8 @@ mod dow4_knowledge;
 mod dow4_summary;
 mod encode;
 mod knowledge;
+mod lol_knowledge;
+mod lol_summary;
 mod preferences;
 mod record;
 mod retention;
@@ -25,6 +27,7 @@ pub use preferences::{
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};
 pub use throughput::Throughput;
+pub use lol_summary::parse_lol_log;
 pub use wow_notes::{Ask, LoadoutGap, Notes, Section, SectionKind, parse_sections};
 pub use wow_summary::parse_wow_log;
 
@@ -43,6 +46,8 @@ pub const MAX_UNPACKED_LOG_BYTES: usize = 256 * 1024 * 1024;
 pub enum LogError {
     /// The log is World of Warcraft's and the parser refused it. The message tells the player what to change.
     Wow(wow::ParseError),
+    /// The log is League of Legends Live Client Data JSONL and the parser refused it.
+    Lol(lol::ParseError),
     /// A match could not be written as JSON.
     Json(serde_json::Error),
 }
@@ -51,6 +56,7 @@ impl fmt::Display for LogError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             LogError::Wow(e) => e.fmt(f),
+            LogError::Lol(e) => e.fmt(f),
             LogError::Json(e) => e.fmt(f),
         }
     }
@@ -65,15 +71,17 @@ impl std::error::Error for LogError {}
 pub enum Game {
     Dow4,
     Wow,
+    Lol,
 }
 
 impl Game {
-    pub const ALL: [Game; 2] = [Game::Dow4, Game::Wow];
+    pub const ALL: [Game; 3] = [Game::Dow4, Game::Wow, Game::Lol];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Game::Dow4 => "dow4",
             Game::Wow => "wow",
+            Game::Lol => "lol",
         }
     }
 
@@ -82,6 +90,7 @@ impl Game {
         match self {
             Game::Dow4 => dow4_summary::ROLES.iter().map(|(_, r)| *r).collect(),
             Game::Wow => wow_knowledge::SPECS.to_vec(),
+            Game::Lol => lol_knowledge::CHAMPIONS.to_vec(),
         }
     }
 
@@ -90,6 +99,7 @@ impl Game {
         match self {
             Game::Dow4 => Vec::new(),
             Game::Wow => wow_knowledge::DUNGEONS.to_vec(),
+            Game::Lol => lol_knowledge::MAPS.to_vec(),
         }
     }
 
@@ -97,6 +107,7 @@ impl Game {
         match self {
             Game::Dow4 => &dow4_knowledge::BASE,
             Game::Wow => &wow_knowledge::BASE,
+            Game::Lol => &lol_knowledge::BASE,
         }
     }
 
@@ -104,6 +115,7 @@ impl Game {
         match self {
             Game::Dow4 => encode::DOW4,
             Game::Wow => encode::WOW,
+            Game::Lol => encode::LOL,
         }
     }
 
@@ -113,6 +125,7 @@ impl Game {
         match self {
             Game::Dow4 => retention::DOW4_RETENTION,
             Game::Wow => retention::WOW_RETENTION,
+            Game::Lol => retention::LOL_RETENTION,
         }
     }
 
@@ -121,6 +134,7 @@ impl Game {
         match self {
             Game::Dow4 => encode::DOW4_TARGET,
             Game::Wow => encode::WOW_TARGET,
+            Game::Lol => encode::LOL_TARGET,
         }
     }
 
@@ -132,6 +146,7 @@ impl Game {
                 .map(|m| dow4_summary::parsed(m).map_err(LogError::Json))
                 .collect(),
             Game::Wow => parse_wow_log(log),
+            Game::Lol => parse_lol_log(log),
         }
     }
 }
@@ -196,6 +211,7 @@ pub enum GameDetails {
         progression: Option<Progression>,
     },
     Wow {},
+    Lol {},
 }
 
 impl GameDetails {
@@ -203,6 +219,7 @@ impl GameDetails {
         match self {
             GameDetails::Dow4 { .. } => Game::Dow4,
             GameDetails::Wow {} => Game::Wow,
+            GameDetails::Lol {} => Game::Lol,
         }
     }
 }

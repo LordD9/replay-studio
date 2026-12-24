@@ -5,6 +5,7 @@ import type { StoredMatch } from "../api/generated/StoredMatch";
 import { useMatch } from "../api/queries";
 import { AnalyseButton } from "../components/AnalyseButton";
 import { CoachingPanel } from "../components/CoachingPanel";
+import { LolDetails } from "../components/LolDetails";
 import { PinMatchButton, PinnedMoments } from "../components/Pins";
 import { MatchLayout, Player } from "../components/Player";
 import { Progression } from "../components/Progression";
@@ -20,6 +21,7 @@ import { bestMedia, newestChapters, pinnedSpans } from "../media";
 import { ButtonLink, Card, EmptyState, Loading, Message, Skeleton } from "../primitives";
 import { listLink } from "../listing";
 import { paths } from "../paths";
+import { lolDetail } from "../lol";
 import { wowKey } from "../wow";
 
 function Recording({ match }: { match: StoredMatch }) {
@@ -133,6 +135,9 @@ const PANELS: Record<MatchPanel, (match: StoredMatch) => ReactNode> = {
   logNote: (match) => <LogNote match={match} />,
   progression: (match) => (
     <Progression progression={match.summary.game === "dow4" ? match.summary.progression : null} />
+  ),
+  lolDetails: (match) => (
+    <LolDetails detail={match.summary.game === "lol" ? lolDetail(match.detail) : null} />
   ),
   recording: (match) => <Recording match={match} />,
 };

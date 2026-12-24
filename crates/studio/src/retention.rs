@@ -249,3 +249,5 @@ pub(crate) const DOW4_RETENTION: RetentionPolicy = RetentionPolicy {
 };
 
 pub(crate) const WOW_RETENTION: RetentionPolicy = DOW4_RETENTION;
+
+pub(crate) const LOL_RETENTION: RetentionPolicy = DOW4_RETENTION;

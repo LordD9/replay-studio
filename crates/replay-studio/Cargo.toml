@@ -8,10 +8,13 @@ license.workspace = true
 [dependencies]
 agent.workspace = true
 dow4.workspace = true
+lol.workspace = true
 studio.workspace = true
 serde_json.workspace = true
 clap.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 server.workspace = true
+store.workspace = true
 tokio = { workspace = true, features = ["sync"] }
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
@@ -21,7 +24,6 @@ updater.workspace = true
 [dev-dependencies]
 axum.workspace = true
 reqwest = { version = "0.13", default-features = false }
-store.workspace = true
 tempfile = "3"
 
 [lints]

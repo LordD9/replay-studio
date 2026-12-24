@@ -12,7 +12,7 @@ const DICTIONARIES = ["i18n/en.tsx", "i18n/fr.tsx"];
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    return entry.isDirectory() ? files(path) : [relative(SRC, path)];
+    return entry.isDirectory() ? files(path) : [relative(SRC, path).replaceAll("\\", "/")];
   });
 }
 
@@ -209,10 +209,14 @@ describe("colour contrast", () => {
     ["--color-on-accent", "--dow4-accent-2"],
     ["--color-on-accent", "--wow-accent"],
     ["--color-on-accent", "--wow-accent-2"],
+    ["--color-on-accent", "--lol-accent"],
+    ["--color-on-accent", "--lol-accent-2"],
     ["--brand-accent", "--color-surface"],
     ["--dow4-accent", "--color-surface"],
     ["--wow-accent", "--color-surface"],
     ["--wow-accent-2", "--color-surface"],
+    ["--lol-accent", "--color-surface"],
+    ["--lol-accent-2", "--color-surface"],
     ["--color-win", "--color-surface"],
     ["--color-loss", "--color-surface"],
     ["--color-other", "--color-surface"],

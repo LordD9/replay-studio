@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-24
+
 ### Added
 
 - The WoW notes carry claims from proven players' videos, transcribed with Whisper (#160): BOND and Mac for Elemental Shaman, Vick for Restoration Druid, Kigglypuff for Preservation Evoker, Obli for Frost Death Knight, adept for Balance Druid, each with its source and timestamp. `role-healer.md` holds the advice every healer spec shares, from three yumytv videos.

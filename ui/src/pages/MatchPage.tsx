@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import type { Game } from "../api/generated/Game";
 import type { StoredMatch } from "../api/generated/StoredMatch";
-import { useMatch } from "../api/queries";
+import { useAccent, useMatch } from "../api/queries";
 import { AnalyseButton } from "../components/AnalyseButton";
 import { CoachingPanel } from "../components/CoachingPanel";
 import { LolDetails } from "../components/LolDetails";
@@ -144,10 +144,11 @@ const PANELS: Record<MatchPanel, (match: StoredMatch) => ReactNode> = {
 
 function MatchView({ game, id }: { game: Game; id: string }) {
   const query = useMatch(game, id);
+  const accent = useAccent(game);
   return (
     <QueryView query={query} loading={<MatchSkeleton />} notFound={<MatchNotFound />}>
       {(match) => (
-        <div className="match" data-game={match.summary.game}>
+        <div className="match" data-accent={accent}>
           {matchPanels(match.summary.game).map((panel) => (
             <Fragment key={panel}>{PANELS[panel](match)}</Fragment>
           ))}

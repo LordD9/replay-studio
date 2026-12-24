@@ -22,7 +22,8 @@ pub use coaching::{
 pub use encode::{AudioEncoder, EncodeProfile, RecordingTarget, SvtAv1Preset, VideoCodec, VideoEncoder, VideoStream};
 pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Scope, retain_sections};
 pub use preferences::{
-    EnabledGames, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames, Preferences, Rgb,
+    Accent, Accents, EnabledGames, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames,
+    Preferences, Rgb,
 };
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};

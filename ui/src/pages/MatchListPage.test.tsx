@@ -83,7 +83,7 @@ describe("MatchListPage", () => {
     expect(screen.getByRole("link", { name: "Replays" })).toHaveAttribute("href", "/?game=wow");
     expect(screen.getByLabelText("Result")).toHaveValue("");
 
-    expect(document.documentElement.dataset.game).toBe("wow");
+    expect(document.documentElement.dataset.accent).toBe("pink");
 
     await userEvent.selectOptions(screen.getByLabelText("Game"), "Dawn of War IV");
     expect(await screen.findByLabelText("Result")).toHaveValue("win");
@@ -96,7 +96,24 @@ describe("MatchListPage", () => {
 
     expect(await screen.findByLabelText("Game")).toHaveValue("wow");
     expect(calls.map((c) => c.url)).toContain("/api/v1/matches?limit=200&game=wow");
-    expect(document.documentElement.dataset.game).toBe("wow");
+    expect(document.documentElement.dataset.accent).toBe("pink");
+  });
+
+  it("wears the accent the player chose for each game, and pink where they chose none", async () => {
+    stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"], accents: { wow: "gold" } });
+    renderApp("/?game=dow4");
+
+    const switcher = await screen.findByLabelText("Game");
+    expect(document.documentElement.dataset.accent).toBe("pink");
+    await userEvent.selectOptions(switcher, "World of Warcraft");
+    await vi.waitFor(() => {
+      expect(document.documentElement.dataset.accent).toBe("gold");
+    });
+    await userEvent.selectOptions(switcher, "Dawn of War IV");
+    await vi.waitFor(() => {
+      expect(document.documentElement.dataset.accent).toBe("pink");
+    });
   });
 
   it("keeps a record baseline per game", async () => {
@@ -117,7 +134,7 @@ describe("MatchListPage", () => {
     expect(screen.queryByLabelText("Game")).toBeNull();
     expect(screen.getByRole("link", { name: "Replays" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/media");
-    expect(document.documentElement.dataset.game).toBe("dow4");
+    expect(document.documentElement.dataset.accent).toBe("pink");
   });
 
   it("scopes the record to the one game the server shows, whichever it is", async () => {

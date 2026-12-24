@@ -42,6 +42,45 @@ describe("games page", () => {
     expect(within(switcher).getByRole("option", { name: "World of Warcraft" })).toBeVisible();
   });
 
+  it("shows pink for every game until one is chosen", async () => {
+    stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"] });
+    renderApp("/account/games");
+
+    expect(await screen.findByRole("radio", { name: "Pink, Dawn of War IV" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Pink, World of Warcraft" })).toBeChecked();
+  });
+
+  it("sets the accent of one game when it is picked, keeping the rest of the preferences", async () => {
+    stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"], minimap: BOX });
+    renderApp("/account/games");
+
+    await userEvent.click(await screen.findByRole("radio", { name: "Gold, World of Warcraft" }));
+
+    expect(await screen.findByText("Colour saved.")).toBeVisible();
+    expect(storedPreferences).toMatchObject({
+      minimap: BOX,
+      games: ["dow4", "wow"],
+      accents: { wow: "gold" },
+    });
+    expect(screen.getByRole("radio", { name: "Gold, World of Warcraft" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Pink, Dawn of War IV" })).toBeChecked();
+  });
+
+  it("answers a failed save in place and keeps the colour that was saved", async () => {
+    stubApi(() => json([WIN]));
+    serverPreferences({ games: ["dow4", "wow"], accents: { wow: "blue" } });
+    renderApp("/account/games");
+    await screen.findByRole("radio", { name: "Blue, World of Warcraft" });
+    vi.stubGlobal("fetch", () => Promise.resolve(json({ error: "disk full" }, 500)));
+
+    await userEvent.click(screen.getByRole("radio", { name: "Red, World of Warcraft" }));
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Blue, World of Warcraft" })).toBeChecked();
+  });
+
   it("turns a game off and keeps the others", async () => {
     stubApi(() => json([WIN]));
     serverPreferences({ games: ["dow4", "wow"] });

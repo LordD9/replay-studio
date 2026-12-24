@@ -75,12 +75,12 @@ A diagram that breaks a cap or a range is refused with `422` over HTTP and as a 
 
 ## Preferences
 
-TypeScript types: `Preferences`, `Language`, `MinimapBox`, `MinimapColours` and `Game` in `ui/src/api/generated/`.
+TypeScript types: `Preferences`, `Language`, `MinimapBox`, `MinimapColours`, `Accent` and `Game` in `ui/src/api/generated/`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `GET /api/v1/preferences` | | `{"language": "en", "minimap": null, "minimap_colours": null, "games": ["dow4"]}`. `en`, no box, no colours and Dawn of War IV only until set |
-| `PUT /api/v1/preferences` | `{"language": "fr", "minimap": {"left": 0, "top": 60, "width": 22.5, "height": 40}, "minimap_colours": {"you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]}, "games": ["dow4", "wow"]}` | The stored preferences. It replaces them all: a body without `minimap` or `minimap_colours`, or with `null`, goes back to the default crop and to no colours, and a body without `games` goes back to `["dow4"]`. `422` for a language other than `en` or `fr`, a box that is not valid, a colour that is not valid (see below), or `games` empty or with an unknown game |
+| `GET /api/v1/preferences` | | `{"language": "en", "minimap": null, "minimap_colours": null, "games": ["dow4"], "accents": {}}`. `en`, no box, no colours, Dawn of War IV only and every game pink until set |
+| `PUT /api/v1/preferences` | `{"language": "fr", "minimap": {"left": 0, "top": 60, "width": 22.5, "height": 40}, "minimap_colours": {"you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]}, "games": ["dow4", "wow"], "accents": {"wow": "gold"}}` | The stored preferences. It replaces them all: a body without `minimap` or `minimap_colours`, or with `null`, goes back to the default crop and to no colours, a body without `games` goes back to `["dow4"]`, and a body without `accents` makes every game pink. `422` for a language other than `en` or `fr`, a box that is not valid, a colour that is not valid (see below), `games` empty or with an unknown game, or `accents` with an unknown game or accent |
 
 `minimap` is where the game's minimap sits in the player's recordings, in percent of the video frame (0 to 100, origin top left, like the coaching annotations). It is valid when the four numbers are finite, `left` and `top` are 0 or more, `width` and `height` are above 0, and `left + width` and `top + height` are 100 or less. The match page draws it over the video (*Calibrate the minimap*), and `get_frames` crops it. `null` is the built-in crop, a square of 0.4 screen heights at the bottom left, measured at the Medium HUD Scale. A player who changes the HUD Scale or the resolution draws the box again.
 
@@ -88,7 +88,9 @@ TypeScript types: `Preferences`, `Language`, `MinimapBox`, `MinimapColours` and 
 
 `games` are the games the UI shows, `dow4` and `wow`, written sorted and without duplicates, at least one. The Windows app adds the games enabled on its PC and never removes one, since another PC may use it. A game left out keeps its matches, the UI only stops listing it.
 
-The preferences belong to the server, not to an account. The web UI sets the language, the box, the colours and the games (any session or device token may), and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
+`accents` maps a game to the accent colour the UI wears for it, one of `pink`, `gold`, `blue`, `green`, `red` or `violet`. A game with no entry is `pink`, the colour the Studio started with, and an entry that says `pink` is dropped, so the answer lists only the games that wear another colour: `{"wow": "gold"}`. The web UI sets it on the *Games* page, and each game wears its own colour in its list and its matches.
+
+The preferences belong to the server, not to an account. The web UI sets the language, the box, the colours, the games and their accents (any session or device token may), and MCP agents read the language, see [MCP](#mcp). A client that changes one setting reads the preferences first and sends them all back.
 
 ## Review model
 

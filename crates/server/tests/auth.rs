@@ -303,8 +303,10 @@ async fn a_session_and_a_device_token_both_choose_the_games() -> Result {
     let created =
         send(&app, call("POST", "/api/v1/auth/devices").session(&cookie).json(json!({ "name": "Gaming PC" }))).await?;
     let token = created.body["token"].as_str().unwrap_or_default().to_owned();
-    let both = json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null });
-    let only_wow = json!({ "language": "en", "games": ["wow"], "minimap": null, "minimap_colours": null });
+    let both =
+        json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": {} });
+    let only_wow =
+        json!({ "language": "en", "games": ["wow"], "minimap": null, "minimap_colours": null, "accents": {} });
     let games = |answer: &Answer| (answer.status, answer.body["games"].clone());
 
     let browser = send(&app, call("PUT", "/api/v1/preferences").session(&cookie).json(both.clone())).await?;

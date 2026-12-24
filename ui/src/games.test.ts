@@ -128,7 +128,7 @@ describe("League of Legends support", () => {
     expect(championName("kaisa")).toBe("Kai'Sa");
     expect(factionOf("lol", "lee_sin")).toMatchObject({
       name: "Lee Sin",
-      color: "var(--lol-accent)",
+      color: "var(--lol-champion)",
     });
     expect(mapName("lol", "summoners_rift", "en")).toBe("Summoner's Rift");
     expect(mapName("lol", "map11", "fr")).toBe("Faille de l’invocateur");

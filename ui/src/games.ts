@@ -201,7 +201,7 @@ export function factionOf(game: Game, role: string, locale: Locale = "en"): Fact
   if (game === "lol") {
     return {
       name: championName(role),
-      color: "var(--lol-accent)",
+      color: "var(--lol-champion)",
       icon: DIAMOND,
     };
   }

@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { transform } from "lightningcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { ALL_ACCENTS } from "./accents";
 
 const SRC = join(process.cwd(), "src");
 const TOKENS = "theme/tokens.css";
@@ -203,20 +204,6 @@ describe("colour contrast", () => {
     ["--color-text", "--color-surface-3"],
     ["--color-text-muted", "--color-surface"],
     ["--color-text-muted", "--color-surface-3"],
-    ["--color-on-accent", "--brand-accent"],
-    ["--color-on-accent", "--brand-accent-2"],
-    ["--color-on-accent", "--dow4-accent"],
-    ["--color-on-accent", "--dow4-accent-2"],
-    ["--color-on-accent", "--wow-accent"],
-    ["--color-on-accent", "--wow-accent-2"],
-    ["--color-on-accent", "--lol-accent"],
-    ["--color-on-accent", "--lol-accent-2"],
-    ["--brand-accent", "--color-surface"],
-    ["--dow4-accent", "--color-surface"],
-    ["--wow-accent", "--color-surface"],
-    ["--wow-accent-2", "--color-surface"],
-    ["--lol-accent", "--color-surface"],
-    ["--lol-accent-2", "--color-surface"],
     ["--color-win", "--color-surface"],
     ["--color-loss", "--color-surface"],
     ["--color-other", "--color-surface"],
@@ -225,6 +212,42 @@ describe("colour contrast", () => {
     ["--color-critical", "--color-surface-2"],
   ])("%s on %s passes WCAG AA for body text", (fg, bg) => {
     expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/** Each `[data-accent="name"]` palette of the tokens file, or `:root, [data-accent="pink"]` for the default. */
+function palettes(): Map<string, { accent: string; accent2: string }> {
+  const found = new Map<string, { accent: string; accent2: string }>();
+  const block = /(?:\[data-accent="(\w+)"\])\s*\{([^}]*)\}/g;
+  for (const m of withoutComments(read(TOKENS)).matchAll(block)) {
+    const accent = /--accent:\s*(#[0-9a-f]{6})\b/i.exec(m[2] ?? "")?.[1];
+    const accent2 = /--accent-2:\s*(#[0-9a-f]{6})\b/i.exec(m[2] ?? "")?.[1];
+    if (m[1] !== undefined && accent !== undefined && accent2 !== undefined) {
+      found.set(m[1], { accent, accent2 });
+    }
+  }
+  return found;
+}
+
+describe("accent palettes", () => {
+  const surface = /--color-surface:\s*(#[0-9a-f]{6})\b/i.exec(read(TOKENS))?.[1] ?? "";
+  const onAccent = /--color-on-accent:\s*(#[0-9a-f]{6})\b/i.exec(read(TOKENS))?.[1] ?? "";
+
+  it("has a palette for each accent the server knows, and no other", () => {
+    expect([...palettes().keys()].sort()).toEqual([...ALL_ACCENTS].sort());
+  });
+
+  it.each(ALL_ACCENTS)("%s keeps the text on it, and itself on a surface, at 4.5:1", (name) => {
+    const palette = palettes().get(name);
+    expect(palette).toBeDefined();
+    expect(contrast(onAccent, palette?.accent ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(onAccent, palette?.accent2 ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette?.accent ?? "", surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("is chosen by the player, not set by a game", () => {
+    expect(read(TOKENS)).not.toMatch(/\[data-game/);
+    expect(ALL.filter((p) => !isTest(p) && read(p).includes("data-game"))).toEqual([]);
   });
 });
 

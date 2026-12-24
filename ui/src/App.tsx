@@ -11,7 +11,7 @@ import {
 } from "react-router";
 import { shareLanguage } from "./api/client";
 import type { AuthState } from "./api/generated/AuthState";
-import { useAuthState } from "./api/queries";
+import { useAccent, useAuthState } from "./api/queries";
 import { AccountMenu } from "./auth/AccountMenu";
 import { DevicesPage } from "./auth/DevicesPage";
 import { GamesPage } from "./auth/GamesPage";
@@ -153,9 +153,10 @@ function Shell() {
   useShareLanguage(desktop || account !== null);
   useShareTrayLanguage(desktop);
   const { game, linkGame } = useCurrentGame();
+  const accent = useAccent(game);
   useEffect(() => {
-    document.documentElement.dataset.game = game;
-  }, [game]);
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
   const withNav = !loggedOut && pathname !== paths.setup && pathname !== paths.login;
   return (
     <>

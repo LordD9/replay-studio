@@ -33,20 +33,13 @@
   --color-warn: #ffb547;
   --color-critical: #ff5468;
 
-  --brand-accent: #ff2fd6;
-  --brand-accent-2: #8b5cf6;
-
-  /* Text on the accent: white is 3.2:1 on the pink, this is 6.1:1. */
+  /* Text on every accent below: white is 3.2:1 on the pink, this is 6.1:1. A test holds each palette to 4.5:1. */
   --color-on-accent: #0a0c12;
 
-  --dow4-accent: #ff2fd6;
-  --dow4-accent-2: #8b5cf6;
   --dow4-faction-space-marines: #4f8dff;
   --dow4-faction-orks: #6fcf3f;
   --dow4-faction-necrons: #23e0b0;
   --dow4-faction-adeptus-mechanicus: #f2553d;
-  --wow-accent: #ffc233;
-  --wow-accent-2: #ff7a1a;
   --wow-class-death-knight: #c41e3a;
   --wow-class-demon-hunter: #a330c9;
   --wow-class-druid: #ff7c0a;
@@ -60,14 +53,10 @@
   --wow-class-shaman: #0070dd;
   --wow-class-warlock: #8788ee;
   --wow-class-warrior: #c69b6d;
-  --lol-accent: #c89b3c;
-  --lol-accent-2: #0ac8b9;
+  --lol-champion: #c89b3c;
   --lol-team-blue: #4f8dff;
   --lol-team-red: #ff5468;
   --faction-unknown: #8f98ab;
-
-  --accent: var(--brand-accent);
-  --accent-2: var(--brand-accent-2);
 
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
@@ -117,6 +106,7 @@
   --focus-offset: 2px;
 
   --size-sr-only: 1px;
+  --size-swatch: 44px;
   --size-icon-sm: 14px;
   --size-icon: 16px;
   --size-icon-lg: 22px;
@@ -201,24 +191,44 @@
     var(--color-surface);
 }
 
-[data-game="dow4"] {
-  --accent: var(--dow4-accent);
-  --accent-2: var(--dow4-accent-2);
-}
-
-[data-game="wow"] {
-  --accent: var(--wow-accent);
-  --accent-2: var(--wow-accent-2);
-}
-
-[data-game="lol"] {
-  --accent: var(--lol-accent);
-  --accent-2: var(--lol-accent-2);
-}
-
-/* Redeclared under each game so they follow its accent. */
+/*
+ * The accent palettes, a closed set named like the server's `Accent`. The player picks one per game: the
+ * page and each match set `data-accent`, and no game has a colour of its own. Pink is the default.
+ */
 :root,
-[data-game] {
+[data-accent="pink"] {
+  --accent: #ff2fd6;
+  --accent-2: #8b5cf6;
+}
+
+[data-accent="gold"] {
+  --accent: #ffc233;
+  --accent-2: #ff7a1a;
+}
+
+[data-accent="blue"] {
+  --accent: #3fa9ff;
+  --accent-2: #5b7cff;
+}
+
+[data-accent="green"] {
+  --accent: #3ddc84;
+  --accent-2: #14b8a6;
+}
+
+[data-accent="red"] {
+  --accent: #ff4d5e;
+  --accent-2: #f0406a;
+}
+
+[data-accent="violet"] {
+  --accent: #a78bfa;
+  --accent-2: #7c6cf0;
+}
+
+/* Redeclared under each accent so they follow it. */
+:root,
+[data-accent] {
   --gradient-accent: linear-gradient(100deg, var(--accent), var(--accent-2));
   --glow-accent:
     0 0 0 1px var(--accent), 0 0 var(--glow-md) color-mix(in srgb, var(--accent) 55%, transparent);

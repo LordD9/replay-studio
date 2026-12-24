@@ -156,7 +156,10 @@ async fn the_language_is_english_until_set() -> Result {
     let (app, _dir) = app(None)?;
     assert_eq!(
         preferences(&app, Method::GET, None, "").await?,
-        (StatusCode::OK, json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null }))
+        (
+            StatusCode::OK,
+            json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} })
+        )
     );
     Ok(())
 }
@@ -164,8 +167,10 @@ async fn the_language_is_english_until_set() -> Result {
 #[tokio::test]
 async fn putting_the_language_stores_it() -> Result {
     let (app, _dir) = app(None)?;
-    let french =
-        (StatusCode::OK, json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null }));
+    let french = (
+        StatusCode::OK,
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} }),
+    );
 
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, french);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, french);
@@ -176,8 +181,10 @@ async fn putting_the_language_stores_it() -> Result {
 #[tokio::test]
 async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
     let (app, _dir) = app(None)?;
-    let french =
-        (StatusCode::OK, json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null }));
+    let french = (
+        StatusCode::OK,
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} }),
+    );
     preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?;
 
     let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"de"}"#).await?;
@@ -191,14 +198,16 @@ async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
 #[tokio::test]
 async fn the_minimap_box_is_stored_and_a_full_replace_clears_it() -> Result {
     let (app, _dir) = app(None)?;
-    let boxed = json!({ "language": "fr", "games": ["dow4"], "minimap": { "left": 0.0, "top": 62.5, "width": 21.5, "height": 37.5 }, "minimap_colours": null });
+    let boxed = json!({ "language": "fr", "games": ["dow4"], "minimap": { "left": 0.0, "top": 62.5, "width": 21.5, "height": 37.5 }, "minimap_colours": null, "accents": {} });
 
     let put = preferences(&app, Method::PUT, None, &boxed.to_string()).await?;
     assert_eq!(put, (StatusCode::OK, boxed.clone()));
     assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, boxed));
 
-    let cleared =
-        (StatusCode::OK, json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null }));
+    let cleared = (
+        StatusCode::OK,
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} }),
+    );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr","minimap":null}"#).await?, cleared);
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, cleared);
     Ok(())
@@ -207,7 +216,7 @@ async fn the_minimap_box_is_stored_and_a_full_replace_clears_it() -> Result {
 #[tokio::test]
 async fn an_invalid_minimap_box_is_refused_with_its_reason_and_changes_nothing() -> Result {
     let (app, _dir) = app(None)?;
-    let kept = json!({ "language": "en", "games": ["dow4"], "minimap": { "left": 1.0, "top": 2.0, "width": 3.0, "height": 4.0 }, "minimap_colours": null });
+    let kept = json!({ "language": "en", "games": ["dow4"], "minimap": { "left": 1.0, "top": 2.0, "width": 3.0, "height": 4.0 }, "minimap_colours": null, "accents": {} });
     preferences(&app, Method::PUT, None, &kept.to_string()).await?;
 
     let refused = [
@@ -239,7 +248,7 @@ async fn the_enabled_games_are_stored_and_never_empty() -> Result {
     let (app, _dir) = app(None)?;
     let both = (
         StatusCode::OK,
-        json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null }),
+        json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": {} }),
     );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"en","games":["wow","dow4"]}"#).await?, both);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, both);
@@ -247,6 +256,22 @@ async fn the_enabled_games_are_stored_and_never_empty() -> Result {
     let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"en","games":[]}"#).await?;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, both);
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_accent_of_each_game_is_stored_and_pink_when_absent() -> Result {
+    let (app, _dir) = app(None)?;
+    let gold = json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": { "wow": "gold" } });
+    let put = r#"{"language":"en","games":["dow4","wow"],"accents":{"wow":"gold"}}"#;
+    assert_eq!(preferences(&app, Method::PUT, None, put).await?, (StatusCode::OK, gold.clone()));
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, gold));
+
+    let pink = r#"{"language":"en","games":["dow4","wow"],"accents":{"wow":"pink"}}"#;
+    let (_, answer) = preferences(&app, Method::PUT, None, pink).await?;
+    assert_eq!(answer["accents"], json!({}));
+    let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"en","accents":{"wow":"beige"}}"#).await?;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     Ok(())
 }
 
@@ -259,15 +284,18 @@ async fn the_minimap_colours_are_stored_and_a_full_replace_clears_them() -> Resu
         "minimap": null,
         "minimap_colours": {
             "you": "#00ff00", "allies": ["#0000ff", "#00ffff"], "enemies": ["#ff0000", "#ffff00", "#ff00ff"]
-        }
+        },
+        "accents": {}
     });
 
     let put = preferences(&app, Method::PUT, None, &coloured.to_string()).await?;
     assert_eq!(put, (StatusCode::OK, coloured.clone()));
     assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, coloured));
 
-    let cleared =
-        (StatusCode::OK, json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null }));
+    let cleared = (
+        StatusCode::OK,
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} }),
+    );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr","minimap_colours":null}"#).await?, cleared);
     Ok(())
 }
@@ -281,7 +309,8 @@ async fn invalid_minimap_colours_are_refused_and_change_nothing() -> Result {
         "minimap": null,
         "minimap_colours": {
             "you": "#010203", "allies": ["#040506", "#0a0b0c"], "enemies": ["#070809", "#0d0e0f", "#101112"]
-        }
+        },
+        "accents": {}
     });
     preferences(&app, Method::PUT, None, &kept.to_string()).await?;
 
@@ -333,7 +362,10 @@ async fn the_preferences_need_the_token_like_the_rest_of_the_api() -> Result {
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, unauthorized);
     assert_eq!(
         preferences(&app, Method::PUT, Some(TOKEN), r#"{"language":"fr"}"#).await?,
-        (StatusCode::OK, json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null }))
+        (
+            StatusCode::OK,
+            json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} })
+        )
     );
     Ok(())
 }

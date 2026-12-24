@@ -32,6 +32,15 @@ describe("MatchPage", () => {
     expect(screen.getAllByText(/Decisive clash/)).not.toHaveLength(0);
   });
 
+  it("shows a match in its own game's accent while another game's list is current", async () => {
+    stubApi(() => json({ ...REVIEWED, coaching: [] }));
+    serverPreferences({ games: ["dow4", "wow"], accents: { dow4: "blue", wow: "gold" } });
+    const { container } = renderApp("/matches/dow4/S1?game=wow");
+
+    await screen.findByRole("heading", { name: "Tarsis Ultra" });
+    expect(container.querySelector(".match")).toHaveAttribute("data-accent", "blue");
+  });
+
   it("lays the Dawn of War IV panels out in the order of the registry", async () => {
     stubApi(() => json({ ...REVIEWED, coaching: [] }));
     renderApp("/matches/dow4/S1");

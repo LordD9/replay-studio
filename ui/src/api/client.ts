@@ -1,4 +1,5 @@
 import type { Account } from "./generated/Account";
+import type { Accent } from "./generated/Accent";
 import type { AgentConfig } from "./generated/AgentConfig";
 import type { AgentConfigUpdate } from "./generated/AgentConfigUpdate";
 import type { AnalysisStatus } from "./generated/AnalysisStatus";
@@ -225,6 +226,12 @@ export async function enableGames(games: readonly Game[]): Promise<Preferences> 
 /** Replaces the games the server shows, removals included, and keeps the rest of the preferences. */
 export async function chooseGames(games: readonly Game[]): Promise<Preferences> {
   return await savePreferences({ ...(await fetchPreferences()), games: [...games] });
+}
+
+/** Sets the accent colour of one game and keeps the rest of the preferences. */
+export async function chooseAccent(game: Game, accent: Accent): Promise<Preferences> {
+  const current = await fetchPreferences();
+  return await savePreferences({ ...current, accents: { ...current.accents, [game]: accent } });
 }
 
 /** Coaching agents read it and write their reviews in this language. */

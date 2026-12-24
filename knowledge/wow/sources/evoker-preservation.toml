@@ -221,3 +221,15 @@ published = "2026-10-06"
 patch = "12.1"
 accessed = "2026-12-22"
 note = "The same rolling post as prv-wow-hotfixes-12-1, read at its 6 October state. Cited for the trinket entries of 14 August, 21 August and 22 September."
+
+[[source]]
+id = "prv-aj-kig-youtee-s2"
+kind = "pro"
+title = "How good is Pres in Season 2? With Kigalion and Youtee"
+url = "https://www.youtube.com/watch?v=2QPofjDAZio"
+author = "AutomaticJak (host) with Kigalion and Youtee (guests)"
+published = "2026-07-06"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Roundtable recorded on the first 12.1 PTR build, so every number is preliminary and later tuning (hotfixes of 25 August, the 12.1.5 notes) can override it; both guests are named by the host as top Preservation players (links to spiritbloom.pro in the description). Same Kig as prv-kig-s2-guide. Whisper large-v3 transcript, 30:53; chapters: Season 1 experiences 0:00, upcoming changes 4:24, tier set 8:45, healing profile 10:38, weak spots 14:37, Apex talent 17:52, wish list 22:17, potential nerfs 26:39. The transcript has gaps at 5:26 to 5:56, 6:20 to 6:50, 13:03 to 13:33 and 15:00 to 15:29 (not cited); the ASR writes 'Prez' for Preservation, 'Maritha's' and 'Mirthless' for Merithra's, 'Freservoker' for Preservation Evoker and 'Seat' / 'Seeds of Triumvirate' for Seat of the Triumvirate. Speakers are not labelled: a claim says 'Kig' or 'Youtee' only where the host names them (Kig answers first, Youtee second), otherwise 'the roundtable'."
+

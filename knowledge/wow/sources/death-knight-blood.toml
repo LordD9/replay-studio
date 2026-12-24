@@ -232,3 +232,48 @@ published = "2026-12-18"
 patch = "12.1.7"
 accessed = "2026-12-22"
 note = "SpellName.csv for build 12.1.7.71586, cached locally. Used to confirm the name of each spell id written in the file. The second host for the id claims, next to SimulationCraft."
+
+[[source]]
+id = "dkb-yoda-guide-12-1"
+kind = "pro"
+title = "General Guide for Blood Death Knight in 12.1! (Mythic+)"
+url = "https://www.youtube.com/watch?v=vgBQJjfT20g"
+author = "YoDaTV (Yodadkt)"
+published = "2026-08-02"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Same player as dkb-yoda-gearing-s2: Yodadkt, Night Elf Blood Death Knight, Area 52 US, 4,323.9 Season 2 tank score and Blood rank 74 of the world on raider.io (read 2026-12-22). A 24-minute general Blood guide recorded on the 12.1 PTR before the season began ('as of PTR testing'), so every claim carries P12.1; it predates the 22 September Blood hotfixes and 12.1.5. He says the Blood Death Knight he knows he learned from Kairasus (Kyrasis), whose written guide he links. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt); the ASR writes 'Blood Decay' for Blood Death Knight and 'Rune Power' for Runic Power; 'Short AMZ' at 2:15 is not identified. Chapters: Talents 0:58, Stats 2:31, Tierset 5:06, Rotation 6:37, Defensives 16:24, Utility 20:28, Mobility 22:11. Numbers (67% Boiling Point chance, 150% and 100%) are his own reading, not the game's."
+
+[[source]]
+id = "dkb-yoda-damage-12-1-5"
+kind = "pro"
+title = "How to MAXIMIZE Your Damage as a Blood DK! (Midnight 12.1.5)"
+url = "https://www.youtube.com/watch?v=L5GBwGizRUg"
+author = "YoDaTV (Yodadkt)"
+published = "2026-10-31"
+patch = "12.1.5"
+accessed = "2026-12-24"
+note = "Same player as dkb-yoda-guide-12-1 (Blood rank 74 of the world, 4,323.9 Season 2 score). Newer than that guide: it follows the Rogue nerf and the 12.1.5 changes, so where the two disagree this video is the newer reading and the claims say so. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt), 9:18. The ASR writes 'Blood Decay' for Blood Death Knight, 'Hulutech' and 'Ulitek' for Ula'tek, 'Kith'ix' or 'Kithik's' for the Kith'ix items (uncertain), 'cold altar' for Coiled Altar, 'Mezoroa' for an unidentified weapon, 'Reckless Potion' for Potion of Recklessness. His Boiling Point numbers (about 14% on one target, 56% on five) are his reading, not the game's."
+
+[[source]]
+id = "dkb-yoda-gather-12-1"
+kind = "pro"
+title = "How to GATHER & PULL as Blood DK in Midnight Season 2!"
+url = "https://www.youtube.com/watch?v=9uEbci9bJpc"
+author = "YoDaTV (Yodadkt)"
+published = "2026-09-03"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Same player as dkb-yoda-guide-12-1. A 9:36 review of his own Blinding Vale run on the 12.1 release, with the mistakes he makes marked as such; it predates 12.1.5. Whisper large-v3 transcript. The ASR writes 'Blood Decay' for Blood Death Knight and 'potato' for an unnamed Blinding Vale add."
+
+[[source]]
+id = "dkb-yoda-tips-12-1"
+kind = "pro"
+title = "Three Things They DON'T Tell You About Blood DK"
+url = "https://www.youtube.com/watch?v=noa76kgKui0"
+author = "YoDaTV (Yodadkt)"
+published = "2026-10-07"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Same player as dkb-yoda-guide-12-1. 6:00, recorded on a Mythic raid boss ('Mythic Olitech' in the ASR, Ula'tek) but, he says, the tips carry over to Mythic+. Whisper large-v3 transcript. 'Liquid Luster' is as transcribed (a potion, probably Light's Potential or a Liquid Lust variant; not identified); 'Vamp Strike' is Vampiric Strike; the ASR writes 'Bowling Point' for Boiling Point at 4:39 to 4:45. The first 30 seconds (the first of his three tips opens at 0:00) are cut short in the transcript."
+

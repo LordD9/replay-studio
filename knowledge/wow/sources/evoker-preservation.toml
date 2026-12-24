@@ -199,3 +199,37 @@ published = "2026-08-18"
 patch = "12.1"
 accessed = "2026-12-23"
 note = "Proven player: Kigglypuff, Preservation Evoker, Illidan (US), Raider.IO Season 2 Mythic+ score 4,138 (Evoker healers rank 16 in the world), best Season 1 score 4,224 (third in the world among Preservation Evokers), and his profile says rank 1 NA Preservation in Midnight Season 1 (https://raiderio.com/characters/us/illidan/Kigglypuff; https://raider.io/mythic-plus-spec-rankings/season-mn-1/world/evoker/preservation). AutomaticJak hosted him on Preservation (http://cdn.automaticjak.com/videos/is-pres-still-challenging-in-midnight-ft-kig). Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt, 26:09). Made at the start of Season 2 on the PTR (he says he used Verdant Embrace as a single target heal on PTR), so values and talents are 12.1.0. The glossary pass made 8 corrections, 7 unambiguous (Flameshaper, Gebbo's Bottomless Bag, Merithra's Blessing, Verdant Embrace x4); one is wrong and not used: it turned Legacy of the Lifebinder (the real talent) into Lifebind. ASR garbles Lifecinders (\"Life Senders\") and the transcript between 11:24 and 11:51 is noise (not cited)."
+
+[[source]]
+id = "prv-aj-voulk-trinkets"
+kind = "pro"
+title = "BEST Healer Trinkets of Season 2 with Voulk"
+url = "https://www.youtube.com/watch?v=S8UQh8VaPWA"
+author = "AutomaticJak (host) and Voulk (guest)"
+published = "2026-07-29"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Voulk writes the Wowhead healing guides and QE Live (https://questionablyepic.com/, linked in the description); AutomaticJak is the host and a top healer streamer, named by Balraj. Recorded in the first days of the 12.1 PTR: both say trinket tuning will change and that this is very preliminary, so every claim carries P12.1 and the later Blizzard hotfixes are cited next to it. Whisper large-v3 transcript, 33:44, with no speaker labels: a claim says 'Voulk' only where the speaker says he models or tests the trinket himself (I'm modelling it, my modelling), and 'the video' otherwise. Mostly raid-tier talk; only the Mythic+ and stat lines are cited. The ASR is noise at 0:36 to 1:36, 12:49 to 13:49 and 15:18 to 15:48 (not cited) and writes 'Ritual Vessel' for Soulcoiler Ritual Vessel and 'Gaze' for Gaze of the Alnseer."
+
+[[source]]
+id = "prv-wow-hotfixes-12-1-oct"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (Blizzard hotfix cycle for 12.1, from 13 August)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-22"
+note = "The same rolling post as prv-wow-hotfixes-12-1, read at its 6 October state. Cited for the trinket entries of 14 August, 21 August and 22 September."
+
+[[source]]
+id = "prv-aj-kig-youtee-s2"
+kind = "pro"
+title = "How good is Pres in Season 2? With Kigalion and Youtee"
+url = "https://www.youtube.com/watch?v=2QPofjDAZio"
+author = "AutomaticJak (host) with Kigalion and Youtee (guests)"
+published = "2026-07-06"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Roundtable recorded on the first 12.1 PTR build, so every number is preliminary and later tuning (hotfixes of 25 August, the 12.1.5 notes) can override it; both guests are named by the host as top Preservation players (links to spiritbloom.pro in the description). Same Kig as prv-kig-s2-guide. Whisper large-v3 transcript, 30:53; chapters: Season 1 experiences 0:00, upcoming changes 4:24, tier set 8:45, healing profile 10:38, weak spots 14:37, Apex talent 17:52, wish list 22:17, potential nerfs 26:39. The transcript has gaps at 5:26 to 5:56, 6:20 to 6:50, 13:03 to 13:33 and 15:00 to 15:29 (not cited); the ASR writes 'Prez' for Preservation, 'Maritha's' and 'Mirthless' for Merithra's, 'Freservoker' for Preservation Evoker and 'Seat' / 'Seeds of Triumvirate' for Seat of the Triumvirate. Speakers are not labelled: a claim says 'Kig' or 'Youtee' only where the host names them (Kig answers first, Youtee second), otherwise 'the roundtable'."
+

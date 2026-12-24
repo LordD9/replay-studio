@@ -9,6 +9,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Added
 
 - The WoW notes carry claims from proven players' videos, transcribed with Whisper (#160): BOND and Mac for Elemental Shaman, Vick for Restoration Druid, Kigglypuff for Preservation Evoker, Obli for Frost Death Knight, adept for Balance Druid, each with its source and timestamp. `role-healer.md` holds the advice every healer spec shares, from three yumytv videos.
+- Second video pass on the WoW notes (#160), Whisper large-v3 only: yumytv's Season 2 healer walk-through of the eight dungeons (spec-independent advice in the healer notes, mechanics in each dungeon), Kusa for Restoration Druid, Voulk and AutomaticJak on Season 2 healer trinkets, Kig and Youtee for Preservation Evoker, Yoda for Blood Death Knight (a 12.1 guide, the 12.1.5 damage video, the gather review, a tank walk-through of Den of Nalorakk and The Blinding Vale with a new Blood section in both dungeons), AutomaticJak's Restoration Druid guide, and Marcelian&Flame for Frost Death Knight. Obli's 12.1 Frost guide and the October Death Knight podcast were redone with large-v3 (the first pass had used large-v3-turbo after YouTube refused subtitles): every cited timestamp was re-checked and re-anchored.
+- The same pass curates the claims it touches against the current patch: the Murder Row, Blinding Vale and Preservation tuning from Blizzard's hotfixes (13 October, 25 August, 22 September), Yoda's own Boiling Point and Blood Boil aggro claims against his newer 12.1.5 video, and the Frost claim on the two-target niche, which the turbo transcript had backwards. Dossier sizes stay under their limits (Blinding Vale 77,851 B of 80,000, Den of Nalorakk 53,766 B of 60,000).
 
 ### Changed
 

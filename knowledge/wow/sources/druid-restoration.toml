@@ -275,3 +275,37 @@ published = "2026-10-29"
 patch = "12.1.5"
 accessed = "2026-12-23"
 note = "Proven player: Vickman, Restoration Druid, Tarren Mill (EU), second in the EU Restoration Druid Mythic+ ranking of Season 2 with 4,141.9 (https://raider.io/characters/eu/tarren-mill/Vickman, https://raiderio.com/mythic-plus-spec-rankings/season-mn-2/eu/druid/restoration); AutomaticJak calls him one of the world's top Restoration Druids (https://cdn.automaticjak.com/videos/resto-druid-kings-of-midnight-mythic-deep-dive-vickman-interview); the Twitch channel in the video description is vickmantwo. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt, 9:40). The glossary pass made 9 corrections (Lifebloom x3, Swiftmend x2, Nature's Swiftness x2, Tranquility, Refresh); two are doubtful and the claims use the raw words: Tranquil Mind and the Refresh at 4:23. ASR garbles some names (Road Network for Root Network, Valency for Verdancy); the claims name the talent read and say what was heard. Patch 12.1.5, before the 12.1.7 hotfixes."
+
+[[source]]
+id = "rdr-kusa-doc-build"
+kind = "pro"
+title = "ESSAYE CETTE \"NOUVELLE\" SPÉ INSANE DU DRUIDE HEAL !"
+url = "https://www.youtube.com/watch?v=Gn1EbXeMAPw"
+author = "Kusa (French healer; https://www.youtube.com/channel/UCLZ3VQs9vpaB2qNeH71Qv8g, Twitch kusa, site kusa.gg)"
+published = "2026-04-29"
+patch = "12.0"
+accessed = "2026-12-24"
+note = "Balraj named Kusa as a top French healer; no ranking was looked up. French Whisper large-v3 transcript (faster-whisper int8, beam 5, language fr), 9:10. Made on Midnight Season 1, before 12.1: the 18 August hotfix raised Restoration's damage by 20%, which matters to a damage build. The ASR keeps English talent names but mangles some: 'Call of the Elder Druid' is also written 'Call of the Lord Druid' and 'Call of Zelda Druid', Dream of Cenarius also 'Dream of Scenarius'; 'Prompte guérison' is Swiftmend; the claim names the talents as the transcript's first reading gives them. He says he has played it for two weeks and that others had found it the same week. No number from this video is used for a healing value: the 12.0 numbers are his own reading, read as one player's."
+
+[[source]]
+id = "rdr-aj-voulk-trinkets"
+kind = "pro"
+title = "BEST Healer Trinkets of Season 2 with Voulk"
+url = "https://www.youtube.com/watch?v=S8UQh8VaPWA"
+author = "AutomaticJak (host) and Voulk (guest)"
+published = "2026-07-29"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Voulk writes the Wowhead healing guides and QE Live (https://questionablyepic.com/, linked in the description); AutomaticJak is the host and a top healer streamer, named by Balraj. Recorded in the first days of the 12.1 PTR: both say trinket tuning will change and that this is very preliminary, so every claim carries P12.1 and the later Blizzard hotfixes are cited next to it. Whisper large-v3 transcript, 33:44, with no speaker labels: a claim says 'Voulk' only where the speaker says he models or tests the trinket himself (I'm modelling it, my modelling), and 'the video' otherwise. Mostly raid-tier talk; only the Mythic+ and stat lines are cited. The ASR is noise at 0:36 to 1:36, 12:49 to 13:49 and 15:18 to 15:48 (not cited) and writes 'Ritual Vessel' for Soulcoiler Ritual Vessel and 'Gaze' for Gaze of the Alnseer."
+
+[[source]]
+id = "rdr-aj-guide-12-0"
+kind = "pro"
+title = "Midnight Resto Druid Mythic+ Guide"
+url = "https://www.youtube.com/watch?v=tENMFdV6kfE"
+author = "AutomaticJak"
+published = "2026-03-24"
+patch = "12.0"
+accessed = "2026-12-24"
+note = "AutomaticJak is the host and top healer streamer Balraj named. The guide is for Midnight Season 1 on the beta (12.0), before the 12.1.0 changes to Tranquility, Verdant Infusion, Germination, Everbloom and Innervate that this file records from Blizzard's notes, so what it says on those talents is not used (the Innervate and Tranquility-over-time advice is stale). Only play patterns that the 12.1 notes do not touch are cited, each with P12.0. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt), 16:56. The ASR writes 'Life Treading' for Lifetreading, 'Dander's Frames' for the Danders addon frames and 'Korai, Khaz'rith' for a boss name in Nexus-Point Xenas (unidentified); it has gaps at 5:01 to 5:31 and 12:26 to 12:56."
+

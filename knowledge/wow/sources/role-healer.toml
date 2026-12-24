@@ -1,4 +1,4 @@
-# Sources for knowledge/wow/role-healer.md: advice for every healer spec, from three yumytv videos made on patches 12.0 and 12.0.5.
+# Sources for knowledge/wow/role-healer.md: advice for every healer spec, from four yumytv videos made on patches 12.0 to 12.1 (the fourth is also cited by the dungeon files).
 # Whisper large-v3 transcripts (faster-whisper int8, beam 5, glossary prompt); YouTube subtitles were not used. `patch` is the WoW patch the video was made on.
 
 [[source]]
@@ -33,3 +33,14 @@ published = "2026-06-12"
 patch = "12.0.5"
 accessed = "2026-12-23"
 note = "Same creator and credentials as hlr-yumytv-resto-setup. He walks through how Method's Xaelia (a Mistweaver Monk) healed a +23 Algeth'ar Academy and what the plan generalises to; made on Midnight season 1 content, patch 12.0.5 by its date. Whisper large-v3 transcript, 11:36. One glossary correction (Unleash to Unleashed) is in a quoted Reddit reply and is not cited."
+
+[[source]]
+id = "hlr-yumytv-s2-dungeons"
+kind = "pro"
+title = "How To Heal Every Season 2 M+ Dungeon"
+url = "https://www.youtube.com/watch?v=ySJWG5-cUDM"
+author = "yumytv"
+published = "2026-08-18"
+patch = "12.1"
+accessed = "2026-12-23"
+note = "Same creator and credentials as hlr-yumytv-resto-setup. A walk through the eight Season 2 dungeons pull by pull, on recordings of the 12.1 PTR (+19 to +20 keys, which he says were the highest on the PTR), before the dungeons went live and before the 13 October (12.1.5) tuning, so a mechanic the guides or hotfixes changed since is cited as PTR advice. He plays a Preservation Evoker (Time Dilation, Obsidian Scales) in the recordings. Chapters: Ruby Life Pools 1:23, Temple of Sethraliss 14:56, Voidscar Arena 31:15, Den of Nalorakk 44:38, Altar of Fangs 1:00:20, Murder Row 1:20:25, The Blinding Vale 1:37:46, Kings' Rest 1:56:05. Whisper large-v3 transcript, 2 h 15, run in 10-minute chunks. The glossary pass made 9 corrections, all wrong (interrupting to Interrupt at 13:10, cleaving to Leaving at 17:32 and 23:16, inability to Instability at 27:22, devouring to Devour at 41:29 and 41:59, dispelled to Dispel at 1:04:16 and 1:35:00, poisoned to Poison at 1:15:04), so the claims use the raw words; a name the transcript misspells is described, not named (the 'Wormstone' of 2:02 is as transcribed)."

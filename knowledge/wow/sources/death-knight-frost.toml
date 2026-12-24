@@ -374,7 +374,7 @@ author = "Obli, Bicepspump, Waalpen"
 published = "2026-10-02"
 patch = "12.1"
 accessed = "2026-12-22"
-note = "Obli's upload of a podcast also posted by Bicepspump on 4 October. Obli: Method content creator, writes the Frost and Unholy Death Knight guides each season, 16 Cutting Edge titles, highest world rank 146th (Method player page). Bicepspump: Death Knight main since Mists of Pandaria, YouTube guides channel (36.6K subscribers). Waalpen introduces himself as a rank one M+ pusher and former Race to World First player (transcript 0:31 to 0:42); Method's player page lists him with a highest world rank of 6th. Mostly raid-tier talk; the Frost M+ lines are cited. The ASR transcript has no speaker labels, so claims say 'a panelist'. Whisper large-v3-turbo transcript (subtitles refused at the time), which can misspell names ('Frostwrap Fury' for Frostwyrm's Fury)."
+note = "Obli's upload of a podcast also posted by Bicepspump on 4 October. Obli: Method content creator, writes the Frost and Unholy Death Knight guides each season, 16 Cutting Edge titles, highest world rank 146th (Method player page). Bicepspump: Death Knight main since Mists of Pandaria, YouTube guides channel (36.6K subscribers). Waalpen introduces himself as a rank one M+ pusher and former Race to World First player (transcript 0:31 to 0:42); Method's player page lists him with a highest world rank of 6th. Mostly raid-tier talk; the Frost M+ lines are cited. The ASR transcript has no speaker labels, so claims say 'a panelist'. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt), 55:27, redone on 2026-12-24 to replace the earlier large-v3-turbo transcript made when YouTube refused subtitles; every timestamp cited in the notes was re-checked and re-anchored, and one Frost claim was corrected where the turbo transcript had it wrong (see the claim on the two-target niche). The ASR has gaps of 30 seconds in one line (for example 18:33) and no speaker labels"
 
 [[source]]
 id = "dkf-wago-spellitemenchantment"
@@ -396,7 +396,7 @@ author = "Obli"
 published = "2026-08-08"
 patch = "12.1"
 accessed = "2026-12-22"
-note = "Obli: Method content creator who writes the Frost and Unholy Death Knight guides every season, 16 Cutting Edge titles, highest world rank 146th (https://www.method.gg/player/obli; https://www.method.gg/obli-joins-method-as-a-content-creator). The video is the 12.1 launch guide (63K views), made on the PTR before the 1 September hotfixes, the APL threshold change of 1 September, 12.1.5 and 12.1.7, so every claim resting on it alone carries P12.1. YouTube subtitles were refused (cooldown until 21:53 on 2026-12-22), so the transcript is Whisper large-v3-turbo with a Frost glossary, 10:55 long; it mishears some names (Frostscythe as 'frost size', Rime as 'rhyme', Bonegrinder as 'bone grinder', Frostwyrm's Fury as 'frost worm'); timestamps were read in the transcript window and the audio was not replayed. He says he could not test the Ula'tek sword on the PTR."
+note = "Obli: Method content creator who writes the Frost and Unholy Death Knight guides every season, 16 Cutting Edge titles, highest world rank 146th (https://www.method.gg/player/obli; https://www.method.gg/obli-joins-method-as-a-content-creator). The video is the 12.1 launch guide (63K views), made on the PTR before the 1 September hotfixes, the APL threshold change of 1 September, 12.1.5 and 12.1.7, so every claim resting on it alone carries P12.1. Transcript: Whisper large-v3 (faster-whisper int8, beam 5, Frost glossary prompt), 10:59 long, redone on 2026-12-24 to replace the earlier large-v3-turbo transcript made when YouTube refused subtitles; every timestamp cited in the Frost file was re-checked against it and 31 were re-anchored, with the claims unchanged except one: the earlier transcript had him name Idol of the War Loa as a dungeon trinket, which large-v3 does not give (the name is lost), so the claim now names only Resonant Bellowstone. The ASR still mishears some names (Rime as 'Rhyme', Bonegrinder, Frostwyrm's Fury as 'Frostworm'). He says he could not test the Ula'tek sword on the PTR."
 
 [[source]]
 id = "dkf-obli-cryo-12-1-5"
@@ -408,3 +408,15 @@ published = "2026-10-23"
 patch = "12.1.5"
 accessed = "2026-12-23"
 note = "Obli: Method content creator who writes the Frost and Unholy Death Knight guides every season, 16 Cutting Edge titles, highest world rank 146th (https://www.method.gg/player/obli; https://www.method.gg/obli-joins-method-as-a-content-creator), same credentials as dkf-obli-frost-12-1. A video on Cryogenic Chamber only, with dummy tests and his own logs (a +10 key and Kith'ix). Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt, 9:18). The glossary pass made 2 corrections and both are wrong, so the claims use the raw words: 'portion' (not Potion) at 0:39 and 'mid-fight' (not Midnight) at 5:57. ASR writes Rime as 'Rhyme'. Patch 12.1.5, before the 12.1.7 hotfixes; the stored percentage (15%) and the 20 stacks match the 12.1.7 spell data."
+
+[[source]]
+id = "dkf-mf-frost-12-1"
+kind = "pro"
+title = "12.1 Frost DK: They Removed The Best Part!"
+url = "https://www.youtube.com/watch?v=oxHxd3hTIWk"
+author = "Marcelian&Flame"
+published = "2026-07-13"
+patch = "12.1"
+accessed = "2026-12-24"
+note = "Balraj named Marcelian&Flame as a quality generalist at guide level; no ranking was looked up. A 12:03 commentary on the first 12.1 PTR build, so its tuning numbers are preliminary and already overwritten by the Blizzard notes and hotfixes cited elsewhere in this file (Pillar of Frost, Breath of Sindragosa, Frostbane and the rest are not cited from it); only the tier set values and the design opinion are. Whisper large-v3 transcript (faster-whisper int8, beam 5, glossary prompt). The ASR writes 'Frost Decay' for Frost Death Knight, 'Blood Rate' for Obliterate, 'Power Room Weapon' for Empower Rune Weapon, 'Lonely Winter' for The Long Winter, 'Breath of Cindergosa' for Sindragosa and 'Red Paladin' for Retribution (not cited)."
+

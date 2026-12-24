@@ -235,7 +235,7 @@ async fn the_proxy_lets_the_window_write_to_a_server_without_token() -> Result<(
     assert_eq!(response.status(), StatusCode::OK, "{:?}", body_json(&response));
     assert_eq!(
         body_json(&response)?,
-        serde_json::json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null })
+        serde_json::json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {} })
     );
     Ok(())
 }

@@ -45,6 +45,7 @@ export let storedPreferences: Preferences = {
   minimap: null,
   minimap_colours: null,
   games: ["dow4"],
+  accents: {},
 };
 
 /** Changes what `GET /api/v1/preferences` answers, as if the player had set it from another device. */
@@ -88,7 +89,13 @@ export function stubApi(
 ): Call[] {
   const calls: Call[] = [];
   sharedPreferences.length = 0;
-  storedPreferences = { language: "en", minimap: null, minimap_colours: null, games: ["dow4"] };
+  storedPreferences = {
+    language: "en",
+    minimap: null,
+    minimap_colours: null,
+    games: ["dow4"],
+    accents: {},
+  };
   recordBaselines.clear();
   const answer = (call: Call) => {
     if (call.url === "/api/v1/auth/state") {

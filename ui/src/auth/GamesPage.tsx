@@ -1,12 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { chooseGames } from "../api/client";
+import { chooseAccent, chooseGames } from "../api/client";
+import type { Accent } from "../api/generated/Accent";
 import type { Game } from "../api/generated/Game";
-import { PREFERENCES, usePreferences } from "../api/queries";
+import { PREFERENCES, useAccent, usePreferences } from "../api/queries";
 import { GamesPicker } from "../components/GamesPicker";
 import { QueryView } from "../components/QueryView";
+import { ALL_GAMES, gameLabel } from "../games";
 import { useI18n } from "../i18n";
-import { Button, Card, Loading, Message, Skeleton, useToast } from "../primitives";
+import { AccentSwatches, Button, Card, Loading, Message, Skeleton, useToast } from "../primitives";
 import { failureText } from "./failure";
 
 function GamesLoading() {
@@ -20,7 +22,10 @@ function GamesLoading() {
   );
 }
 
-/** The games the server lists. The Windows app adds its own here too, and this page can remove one. */
+/**
+ * The games the server lists, and the colour each game wears. The Windows app adds its own games here
+ * too, and this page can remove one. A colour applies as soon as it is picked.
+ */
 export function GamesPage() {
   const preferences = usePreferences();
   return (
@@ -37,6 +42,19 @@ function GamesForm({ saved }: { saved: readonly Game[] }) {
   const [games, setGames] = useState<Game[]>([...saved]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function pickAccent(game: Game, accent: Accent) {
+    setBusy(true);
+    setError(null);
+    try {
+      queryClient.setQueryData(PREFERENCES, await chooseAccent(game, accent));
+      toast(m.gamesPage.accentSaved);
+    } catch (failure) {
+      setError(failureText(failure, m, locale));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function save() {
     if (games.length === 0) {
@@ -70,6 +88,20 @@ function GamesForm({ saved }: { saved: readonly Game[] }) {
           }}
         />
       </Card>
+      <Card>
+        <h2>{m.gamesPage.accentTitle}</h2>
+        <p className="muted">{m.gamesPage.accentHint}</p>
+        <div className="fields">
+          {ALL_GAMES.map((game) => (
+            <GameAccent
+              key={game}
+              game={game}
+              disabled={busy}
+              onPick={(accent) => void pickAccent(game, accent)}
+            />
+          ))}
+        </div>
+      </Card>
       {error !== null && (
         <Message tone="critical" role="alert">
           {error}
@@ -81,5 +113,28 @@ function GamesForm({ saved }: { saved: readonly Game[] }) {
         </Button>
       </div>
     </section>
+  );
+}
+
+function GameAccent({
+  game,
+  disabled,
+  onPick,
+}: {
+  game: Game;
+  disabled: boolean;
+  onPick: (accent: Accent) => void;
+}) {
+  const { m } = useI18n();
+  const accent = useAccent(game);
+  return (
+    <AccentSwatches
+      legend={gameLabel(game)}
+      name={`accent-${game}`}
+      value={accent}
+      label={(accent) => m.gamesPage.accentOption(m.accents[accent], gameLabel(game))}
+      disabled={disabled}
+      onSelect={onPick}
+    />
   );
 }

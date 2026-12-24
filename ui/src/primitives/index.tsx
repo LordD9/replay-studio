@@ -8,6 +8,8 @@ import {
   useId,
 } from "react";
 import { Link, type LinkProps } from "react-router";
+import { ALL_ACCENTS } from "../accents";
+import type { Accent } from "../api/generated/Accent";
 import type { Game } from "../api/generated/Game";
 import type { Outcome } from "../api/generated/Outcome";
 import type { Tone } from "../api/generated/Tone";
@@ -281,6 +283,49 @@ export function Choice({
         <span className="choice-description">{description}</span>
       </span>
     </label>
+  );
+}
+
+/**
+ * One game's accent, chosen from `ALL_ACCENTS`: a radio group of colour swatches. Each swatch is a 44 px
+ * target that wears its own palette, and says its name to a screen reader through `label`.
+ */
+export function AccentSwatches({
+  legend,
+  name,
+  value,
+  label,
+  disabled = false,
+  onSelect,
+}: {
+  legend: ReactNode;
+  name: string;
+  value: Accent;
+  label: (accent: Accent) => string;
+  disabled?: boolean;
+  onSelect: (accent: Accent) => void;
+}) {
+  return (
+    <fieldset className="swatches" disabled={disabled}>
+      <legend>{legend}</legend>
+      <div className="swatch-row">
+        {ALL_ACCENTS.map((accent) => (
+          <label key={accent} className="swatch" data-accent={accent} title={label(accent)}>
+            <input
+              type="radio"
+              className="sr-only"
+              name={name}
+              checked={value === accent}
+              onChange={() => {
+                onSelect(accent);
+              }}
+            />
+            <span className="swatch-chip" aria-hidden="true" />
+            <span className="sr-only">{label(accent)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

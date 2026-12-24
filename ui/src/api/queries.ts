@@ -14,7 +14,9 @@ import {
   fetchGlobalStorage,
   fetchStorage,
 } from "./client";
+import { accentOf } from "../accents";
 import type { Account } from "./generated/Account";
+import type { Accent } from "./generated/Accent";
 import type { AuthState } from "./generated/AuthState";
 import type { Game } from "./generated/Game";
 
@@ -123,6 +125,11 @@ const DEFAULT_GAMES: readonly Game[] = ["dow4"];
 /** The games the server shows, from its preferences. */
 export function useEnabledGames(): readonly Game[] {
   return usePreferences().data?.games ?? DEFAULT_GAMES;
+}
+
+/** The accent colour `game` wears, from the server's preferences. */
+export function useAccent(game: Game): Accent {
+  return accentOf(game, usePreferences().data);
 }
 
 export const DEVICES = ["devices"] as const;

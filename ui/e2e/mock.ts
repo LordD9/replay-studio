@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import type { Accent } from "../src/api/generated/Accent";
 import type { AuthState } from "../src/api/generated/AuthState";
 import type { Device } from "../src/api/generated/Device";
 import type { MatchSummary } from "../src/api/generated/MatchSummary";
@@ -142,18 +143,22 @@ export async function mockApi(
   page: Page,
   auth: AuthState = LOGGED_IN,
   games: readonly Game[] = ["dow4"],
+  accents: Partial<Record<Game, Accent>> = {},
 ): Promise<void> {
+  let preferences = { language: "en", minimap: null, minimap_colours: null, games, accents };
   await page.route(/\/api\/v1\//, (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
     const method = route.request().method();
+    if (path === "/api/v1/preferences" && method === "PUT") {
+      preferences = route.request().postDataJSON() as typeof preferences;
+      return fulfil(route, preferences);
+    }
     if (method !== "GET") {
       return route.fulfill({ status: 204 });
     }
     if (path === "/api/v1/auth/state") return fulfil(route, auth);
-    if (path === "/api/v1/preferences") {
-      return fulfil(route, { language: "en", minimap: null, minimap_colours: null, games });
-    }
+    if (path === "/api/v1/preferences") return fulfil(route, preferences);
     if (path === "/api/v1/record-baselines") return fulfil(route, {});
     if (path === "/api/v1/matches") {
       return fulfil(route, url.searchParams.get("game") === "wow" ? [WOW_KEY] : MATCHES);

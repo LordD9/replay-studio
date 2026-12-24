@@ -113,6 +113,19 @@ export const en = {
     save: "Save the games",
     saving: "Saving",
     saved: "Games saved.",
+    accentTitle: "Colour",
+    accentHint:
+      "The colour each game wears across the app. It applies as soon as you pick it, and pink is the default.",
+    accentSaved: "Colour saved.",
+    accentOption: (colour: string, game: string) => `${colour}, ${game}`,
+  },
+  accents: {
+    pink: "Pink",
+    gold: "Gold",
+    blue: "Blue",
+    green: "Green",
+    red: "Red",
+    violet: "Violet",
   },
   password: {
     title: "Change password",

@@ -125,6 +125,19 @@ export const fr: Messages = {
     save: "Enregistrer les jeux",
     saving: "Enregistrement",
     saved: "Jeux enregistrés.",
+    accentTitle: "Couleur",
+    accentHint:
+      "La couleur que porte chaque jeu dans toute l’application. Elle s’applique dès que vous la choisissez, et le rose est la couleur par défaut.",
+    accentSaved: "Couleur enregistrée.",
+    accentOption: (colour: string, game: string) => `${colour}, ${game}`,
+  },
+  accents: {
+    pink: "Rose",
+    gold: "Or",
+    blue: "Bleu",
+    green: "Vert",
+    red: "Rouge",
+    violet: "Violet",
   },
   password: {
     title: "Changer le mot de passe",

@@ -6,6 +6,14 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- A colour per game. The *Games* page has a row of six swatches for each game (pink, gold, blue, green, red, violet): the choice applies at once to the whole app for that game, so WoW can be gold while Dawn of War IV stays pink, and it survives a reload. It is stored on the server as `accents` in `GET` and `PUT /api/v1/preferences`, a map from a game to an accent, and a game with no entry is pink. A test keeps the text on every palette at 4.5:1 contrast, so a new palette cannot make a button unreadable.
+
+### Changed
+
+- Every game is pink by default. World of Warcraft no longer turns the app gold on its own: the colour comes from the player's choice, not from the game. The Windows app's settings do not offer it, since it is a display preference of the server.
+
 ## [0.6.2] - 2026-12-24
 
 ### Added

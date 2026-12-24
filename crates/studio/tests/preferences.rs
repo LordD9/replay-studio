@@ -1,5 +1,6 @@
 use studio::{
-    EnabledGames, Game, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames, Preferences, Rgb,
+    Accent, Accents, EnabledGames, Game, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames,
+    Preferences, Rgb,
 };
 
 #[test]
@@ -36,7 +37,8 @@ fn json_cannot_build_an_invalid_box() {
             language: Language::Fr,
             minimap: Some(MinimapBox::new(1.0, 2.0, 3.0, 4.0).unwrap()),
             minimap_colours: None,
-            games: EnabledGames::default()
+            games: EnabledGames::default(),
+            accents: Accents::default()
         }
     );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);
@@ -129,4 +131,38 @@ fn the_union_of_enabled_games_keeps_both_sides() {
     assert_eq!(wow.union(&dow4).as_slice(), [Game::Dow4, Game::Wow]);
     assert_eq!(wow.union(&wow).as_slice(), [Game::Wow]);
     assert!(wow.contains(Game::Wow) && !wow.contains(Game::Dow4));
+}
+
+#[test]
+fn preferences_without_accents_are_pink_for_every_game() {
+    let prefs: Preferences = serde_json::from_str(r#"{"language":"fr","games":["dow4","wow"]}"#).unwrap();
+    assert_eq!((prefs.accents.get(Game::Dow4), prefs.accents.get(Game::Wow)), (Accent::Pink, Accent::Pink));
+    assert_eq!(serde_json::to_value(&prefs).unwrap()["accents"], serde_json::json!({}));
+    assert_eq!(Preferences::default().accents, prefs.accents);
+}
+
+#[test]
+fn an_accent_belongs_to_one_game_and_roundtrips_as_a_name() {
+    let text = r#"{"language":"en","games":["dow4","wow"],"accents":{"wow":"gold","dow4":"blue"}}"#;
+    let prefs: Preferences = serde_json::from_str(text).unwrap();
+    assert_eq!((prefs.accents.get(Game::Dow4), prefs.accents.get(Game::Wow)), (Accent::Blue, Accent::Gold));
+    assert_eq!(serde_json::to_value(&prefs).unwrap()["accents"], serde_json::json!({"dow4":"blue","wow":"gold"}));
+    let again: Preferences = serde_json::from_str(&serde_json::to_string(&prefs).unwrap()).unwrap();
+    assert_eq!(again, prefs);
+}
+
+#[test]
+fn choosing_pink_is_the_same_as_choosing_nothing() {
+    let pink: Preferences = serde_json::from_str(r#"{"language":"en","accents":{"wow":"pink"}}"#).unwrap();
+    assert_eq!(pink.accents, Accents::default());
+    assert!(pink.accents.is_default());
+    let gold = Accents::default().with(Game::Wow, Accent::Gold);
+    assert_eq!(gold.with(Game::Wow, Accent::Pink), Accents::default());
+}
+
+#[test]
+fn an_unknown_accent_or_game_is_refused() {
+    let accents = |json: &str| serde_json::from_str::<Preferences>(&format!(r#"{{"language":"en","accents":{json}}}"#));
+    assert!(accents(r#"{"wow":"chartreuse"}"#).is_err());
+    assert!(accents(r#"{"chess":"gold"}"#).is_err());
 }

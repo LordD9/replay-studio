@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fmt;
 use std::str::FromStr;
 
@@ -209,6 +210,61 @@ impl From<EnabledGames> for Vec<Game> {
     }
 }
 
+/// A colour the UI wears, chosen from a closed set of palettes. Each is a pair of colours defined once in
+/// `ui/src/theme/tokens.css`, with the same name.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum Accent {
+    #[default]
+    Pink,
+    Gold,
+    Blue,
+    Green,
+    Red,
+    Violet,
+}
+
+/// The accent the player chose for each game. A game with no entry wears the default, `Pink`, and an entry
+/// that says `Pink` is the same as none, so equal choices are equal values.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "BTreeMap<Game, Accent>", into = "BTreeMap<Game, Accent>")]
+pub struct Accents(BTreeMap<Game, Accent>);
+
+impl Accents {
+    pub fn get(&self, game: Game) -> Accent {
+        self.0.get(&game).copied().unwrap_or_default()
+    }
+
+    /// These accents with `game` set to `accent`.
+    #[must_use]
+    pub fn with(mut self, game: Game, accent: Accent) -> Self {
+        if accent == Accent::default() {
+            self.0.remove(&game);
+        } else {
+            self.0.insert(game, accent);
+        }
+        self
+    }
+
+    pub fn is_default(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+impl From<BTreeMap<Game, Accent>> for Accents {
+    fn from(mut chosen: BTreeMap<Game, Accent>) -> Self {
+        chosen.retain(|_, accent| *accent != Accent::default());
+        Self(chosen)
+    }
+}
+
+impl From<Accents> for BTreeMap<Game, Accent> {
+    fn from(accents: Accents) -> Self {
+        accents.0
+    }
+}
+
 /// Settings of the whole server, shared by the web UI and the MCP agents.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -226,4 +282,9 @@ pub struct Preferences {
     #[serde(default)]
     #[ts(as = "Vec<Game>")]
     pub games: EnabledGames,
+    /// The accent colour of each game. A game with no entry is `Pink`, so a server that stored nothing keeps
+    /// the colour the Studio started with.
+    #[serde(default)]
+    #[ts(as = "BTreeMap<Game, Accent>")]
+    pub accents: Accents,
 }

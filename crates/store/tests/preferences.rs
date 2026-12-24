@@ -1,6 +1,7 @@
 use store::Store;
 use studio::{
-    BaselineScope, EnabledGames, Game, Language, MinimapBox, MinimapColours, Preferences, RecordBaseline, Rgb,
+    Accent, Accents, BaselineScope, EnabledGames, Game, Language, MinimapBox, MinimapColours, Preferences,
+    RecordBaseline, Rgb,
 };
 
 fn dow4() -> EnabledGames {
@@ -14,7 +15,13 @@ fn language_defaults_to_english() {
 
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::En, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::En,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 }
 
@@ -24,22 +31,52 @@ fn setting_the_language_twice_keeps_the_last_one() {
     let mut store = Store::open(dir.path()).unwrap();
 
     store
-        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
     store
-        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 
     store
-        .set_preferences(&Preferences { language: Language::En, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::En,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::En, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::En,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 }
 
@@ -48,12 +85,24 @@ fn the_language_survives_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     Store::open(dir.path())
         .unwrap()
-        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
 
     assert_eq!(
         Store::open(dir.path()).unwrap().preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 }
 
@@ -67,18 +116,36 @@ fn the_minimap_box_survives_a_restart_and_goes_back_to_none() {
     let mut store = Store::open(dir.path()).unwrap();
     assert_eq!(store.preferences().unwrap().minimap, None);
 
-    let boxed = Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: None, games: dow4() };
+    let boxed = Preferences {
+        language: Language::Fr,
+        minimap: bottom_left(),
+        minimap_colours: None,
+        games: dow4(),
+        accents: Accents::default(),
+    };
     store.set_preferences(&boxed).unwrap();
     drop(store);
     let mut store = Store::open(dir.path()).unwrap();
     assert_eq!(store.preferences().unwrap(), boxed);
 
     store
-        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 }
 
@@ -92,6 +159,7 @@ fn a_database_without_the_minimap_row_reads_none() {
             minimap: bottom_left(),
             minimap_colours: None,
             games: dow4(),
+            accents: Accents::default(),
         })
         .unwrap();
     rusqlite::Connection::open(dir.path().join("studio.db"))
@@ -101,7 +169,13 @@ fn a_database_without_the_minimap_row_reads_none() {
 
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
 }
 
@@ -119,8 +193,13 @@ fn the_minimap_colours_survive_a_restart_and_go_back_to_none() {
     let mut store = Store::open(dir.path()).unwrap();
     assert_eq!(store.preferences().unwrap().minimap_colours, None);
 
-    let coloured =
-        Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: colours(), games: dow4() };
+    let coloured = Preferences {
+        language: Language::Fr,
+        minimap: bottom_left(),
+        minimap_colours: colours(),
+        games: dow4(),
+        accents: Accents::default(),
+    };
     store.set_preferences(&coloured).unwrap();
     drop(store);
     let mut store = Store::open(dir.path()).unwrap();
@@ -129,7 +208,13 @@ fn the_minimap_colours_survive_a_restart_and_go_back_to_none() {
     store.set_preferences(&Preferences { minimap_colours: None, ..coloured }).unwrap();
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: bottom_left(), minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: bottom_left(),
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
     let rows: i64 = rusqlite::Connection::open(dir.path().join("studio.db"))
         .unwrap()
@@ -186,7 +271,13 @@ fn record_baselines_do_not_touch_the_language_and_survive_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let mut store = Store::open(dir.path()).unwrap();
     store
-        .set_preferences(&Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() })
+        .set_preferences(&Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default(),
+        })
         .unwrap();
     store.set_record_baseline(BaselineScope::All, &baseline(10, 4, None)).unwrap();
     drop(store);
@@ -194,7 +285,13 @@ fn record_baselines_do_not_touch_the_language_and_survive_a_restart() {
     let store = Store::open(dir.path()).unwrap();
     assert_eq!(
         store.preferences().unwrap(),
-        Preferences { language: Language::Fr, minimap: None, minimap_colours: None, games: dow4() }
+        Preferences {
+            language: Language::Fr,
+            minimap: None,
+            minimap_colours: None,
+            games: dow4(),
+            accents: Accents::default()
+        }
     );
     assert_eq!(store.record_baselines().unwrap(), vec![(BaselineScope::All, baseline(10, 4, None))]);
 }
@@ -214,4 +311,22 @@ fn enabled_games_default_to_dow4_and_survive_a_reopen() {
 
     store.set_preferences(&Preferences { games: dow4(), ..both }).unwrap();
     assert_eq!(store.preferences().unwrap().games.as_slice(), [Game::Dow4]);
+}
+
+#[test]
+fn accents_default_to_pink_and_survive_a_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(dir.path()).unwrap();
+    assert_eq!(store.preferences().unwrap().accents, Accents::default());
+
+    let gold =
+        Preferences { accents: Accents::default().with(Game::Wow, Accent::Gold), ..store.preferences().unwrap() };
+    store.set_preferences(&gold).unwrap();
+    drop(store);
+    let mut store = Store::open(dir.path()).unwrap();
+    let kept = store.preferences().unwrap().accents;
+    assert_eq!((kept.get(Game::Wow), kept.get(Game::Dow4)), (Accent::Gold, Accent::Pink));
+
+    store.set_preferences(&Preferences { accents: Accents::default(), ..gold }).unwrap();
+    assert_eq!(store.preferences().unwrap().accents, Accents::default());
 }

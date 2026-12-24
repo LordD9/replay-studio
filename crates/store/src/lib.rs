@@ -402,6 +402,7 @@ impl Store {
             minimap: row("minimap")?.map(|json| serde_json::from_str(&json)).transpose()?,
             minimap_colours: row("minimap_colours")?.map(|json| serde_json::from_str(&json)).transpose()?,
             games: row("games")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
+            accents: row("accents")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
         })
     }
 
@@ -424,6 +425,11 @@ impl Store {
             (preferences.games != EnabledGames::default())
                 .then(|| serde_json::to_string(&preferences.games))
                 .transpose()?,
+        )?;
+        set_or_clear(
+            &tx,
+            "accents",
+            (!preferences.accents.is_default()).then(|| serde_json::to_string(&preferences.accents)).transpose()?,
         )?;
         tx.commit()?;
         Ok(())

@@ -14,12 +14,13 @@ test("every timeline tooltip stays on the screen", async ({ page }) => {
     await marker.hover();
     const tooltip = marker.getByRole("tooltip");
     await expect(tooltip).toBeVisible();
-    const box = await tooltip.boundingBox();
-    expect(box, (await tooltip.textContent()) ?? "").not.toBeNull();
-    if (box !== null) {
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(screen);
-    }
+    const label = (await tooltip.textContent()) ?? "";
+    await expect
+      .poll(async () => {
+        const box = await tooltip.boundingBox();
+        return box !== null && box.x >= 0 && box.x + box.width <= screen;
+      }, label)
+      .toBe(true);
   }
 });
 

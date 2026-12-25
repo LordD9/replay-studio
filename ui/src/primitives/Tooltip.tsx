@@ -35,8 +35,11 @@ export function Tooltip({
 }) {
   const id = useId();
   const tip = useRef<HTMLSpanElement>(null);
+  // The pointer event can come before the browser shows the tooltip for :hover, so it is measured a frame later.
   const show = () => {
-    keepOnScreen(tip.current);
+    requestAnimationFrame(() => {
+      keepOnScreen(tip.current);
+    });
   };
   return (
     <span className={`tooltip-host tooltip-${placement}`} onPointerEnter={show} onFocus={show}>

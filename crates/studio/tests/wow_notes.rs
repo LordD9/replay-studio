@@ -172,6 +172,26 @@ fn the_coached_spec_has_the_sections_that_bear_on_coaching_and_never_log_checks_
 }
 
 #[test]
+fn a_coached_havoc_demon_hunter_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("demon_hunter_havoc", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "demon-hunter-havoc.md"),
+        [
+            "What the spec does in M+",
+            "Priority: Fel-Scarred in M+",
+            "Priority: Aldrachi Reaver in M+",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "demon-hunter-havoc.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("demon-hunter-havoc.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_through() {
     let none = BTreeSet::new();
     let group = ["druid_balance", "priest_holy"];

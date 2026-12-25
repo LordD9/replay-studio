@@ -267,7 +267,7 @@ fn wow_files(players: &[PlayerSummary], map: Option<&str>) -> Vec<&'static str> 
 fn unholy_key() -> [PlayerSummary; 3] {
     [
         player("me", "1", "death_knight_unholy", true),
-        player("tank", "1", "guardian_druid", false),
+        player("tank", "1", "druid_guardian", false),
         player("heal", "1", "restoration_shaman", false),
     ]
 }
@@ -319,7 +319,7 @@ fn each_spec_of_a_wow_key_gets_its_own_notes() {
 
 #[test]
 fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_both() {
-    let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "guardian_druid", false)];
+    let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "druid_guardian", false)];
     assert_eq!(wow_files(&ele, None), ["shaman-elemental.md"]);
     let two = [player("me", "1", "shaman_elemental", true), player("dps", "1", "death_knight_unholy", false)];
     assert_eq!(
@@ -329,12 +329,23 @@ fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_bo
 }
 
 #[test]
+fn a_havoc_demon_hunter_gets_the_havoc_notes_and_a_key_with_two_specs_gets_both() {
+    let havoc = [player("me", "1", "demon_hunter_havoc", true), player("tank", "1", "druid_guardian", false)];
+    assert_eq!(wow_files(&havoc, None), ["demon-hunter-havoc.md"]);
+    let two = [player("me", "1", "demon_hunter_havoc", true), player("dps", "1", "druid_balance", false)];
+    assert_eq!(
+        wow_files(&two, Some("murder_row")),
+        ["demon-hunter-havoc.md", "druid-balance.md", "dungeon-murder-row.md"]
+    );
+}
+
+#[test]
 fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
     assert_eq!(kb.select(&["druid_restoration"]).docs.len(), 2, "roles by name, no local player: any of them");
-    assert_eq!(kb.select(&[]).docs.len(), 17);
+    assert_eq!(kb.select(&[]).docs.len(), 18);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
         ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
@@ -346,6 +357,7 @@ fn explicit_roles_and_map_pick_the_notes_without_a_match() {
             "death-knight-frost.md",
             "death-knight-unholy.md",
             "death-knight-unholy-gear.md",
+            "demon-hunter-havoc.md",
             "druid-balance.md",
             "druid-restoration.md",
             "evoker-preservation.md",

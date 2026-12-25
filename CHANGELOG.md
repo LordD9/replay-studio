@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Added
+
+- WoW coaching notes for Havoc Demon Hunter in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list, profiles, spell data), the Wowhead and Method guides, Bloodmallet simulations, official patch notes and hotfixes, and Shadarek's videos, and cover both hero trees.
+
 ## [0.7.1] - 2026-12-25
 
 ### Security

@@ -11,6 +11,8 @@ import { Pressable, Tooltip } from "../primitives";
 
 const TICK_STEPS_S = [60, 120, 300, 600, 1200, 1800];
 const MAX_TICKS = 8;
+/** A tick label centred this close to the end would stick out of the track, so it ends at its tick instead. */
+const END_TICK_PCT = 100 - 100 / (2 * MAX_TICKS);
 const MIN_MARKER_WIDTH_PCT = 0.6;
 const IMPORTANCES: readonly Importance[] = ["low", "medium", "high"];
 
@@ -183,7 +185,11 @@ export function Timeline({
       </div>
       <div className="timeline-axis num" aria-hidden="true">
         {ticks(durationS).map((seconds) => (
-          <span key={seconds} style={{ left: `${String(pct(seconds))}%` }}>
+          <span
+            key={seconds}
+            style={{ left: `${String(pct(seconds))}%` }}
+            data-end={pct(seconds) > END_TICK_PCT || undefined}
+          >
             {formatDuration(seconds)}
           </span>
         ))}

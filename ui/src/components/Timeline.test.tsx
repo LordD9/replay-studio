@@ -26,6 +26,14 @@ describe("Timeline", () => {
     expect(fight).toHaveTextContent("01:00 to 02:00, low importance");
   });
 
+  it("ends the last axis label at its tick when the tick is at the end of the match", () => {
+    render(
+      <Timeline game="lol" durationS={1800} markers={[]} pins={[{ start_s: 60, end_s: 70 }]} />,
+    );
+    expect(screen.getByText("30:00")).toHaveAttribute("data-end", "true");
+    expect(screen.getByText("25:00")).not.toHaveAttribute("data-end");
+  });
+
   it("labels the axis every minute on a short match", () => {
     render(
       <Timeline

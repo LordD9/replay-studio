@@ -15,6 +15,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 ### Fixed
 
 - A tooltip stays on the screen. One near an edge, like a marker late in the timeline, is moved back in by what sticks out, and a hidden tooltip no longer takes room: before, it widened a League match page to 405 px on a 402 px iPhone, which then scrolled sideways.
+- The timeline's last axis label ends at its tick when the tick sits at the end of the match, as a 30:00 League game does. Centred, it stuck out of the timeline and could widen a phone page by a pixel.
 - League of Legends uses the same short wording as the other games in the timeline legend (Minor, Objective, Major), and its item timings share the list style of the DoW4 build steps.
 
 ## [0.7.0] - 2026-12-24

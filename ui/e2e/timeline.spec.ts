@@ -22,3 +22,18 @@ test("every timeline tooltip stays on the screen", async ({ page }) => {
     }
   }
 });
+
+test("every axis label stays inside the timeline", async ({ page }) => {
+  await mockApi(page, undefined, ["dow4", "wow", "lol"]);
+  await page.goto("/matches/lol/lol-20261224T170000-kayn?game=lol");
+  const axis = page.locator(".timeline-axis");
+  await expect(axis.getByText("30:00")).toBeVisible();
+  const outside = await axis.evaluate((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return [...el.children]
+      .map((label) => ({ text: label.textContent, box: label.getBoundingClientRect() }))
+      .filter(({ box }) => box.left < left - 0.5 || box.right > right + 0.5)
+      .map(({ text }) => text);
+  });
+  expect(outside).toEqual([]);
+});

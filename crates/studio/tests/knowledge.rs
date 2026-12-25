@@ -267,7 +267,7 @@ fn wow_files(players: &[PlayerSummary], map: Option<&str>) -> Vec<&'static str> 
 fn unholy_key() -> [PlayerSummary; 3] {
     [
         player("me", "1", "death_knight_unholy", true),
-        player("tank", "1", "guardian_druid", false),
+        player("tank", "1", "druid_guardian", false),
         player("heal", "1", "restoration_shaman", false),
     ]
 }
@@ -319,7 +319,7 @@ fn each_spec_of_a_wow_key_gets_its_own_notes() {
 
 #[test]
 fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_both() {
-    let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "guardian_druid", false)];
+    let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "druid_guardian", false)];
     assert_eq!(wow_files(&ele, None), ["shaman-elemental.md"]);
     let two = [player("me", "1", "shaman_elemental", true), player("dps", "1", "death_knight_unholy", false)];
     assert_eq!(
@@ -330,7 +330,7 @@ fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_bo
 
 #[test]
 fn a_havoc_demon_hunter_gets_the_havoc_notes_and_a_key_with_two_specs_gets_both() {
-    let havoc = [player("me", "1", "demon_hunter_havoc", true), player("tank", "1", "guardian_druid", false)];
+    let havoc = [player("me", "1", "demon_hunter_havoc", true), player("tank", "1", "druid_guardian", false)];
     assert_eq!(wow_files(&havoc, None), ["demon-hunter-havoc.md"]);
     let two = [player("me", "1", "demon_hunter_havoc", true), player("dps", "1", "druid_balance", false)];
     assert_eq!(

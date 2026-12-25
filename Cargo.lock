@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "agent"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "axum",
  "dow4",
@@ -754,7 +754,7 @@ dependencies = [
 
 [[package]]
 name = "conventions"
-version = "0.7.0"
+version = "0.7.1"
 
 [[package]]
 name = "cookie"
@@ -1035,7 +1035,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "agent",
  "axum",
@@ -1187,7 +1187,7 @@ dependencies = [
 
 [[package]]
 name = "dow4"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2584,7 +2584,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lol"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3571,7 +3571,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "replay-studio"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "agent",
  "axum",
@@ -4236,7 +4236,7 @@ dependencies = [
 
 [[package]]
 name = "server"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "argon2",
  "axum",
@@ -4442,7 +4442,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "store"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -4486,7 +4486,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "studio"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "dow4",
  "flate2",
@@ -5437,7 +5437,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "updater"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "flate2",
  "self_update",
@@ -6358,7 +6358,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "wow"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "flate2",
  "serde",

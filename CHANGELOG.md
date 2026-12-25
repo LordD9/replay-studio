@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-25
+
 ### Security
 
 - `import-lol` sends the Riot API key only to Riot. `--region` was a free string placed in the host name, so `--region attacker.example/x?` sent the key elsewhere. It now takes one of `americas`, `asia`, `europe` or `sea`.

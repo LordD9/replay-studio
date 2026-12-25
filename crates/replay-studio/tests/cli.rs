@@ -145,3 +145,37 @@ fn update_refuses_a_malformed_release_repository() {
         "REPLAY_STUDIO_UPDATE_REPO: \"not-a-repo\" is not an owner/repo GitHub repository\n"
     );
 }
+
+#[test]
+fn import_lol_sends_the_riot_key_only_to_riot() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = dir.path().to_str().unwrap();
+    let run = |args: &[&str]| {
+        Command::new(BIN)
+            .args(["import-lol", "--riot-id", "Saussette#UWU", "--data-dir", data])
+            .args(args)
+            .env("RIOT_API_KEY", "RGAPI-test")
+            .output()
+            .unwrap()
+    };
+
+    let host = run(&["--region", "attacker.example/x?"]);
+    assert!(!host.status.success());
+    assert!(String::from_utf8_lossy(&host.stderr).contains("invalid value 'attacker.example/x?' for '--region"));
+
+    let flag = run(&["--api-key", "RGAPI-on-the-command-line"]);
+    assert!(!flag.status.success());
+    assert!(String::from_utf8_lossy(&flag.stderr).contains("unexpected argument '--api-key'"));
+}
+
+#[test]
+fn import_lol_asks_for_the_key_in_the_environment() {
+    let dir = tempfile::tempdir().unwrap();
+    let out = Command::new(BIN)
+        .args(["import-lol", "--riot-id", "Saussette#UWU", "--data-dir", dir.path().to_str().unwrap()])
+        .env_remove("RIOT_API_KEY")
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    assert_eq!(String::from_utf8_lossy(&out.stderr), "set RIOT_API_KEY to your Riot API key\n");
+}

@@ -77,12 +77,9 @@ enum Command {
         /// Riot ID (`GameName#TagLine`), repeatable.
         #[arg(long = "riot-id", required = true)]
         riot_ids: Vec<String>,
-        /// Routing region (`europe`, `americas`, `asia`).
-        #[arg(long, default_value = "europe")]
-        region: String,
-        /// Riot API key. Falls back to RIOT_API_KEY.
-        #[arg(long)]
-        api_key: Option<String>,
+        /// Riot routing region of the accounts.
+        #[arg(long, value_enum, default_value_t = RiotRegion::Europe)]
+        region: RiotRegion,
         /// Maximum matching games to import per account.
         #[arg(long, default_value_t = 5)]
         limit: usize,
@@ -147,8 +144,8 @@ fn main() -> ExitCode {
         Command::Send { log, server, token: flag } => send(&log, &server, flag).map(|()| Exit::Done),
         Command::ResetPassword { data_dir, username } => reset_password(&data_dir, &username).map(|()| Exit::Done),
         Command::Update => update().map(|()| Exit::Done),
-        Command::ImportLol { riot_ids, region, api_key, limit, champions, data_dir } => {
-            import_lol(&riot_ids, &region, api_key, limit, champions.as_deref(), &data_dir).map(|()| Exit::Done)
+        Command::ImportLol { riot_ids, region, limit, champions, data_dir } => {
+            import_lol(&riot_ids, region, limit, champions.as_deref(), &data_dir).map(|()| Exit::Done)
         }
         Command::ImportLolLcu { lockfile, limit, champions, data_dir } => {
             import_lol_lcu(lockfile.as_deref(), limit, champions.as_deref(), &data_dir).map(|()| Exit::Done)
@@ -315,24 +312,46 @@ async fn riot_get_json(client: &reqwest::Client, url: &str, api_key: &str) -> Re
     resp.json().await.map_err(|e| format!("decode {url}: {e}"))
 }
 
+/// The routing regions of Riot's account and Match-V5 APIs. The region is the host of the requests that carry
+/// the API key, so it is a closed set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum RiotRegion {
+    Americas,
+    Asia,
+    Europe,
+    Sea,
+}
+
+impl RiotRegion {
+    fn host(self) -> &'static str {
+        match self {
+            RiotRegion::Americas => "americas.api.riotgames.com",
+            RiotRegion::Asia => "asia.api.riotgames.com",
+            RiotRegion::Europe => "europe.api.riotgames.com",
+            RiotRegion::Sea => "sea.api.riotgames.com",
+        }
+    }
+}
+
 fn import_lol(
     riot_ids: &[String],
-    region: &str,
-    api_key_flag: Option<String>,
+    region: RiotRegion,
     limit: usize,
     champions: Option<&str>,
     data_dir: &Path,
 ) -> Result<(), String> {
-    let api_key = match api_key_flag {
-        Some(k) if !k.is_empty() => k,
-        _ => env::var("RIOT_API_KEY").map_err(|_| "missing --api-key or RIOT_API_KEY".to_owned())?,
-    };
+    let api_key = env::var("RIOT_API_KEY")
+        .ok()
+        .filter(|k| !k.is_empty())
+        .ok_or_else(|| "set RIOT_API_KEY to your Riot API key".to_owned())?;
+    let region = region.host();
     let champ_filter: Vec<String> = champions
         .map(|s| s.split(',').map(|c| lol::champion_slug(c.trim())).filter(|c| !c.is_empty()).collect())
         .unwrap_or_default();
 
     let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
-    let http = reqwest::Client::new();
+    let http =
+        reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).build().map_err(|e| e.to_string())?;
     let rt = runtime()?;
 
     rt.block_on(async {
@@ -341,7 +360,7 @@ fn import_lol(
                 return Err(format!("invalid Riot ID `{rid}`, expected GameName#TagLine"));
             };
             let account_url = format!(
-                "https://{region}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{}/{}",
+                "https://{region}/riot/account/v1/accounts/by-riot-id/{}/{}",
                 encode_path_segment(game_name.trim()),
                 encode_path_segment(tag_line.trim()),
             );
@@ -352,7 +371,7 @@ fn import_lol(
                 .ok_or_else(|| format!("missing puuid in response for `{rid}`"))?;
 
             let ids_url = format!(
-                "https://{region}.api.riotgames.com/lol/match/v5/matches/by-puuid/{}/ids?start=0&count=50",
+                "https://{region}/lol/match/v5/matches/by-puuid/{}/ids?start=0&count=50",
                 encode_path_segment(puuid),
             );
             let ids_val = riot_get_json(&http, &ids_url, &api_key).await?;
@@ -366,10 +385,7 @@ fn import_lol(
                 if imported >= limit {
                     break;
                 }
-                let match_url = format!(
-                    "https://{region}.api.riotgames.com/lol/match/v5/matches/{}",
-                    encode_path_segment(&match_id),
-                );
+                let match_url = format!("https://{region}/lol/match/v5/matches/{}", encode_path_segment(&match_id));
                 let match_val = riot_get_json(&http, &match_url, &api_key).await?;
 
                 let local_champ = match_val
@@ -387,10 +403,8 @@ fn import_lol(
                     continue;
                 }
 
-                let timeline_url = format!(
-                    "https://{region}.api.riotgames.com/lol/match/v5/matches/{}/timeline",
-                    encode_path_segment(&match_id),
-                );
+                let timeline_url =
+                    format!("https://{region}/lol/match/v5/matches/{}/timeline", encode_path_segment(&match_id));
                 let timeline_val = riot_get_json(&http, &timeline_url, &api_key).await?;
                 let wrapped = serde_json::json!({
                     "format": "riot_match_v5",
@@ -485,6 +499,7 @@ fn import_lol_lcu(
     let mut store = store::Store::open(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
     let http = reqwest::Client::builder()
         .danger_accept_invalid_certs(true)
+        .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(10))
         .build()
         .map_err(|e| e.to_string())?;

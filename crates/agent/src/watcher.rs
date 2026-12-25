@@ -16,7 +16,7 @@ use crate::client::{Client, ClientError};
 use crate::game_watch::GameWatch;
 use crate::games::{GameProfile, LogReading, PvpMatch};
 use crate::key_tail::{KeyTail, gzip};
-use crate::live_lol::{DEFAULT_LIVE_LOL_URL, LiveLolTail};
+use crate::live_lol::{LiveLolTail, LoopbackUrl};
 use crate::queue::{Origin, Queue, UploadOutcome};
 use crate::recorder::{Recorder, RecorderError};
 use crate::recovery::{PickupMiss, Recovery, Suggestion, find_covering};
@@ -247,7 +247,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
         let (keys, live_lol) = match profile.reading() {
             LogReading::MythicPlusKeys => (Some(KeyTail::new(log.clone(), studio::MAX_UNPACKED_LOG_BYTES)), None),
             LogReading::LiveClientApi => {
-                (None, Some(LiveLolTail::new(DEFAULT_LIVE_LOL_URL, studio::MAX_UNPACKED_LOG_BYTES)))
+                (None, Some(LiveLolTail::new(LoopbackUrl::riot(), studio::MAX_UNPACKED_LOG_BYTES)))
             }
             LogReading::Matches(_) => (None, None),
         };
@@ -281,7 +281,7 @@ impl<R: Recorder, W: GameWatch> Agent<R, W> {
     }
 
     /// Overrides the League of Legends Live Client Data API endpoint (used by tests).
-    pub fn with_live_lol_url(mut self, url: impl Into<String>) -> Self {
+    pub fn with_live_lol_url(mut self, url: LoopbackUrl) -> Self {
         if let Some(live_lol) = self.live_lol.as_mut() {
             live_lol.set_url(url);
         }

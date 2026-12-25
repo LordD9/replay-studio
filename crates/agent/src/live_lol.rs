@@ -1,9 +1,53 @@
+use std::fmt;
+use std::net::IpAddr;
+use std::str::FromStr;
 use std::time::Duration;
 
+use reqwest::{Url, redirect};
 use serde_json::Value;
 
-/// Default League of Legends Live Client Data API endpoint exposed while a match is running.
-pub const DEFAULT_LIVE_LOL_URL: &str = "https://127.0.0.1:2999/liveclientdata/allgamedata";
+/// The League of Legends Live Client Data API endpoint exposed while a match is running.
+const RIOT_LIVE_URL: &str = "https://127.0.0.1:2999/liveclientdata/allgamedata";
+
+/// A Live Client Data URL on this PC. The client serves a self-signed certificate, so the poller skips
+/// the certificate check, which is only safe when the host is this machine.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoopbackUrl(String);
+
+impl LoopbackUrl {
+    pub fn riot() -> Self {
+        Self(RIOT_LIVE_URL.to_owned())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotLoopback(pub String);
+
+impl fmt::Display for NotLoopback {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "`{}` is not an http(s) URL on 127.0.0.1, ::1 or localhost", self.0)
+    }
+}
+
+impl std::error::Error for NotLoopback {}
+
+impl FromStr for LoopbackUrl {
+    type Err = NotLoopback;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let url = Url::parse(s).map_err(|_| NotLoopback(s.to_owned()))?;
+        let loopback = match url.host_str() {
+            Some("localhost") => true,
+            Some(host) => host.trim_matches(['[', ']']).parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback()),
+            None => false,
+        };
+        if loopback && matches!(url.scheme(), "http" | "https") {
+            Ok(Self(url.into()))
+        } else {
+            Err(NotLoopback(s.to_owned()))
+        }
+    }
+}
 
 /// Summary of the most recent snapshot returned by [`LiveLolTail::poll`].
 #[derive(Debug, Clone, PartialEq)]
@@ -29,14 +73,15 @@ pub struct LiveLolTail {
 }
 
 impl LiveLolTail {
-    pub fn new(url: impl Into<String>, max_bytes: usize) -> Self {
+    pub fn new(url: LoopbackUrl, max_bytes: usize) -> Self {
         let client = reqwest::Client::builder()
             .danger_accept_invalid_certs(true)
+            .redirect(redirect::Policy::none())
             .timeout(Duration::from_secs(2))
             .build()
             .unwrap_or_default();
         Self {
-            url: url.into(),
+            url: url.0,
             client,
             max_bytes,
             match_id: None,
@@ -47,8 +92,8 @@ impl LiveLolTail {
         }
     }
 
-    pub fn set_url(&mut self, url: impl Into<String>) {
-        self.url = url.into();
+    pub fn set_url(&mut self, url: LoopbackUrl) {
+        self.url = url.0;
     }
 
     /// Queries the Live Client Data API once. Returns `None` if the endpoint is unreachable,

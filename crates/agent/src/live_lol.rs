@@ -9,8 +9,8 @@ use serde_json::Value;
 /// The League of Legends Live Client Data API endpoint exposed while a match is running.
 const RIOT_LIVE_URL: &str = "https://127.0.0.1:2999/liveclientdata/allgamedata";
 
-/// A Live Client Data URL on this PC. The client serves a self-signed certificate, so the poller skips
-/// the certificate check, which is only safe when the host is this machine.
+/// A Live Client Data URL on this PC: a loopback IP, not a name a hosts file could send elsewhere. The client
+/// serves a self-signed certificate, so the poller skips the certificate check, which is only safe on this machine.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoopbackUrl(String);
 
@@ -21,11 +21,11 @@ impl LoopbackUrl {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NotLoopback(pub String);
+pub struct NotLoopback;
 
 impl fmt::Display for NotLoopback {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "`{}` is not an http(s) URL on 127.0.0.1, ::1 or localhost", self.0)
+        f.write_str("the Live Client Data URL must be http(s) on a loopback IP, with no user or password")
     }
 }
 
@@ -35,16 +35,15 @@ impl FromStr for LoopbackUrl {
     type Err = NotLoopback;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let url = Url::parse(s).map_err(|_| NotLoopback(s.to_owned()))?;
-        let loopback = match url.host_str() {
-            Some("localhost") => true,
-            Some(host) => host.trim_matches(['[', ']']).parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback()),
-            None => false,
-        };
-        if loopback && matches!(url.scheme(), "http" | "https") {
+        let url = Url::parse(s).map_err(|_| NotLoopback)?;
+        let loopback = url
+            .host_str()
+            .is_some_and(|host| host.trim_matches(['[', ']']).parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback()));
+        let anonymous = url.username().is_empty() && url.password().is_none();
+        if loopback && anonymous && matches!(url.scheme(), "http" | "https") {
             Ok(Self(url.into()))
         } else {
-            Err(NotLoopback(s.to_owned()))
+            Err(NotLoopback)
         }
     }
 }
@@ -77,6 +76,7 @@ impl LiveLolTail {
         let client = reqwest::Client::builder()
             .danger_accept_invalid_certs(true)
             .redirect(redirect::Policy::none())
+            .no_proxy()
             .timeout(Duration::from_secs(2))
             .build()
             .unwrap_or_default();

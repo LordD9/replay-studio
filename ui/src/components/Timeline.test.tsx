@@ -26,28 +26,6 @@ describe("Timeline", () => {
     expect(fight).toHaveTextContent("01:00 to 02:00, low importance");
   });
 
-  it("lines a tooltip up with the edge of the track its fight is near", () => {
-    const fight = (start_s: number, label: string) => ({
-      start_s,
-      end_s: start_s + 10,
-      kind: "fight" as const,
-      importance: "high" as const,
-      label,
-    });
-    render(
-      <Timeline
-        game="lol"
-        durationS={1800}
-        markers={[fight(60, "First blood"), fight(900, "Dragon"), fight(1435, "Baron")]}
-      />,
-    );
-    const host = (label: string) =>
-      screen.getByRole("tooltip", { name: new RegExp(label) }).parentElement;
-    expect(host("First blood")).toHaveClass("tooltip-align-start");
-    expect(host("Dragon")).toHaveClass("tooltip-align-center");
-    expect(host("Baron")).toHaveClass("tooltip-align-end");
-  });
-
   it("labels the axis every minute on a short match", () => {
     render(
       <Timeline

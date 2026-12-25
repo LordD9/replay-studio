@@ -18,7 +18,7 @@ import { useI18n } from "../i18n";
 
 export { Tabs, type Tab } from "./Tabs";
 export { ToastProvider, useToast } from "./Toast";
-export { Tooltip, type TooltipAlign } from "./Tooltip";
+export { Tooltip } from "./Tooltip";
 
 function cx(...names: (string | false | null | undefined)[]): string {
   return names.filter(Boolean).join(" ");

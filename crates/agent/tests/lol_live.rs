@@ -271,9 +271,10 @@ async fn interrupted_lol_match_uploads_as_incomplete_when_game_closes() -> Resul
 fn the_live_client_url_stays_on_this_pc() {
     for url in [
         "https://127.0.0.1:2999/liveclientdata/allgamedata",
-        "http://localhost:2999/liveclientdata/allgamedata",
         "https://[::1]:2999/liveclientdata/allgamedata",
+        "https://[0:0:0:0:0:0:0:1]:2999/liveclientdata/allgamedata",
         "http://127.0.0.2:8080/x",
+        "http://2130706433:2999/x",
     ] {
         assert!(url.parse::<LoopbackUrl>().is_ok(), "{url}");
     }
@@ -282,10 +283,15 @@ fn the_live_client_url_stays_on_this_pc() {
         "https://192.168.1.10:2999/liveclientdata/allgamedata",
         "https://127.0.0.1.example.com/liveclientdata/allgamedata",
         "https://localhost.example.com/",
+        "http://localhost:2999/liveclientdata/allgamedata",
+        "https://riot:secret@127.0.0.1:2999/liveclientdata/allgamedata",
+        "https://127.0.0.1@example.com/",
+        "https://[::ffff:127.0.0.1]:2999/",
+        "https://0.0.0.0:2999/",
         "file:///etc/passwd",
         "ftp://127.0.0.1/",
         "not a url",
     ] {
-        assert_eq!(url.parse::<LoopbackUrl>(), Err(NotLoopback(url.to_owned())), "{url}");
+        assert_eq!(url.parse::<LoopbackUrl>(), Err(NotLoopback), "{url}");
     }
 }

@@ -7,11 +7,13 @@ import type { Span } from "../api/generated/Span";
 import { formatDuration } from "../format";
 import { itemOf } from "../games";
 import { useI18n } from "../i18n";
-import { Pressable, Tooltip } from "../primitives";
+import { Pressable, Tooltip, type TooltipAlign } from "../primitives";
 
 const TICK_STEPS_S = [60, 120, 300, 600, 1200, 1800];
 const MAX_TICKS = 8;
 const MIN_MARKER_WIDTH_PCT = 0.6;
+/** A tooltip centred on a span in the outer third of the track would leave the screen of a phone. */
+const EDGE_THIRD_PCT = 100 / 3;
 const IMPORTANCES: readonly Importance[] = ["low", "medium", "high"];
 
 function ticks(durationS: number): number[] {
@@ -52,6 +54,10 @@ export function Timeline({
     left: `${String(pct(startS))}%`,
     width: `${String(Math.max(pct(endS) - pct(startS), MIN_MARKER_WIDTH_PCT))}%`,
   });
+  const align = (startS: number, endS: number): TooltipAlign => {
+    const middle = (pct(startS) + pct(endS)) / 2;
+    return middle < EDGE_THIRD_PCT ? "start" : middle > 100 - EDGE_THIRD_PCT ? "end" : "center";
+  };
   const range = (startS: number, endS: number) =>
     m.time.range(formatDuration(startS), formatDuration(endS));
   const playing = (chapter: Chapter) =>
@@ -69,6 +75,7 @@ export function Timeline({
           style={span(marker.start_s, marker.end_s)}
         >
           <Tooltip
+            align={align(marker.start_s, marker.end_s)}
             content={
               <>
                 <strong>{marker.label}</strong>
@@ -137,6 +144,7 @@ export function Timeline({
                 style={span(chapter.start_s, chapter.end_s)}
               >
                 <Tooltip
+                  align={align(chapter.start_s, chapter.end_s)}
                   content={
                     <>
                       <strong>{chapter.title}</strong>

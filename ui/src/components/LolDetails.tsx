@@ -101,7 +101,7 @@ export function LolDetails({ detail }: { detail: LolDetail | null }) {
         {kpis.item_timings.length === 0 ? (
           <p className="muted">{m.lol.noItems}</p>
         ) : (
-          <ol className="lol-items">
+          <ol className="timed-steps">
             {kpis.item_timings.map((item) => (
               <li key={`${String(item.item_id)}-${String(item.t_s)}`}>
                 <Num>{formatDuration(item.t_s)}</Num> <span>{item.display_name}</span>

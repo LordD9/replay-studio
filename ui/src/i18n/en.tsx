@@ -242,7 +242,7 @@ export const en = {
     legend: {
       dow4: { low: "Minor fight", medium: "Fight", high: "Major fight" },
       wow: { low: "Minor", medium: "Notable", high: "Major" },
-      lol: { low: "Minor event", medium: "Objective / fight", high: "Major moment" },
+      lol: { low: "Minor", medium: "Objective", high: "Major" },
     },
     spoken: { low: "low", medium: "medium", high: "high" },
     described: (label: string, range: string, level: string) =>

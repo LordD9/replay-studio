@@ -593,6 +593,7 @@
 }
 
 .tooltip {
+  --tooltip-x: -50%;
   position: absolute;
   left: 50%;
   bottom: calc(100% + var(--space-2));
@@ -615,7 +616,7 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, var(--space-1));
+  transform: translate(var(--tooltip-x), var(--space-1));
   transition:
     opacity var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease),
@@ -627,11 +628,22 @@
   bottom: auto;
 }
 
+.tooltip-align-start .tooltip {
+  --tooltip-x: 0;
+  left: 0;
+}
+
+.tooltip-align-end .tooltip {
+  --tooltip-x: 0;
+  right: 0;
+  left: auto;
+}
+
 .tooltip-host:hover .tooltip,
 .tooltip-host:focus-within .tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, 0);
+  transform: translate(var(--tooltip-x), 0);
 }
 
 /* Toast */

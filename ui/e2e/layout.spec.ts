@@ -43,6 +43,18 @@ const SCREENS: Screen[] = [
     ready: /Blinding Vale|val Aveuglant/,
   },
   {
+    name: "list-lol",
+    path: "/?game=lol",
+    games: ["dow4", "wow", "lol"],
+    ready: /Summoner's Rift|Faille de l’invocateur/,
+  },
+  {
+    name: "match-lol",
+    path: "/matches/lol/lol-20261224T170000-kayn?game=lol",
+    games: ["dow4", "wow", "lol"],
+    ready: /Eclipse/,
+  },
+  {
     name: "match-two-games",
     path: "/matches/dow4/S1",
     games: ["dow4", "wow"],

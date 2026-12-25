@@ -46,7 +46,7 @@ export function Progression({ progression }: { progression: ProgressionData | nu
       {steps.length === 0 ? (
         <p className="muted">{none}</p>
       ) : (
-        <ol className="progression-steps">
+        <ol className="timed-steps">
           {steps.map((step) => (
             <li key={step.key}>
               <Num>{formatDuration(step.t_s)}</Num> {step.label}

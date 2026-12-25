@@ -277,3 +277,73 @@ export const REVIEW_15: TacticalDiagram = {
     "L’engagement devait être coordonné avec l’allié, pas accepté pièce par pièce.",
   ],
 };
+
+/** A Summoner's Rift game as the server's `lol` parser stores it. Synthetic: no real Riot ids. */
+export const LOL_MATCH: MatchSummary = {
+  game: "lol",
+  id: "lol-20261224T170000-kayn",
+  started_at: "2026-12-24T17:00:00",
+  duration_s: 1800,
+  outcome: "win",
+  mode: "classic",
+  map: "summoners_rift",
+  players: [
+    { id: "Saussette#UWU", team: "blue", role: "kayn", is_local: true, is_ai: false },
+    { id: "Ally#EUW", team: "blue", role: "kaisa", is_local: false, is_ai: false },
+    { id: "Ally2#EUW", team: "blue", role: "nunu_willump", is_local: false, is_ai: false },
+    { id: "Foe#EUW", team: "red", role: "lee_sin", is_local: false, is_ai: false },
+    { id: "Foe2#EUW", team: "red", role: "aurelion_sol", is_local: false, is_ai: false },
+    { id: "Foe3#EUW", team: "red", role: "tahm_kench", is_local: false, is_ai: true },
+  ],
+  markers: [
+    {
+      start_s: 410,
+      end_s: 430,
+      kind: "finding",
+      importance: "high",
+      label: "Died to the enemy jungler",
+    },
+    { start_s: 505, end_s: 515, kind: "fight", importance: "medium", label: "Fire dragon secured" },
+    {
+      start_s: 1435,
+      end_s: 1445,
+      kind: "fight",
+      importance: "high",
+      label: "Baron Nashor secured",
+    },
+  ],
+};
+
+export const LOL_MATCH_STORED: StoredMatch = {
+  summary: LOL_MATCH,
+  detail: {
+    players: LOL_MATCH.players.map((p) => ({ champion_slug: p.role, team: p.team })),
+    kpis: {
+      kills: 8,
+      deaths: 3,
+      assists: 7,
+      kda_ratio: 5,
+      creep_score: 180,
+      cs_per_min: 6,
+      cs_at_10: 62,
+      cs_at_15: 95,
+      cs_at_20: null,
+      ward_score: 22.5,
+      kill_participation: 0.62,
+      phase_deaths: { early: 1, mid: 1, late: 1 },
+      dragons_killed: 2,
+      heralds_killed: 1,
+      horde_killed: 3,
+      barons_killed: 1,
+      turrets_killed: 2,
+      item_timings: [
+        { t_s: 612, item_id: 6692, display_name: "Eclipse", price: 2900 },
+        { t_s: 1088, item_id: 3071, display_name: "Black Cleaver", price: 3000 },
+        { t_s: 1490, item_id: 3814, display_name: "Edge of Night", price: 2800 },
+      ],
+    },
+  },
+  coaching: [],
+  media: [],
+  pins: [],
+};

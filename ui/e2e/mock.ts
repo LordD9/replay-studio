@@ -9,7 +9,16 @@ import type { Game } from "../src/api/generated/Game";
 import type { GlobalStorageReport } from "../src/api/generated/GlobalStorageReport";
 import type { StorageReport } from "../src/api/generated/StorageReport";
 import type { StoredMatch } from "../src/api/generated/StoredMatch";
-import { LOSS, recording, REVIEWED, WIN, WOW_KEY, WOW_KEY_STORED } from "../src/test/fixtures";
+import {
+  LOL_MATCH,
+  LOL_MATCH_STORED,
+  LOSS,
+  recording,
+  REVIEWED,
+  WIN,
+  WOW_KEY,
+  WOW_KEY_STORED,
+} from "../src/test/fixtures";
 
 export const LOGGED_IN: AuthState = {
   state: "logged_in",
@@ -161,9 +170,11 @@ export async function mockApi(
     if (path === "/api/v1/preferences") return fulfil(route, preferences);
     if (path === "/api/v1/record-baselines") return fulfil(route, {});
     if (path === "/api/v1/matches") {
-      return fulfil(route, url.searchParams.get("game") === "wow" ? [WOW_KEY] : MATCHES);
+      const game = url.searchParams.get("game");
+      return fulfil(route, game === "wow" ? [WOW_KEY] : game === "lol" ? [LOL_MATCH] : MATCHES);
     }
     if (path.startsWith("/api/v1/matches/wow/")) return fulfil(route, WOW_MATCH);
+    if (path.startsWith("/api/v1/matches/lol/")) return fulfil(route, LOL_MATCH_STORED);
     if (path.startsWith("/api/v1/matches/")) return fulfil(route, MATCH);
     if (path === "/api/v1/auth/devices") return fulfil(route, DEVICES);
     if (path === "/api/v1/storage") return fulfil(route, STORAGE);

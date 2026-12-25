@@ -256,7 +256,7 @@ export const fr: Messages = {
     legend: {
       dow4: { low: "Escarmouche", medium: "Combat", high: "Combat majeur" },
       wow: { low: "Mineur", medium: "Notable", high: "Majeur" },
-      lol: { low: "Événement mineur", medium: "Objectif / combat", high: "Moment majeur" },
+      lol: { low: "Mineur", medium: "Objectif", high: "Majeur" },
     },
     spoken: { low: "faible", medium: "moyenne", high: "forte" },
     described: (label: string, range: string, level: string) =>

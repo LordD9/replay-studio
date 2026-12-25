@@ -13,6 +13,7 @@ mod watcher;
 pub use client::{Client, ClientError};
 pub use game_watch::{GameWatch, ProcessWatch};
 pub use games::{GameProfile, PvpMatch};
+pub use live_lol::{LoopbackUrl, NotLoopback};
 pub use monitor::{UploadJob, UploadMonitor, UploadState, Uploads};
 pub use queue::{Job, Origin, Queue, QueueError, UploadOutcome};
 pub use recorder::{NvidiaApp, NvidiaEndpoint, Pickup, Recorder, RecorderError};

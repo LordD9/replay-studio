@@ -6,6 +6,18 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Security
+
+- `import-lol` sends the Riot API key only to Riot. `--region` was a free string placed in the host name, so `--region attacker.example/x?` sent the key elsewhere. It now takes one of `americas`, `asia`, `europe` or `sea`.
+- `import-lol` reads the key only from `RIOT_API_KEY`. `--api-key` is gone, since a key on the command line shows in the process list and the shell history.
+- The League agent and `import-lol-lcu` skip the certificate check of the League client, which serves a self-signed certificate on this PC. The Live Client Data URL must now be a loopback IP (not `localhost`, which a hosts file can point elsewhere) with no user or password, and neither client follows a redirect or goes through a proxy from `HTTPS_PROXY` or `ALL_PROXY`, so no request and no LCU password leaves the PC without a certificate check.
+
+### Fixed
+
+- A tooltip stays on the screen. One near an edge, like a marker late in the timeline, is moved back in by what sticks out, and a hidden tooltip no longer takes room: before, it widened a League match page to 405 px on a 402 px iPhone, which then scrolled sideways.
+- The timeline's last axis label ends at its tick when the tick sits at the end of the match, as a 30:00 League game does. Centred, it stuck out of the timeline and could widen a phone page by a pixel.
+- League of Legends uses the same short wording as the other games in the timeline legend (Minor, Objective, Major), and its item timings share the list style of the DoW4 build steps.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

@@ -305,6 +305,20 @@ export const LOL_MATCH: MatchSummary = {
     },
     { start_s: 505, end_s: 515, kind: "fight", importance: "medium", label: "Fire dragon secured" },
     {
+      start_s: 594,
+      end_s: 600,
+      kind: "finding",
+      importance: "medium",
+      label: "Walked into an unwarded river bush while the enemy jungler was missing from the map",
+    },
+    {
+      start_s: 1188,
+      end_s: 1194,
+      kind: "finding",
+      importance: "high",
+      label: "Started Baron with the enemy mid laner alive and close, which handed them the fight",
+    },
+    {
       start_s: 1435,
       end_s: 1445,
       kind: "fight",

@@ -593,12 +593,11 @@
 }
 
 .tooltip {
-  --tooltip-x: -50%;
   position: absolute;
   left: 50%;
   bottom: calc(100% + var(--space-2));
   z-index: var(--z-tooltip);
-  display: grid;
+  display: none;
   gap: var(--space-0);
   width: max-content;
   max-width: var(--size-tooltip-max);
@@ -615,12 +614,11 @@
   white-space: normal;
   pointer-events: none;
   opacity: 0;
-  visibility: hidden;
-  transform: translate(var(--tooltip-x), var(--space-1));
+  transform: translate(calc(-50% + var(--tooltip-nudge, 0%)), var(--space-1));
   transition:
     opacity var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease),
-    visibility var(--motion-fast);
+    display var(--motion-fast) allow-discrete;
 }
 
 .tooltip-bottom .tooltip {
@@ -628,22 +626,19 @@
   bottom: auto;
 }
 
-.tooltip-align-start .tooltip {
-  --tooltip-x: 0;
-  left: 0;
-}
-
-.tooltip-align-end .tooltip {
-  --tooltip-x: 0;
-  right: 0;
-  left: auto;
-}
-
 .tooltip-host:hover .tooltip,
 .tooltip-host:focus-within .tooltip {
+  display: grid;
   opacity: 1;
-  visibility: visible;
-  transform: translate(var(--tooltip-x), 0);
+  transform: translate(calc(-50% + var(--tooltip-nudge, 0%)), 0);
+}
+
+@starting-style {
+  .tooltip-host:hover .tooltip,
+  .tooltip-host:focus-within .tooltip {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tooltip-nudge, 0%)), var(--space-1));
+  }
 }
 
 /* Toast */

@@ -1,0 +1,372 @@
+# Sources for knowledge/wow/demon-hunter-havoc.md. `patch` is the WoW patch the content was made on. Ids are prefixed dhh-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page links Archon's popular-gear tool: nothing from that link is used. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
+# Reference order set by the owner: SimulationCraft first (APL, MID2 profiles, spell data at commit 960dc3fffd, tip of the midnight branch on 2026-12-25), then the Wowhead guide (Shadarek), then Method (Seqq), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Havoc profiles in MID2: Havoc (Fel-Scarred) and Havoc Aldrachi Reaver; no M+ profile exists, so the profile talent string is the single-target Fel-Scarred build.
+# Independence: the Wowhead guide, the videos and one SimulationCraft APL commit ('update APL per Shadarek') share one author's view, so they count as one voice.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials. One video is used: dhh-yt-shadarek-rlp (Shadarek, raider.io number 1 Havoc in the world; 26 Nov 2026, 12.1.5; 12:25 of audio, Whisper large-v3). Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py, run_video.sh); transcripts in wowkb/vid/transcripts/.
+# Searches run with yt-dlp ytsearch on 2026-12-25 (10 to 12 results each, logged in wowkb/vid/search.log):
+#   - Havoc Demon Hunter Mythic+ guide 12.1.7
+#   - Havoc Demon Hunter Midnight Season 2 Mythic+ rotation talents
+#   - Havoc Demon Hunter 12.1.5 guide Fel-Scarred Mythic+
+#   - Shadarek Havoc 12.1.7 BiS list Midnight
+#   - Havoc Demon Hunter Fel-Scarred Mythic+ +24 commentary Midnight Season 2
+#   - Havoc Demon Hunter 12.1.7 Mythic+ POV Season 2
+#   - Havoc DH world first Mythic+ key Midnight Season 2 Fel-Scarred guide
+# Candidates and why they were not used:
+#   - Shadarek 'Murder Row +24 Rank 4 World Run' (24 Nov, 31 min): the first 10 minutes were transcribed; they are party comms (kicks, positioning) with no spec commentary, so the rest was not transcribed and nothing is cited.
+#   - Shadarek 'Murder Row +22' (15 Oct) and '+23' (30 Oct), 'Altar of Fangs +22' (18 Oct), 'Ruby Life Pools +24 Aldrachi' (25 Nov, 27 min): key runs with comms, same format as the +24; not transcribed (CPU time: the 4-core host runs large-v3 at about 0.4 times real time and shares memory with other builds, so the 60-minute cap was not reachable).
+#   - Shadarek 'Havoc Demon Hunter BiS List for Patch 12.1.5' (17 Oct, 13 min): not transcribed; the Wowhead and Method gear pages cover the same ground.
+#   - Shadarek 'Aldrachi Reaver Havoc DH Commentary Guide | Ruby Life Pools +20' (24 Sep, 57 min, 12.1 launch), 'Ruby Life Pools +16 Fel-Scarred' and 'Havoc Demon Hunter new BiS Gear Setup and Post-Buff Sims' (29 Aug, 12.1 launch), 'State of Havoc DH Season 2' (30 Jul, 12.1 PTR): before 12.1.5.
+#   - Jedith / Awoo 'Complete Havoc DH Mythic+ Guide with Jedith' (28 Jul) and Jedith's 'Fel-Scarred Build, Opener & Rotation': 12.1 launch period, before 12.1.5, and no raider.io or Method credential was found for him. Nintern's Season 2 guide (10 Aug): same, no credential. Raz_Games_, Bidal, Zogmaw, mvqdh (PvP), Ptheve: no credential found, dates not checked, not used.
+
+[[source]]
+id = "dhh-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Demon Hunter, Havoc section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-25"
+note = "Blizzard's notes reposted by Wowhead News. Havoc lines: Fury generation changes, Never Say Die, Trail of Ruin, Serrated Glaive, damage changes, Inertia, Inner Demon. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "dhh-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-25"
+note = "Entries used: 27 August (Blur's PvP adjustments no longer apply in PvE), 1 September (Havoc all damage +4%, not PvP) and 22 September (Aldrachi Reaver changes for Havoc and Vengeance)."
+
+[[source]]
+id = "dhh-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes (Demon Hunter section)"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-25"
+note = "Cited for the absence of a Havoc line: its Demon Hunter section is Devourer only."
+
+[[source]]
+id = "dhh-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-25"
+note = "Cited for the absence of a Havoc line: its Demon Hunter entry is Devourer only."
+
+[[source]]
+id = "dhh-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Newest Blizzard hotfix post when this file was written. It has no Demon Hunter line."
+
+[[source]]
+id = "dhh-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no class section; its only Demon Hunter line is a Void Elf skin tone reorder. Cited for the patch being live and for the absence of a Havoc change."
+
+[[source]]
+id = "dhh-wh-overview"
+kind = "pro"
+title = "Havoc Demon Hunter DPS Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/overview-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Hero tree comparison, stat summary, racial notes, general rules."
+
+[[source]]
+id = "dhh-wh-rotation"
+kind = "pro"
+title = "Havoc Demon Hunter Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/rotation-cooldowns-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Single-target and AoE priorities for both hero trees, openers, cooldown rules, advanced tips (Exergy, Inertia, Eternal Hunt)."
+
+[[source]]
+id = "dhh-wh-talents"
+kind = "pro"
+title = "Best Havoc Demon Hunter Talent Tree Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/talent-builds-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Import strings and the M+ versus raid build reasoning."
+
+[[source]]
+id = "dhh-wh-mplus"
+kind = "pro"
+title = "Havoc Demon Hunter Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/mythic-plus-dungeon-tips"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Viability, strengths and weaknesses, per-dungeon utility ratings and tips, affix table, dungeon drops."
+
+[[source]]
+id = "dhh-wh-abilities"
+kind = "pro"
+title = "Havoc Demon Hunter Abilities and Talents Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/abilities-talents-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Talent and ability descriptions. Some descriptions repeat older numbers: values here are checked against the spell data."
+
+[[source]]
+id = "dhh-wh-bis"
+kind = "pro"
+title = "Havoc Demon Hunter Gear and Best in Slot - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/bis-gear"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. BiS list, catalyst picks, trinket tier list."
+
+[[source]]
+id = "dhh-wh-s2"
+kind = "pro"
+title = "How to Play Havoc Demon Hunter in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/midnight-season-2"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Season 2 changes, tier set text, viability, strengths and weaknesses. Still prints the pre-12.1.7 Inertia 18% in the rotation page, not here."
+
+[[source]]
+id = "dhh-wh-stats"
+kind = "pro"
+title = "Havoc Demon Hunter Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/stat-priority-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Stat priority, diminishing returns breakpoints."
+
+[[source]]
+id = "dhh-wh-enchants"
+kind = "pro"
+title = "Havoc Demon Hunter Gems, Enchants and Consumables - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/havoc/enchants-gems-pve-dps"
+author = "Shadarek (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Wowhead page by Shadarek ('By Shadarek Updated: 2026/12/17' in the page header). Credentials: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (dhh-rio-shadarek). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. The item names are in dynamic blocks and were lost; only the sentences on the Eversong Diamond and gems are used."
+
+[[source]]
+id = "dhh-method-intro"
+kind = "pro"
+title = "Havoc Demon Hunter Introduction and what has changed"
+url = "https://www.method.gg/guides/havoc-demon-hunter/introduction"
+author = "Seqq (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'. Read with kb fetch and, for the priority lists and the Mythic+ opener, from the page text returned by web_search. Strengths and weaknesses, 12.1 and 12.1.7 changes."
+
+[[source]]
+id = "dhh-method-playstyle"
+kind = "pro"
+title = "Havoc Demon Hunter Playstyle and Rotation"
+url = "https://www.method.gg/guides/havoc-demon-hunter/playstyle-and-rotation"
+author = "Seqq (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'. Read with kb fetch and, for the priority lists and the Mythic+ opener, from the page text returned by web_search. Openers, priority lists for both hero trees (single target and M+), core gameplay, movement, defensives."
+
+[[source]]
+id = "dhh-method-talents"
+kind = "pro"
+title = "Havoc Demon Hunter Talents"
+url = "https://www.method.gg/guides/havoc-demon-hunter/talents"
+author = "Seqq (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'. Read with kb fetch and, for the priority lists and the Mythic+ opener, from the page text returned by web_search. Builds with import strings, class, spec, apex and hero talent notes."
+
+[[source]]
+id = "dhh-method-stats"
+kind = "pro"
+title = "Havoc Demon Hunter Stats, Races and Consumables"
+url = "https://www.method.gg/guides/havoc-demon-hunter/stats-races-and-consumables"
+author = "Seqq (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'. Read with kb fetch and, for the priority lists and the Mythic+ opener, from the page text returned by web_search. Stat ranking, races, enchants, gems, consumables."
+
+[[source]]
+id = "dhh-method-gearing"
+kind = "pro"
+title = "Havoc Demon Hunter Midnight Gearing Guide"
+url = "https://www.method.gg/guides/havoc-demon-hunter/gearing"
+author = "Seqq (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'. Read with kb fetch and, for the priority lists and the Mythic+ opener, from the page text returned by web_search. Tier set bonuses, BiS lists for raid and M+, trinkets, embellishments, bonus rolls, Omnium Folio."
+
+[[source]]
+id = "dhh-simc-apl"
+kind = "pro"
+title = "SimulationCraft Havoc Demon Hunter action priority list (apl/demon_hunter/havoc.simc)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/engine/class_modules/apl/demon_hunter/havoc.simc"
+author = "Aezeor, Richard Harrah, SimulationCraft"
+published = "2026-10-13"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "File at commit 960dc3fffd (tip of the midnight branch on 2026-12-25). Last change d116aa5b28 of 2026-10-13, '[Havoc] APL add back abyssal gaze (#11947)' by Aezeor; earlier commits include e6671d8778 of 2026-08-27 '[Havoc] update APL per Shadarek'. The list is compiled into apl_demon_hunter.cpp (generated 2026-10-26, it contains the abyssal_gaze line) and is one list for both hero trees. The generated ActionPriorityLists/default/demonhunter_havoc.simc is not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
+
+[[source]]
+id = "dhh-simc-profile-fs"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Demon_Hunter_Havoc.simc (Fel-Scarred)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2/MID2_Demon_Hunter_Havoc.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "File at commit 960dc3fffd; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. Fel-Scarred, blood elf, the single-target talent string, item level 338.63, set bonuses midnight_season_2 2pc and 4pc and bite_of_zuljan 2pc. Cited for the gear baseline, stats and consumables."
+
+[[source]]
+id = "dhh-simc-profile-ar"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Demon_Hunter_Havoc_Aldrachi_Reaver.simc"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2/MID2_Demon_Hunter_Havoc_Aldrachi_Reaver.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "File at commit 960dc3fffd; same last change as dhh-simc-profile-fs. Aldrachi Reaver gear (tier head, chest, gloves, legs, Vile Alchemist's Band, Voracious Heart of Ula'tek)."
+
+[[source]]
+id = "dhh-simc-mid2-raid"
+kind = "datamine"
+title = "SimulationCraft MID2_Raid.simc (Season 2 profile list)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2_Raid.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-13"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "File at commit 960dc3fffd (last change f1aed11b55 of 2026-09-13). Lists MID2_Demon_Hunter_Havoc and MID2_Demon_Hunter_Havoc_Aldrachi_Reaver (and Devourer and Demonology); Bloodmallet builds its charts on these profiles."
+
+[[source]]
+id = "dhh-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Demon Hunters, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/SpellDataDump/demonhunter.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "File at commit 960dc3fffd; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhh-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "dhh-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "dhh-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Havoc Demon Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/demon_hunter/havoc"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Simulation output, SimC build 518c670, tier MID2, run 2026-12-23 02:56 UTC, 60,000 iterations, the Fel-Scarred single-target profile (not an M+ build). One stationary target. Item level steps from 292 to 344; each trinket is listed at its highest item level (344 for raid trinkets, 341 for dungeon ones). Bloodmallet has no dungeon-style fight for this spec: dungeonslice, hecticaddcleave and patchwerk return 'No standard chart'."
+
+[[source]]
+id = "dhh-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Havoc Demon Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/demon_hunter/havoc"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Same run and profile as dhh-bm-trinkets-1t with five stationary targets."
+
+[[source]]
+id = "dhh-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Havoc Demon Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/demon_hunter/havoc"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Simulation output, SimC build 518c670, tier MID2, run 2026-12-23 02:40 UTC; 84 splits of the secondary stats (percent per stat in the order crit, haste, mastery, versatility, steps of 10), same profile as dhh-bm-trinkets-1t. Best split 40/10/40/10 (249,916 DPS), then 50/10/30/10 (249,306)."
+
+[[source]]
+id = "dhh-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Havoc Demon Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/demon_hunter/havoc"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Same run as dhh-bm-stats-1t with five targets. Best split 40/10/40/10 (487,723 DPS), then 50/10/30/10 (486,656)."
+
+[[source]]
+id = "dhh-rio-shadarek"
+kind = "community"
+title = "Shadarek, Havoc Demon Hunter, Bleeding Hollow (US) on raider.io"
+url = "https://raider.io/characters/us/bleeding-hollow/Shadarek"
+author = "Raider.IO"
+published = "2026-12-25"
+patch = "12.1.7"
+accessed = "2026-12-25"
+note = "Read through raider.io's public character API: Midnight Season 2 score 4,359.5; spec ranking for Havoc (spec 577) world 1, region 1, realm 1; class ranking world 3; best runs +24 in Den of Nalorakk, Murder Row, Ruby Life Pools, The Blinding Vale, Voidscar Arena, Temple of Sethraliss and Kings' Rest, +23 in Altar of Fangs; Mythic The Venomous Abyss 8/8, The Unbinding of Kith'ix 1/1. Guild Resonate. His own profile text says he writes Wowhead's Havoc guide."
+
+[[source]]
+id = "dhh-yt-shadarek-rlp"
+kind = "pro"
+title = "How Havoc Demon Hunter does 440k+ Boss DPS in Ruby Life Pools"
+url = "https://www.youtube.com/watch?v=mJJgyaX5Lsk"
+author = "Shadarek (YouTube @Shadarek; Wowhead's Havoc guide author)"
+published = "2026-11-26"
+patch = "12.1.5"
+accessed = "2026-12-25"
+note = "Proven player: raider.io number 1 Havoc Demon Hunter in the world in Midnight Season 2 (see dhh-rio-shadarek). 12 minutes 25 seconds on the first boss of Ruby Life Pools (Melidrusa) in a +24 as Aldrachi Reaver; published 12.1.5, five days before 12.1.7, so claims resting on it alone carry P12.1.5. YouTube subtitles were not used. Transcript: faster-whisper large-v3 (int8, CPU, beam 5, voice activity filter, glossary of the spec's spell names as initial prompt) on the audio, in 10-minute chunks, scripts in wowkb/vid/. The ASR mishears his name ('Shatterwreck'), the dungeon ('Ruby Life Ghouls'), Eye Beam ('I-beam'), the boss ('Meladrusa', 'Melodrusa') and glaives ('glades', 'blades'); timestamps were read in the transcript window and the audio was not replayed. The video is about one boss with a group built to spawn whelps, so it supports the Aldrachi Reaver funnel only, not general Mythic+ advice."

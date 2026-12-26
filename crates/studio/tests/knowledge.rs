@@ -277,7 +277,7 @@ fn a_wow_match_on_murder_row_with_an_unholy_death_knight_gets_the_spec_notes_and
     let key = unholy_key();
     assert_eq!(
         wow_files(&key, Some("murder_row")),
-        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-murder-row.md"]
+        ["death-knight-unholy.md", "death-knight-unholy-gear.md", "druid-guardian.md", "dungeon-murder-row.md"]
     );
     let k = Game::Wow.knowledge().select_for(&MatchScope::of(&key).on_map(Some("murder_row")));
     assert_eq!((k.game_version, k.patch, k.updated_at), ("12.1.7", "12.1.7", "2026-12-22"));
@@ -285,7 +285,7 @@ fn a_wow_match_on_murder_row_with_an_unholy_death_knight_gets_the_spec_notes_and
 
 #[test]
 fn a_wow_match_on_no_known_dungeon_gets_no_dungeon_notes() {
-    let spec = ["death-knight-unholy.md", "death-knight-unholy-gear.md"];
+    let spec = ["death-knight-unholy.md", "death-knight-unholy-gear.md", "druid-guardian.md"];
     assert_eq!(wow_files(&unholy_key(), None), spec);
     assert_eq!(wow_files(&unholy_key(), Some("not_a_dungeon")), spec);
 }
@@ -320,7 +320,7 @@ fn each_spec_of_a_wow_key_gets_its_own_notes() {
 #[test]
 fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_both() {
     let ele = [player("me", "1", "shaman_elemental", true), player("tank", "1", "druid_guardian", false)];
-    assert_eq!(wow_files(&ele, None), ["shaman-elemental.md"]);
+    assert_eq!(wow_files(&ele, None), ["druid-guardian.md", "shaman-elemental.md"]);
     let two = [player("me", "1", "shaman_elemental", true), player("dps", "1", "death_knight_unholy", false)];
     assert_eq!(
         wow_files(&two, Some("murder_row")),
@@ -331,7 +331,7 @@ fn an_elemental_shaman_gets_the_elemental_notes_and_a_key_with_two_specs_gets_bo
 #[test]
 fn a_havoc_demon_hunter_gets_the_havoc_notes_and_a_key_with_two_specs_gets_both() {
     let havoc = [player("me", "1", "demon_hunter_havoc", true), player("tank", "1", "druid_guardian", false)];
-    assert_eq!(wow_files(&havoc, None), ["demon-hunter-havoc.md"]);
+    assert_eq!(wow_files(&havoc, None), ["demon-hunter-havoc.md", "druid-guardian.md"]);
     let two = [player("me", "1", "demon_hunter_havoc", true), player("dps", "1", "druid_balance", false)];
     assert_eq!(
         wow_files(&two, Some("murder_row")),
@@ -342,7 +342,7 @@ fn a_havoc_demon_hunter_gets_the_havoc_notes_and_a_key_with_two_specs_gets_both(
 #[test]
 fn a_devourer_demon_hunter_gets_the_devourer_notes_and_a_key_with_two_specs_gets_both() {
     let devourer = [player("me", "1", "demon_hunter_devourer", true), player("tank", "1", "druid_guardian", false)];
-    assert_eq!(wow_files(&devourer, None), ["demon-hunter-devourer.md"]);
+    assert_eq!(wow_files(&devourer, None), ["demon-hunter-devourer.md", "druid-guardian.md"]);
     let two = [player("me", "1", "demon_hunter_devourer", true), player("dps", "1", "druid_balance", false)];
     assert_eq!(
         wow_files(&two, Some("murder_row")),
@@ -353,7 +353,7 @@ fn a_devourer_demon_hunter_gets_the_devourer_notes_and_a_key_with_two_specs_gets
 #[test]
 fn a_vengeance_demon_hunter_gets_the_vengeance_notes_and_a_key_with_two_specs_gets_both() {
     let vengeance = [player("me", "1", "demon_hunter_vengeance", true), player("tank", "1", "druid_guardian", false)];
-    assert_eq!(wow_files(&vengeance, None), ["demon-hunter-vengeance.md"]);
+    assert_eq!(wow_files(&vengeance, None), ["demon-hunter-vengeance.md", "druid-guardian.md"]);
     let two = [player("me", "1", "demon_hunter_vengeance", true), player("dps", "1", "druid_balance", false)];
     assert_eq!(
         wow_files(&two, Some("murder_row")),
@@ -364,7 +364,7 @@ fn a_vengeance_demon_hunter_gets_the_vengeance_notes_and_a_key_with_two_specs_ge
 #[test]
 fn a_feral_druid_gets_the_feral_notes_and_a_key_with_two_specs_gets_both() {
     let feral = [player("me", "1", "druid_feral", true), player("tank", "1", "druid_guardian", false)];
-    assert_eq!(wow_files(&feral, None), ["druid-feral.md"]);
+    assert_eq!(wow_files(&feral, None), ["druid-feral.md", "druid-guardian.md"]);
     let two = [player("me", "1", "druid_feral", true), player("dps", "1", "demon_hunter_havoc", false)];
     assert_eq!(
         wow_files(&two, Some("murder_row")),
@@ -373,12 +373,20 @@ fn a_feral_druid_gets_the_feral_notes_and_a_key_with_two_specs_gets_both() {
 }
 
 #[test]
+fn a_guardian_druid_gets_the_guardian_notes_and_a_key_with_two_specs_gets_both() {
+    let alone = [player("me", "1", "druid_guardian", true)];
+    assert_eq!(wow_files(&alone, None), ["druid-guardian.md"]);
+    let two = [player("me", "1", "druid_guardian", true), player("dps", "1", "druid_balance", false)];
+    assert_eq!(wow_files(&two, Some("murder_row")), ["druid-balance.md", "druid-guardian.md", "dungeon-murder-row.md"]);
+}
+
+#[test]
 fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
     assert_eq!(kb.select(&["druid_restoration"]).docs.len(), 2, "roles by name, no local player: any of them");
-    assert_eq!(kb.select(&[]).docs.len(), 21);
+    assert_eq!(kb.select(&[]).docs.len(), 22);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
         ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
@@ -395,6 +403,7 @@ fn explicit_roles_and_map_pick_the_notes_without_a_match() {
             "demon-hunter-vengeance.md",
             "druid-balance.md",
             "druid-feral.md",
+            "druid-guardian.md",
             "druid-restoration.md",
             "evoker-preservation.md",
             "shaman-elemental.md",

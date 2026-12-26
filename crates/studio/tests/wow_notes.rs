@@ -232,6 +232,24 @@ fn a_coached_feral_druid_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_guardian_druid_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("druid_guardian", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "druid-guardian.md"),
+        [
+            "What the spec does in M+",
+            "Priority (what to press)",
+            "Rage, Ironfur and the defensive cooldowns",
+            "Interrupts and stops",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "druid-guardian.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("druid-guardian.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_through() {
     let none = BTreeSet::new();
     let group = ["druid_balance", "priest_holy"];

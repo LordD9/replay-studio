@@ -312,6 +312,26 @@ fn a_coached_arcane_mage_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_fire_mage_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("mage_fire", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "mage-fire.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (3 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "mage-fire.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("mage-fire.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_guardian_druid_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("druid_guardian", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

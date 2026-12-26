@@ -250,6 +250,26 @@ fn a_coached_guardian_druid_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_devastation_evoker_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("evoker_devastation", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "evoker-devastation.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (3 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "evoker-devastation.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("evoker-devastation.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_through() {
     let none = BTreeSet::new();
     let group = ["druid_balance", "priest_holy"];

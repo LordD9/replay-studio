@@ -232,6 +232,26 @@ fn a_coached_feral_druid_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_beast_mastery_hunter_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("hunter_beast_mastery", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "hunter-beast-mastery.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (2 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "hunter-beast-mastery.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("hunter-beast-mastery.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_guardian_druid_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("druid_guardian", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

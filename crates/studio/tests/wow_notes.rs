@@ -250,6 +250,28 @@ fn a_coached_guardian_druid_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_augmentation_evoker_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("evoker_augmentation", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "evoker-augmentation.md"),
+        [
+            "What the spec does in M+",
+            "What the simulations do not show",
+            "Priority: single target",
+            "Priority: AoE",
+            "Buffs: Ebon Might and Prescience, targeting and timing",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "evoker-augmentation.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("evoker-augmentation.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_devastation_evoker_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("evoker_devastation", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

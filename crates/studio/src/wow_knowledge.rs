@@ -1,7 +1,7 @@
 use crate::knowledge::{Doc, KnowledgeBase, Scope};
 
 /// Every spec with a registered doc, as `PlayerSummary::role` spells it: class and spec, lowercase, `_` between.
-pub const SPECS: [&str; 13] = [
+pub const SPECS: [&str; 14] = [
     "death_knight_blood",
     "death_knight_frost",
     "death_knight_unholy",
@@ -12,6 +12,7 @@ pub const SPECS: [&str; 13] = [
     "druid_feral",
     "druid_guardian",
     "druid_restoration",
+    "evoker_augmentation",
     "evoker_devastation",
     "evoker_preservation",
     "shaman_elemental",
@@ -53,6 +54,7 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("druid-feral.md", Scope::Role("druid_feral")),
         doc!("druid-guardian.md", Scope::Role("druid_guardian")),
         doc!("druid-restoration.md", Scope::Role("druid_restoration")),
+        doc!("evoker-augmentation.md", Scope::Role("evoker_augmentation")),
         doc!("evoker-devastation.md", Scope::Role("evoker_devastation")),
         doc!("evoker-preservation.md", Scope::Role("evoker_preservation")),
         doc!("shaman-elemental.md", Scope::Role("shaman_elemental")),

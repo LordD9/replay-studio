@@ -1,0 +1,341 @@
+# Sources for knowledge/wow/demon-hunter-devourer.md. `patch` is the WoW patch the content was made on. Ids are prefixed dhd-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page links Archon's popular-gear tool: nothing from that link is used. No result from those sites was cited, not even as a cross-check.
+# Reference order set by the owner: SimulationCraft first (APL, MID2 profile, spell data at commit 4e9f9c92da, tip of the midnight branch on 2026-12-26), then the Wowhead guide (VooDooSaurus), then Method (Nintern), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Devourer APL is one list with a branch for each hero tree. MID2 has a single Devourer profile (Void-Scarred, single-target talent string); there is no Annihilator or M+ profile, so Bloodmallet's charts (built on that profile) describe a Void-Scarred single-target character.
+# Independence: the Wowhead guide (VooDooSaurus) and the Method guide (Nintern) are two authors. The APL commits are by taherbert and Richard Harrah; no source says which guide they follow. The video is by the Method guide's author, so it is not independent of dhd-method-*.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py with glossary-dhd.txt, run_video.sh); transcripts in wowkb/vid/transcripts/.
+# One video is used: dhd-yt-nintern-anni (Nintern, 31 Oct 2026, 12.1.5, 26 min, Whisper large-v3). Proven by Method credentials (writer of Method's Devourer guide, says so at 0:33), not by raider.io rank: his own character is a 3,447 Devourer.
+# Searches run with yt-dlp ytsearch on 2026-12-26 (10 to 12 results each, logged in wowkb/vid/search.log), then each author's channel listed:
+#   - Devourer Demon Hunter Mythic+ guide 12.1.7
+#   - Devourer Demon Hunter Midnight Season 2 Mythic+ Annihilator guide
+#   - Devourer Demon Hunter 12.1.5 guide Collapsing Star rotation
+#   - Devourer Demon Hunter Mythic+ commentary Annihilator +24
+#   - Devourer DH world first rank 1 Midnight Season 2
+#   - 'Isirys', 'Superharka', 'Yamatekudasi' and 'Blanksdhx' Devourer Demon Hunter (top-ranked characters on raider.io, dhd-rio-devourer): only Isirus Plays key runs (Ruby Life Pools +21, Voidscar Arena +22) turned up, POV key runs, not transcribed.
+#   - channel lists of Nintern, Kiipey and Jedith (wowkb/vid/chanlist.py).
+# Candidates and why they were not used:
+#   - Kiipey (raider.io rank 117 Devourer, EU Hyjal, 4,133.8, best +22) 'Temple of Sethraliss +22 | Devourer DH Annihilator POV' (24 Dec, 12.1.7, 30 min): the first 10 minutes were transcribed; they are a dungeon cutscene (three lines) and no commentary, so the rest was not transcribed and nothing is cited. His other Season 2 key POVs (Murder Row +21, Altar of Fangs +22, Voidscar Arena +22 and the like) have the same format; not transcribed.
+#   - Nintern 'We're BACK! Devourer 12.1.5 Raid & M+ Guide' (12 Oct, 23 min) and 'Let's Talk About Void-Scarred...' (6 Oct, 12 min): same author as the video used and of the Method guide; not transcribed (the 4-core host runs large-v3 at about 1.2 times the audio length), and they would repeat dhd-method-*.
+#   - VooDooSaurus 'Devourer Demon Hunter 12.1.5 GUIDE!' (16 Oct, 28 min): he writes the Wowhead guide (dhd-wh-*), so the video repeats it; no raider.io Devourer character or Method credential found; not transcribed.
+#   - Shadarek 'Altar of Fangs +23 | Anni Devourer' (19 Nov, 30 min), 'Blinding Vale +20' (17 Sep), 'Devourer Demon Hunter 12.1.5 Changes are IMPORTANT' (3 Sep, 12.1.5 PTR, 9 min) and his August guide: raider.io number 1 Havoc, but his Devourer is rank 770 (3,938.5), and his key runs are party comms (his Havoc Murder Row run was comms only in earlier runs); the 3 September video predates 12.1.5 live. Not transcribed.
+#   - Jedith 'How to Play Annihilator Devourer Demon Hunter in 12.1.5' (13 Oct, 15 min): his Devourer is 3,625.1 (+18 best), outside the first 1,000 of the ranking, and no Method credential was found; not used.
+#   - Xivuarath (rank 406 US) 'Altar of Fangs +21 Void-Scarred' (30 Oct), Banderspatch (rank 576 EU) 'Temple of Sethraliss +17' (S2), KaidGames2, Raz_Games_ and the PvP videos (Grippy, mvqdh, Skill Capped): key runs or PvP, no credential check beyond rank, not transcribed.
+
+[[source]]
+id = "dhd-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Demon Hunter, Devourer section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Devourer lines: Mastery: Monster Within reduced, all ability damage +32%, Collapsing Star, Consume, Eradicate, Void Ray and Impending Apocalypse changes, daggers, Annihilator's Otherworldly Focus and Final Hour. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "dhd-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Entries used: 18 August (Devourer tier set 4 piece cut to 2 Soul Fragments and 10% Reap, all ability damage +14%, Reap/Cull/Eradicate -12%), 22 September (Collapsing Star primary target +25%, Consume/Devour +8%) and 6 October (single-target damage buffs)."
+
+[[source]]
+id = "dhd-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes (Demon Hunter, Devourer section)"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Devourer: Collapsing Star range and cancel changes, the Fury drain limit, Voidpurge 2.5 seconds, Soulforged Blades 18%, talent moves, and the Void-Scarred changes (Demonic Intensity, Violent Transformation, Monster Rising)."
+
+[[source]]
+id = "dhd-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Cited for the one Devourer entry of the 12.1.5 cycle: Collapsing Star damage +20% in PvP combat."
+
+[[source]]
+id = "dhd-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Demon Hunter line."
+
+[[source]]
+id = "dhd-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no class section; its only Demon Hunter line is a Void Elf skin tone reorder. Cited for the patch being live and for the absence of a Devourer change."
+
+[[source]]
+id = "dhd-simc-apl"
+kind = "pro"
+title = "SimulationCraft Devourer Demon Hunter action priority list (apl/demon_hunter/devourer.simc)"
+url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/engine/class_modules/apl/demon_hunter/devourer.simc"
+author = "taherbert, Richard Harrah, SimulationCraft"
+published = "2026-10-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 4e9f9c92da (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change bb0edb107f of 2026-10-26 '[Devourer] APL Update (#11980)' by taherbert; before it 0ed91e33dd of 2026-10-13 '[Devourer] 12.1.5 APL update'. One list with a branch per hero tree (annihilator, voidscarred). The generated ActionPriorityLists/default/demonhunter_devourer.simc is identical and not cited; the assisted_combat list was read and not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
+
+[[source]]
+id = "dhd-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Demon_Hunter_Devourer.simc (Void-Scarred)"
+url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/profiles/MID2/MID2_Demon_Hunter_Devourer.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 4e9f9c92da; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. The only MID2 Devourer profile: the sim name is MID2_Demon_Hunter_Devourer_Void-Scarred, void elf, single-target talent string, item level 338, the season 2 tier set 2 and 4 piece, Freightrunner's Flask and Gebbo's Bottomless Bag. There is no Annihilator or M+ profile. Cited for the gear baseline, stats and consumables."
+
+[[source]]
+id = "dhd-simc-classmodule"
+kind = "datamine"
+title = "SimulationCraft Demon Hunter class module (sc_demon_hunter.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/engine/class_modules/sc_demon_hunter.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-22"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 4e9f9c92da; last change daf8a6c742 of 2026-12-22 '[Devourer] Violent Transformation resets all Soul Immolation charges (#12093)'. Cited for the source comment that the Voidrush talent is a partial implementation."
+
+[[source]]
+id = "dhd-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Demon Hunters, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/SpellDataDump/demonhunter.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 4e9f9c92da; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhd-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "dhd-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "dhd-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Devourer Demon Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/demon_hunter/devourer"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimC build 518c670, tier MID2, run 2026-12-23 02:56 UTC, 60,000 iterations, the Void-Scarred single-target profile (not an M+ build, not Annihilator). One stationary target. Baseline with no trinket 223,448 DPS. Item level steps from 292 to 344; each trinket is listed at its highest item level (344 for raid trinkets, 341 for dungeon ones). Bloodmallet has no dungeon-style fight for this spec: dungeonslice, hecticaddcleave and a talents chart return 'No standard chart'."
+
+[[source]]
+id = "dhd-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Devourer Demon Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/demon_hunter/devourer"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Same run and profile as dhd-bm-trinkets-1t with five stationary targets. Baseline 416,120 DPS."
+
+[[source]]
+id = "dhd-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Devourer Demon Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/demon_hunter/devourer"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimC build 518c670, tier MID2, run 2026-12-23 02:41 UTC; 84 splits of the secondary stats (percent per stat in the order crit, haste, mastery, versatility, steps of 10), same profile as dhd-bm-trinkets-1t. Best split 20/40/30/10 (242,356 DPS), then 30/40/20/10 (242,276)."
+
+[[source]]
+id = "dhd-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Devourer Demon Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/demon_hunter/devourer"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Same run as dhd-bm-stats-1t with five targets. Best split 30/40/20/10 (451,018 DPS), then 30/30/30/10 (450,390)."
+
+[[source]]
+id = "dhd-wh-rotation"
+kind = "pro"
+title = "Devourer Demon Hunter Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/rotation-cooldowns-pve-dps"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. Single-target and AoE priorities for both hero trees, openers, cooldown rules, advanced tips (smuggling, Huggling, wiggling, shipping)."
+
+[[source]]
+id = "dhd-wh-talents"
+kind = "pro"
+title = "Best Devourer Demon Hunter Talent Tree Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/talent-builds-pve-dps"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. Import strings for raid, M+ and Delves and the hero tree comparison."
+
+[[source]]
+id = "dhd-wh-mplus"
+kind = "pro"
+title = "Devourer Demon Hunter Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/mythic-plus-dungeon-tips"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. Viability, strengths and weaknesses, per-dungeon utility and tips, affix table."
+
+[[source]]
+id = "dhd-wh-s2"
+kind = "pro"
+title = "How to Play Devourer Demon Hunter in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/midnight-season-2"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. 12.1.5 changes, tier set text (still the pre-hotfix 8 fragments and 20%), viability, stats."
+
+[[source]]
+id = "dhd-wh-stats"
+kind = "pro"
+title = "Devourer Demon Hunter Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/stat-priority-pve-dps"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. Stat priority, stat notes, diminishing returns breakpoints."
+
+[[source]]
+id = "dhd-wh-bis"
+kind = "pro"
+title = "Devourer Demon Hunter Gear and Best in Slot - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/bis-gear"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. BiS text, catalyst picks, trinket advice. The item names in the tables are in dynamic blocks and were lost."
+
+[[source]]
+id = "dhd-wh-enchants"
+kind = "pro"
+title = "Devourer Demon Hunter Gems, Enchants and Consumables - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/devourer/enchants-gems-pve-dps"
+author = "VooDooSaurus (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by VooDooSaurus (byline 'By VooDooSaurus', Demon Hunter theorycrafter and Devourer guide writer; page modified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item and consumable names inside the dynamic blocks are lost. Only the sentences are used (weapon enchant, potion, flask); item names are in dynamic blocks and were lost."
+
+[[source]]
+id = "dhd-method-intro"
+kind = "pro"
+title = "Devourer Demon Hunter Introduction and what has changed"
+url = "https://www.method.gg/guides/devourer-demon-hunter/introduction"
+author = "Nintern (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026' with the Nintern author avatar (the guide writer says in his video at 0:33 that he is now Method's Devourer guide writer). Read with curl and trafilatura (the sub-pages are static). Basics, 12.1 and 12.1.5 changes."
+
+[[source]]
+id = "dhd-method-playstyle"
+kind = "pro"
+title = "Devourer Demon Hunter Playstyle and Rotation"
+url = "https://www.method.gg/guides/devourer-demon-hunter/playstyle-and-rotation"
+author = "Nintern (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026' with the Nintern author avatar (the guide writer says in his video at 0:33 that he is now Method's Devourer guide writer). Read with curl and trafilatura (the sub-pages are static). Priority lists for both hero trees, openers, core gameplay, defensives."
+
+[[source]]
+id = "dhd-method-talents"
+kind = "pro"
+title = "Devourer Demon Hunter Talents"
+url = "https://www.method.gg/guides/devourer-demon-hunter/talents"
+author = "Nintern (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026' with the Nintern author avatar (the guide writer says in his video at 0:33 that he is now Method's Devourer guide writer). Read with curl and trafilatura (the sub-pages are static). Builds with import strings, class, spec, apex and hero talent notes."
+
+[[source]]
+id = "dhd-method-stats"
+kind = "pro"
+title = "Devourer Demon Hunter Stats, Races and Consumables"
+url = "https://www.method.gg/guides/devourer-demon-hunter/stats-races-and-consumables"
+author = "Nintern (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026' with the Nintern author avatar (the guide writer says in his video at 0:33 that he is now Method's Devourer guide writer). Read with curl and trafilatura (the sub-pages are static). Stat ranking, races, enchants, gems, consumables."
+
+[[source]]
+id = "dhd-method-gearing"
+kind = "pro"
+title = "Devourer Demon Hunter Midnight Gearing Guide"
+url = "https://www.method.gg/guides/devourer-demon-hunter/gearing"
+author = "Nintern (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026' with the Nintern author avatar (the guide writer says in his video at 0:33 that he is now Method's Devourer guide writer). Read with curl and trafilatura (the sub-pages are static). Tier set bonuses, BiS lists for raid and M+, trinkets, embellishments, bonus rolls, Omnium Folio."
+
+[[source]]
+id = "dhd-rio-devourer"
+kind = "community"
+title = "Raider.IO Midnight Season 2 world ranking, Devourer Demon Hunter"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/demon-hunter/devourer"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public rankings endpoint (rankings/specs, class demon-hunter, spec devourer, ten pages of 100). Rank 1 Bigdmoos (Silver Hand, CN, score 4,369.13, best +24), rank 6 Yamatekudasi (US, Frostmourne), rank 10 Chandemon (US, Malganis), rank 117 Kiipey (EU, Hyjal, 4,133.75, best +22), rank 406 Xivuarath (US, Illidan), rank 770 Shadarek (US, Bleeding Hollow, Devourer spec 3,938.5, his Havoc score is 4,359.5)."
+
+[[source]]
+id = "dhd-yt-nintern-anni"
+kind = "pro"
+title = "Let's Talk About Annihilator..."
+url = "https://www.youtube.com/watch?v=0zMa_NjtScE"
+author = "Nintern (YouTube channel Nintern; Method's Devourer guide writer)"
+published = "2026-10-31"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Proven by Method credentials: at 0:33 he says he is now Method's Devourer Demon Hunter guide writer, and the Method Devourer guide (dhd-method-*) is signed Nintern and says he has played Demon Hunter since 2016 and Devourer since August 2025. His raider.io character Nintern (US, Whisperwind) is a Devourer at 3,447 with +17 best, well below the top, so the credential is Method, not raider.io. Published 31 October 2026 (12.1.5), 26 minutes 19 seconds. A talking-head design critique of Annihilator, not a key run: the facts used are his build choices, the talent values he reads off the tooltips and his defensive comparison. YouTube subtitles were not used. Transcript: faster-whisper large-v3 (int8, CPU, beam 5, voice activity filter, glossary of the spec's spell names as initial prompt) on the audio, in 10-minute chunks, scripts in wowkb/vid/ (run_video.sh, glossary-dhd.txt). The ASR mishears his name ('Elftern'), Void-Scarred ('Voidscarred', 'void scard'), Soul Immolation ('soul ammo'), Demonic Instinct ('mnemonic density'), and some numbers; timestamps were read in the transcript window and the audio was not replayed, and a number heard only in the ASR is not used alone."

@@ -611,3 +611,23 @@ fn a_coached_brewmaster_monk_has_its_core_sections_and_not_the_lists() {
     let doc = sent.docs.iter().find(|d| d.file == "monk-brewmaster.md").map(|d| d.text.len()).unwrap_or_default();
     println!("monk-brewmaster.md sent to its coached player: {doc} bytes");
 }
+
+#[test]
+fn a_coached_windwalker_monk_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("monk_windwalker", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "monk-windwalker.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (2 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "monk-windwalker.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("monk-windwalker.md sent to its coached player: {doc} bytes");
+}

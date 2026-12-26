@@ -1,0 +1,357 @@
+# Sources for knowledge/wow/demon-hunter-vengeance.md. `patch` is the WoW patch the content was made on. Ids are prefixed dhv-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page links Archon's popular-gear tool: nothing from that link is used. Search results from Icy Veins (its Vengeance Mythic+ page, written by the same author as Method's guide) seen while searching were not cited, not even as a cross-check.
+# Reference order set by the owner: Vengeance is a tank spec, so SimulationCraft (APL, MID2 profile, spell data at commit 960dc3fffd, tip of the midnight branch on 2026-12-25) is used for the damage side only; it does not model healing, damage taken or defensive timing. The tank side comes from the Wowhead guide (Itamae) and the Method guide (Meyra), with Wowhead winning where they differ, from official patch notes and hotfix posts, and from recent videos of proven Vengeance players. Bloodmallet covers trinket damage only.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The MID2 Vengeance profile is Annihilator only (the Aldrachi Reaver line is commented out in MID2_Raid.simc); no M+ profile exists.
+# Independence: the Wowhead guide and the Method guide are two authors. The Wowhead and Method pages quote the same spell tooltips, so numbers they share are not two measurements.
+# Videos (owner decision of 2026-12-25: tanks need 2 to 3 videos from different proven pros, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-dhv.txt, run_video.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/transcripts/. Raider.IO data cached in wowkb/dhv/pages/.
+# Videos used: dhv-yt-yoda-frailty-bug (YoDaTV, 3 Oct 2026, 12.1, 2 minutes: the Soulcrush bug) and dhv-yt-skellyxp-guide (SkellyXP, 26 Oct 2026, 12.1.5, 13 minutes: a Vengeance Mythic+ guide). No video from a proven Vengeance pro dated 12.1.7 with spec commentary was found: see the candidates below.
+# Searches run with yt-dlp ytsearch on 2026-12-25 and 2026-12-26 (10 to 12 results each, logged in wowkb/vid/search.log):
+#   - Vengeance Demon Hunter Mythic+ guide 12.1.7
+#   - Vengeance Demon Hunter tank Midnight Season 2 Mythic+ guide
+#   - Vengeance Demon Hunter 12.1.5 tank guide Aldrachi Reaver Annihilator
+#   - Vengeance Demon Hunter +24 tank commentary Midnight Season 2
+#   - YoDaTV Vengeance Demon Hunter 12.1.5 / Kinsingtontv Vengeance Demon Hunter / Alfamyscars Vengeance Demon Hunter
+#   - Vengeance Demon Hunter 12.1.7 tank guide Midnight Season 2 December / Vengeance Demon Hunter +22 +23 +24 tank POV
+#   - Kinsington Vengeance Demon Hunter / Kinsingtontv tank Midnight Season 2 / Vengeance Demon Hunter tank guide 12.1.5 Annihilator tips
+#   - Vengeance Demon Hunter defensives guide Midnight 12.1.5 / VDH tank commentary Annihilator +23 Midnight Season 2 / Vengeance DH tank tips and tricks Season 2 Midnight December / Vengeance Demon Hunter world first rank 1 tank Midnight Season 2 guide
+#   - channel listings of YoDaTV (the 40 newest uploads) and Alfamyscars (the 15 newest)
+# Who is proven (raider.io Midnight Season 2 Vengeance spec ranking, world, read 2026-12-26): rank 1 Alfamyscars (EU), rank 8 Kinsingtontv (US), rank 20 Yodadhz (US, Area 52).
+# Candidates and why they were not used:
+#   - Alfamyscars (rank 1 in the world), 'Kings rest +24' (13 Dec, 12.1.7, 31 min; Nix8ghWNzHM): the first 10 minutes were transcribed and are party comms only (kicks, positioning), with no spec commentary; his other uploads are the same format ('VDH gameplay', 28 to 32 minutes of key runs). Stopped, not cited.
+#   - Kinsingtontv (rank 8): no YouTube channel or video found by search.
+#   - YoDaTV 'Rank #1 Dps ALL TANKS Twin Fangs Mythic | VDH POV' (7 Oct, 6 min): transcribed in full; party comms for a raid boss, no spec commentary. Not cited.
+#   - YoDaTV key runs ('King's Rest +21', 'Temple of Sethraliss +22', 'Altar of Fangs +21', 'King's Rest +20', all Annihilator VDH, 20 Sep to 3 Oct): 28 to 33 minute runs, some labelled 'no comms pug', none labelled with commentary; all before 12.1.5; not transcribed (CPU time: the 4-core host runs large-v3 slower than real time while other jobs share the memory).
+#   - YoDaTV 'General Guide for Vengeance DH in 12.1!' (5 Aug, 8 min), 'In-Depth Vengeance DH Guide for Midnight! (12.0)', 'A NEW Tank Meta on the Horizon?' (22 Aug): made on the 12.0 or 12.1 PTR builds, before the 12.1 hotfixes; not used.
+#   - Erradic Gaming 'The 12.1 Complete Vengeance Demon Hunter Mythic+ Guide' (10 Sep), Deadcell 'Vengeance Demon Hunter Guide' (26 Sep, 31 subscribers), WoW at Night (18 Aug), Brink Gaming, JA Guides Platinum (14 Aug), Dvalin Gaming (March, 12.0), Dorki (12.0), Awoo (December 2025 and February 2026 guides, written for the Midnight beta): before 12.1.5 or no raider.io or Method credential found, so not used. Deadcell's raider.io character (Vengeance, score 3,658.5, best +19) is below the other candidates.
+#   - Budix '+19 Murder Row' (30 Nov, 168 views), Fly WOW '+19 Murder Row' (6 Oct), Kiratank_tv key runs (11 and 14 July, before 12.1), Wernex3000, Ruetheday, Warsawdk streams: key runs or streams without a credential found; not transcribed.
+#   - Tactyks 'How Good is VENGEANCE DEMON HUNTER in Midnight? | New Talents, Annihilator Gameplay' and Marcelian&Flame 'META TANK?! Vengeance DH Rework in Midnight': titles say Midnight launch content; upload dates not checked; no raider.io or Method credential checked; not used.
+
+[[source]]
+id = "dhv-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Demon Hunter, Vengeance section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Vengeance lines: Sigil of Chains and Sigil of Silence changes, all damage +5.5%, Soul Cleave and Fel Devastation healing +25%, Charred Warblades 5%, Frailty 10%. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "dhv-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Entries used: 25 August (Mastery: Fel Blood +24%), 1 September (Demonic Wards 15%, Void Reaver 6%, Fel Devastation healing +25%, with the developers' note on defence), 22 September (Aldrachi Reaver changes for Havoc and Vengeance)."
+
+[[source]]
+id = "dhv-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes (Demon Hunter section)"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Cited for the absence of a Vengeance line: its Demon Hunter section is Devourer only."
+
+[[source]]
+id = "dhv-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Cited for the absence of a Vengeance line: its Demon Hunter entry is Devourer only."
+
+[[source]]
+id = "dhv-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Demon Hunter line."
+
+[[source]]
+id = "dhv-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no class section; its only Demon Hunter line is a Void Elf skin tone reorder. Cited for the patch being live and for the absence of a Vengeance change."
+
+[[source]]
+id = "dhv-wh-overview"
+kind = "pro"
+title = "Vengeance Demon Hunter Tank Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/overview-pve-tank"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Role, strengths and weaknesses, Season 2 changes, hero tree comparison, rotation rules, stat summary, races."
+
+[[source]]
+id = "dhv-wh-rotation"
+kind = "pro"
+title = "Vengeance Demon Hunter Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/rotation-cooldowns-pve-tank"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Single-target and AoE priorities for both hero trees, openers, offensive and defensive cooldown table, Fracture tip."
+
+[[source]]
+id = "dhv-wh-talents"
+kind = "pro"
+title = "Best Vengeance Demon Hunter Talent Tree Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/talent-builds-pve-tank"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Import strings, M+ and raid build notes, Sigil choices."
+
+[[source]]
+id = "dhv-wh-mplus"
+kind = "pro"
+title = "Vengeance Demon Hunter Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/mythic-plus-dungeon-tips"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Viability, strengths and weaknesses, per-dungeon utility ratings and tips, affix talent swaps. The dungeon drop table lost its item names (dynamic block)."
+
+[[source]]
+id = "dhv-wh-abilities"
+kind = "pro"
+title = "Vengeance Demon Hunter Abilities and Talents Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/abilities-talents-pve-tank"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Ability and talent descriptions. Some numbers repeat older tuning: values here are checked against the spell data."
+
+[[source]]
+id = "dhv-wh-bis"
+kind = "pro"
+title = "Vengeance Demon Hunter Gear and Best in Slot - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/bis-gear"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. BiS slot sources and stat guideline. The item names are in dynamic blocks and were lost; only slots and sources are used."
+
+[[source]]
+id = "dhv-wh-s2"
+kind = "pro"
+title = "How to Play Vengeance Demon Hunter in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/midnight-season-2"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Season 2 changes, removed and new abilities, hero tree summaries."
+
+[[source]]
+id = "dhv-wh-stats"
+kind = "pro"
+title = "Vengeance Demon Hunter Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/demon-hunter/vengeance/stat-priority-pve-tank"
+author = "Itamae (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Itamae (dateModified 2026-12-17 in the page markup). The page says Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tables, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets. Stat priority for raid and Mythic+."
+
+[[source]]
+id = "dhv-method-intro"
+kind = "pro"
+title = "Vengeance Demon Hunter Introduction and what has changed"
+url = "https://www.method.gg/guides/vengeance-demon-hunter/introduction"
+author = "Meyra (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Meyra (The Fel Hammer), series headed 'Patch 12.1.7'; the Playstyle and Rotation page shows 'Last Updated: 2nd Dec, 2026' in the search copy, the fetched copies of the other pages carry no date, so they are dated like it. Read with kb fetch. Per-patch changes for 12.1, 12.1.5 and 12.1.7, the 25 August Mastery tuning."
+
+[[source]]
+id = "dhv-method-playstyle"
+kind = "pro"
+title = "Vengeance Demon Hunter Playstyle and Rotation"
+url = "https://www.method.gg/guides/vengeance-demon-hunter/playstyle-and-rotation"
+author = "Meyra (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Meyra (The Fel Hammer), series headed 'Patch 12.1.7'; the Playstyle and Rotation page shows 'Last Updated: 2nd Dec, 2026' in the search copy, the fetched copies of the other pages carry no date, so they are dated like it. Read with kb fetch. Priority lists for both hero trees, openers, general playstyle, cooldown philosophy."
+
+[[source]]
+id = "dhv-method-talents"
+kind = "pro"
+title = "Vengeance Demon Hunter Talents"
+url = "https://www.method.gg/guides/vengeance-demon-hunter/talents"
+author = "Meyra (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Meyra (The Fel Hammer), series headed 'Patch 12.1.7'; the Playstyle and Rotation page shows 'Last Updated: 2nd Dec, 2026' in the search copy, the fetched copies of the other pages carry no date, so they are dated like it. Read with kb fetch. Mythic+ and raid builds with import strings, class, spec, Apex and hero talent notes."
+
+[[source]]
+id = "dhv-method-stats"
+kind = "pro"
+title = "Vengeance Demon Hunter Stats, Races and Consumables"
+url = "https://www.method.gg/guides/vengeance-demon-hunter/stats-races-and-consumables"
+author = "Meyra (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Meyra (The Fel Hammer), series headed 'Patch 12.1.7'; the Playstyle and Rotation page shows 'Last Updated: 2nd Dec, 2026' in the search copy, the fetched copies of the other pages carry no date, so they are dated like it. Read with kb fetch. Defensive stat ranking, races, enchants, gems, consumables."
+
+[[source]]
+id = "dhv-method-gearing"
+kind = "pro"
+title = "Vengeance Demon Hunter Midnight Gearing Guide"
+url = "https://www.method.gg/guides/vengeance-demon-hunter/gearing"
+author = "Meyra (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Meyra (The Fel Hammer), series headed 'Patch 12.1.7'; the Playstyle and Rotation page shows 'Last Updated: 2nd Dec, 2026' in the search copy, the fetched copies of the other pages carry no date, so they are dated like it. Read with kb fetch. Tier set bonuses, BiS lists for overall, raid and M+, trinkets, embellishments, bonus rolls."
+
+[[source]]
+id = "dhv-simc-apl"
+kind = "pro"
+title = "SimulationCraft Vengeance Demon Hunter action priority list (apl/demon_hunter/vengeance.simc)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/engine/class_modules/apl/demon_hunter/vengeance.simc"
+author = "Tom Herbert, Richard Harrah, SimulationCraft"
+published = "2026-10-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 960dc3fffd (tip of the midnight branch on 2026-12-25). Last change 7f5cba5475 of 2026-10-05 '[Vengeance] APL update (#11923)' by taherbert; earlier 'voidfall SB->SC exploit, AR glaive cycle rework' (b05c5689f7, 2026-04-08). It models the damage and resource side only: no healing, no damage taken, no defensive timing. It has a dungeon branch (fight_style dungeonroute and dungeonslice: cooldowns held for pulls shorter than 12 seconds). Only simple conditions are cited."
+
+[[source]]
+id = "dhv-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Demon_Hunter_Vengeance.simc (Annihilator)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2/MID2_Demon_Hunter_Vengeance.simc"
+author = "SimulationCraft contributors"
+published = "2026-10-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 960dc3fffd; last change aabf22c496 of 2026-10-05 'Update Generated Files'. Night elf, role tank, Annihilator talent string, gear item level 337.38, set bonuses midnight_season_2 2pc and 4pc and bite_of_zuljan 2pc. Cited for the gear and consumable baseline. The Aldrachi Reaver profile is commented out in MID2_Raid.simc and does not exist as a file."
+
+[[source]]
+id = "dhv-simc-mid2-raid"
+kind = "datamine"
+title = "SimulationCraft MID2_Raid.simc (Season 2 profile list)"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2_Raid.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-13"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 960dc3fffd (last change f1aed11b55 of 2026-09-13). Lists MID2_Demon_Hunter_Vengeance; the Aldrachi Reaver line is commented out."
+
+[[source]]
+id = "dhv-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Demon Hunters, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/SpellDataDump/demonhunter.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 960dc3fffd; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'. Base values before talents: cooldowns, charges, costs, durations. Host github.com, so dhv-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "dhv-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "dhv-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Vengeance Demon Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/demon_hunter/vengeance"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimC build 518c670, tier MID2, run 2026-12-23 02:56 UTC, 60,000 iterations, the Annihilator profile as a tank (night elf, role tank). DAMAGE ONLY: no survival value of a trinket is simulated. One stationary target. Each trinket is listed at its highest item level (344 for raid trinkets, 341 for dungeon ones). Bloodmallet has no dungeon-style fight for this spec: dungeonslice and hecticaddcleave return 'No standard chart'."
+
+[[source]]
+id = "dhv-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Vengeance Demon Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/demon_hunter/vengeance"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Same run and profile as dhv-bm-trinkets-1t with five stationary targets."
+
+[[source]]
+id = "dhv-rio-vdh-ranking"
+kind = "community"
+title = "Raider.IO Midnight Season 2 world ranking, Vengeance Demon Hunter (spec 581)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/demon-hunter/vengeance"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public rankings endpoint (rankings/specs, class demon-hunter, spec vengeance, five pages of 100, 500 characters). Rank 1 Alfamyscars (EU, score 4310.44, best +24), rank 8 Kinsingtontv (US), rank 20 Yodadhz (US, Area 52, 4117.21)."
+
+[[source]]
+id = "dhv-rio-yodadhz"
+kind = "community"
+title = "Yodadhz, Vengeance Demon Hunter, Area 52 (US) on raider.io"
+url = "https://raider.io/characters/us/area-52/Yodadhz"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public character API: Midnight Season 2 tank score 4,117.2, Vengeance spec rank 20 in the world (dhv-rio-vdh-ranking), best runs +22 in Kings' Rest, Den of Nalorakk, Altar of Fangs, The Blinding Vale, Ruby Life Pools, Murder Row, Temple of Sethraliss, +21 Voidscar Arena. The link to the YouTube channel YoDaTV is the shared name and spec (the channel posts Annihilator VDH runs and Blood DK runs, and names twitch.tv/yodatv); no page links the two, so it is an inference."
+
+[[source]]
+id = "dhv-yt-yoda-frailty-bug"
+kind = "pro"
+title = "This HORRIBLE Bug Might be Killing You as Vengeance DH..."
+url = "https://www.youtube.com/watch?v=VlZU7aqD4PA"
+author = "YoDaTV (Yoda)"
+published = "2026-10-03"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Proven player: the channel YoDaTV posts Annihilator Vengeance and Blood Death Knight key runs and names twitch.tv/yodatv; raider.io lists Yodadhz (Area 52, US) at rank 20 of the world for Vengeance in Season 2 with +22 clears (dhv-rio-yodadhz). The link between channel and character is the shared name and spec, not a page that connects them. 2 minutes 28 seconds, on the first words he says 'this is Yoda'. Published 3 October, before 12.1.5, so a claim resting on it alone carries P12.1. YouTube subtitles were not used. Transcript: faster-whisper large-v3 (int8, CPU, voice activity filter, glossary of the spec's spell names as initial prompt), scripts in wowkb/vid/; the ASR writes Soulcrush as 'Soul Crush' and 'soulcarver' and 'silk rush' for Soul Carver and Soulcrush once; timestamps were read in the transcript window and the audio was not replayed. The video is about one talent bug (Soulcrush) on a dungeon dummy."
+
+[[source]]
+id = "dhv-yt-skellyxp-guide"
+kind = "pro"
+title = "Vengeance DH Mythic+ Guide - Rotation, Defensives & Tips | Midnight S2"
+url = "https://www.youtube.com/watch?v=2bjBlZHWAVo"
+author = "SkellyXP (YouTube)"
+published = "2026-10-26"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Weak credential: in the video he says he is in the first 500 Vengeance Demon Hunters in the world and the first 1,500 tanks in North America after switching from Guardian Druid; raider.io lists Skellyxp (Dalaran, US, Vengeance) with a Season 2 tank score of 3,787.7, +20 as the best run and a class tank world rank of 505 (read 2026-12-26). The channel has 378 subscribers and no page links channel and character beyond the shared name. 13 minutes 6 seconds, published 26 October (12.1.5). ASR quality is poor: the audio does not appear to be English and the forced-English decoding (faster-whisper large-v3, int8, CPU, glossary as initial prompt) produced a rough machine-translation style text ('Under that Rage' for Untethered Rage, 'Fairy Brand' for Fiery Brand, 'Temen Spikes' for Demon Spikes, 'Fibthi Temen' for Feed the Demon). Only passages whose spell names and meaning are clear are cited, at low confidence, and mostly as a second source for something Wowhead or Method also say. He also tells viewers to look at a site that lists the top players' builds (name garbled); nothing from it is used."

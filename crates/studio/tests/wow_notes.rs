@@ -354,3 +354,22 @@ fn the_text_of_a_kept_section_is_the_notes_own() {
     }
     assert!(sent_doc.len() < whole.len() / 2);
 }
+
+#[test]
+fn a_coached_vengeance_demon_hunter_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("demon_hunter_vengeance", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "demon-hunter-vengeance.md"),
+        [
+            "What the spec does in M+",
+            "Priority (what to press)",
+            "Defensive cooldowns and when to press them",
+            "Interrupts and stops",
+            "Common mistakes"
+        ]
+    );
+    let doc =
+        sent.docs.iter().find(|d| d.file == "demon-hunter-vengeance.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("demon-hunter-vengeance.md sent to its coached player: {doc} bytes");
+}

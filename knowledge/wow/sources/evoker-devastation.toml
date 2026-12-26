@@ -1,0 +1,302 @@
+# Sources for knowledge/wow/evoker-devastation.md. `patch` is the WoW patch the content was made on. Ids are prefixed evd-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
+# Reference order set by the owner: SimulationCraft first (action list, spell data at commit 34276c9570, tip of the midnight branch on 2026-12-26), then the Wowhead guide (Preheat), then Method (Daylea), official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Devastation list lives in engine/class_modules/apl/apl_evoker.cpp (generated copy ActionPriorityLists/default/evoker_devastation.simc), last change 78ef4e1a3c of 2026-09-15 by Baumritter, so it is tagged 12.1. There is NO Season 2 Devastation profile: profiles/MID2_Raid.simc has the three Evoker profiles commented out (lines 25 to 27) and profiles/MID2 holds no Evoker file; profiles/MID1/MID1_Evoker_Devastation.simc (and _FS) are Season 1 gear and are not cited. Bloodmallet has no Devastation chart (the endpoint answers 'No standard chart' for trinkets, talents and secondary_distributions at castingpatchwerk, castingpatchwerk5, dungeonslice and hecticaddcleave), so the card has no simulated baseline for trinkets, stats or talents.
+# Independence: Preheat (Wowhead) and Daylea (Method) are separate authors; no source says which follows which. The SimulationCraft list is by Baumritter and predates the 22 September hotfixes, 12.1.5 and 12.1.7, so where it differs from the two guides the card writes both at low confidence.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-evd.txt, run_video.sh, evd-queue.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/asr/. Used: evd-yt-preheat-guide (Preheat, '12.1 Devastation Evoker Guide', 16 August 2026, patch 12.1, 21 minutes, whole video transcribed). Preheat also wrote the Wowhead guide, so the video and that guide are one voice. His raider.io character (Preheat, Illidan US) is a Mage (Season 2 score 3,036, eight +12 runs), so his Evoker proof is his Wowhead authorship and the bio on that page (Liquid founding member, officer at its World First, Rank 1 of the second MDI season). The video predates 12.1.5 and the 22 September hotfixes: claims that rest on it alone carry P12.1.
+# Searches run with yt-dlp ytsearch on 2026-12-26 (12 results each, logged in wowkb/vid/search.log):
+#   - Preheat Devastation Evoker Mythic+ Midnight Season 2
+#   - Devastation Evoker Mythic+ guide 12.1.7 Midnight Season 2
+#   - Devastation Evoker guide 12.1.5 Mythic+ talents rotation
+#   Three more queries (Daylea Devastation Evoker guide; Devastation Evoker Mythic+ +24 Season 2 commentary POV; Devastation Evoker Scalecommander M+ 12.1.5 deep dive) were NOT run: YouTube answered "Sign in to confirm you're not a bot" to my metadata request and the kb gate stopped every YouTube call for 3 hours (until 08:15 for listings and 08:25 for media). The audio download of the Preheat video was done after the cooldown. So no Method author (Daylea) video search and no key-run POV search was made.
+# Proof of Devastation players: raider.io Season 2 Devastation world list (rankings/specs endpoint, ten pages of 100 = the 1,000 rows it serves): rank 1 is a Chinese-region character, rank 4 Nymazuris (US, Moon Guard, 3,999.88); no row carries the name of a YouTube creator found in the searches (Kesslive, Awoo, Preheat were looked for by name in the 1,000 rows and not found).
+# Candidates and why they were not used:
+#   - Kesslive 'Midnight Season 2 Devastation Evoker Guide | Raid, M+, Talents, Crafting & More!' (VYLdSAJEa9Y, 39 min) and Awoo 'Devastation Evoker Guide - Midnight Season 2 | M+ Rotation, Opener and Talents ft Kesslive' (hOfzWNd7IZs, 21 min): commentated Season 2 guides, but no raider.io Evoker character or Method credential found (raider.io lists Kesslive as a Demon Hunter on Zul'jin, US; no Awoo Evoker), upload dates not read; not transcribed.
+#   - Cloudian 'Heroic Kith'ix | Devastation Evoker Gameplay' (PDK6MHQQpMA, 3 min), M+ with pugs 'Altar of Fangs +15 | Devastation Evoker | IN TIME' (wPWzZjEfz2g, 27 min), RampageWoW 'Basic Rotation For Season 2' (AkEeX7dtGaE, 1 min), TheKephas 'EASY Rotation Guide' (7_q6_vo68ns, 5 min), JA Guides Platinum 'Beginner Raid & M+ Guide' (iki9Cc26scg, 8 min): short, beginner or unproven; not transcribed.
+#   - Preheat's earlier guides (12.0, 11.2, 11.1: 3Ol7hdCzoOg, lveKmlaRpa8, gEh6M_ldrwU) and Kesslive's Season 1 guide (_mfR0vo__wo): older than 12.1.
+
+[[source]]
+id = "evd-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Evoker and Devastation Evoker sections)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Devastation lines: the developers' note on the Apex talent, Rising Fury rank 3 and Unbound Flame, Tyranny, Deep Breath +30%, Pyre +10%, Disintegrate +40%, Living Flame +50%, the Shattering Stars and Scintillation rule, Risen Fury removed, Twin Flame -20%, and Scalecommander's Wingleader, Command Squadron and Maneuverability. Values are the 12.1.0 launch values. The page gives Wingleader as 0.5 second per target in an earlier line and 1 second (was 0.5) in the Devastation entry."
+
+[[source]]
+id = "evd-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Devastation entries used: 14 August (Shattering Star and Mastery: Giantkiller), 22 September (Pyre, Unbound Flame, Fire Breath, Azure Strike, Azure Sweep and Shattering Star damage in PvE, with the developers' note on M+ and Flameshaper) and 21 September (two Unravel fixes). The 1 September Devastation entry is PvP only and is not cited."
+
+[[source]]
+id = "evd-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Cited for the absence of a Devastation entry: its Evoker section holds only Augmentation and Preservation lines."
+
+[[source]]
+id = "evd-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Rolling hotfix list for the 12.1.5 cycle. Its only Evoker entry is a Preservation PvP line; no Devastation PvE line from 13 October to 24 November."
+
+[[source]]
+id = "evd-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Evoker line."
+
+[[source]]
+id = "evd-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no class section; cited for the patch being live and for the absence of an Evoker or Devastation line."
+
+[[source]]
+id = "evd-wh-overview"
+kind = "pro"
+title = "Devastation Evoker DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/overview-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Strengths and weaknesses, cheat sheet, 12.1 changes, hero trees, gameplay, stats, professions."
+
+[[source]]
+id = "evd-wh-rotation"
+kind = "pro"
+title = "Devastation Evoker Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/rotation-cooldowns-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Single-target and AoE priorities for both hero trees, openers, cooldowns, Hover, Deep Breath, Disintegrate chaining, and the tooltip notes."
+
+[[source]]
+id = "evd-wh-talents"
+kind = "pro"
+title = "Devastation Evoker Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/talent-builds-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Raid, Mythic+ and Delves import strings for both hero trees and the build notes."
+
+[[source]]
+id = "evd-wh-mplus"
+kind = "pro"
+title = "Devastation Evoker Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/mythic-plus-dungeon-tips"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. M+ viability, one build for the 8 dungeons, per-dungeon utility ratings and spell examples, affix swaps and tips. The dungeon item list is lost (dynamic block)."
+
+[[source]]
+id = "evd-wh-abilities"
+kind = "pro"
+title = "Devastation Evoker Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/abilities-talents-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Baseline spells, hero talents and class and spec talents with a short description."
+
+[[source]]
+id = "evd-wh-bis"
+kind = "pro"
+title = "Devastation Evoker BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/bis-gear"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Sources of the best-in-slot items, catalyst advice, trinket approach. Item names and the trinket tier list are lost (dynamic blocks); the page's Archon banner is not used."
+
+[[source]]
+id = "evd-wh-s2"
+kind = "pro"
+title = "Devastation Evoker in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/midnight-season-2"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Cheat sheet, changes, viability, builds, tier set text, stats."
+
+[[source]]
+id = "evd-wh-stats"
+kind = "pro"
+title = "Devastation Evoker Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/stat-priority-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Stat priority, stat effects, Mastery floor, diminishing returns."
+
+[[source]]
+id = "evd-wh-enchants"
+kind = "pro"
+title = "Devastation Evoker Enchants, Gems and Consumables - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/devastation/enchants-gems-pve-dps"
+author = "Preheat (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Preheat (the page's JSON-LD author; his author bio says he raided at the highest level, was a founding member of LIMIT, now Liquid, an officer at its World First, and took part in the second MDI as Rank 1 that season), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. Gem, enchant and consumable advice; the item names are lost (dynamic blocks)."
+
+[[source]]
+id = "evd-method-intro"
+kind = "pro"
+title = "Devastation Evoker Introduction and what has changed"
+url = "https://www.method.gg/guides/devastation-evoker/introduction"
+author = "Daylea (Method)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The introduction states 'In Patch 12.1.7 there were no significant changes to Devastation Evoker outside of the Omnium Folio upgrades.' The fetched pages carry no date, so they are dated like the 12.1.7 statement (2026-12-01, the patch's live date). Read with curl and trafilatura (the sub-pages are static). Basics, 12.1.7, 12.1.5 and 12.1 changes."
+
+[[source]]
+id = "evd-method-playstyle"
+kind = "pro"
+title = "Devastation Evoker Playstyle and Rotation"
+url = "https://www.method.gg/guides/devastation-evoker/playstyle-and-rotation"
+author = "Daylea (Method)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The introduction states 'In Patch 12.1.7 there were no significant changes to Devastation Evoker outside of the Omnium Folio upgrades.' The fetched pages carry no date, so they are dated like the 12.1.7 statement (2026-12-01, the patch's live date). Read with curl and trafilatura (the sub-pages are static). General priority, openers for single target and multiple targets for both hero trees, playstyle rules, cooldowns, defensives, Hover management, Iridescence, utility."
+
+[[source]]
+id = "evd-method-talents"
+kind = "pro"
+title = "Devastation Evoker Talents"
+url = "https://www.method.gg/guides/devastation-evoker/talents"
+author = "Daylea (Method)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The introduction states 'In Patch 12.1.7 there were no significant changes to Devastation Evoker outside of the Omnium Folio upgrades.' The fetched pages carry no date, so they are dated like the 12.1.7 statement (2026-12-01, the patch's live date). Read with curl and trafilatura (the sub-pages are static). Builds with import strings, class, spec, apex and hero talent discussion."
+
+[[source]]
+id = "evd-method-stats"
+kind = "pro"
+title = "Devastation Evoker Stats, Races and Consumables"
+url = "https://www.method.gg/guides/devastation-evoker/stats-races-and-consumables"
+author = "Daylea (Method)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The introduction states 'In Patch 12.1.7 there were no significant changes to Devastation Evoker outside of the Omnium Folio upgrades.' The fetched pages carry no date, so they are dated like the 12.1.7 statement (2026-12-01, the patch's live date). Read with curl and trafilatura (the sub-pages are static). Stat advice, enchants, gems, consumables."
+
+[[source]]
+id = "evd-method-gearing"
+kind = "pro"
+title = "Devastation Evoker Midnight Gearing Guide"
+url = "https://www.method.gg/guides/devastation-evoker/gearing"
+author = "Daylea (Method)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The introduction states 'In Patch 12.1.7 there were no significant changes to Devastation Evoker outside of the Omnium Folio upgrades.' The fetched pages carry no date, so they are dated like the 12.1.7 statement (2026-12-01, the patch's live date). Read with curl and trafilatura (the sub-pages are static). Tier set, BiS lists, trinkets, embellishments, bonus rolls, Venomstones, Omnium Folio."
+
+[[source]]
+id = "evd-simc-apl"
+kind = "pro"
+title = "SimulationCraft Devastation Evoker action priority list (apl/apl_evoker.cpp, generated ActionPriorityLists/default/evoker_devastation.simc)"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/engine/class_modules/apl/apl_evoker.cpp"
+author = "Baumritter, SimulationCraft"
+published = "2026-09-15"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570 (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change 78ef4e1a3c of 2026-09-15 '[Devastation Evoker] APL Updates (#11869)' by Baumritter, so the list predates the 22 September hotfixes, 12.1.5 and 12.1.7 and is tagged 12.1. Lists: precombat, default, sc (Scalecommander, when Mass Disintegrate is talented), fs (Flameshaper), es, fb_fs, fb_sc, green, trinkets. The Azure Sweep line tests set_bonus.mid1_2pc, the Season 1 set. The assisted-combat copy and the PTR copy are not cited."
+
+[[source]]
+id = "evd-simc-mid2-raid"
+kind = "datamine"
+title = "SimulationCraft profiles/MID2_Raid.simc (Season 2 profile list)"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/profiles/MID2_Raid.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-13"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570; last change f1aed11b55 of 2026-09-13 '[Paladin] Add Templar generator'. Lines 25 to 27 list MID2_Evoker_Devastation.simc, MID2_Evoker_Devastation_SC.simc and MID2_Evoker_Devastation_FS.simc, all commented out, and profiles/MID2 holds no Evoker profile. profiles/generators/MID2/MID2_Generate_Evoker.simc is fully commented and holds Season 1 gear (Black Talon set, Gaze of the Alnseer, Vaelgor's Final Stare). So there is no Season 2 Devastation profile to cite."
+
+[[source]]
+id = "evd-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Evokers, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/SpellDataDump/evoker.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so evd-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "evd-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "evd-bm-devastation"
+kind = "datamine"
+title = "Bloodmallet Trinkets | Devastation Evoker | Castingpatchwerk (no chart)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/evoker/devastation"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Fetched 2026-12-26 at 12.1.7: the endpoint answers {'status': 'error', 'message': 'No standard chart with these values found.'}. The same answer came for castingpatchwerk5, dungeonslice, hecticaddcleave and patchwerk, and for the talents and secondary_distributions charts; the Feral chart of the same endpoint exists. Cited only for the absence of a Devastation chart."
+
+[[source]]
+id = "evd-yt-preheat-guide"
+kind = "pro"
+title = "12.1 Devastation Evoker Guide | Opener, ST & AOE Rotation, Basics, Talents, Gear, Advanced, and more"
+url = "https://www.youtube.com/watch?v=_3BZbbvl_x8"
+author = "Preheat"
+published = "2026-08-16"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "YouTube, 21 minutes, 39,820 views when read on 2026-12-26. Preheat is the author of the Wowhead Devastation guide (evd-wh-*); the page's author bio says he raided at the highest level, was a founding member of LIMIT (now Liquid) and an officer when it got World First, and was Rank 1 in the season of the second MDI. His raider.io character is a Mage (https://raider.io/characters/us/illidan/Preheat, Season 2 score 3,036, eight +12 runs), so the Evoker proof is the Wowhead authorship, not a raider.io Evoker. Whisper large-v3 (faster-whisper, int8, CPU, glossary of the spec's spell names as initial prompt), three 10-minute chunks, all read; the ASR writes Eternity Surge as 'attorney surge', Scalecommander as 'skill commander' and sometimes Deep Breath as 'Dragon Rage' (3:55): numbers and names were read in their window before use. Raid-oriented (the opener assumes a raid) with a short M+ note at 20:40; recorded before the 22 September hotfixes, so P12.1."

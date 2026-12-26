@@ -1,0 +1,300 @@
+# Sources for knowledge/wow/evoker-augmentation.md. `patch` is the WoW patch the content was made on. Ids are prefixed eva-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, topkit, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's gear pages name Archon as a tool for alternative gear: nothing from that link is used. Search results from Icy Veins, Archon, Murlok, topkit and Drustvar seen while searching were not cited, not even as a cross-check.
+# Reference order set by the owner: SimulationCraft first (action list and class module at commit 852a46667b, spell data at commit 34276c9570, tip of the midnight branch on 2026-12-26), then the Wowhead guide (Jereico), then Method (Daylea), official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Augmentation list lives in engine/class_modules/apl/apl_evoker.cpp, function augmentation_12_1_5, last changed 2ae932db99 of 2026-09-19 by Saeldur, so it is tagged 12.1.5. There is NO Season 2 Augmentation profile: profiles/MID2_Raid.simc lists only the three Devastation names (commented out) and profiles/MID2 holds no Evoker file. Bloodmallet has no Augmentation chart (the endpoint answers 'No standard chart' for trinkets, talents and secondary_distributions at castingpatchwerk, castingpatchwerk5, dungeonslice and hecticaddcleave), so the card has no simulated baseline for trinkets, stats or talents.
+# Independence: Jereico (Wowhead) and Daylea (Method) are separate authors; no source says which follows which. The SimulationCraft list is by Saeldur; it plays Augmentation next to canned stand-in allies (see eva-simc-sim), so what it says about Prescience targets and buff timing is a model, not a group.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-eva.txt, run_video.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/asr/. Used: eva-yt-susuhno-guide (SuSuhNo, 'MASTER Aug Evoker in Mythic+! Everything You NEED to Know | 12.1.5 |', 10 October 2026, 30 minutes, whole video transcribed and read); the raider.io proof is in the source note. The video predates the 12.1.5 release by three days, so claims that rest on it alone carry P12.1.5.
+# Searches run with yt-dlp ytsearch on 2026-12-26 (logged in wowkb/vid/search.log), spaced by 25 seconds, plus the three Devastation searches of the previous card that listed Augmentation videos:
+#   - Augmentation Evoker Mythic+ guide Season 2 12.1.7 (15 results)
+#   - Augmentation Evoker M+ commentary high key Ebon Might Prescience (15 results)
+#   - Devastation Evoker guide 12.1.5 Mythic+ talents rotation and Devastation Evoker Mythic+ guide 12.1.7 Midnight Season 2 (12 results each, they also list Augmentation guides)
+#   No search of Daylea's (Method) or Jereico's (Wowhead) own channel and no key-run POV search was made: the first candidate qualified (a dated 12.1.5 Season 2 Mythic+ guide by a raider.io top-0.15% Augmentation player), so I stopped there after the metadata and audio of that one video.
+# Candidates and why they were not used:
+#   - Kesslive 'Midnight Season 2 Augmentation Evoker Guide | Raid, Mythic+, Talents, Gear & More!' (ku_fCFd0a8g, 32 min): a Season 2 guide, but raider.io lists Kesslive as a Demon Hunter (Zul'jin US) and no Evoker character or Method credential was found; not transcribed.
+#   - KaidGames2 'Midnight Augmentation Evoker Guide in 12.1.5!' (66xm6t10UAc, 10 min), WoW Made Simple 'Magister's Terrace +12 | Augmentation Evoker | Gameplay Demo | GSE Sequence' (-8iM14H25Uc, 31 min, gameplay with a macro sequence), Kizuma 'WoW Midnight Season 1 EVOKER Augment Guide' (KsnZ7gEOhhg, Season 1): short, unproven, or older than 12.1; not transcribed.
+
+[[source]]
+id = "eva-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Evoker and Augmentation Evoker sections)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Augmentation lines: the developers' note on Duplicate's Upheaval, Duplicate no longer knocking up, all ability and pet damage +3%, healing +25% on five spells, the Season 1 2-piece change, Chronowarden's Double-time redesign, and Scalecommander's Wingleader (1.5 seconds per target for Breath of Eons, was 1), Command Squadron and Maneuverability. Values are the 12.1.0 launch values. The page also carries a generic Scalecommander line giving Wingleader as 0.5 or 1 second for Deep Breath or Breath of Eons."
+
+[[source]]
+id = "eva-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Augmentation entry used: 22 September (Eruption +15%, Fire Breath +60%, Upheaval +40%, Blistering Scales +100%, with the developers' note). The Augmentation entries of 1 September and 14 August on the same page are PvP only and are not cited."
+
+[[source]]
+id = "eva-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Augmentation lines: Chronowarden's Temporality and Temporal Burst durations are increased by Mastery: Timewalker; Scalecommander's Melt Armor damage +100%."
+
+[[source]]
+id = "eva-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Rolling hotfix list for the 12.1.5 cycle. Its only Evoker entry is a Preservation PvP line; no Augmentation line from 13 October to 24 November. The 27 October Wowhead hotfix post has the same single Preservation PvP Evoker line."
+
+[[source]]
+id = "eva-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Evoker line."
+
+[[source]]
+id = "eva-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no class section; cited for the patch being live and for the absence of an Evoker or Augmentation line."
+
+[[source]]
+id = "eva-wh-overview"
+kind = "pro"
+title = "Augmentation Evoker DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/overview-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. Strengths and weaknesses, the 12.1 changes, hero trees, gameplay principles, stats, professions."
+
+[[source]]
+id = "eva-wh-rotation"
+kind = "pro"
+title = "Augmentation Evoker Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/rotation-cooldowns-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. Single-target and AoE priorities for both hero trees, openers, pre-combat checks, Empower ranks, Tip the Scales, Ebon Might, Breath of Eons, Time Skip, Prescience, Shifting Sands, Motes of Possibility and cancelaura macros, and the tooltip notes."
+
+[[source]]
+id = "eva-wh-talents"
+kind = "pro"
+title = "Augmentation Evoker Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/talent-builds-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. Raid, Mythic+ and Delves import strings for both hero trees and the build notes."
+
+[[source]]
+id = "eva-wh-mplus"
+kind = "pro"
+title = "Augmentation Evoker Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/mythic-plus-dungeon-tips"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. M+ viability, one build for the 8 dungeons, per-dungeon utility ratings and spell examples, affix swaps and tips. The dungeon item list is lost (dynamic block)."
+
+[[source]]
+id = "eva-wh-abilities"
+kind = "pro"
+title = "Augmentation Evoker Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/abilities-talents-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. Baseline spells, hero talents and class and spec talents with a short description."
+
+[[source]]
+id = "eva-wh-bis"
+kind = "pro"
+title = "Augmentation Evoker Best in Slot Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/bis-gear"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. BiS list and sources, the Season 2 tier set text, embellishments, upgrade priorities, bonus rolls and the trinket tooltips (names read from the tooltips; the list itself loses its names in the copy)."
+
+[[source]]
+id = "eva-wh-stats"
+kind = "pro"
+title = "Augmentation Evoker Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/stat-priority-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. Stat priority per hero tree, what each stat does for the spec, diminishing return thresholds."
+
+[[source]]
+id = "eva-wh-enchants"
+kind = "pro"
+title = "Augmentation Evoker Gems, Enchants and Consumables - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/evoker/augmentation/enchants-gems-pve-dps"
+author = "Jereico (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page by Jereico (the page's JSON-LD author), dateModified 2026-12-17 in the page markup. The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item, enchant and consumable names inside dynamic blocks are lost in the copy. The page names Archon as a tool for alternative gear; nothing from that tool is used. The page's item names are all lost in the copy read (dynamic block), so only its structure and the sim advice are used; the enchant and gem names come from Method."
+
+[[source]]
+id = "eva-method-intro"
+kind = "pro"
+title = "Method Augmentation Evoker Guide - Introduction - Midnight 12.1.7"
+url = "https://www.method.gg/guides/augmentation-evoker/introduction"
+author = "Daylea (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The page header says Patch 12.1.7; the stats page says Last Updated 7th Dec 2026, so the pages are dated 2026-12-07. Read with curl and an HTML-to-text pass (the sub-pages are static). States 'In Patch 12.1.7 there were no significant changes to Augmentation Evoker outside of the Omnium Folio upgrades', the 12.1.5 summary and the 12.1 change list."
+
+[[source]]
+id = "eva-method-playstyle"
+kind = "pro"
+title = "Method Augmentation Evoker Guide - Playstyle and Rotation"
+url = "https://www.method.gg/guides/augmentation-evoker/playstyle-and-rotation"
+author = "Daylea (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The page header says Patch 12.1.7; the stats page says Last Updated 7th Dec 2026, so the pages are dated 2026-12-07. Read with curl and an HTML-to-text pass (the sub-pages are static). The starter rules, cooldown usage, defensives, utility."
+
+[[source]]
+id = "eva-method-talents"
+kind = "pro"
+title = "Method Augmentation Evoker Guide - Talents"
+url = "https://www.method.gg/guides/augmentation-evoker/talents"
+author = "Daylea (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The page header says Patch 12.1.7; the stats page says Last Updated 7th Dec 2026, so the pages are dated 2026-12-07. Read with curl and an HTML-to-text pass (the sub-pages are static). Builds for raid and Mythic+, notable class, spec, apex and hero talents, utility swaps."
+
+[[source]]
+id = "eva-method-stats"
+kind = "pro"
+title = "Method Augmentation Evoker Guide - Stats, Races and Consumables"
+url = "https://www.method.gg/guides/augmentation-evoker/stats-races-and-consumables"
+author = "Daylea (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The page header says Patch 12.1.7; the stats page says Last Updated 7th Dec 2026, so the pages are dated 2026-12-07. Read with curl and an HTML-to-text pass (the sub-pages are static). Stat ranking and outline, enchants, gems, consumables."
+
+[[source]]
+id = "eva-method-gearing"
+kind = "pro"
+title = "Method Augmentation Evoker Guide - Gearing"
+url = "https://www.method.gg/guides/augmentation-evoker/gearing"
+author = "Daylea (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Daylea. The introduction says she has played Evoker since its introduction, achieved Cutting Edge tier after tier with her friends, and is a regular in the Evoker class Discord, Wyrmrest Temple. The page header says Patch 12.1.7; the stats page says Last Updated 7th Dec 2026, so the pages are dated 2026-12-07. Read with curl and an HTML-to-text pass (the sub-pages are static). Tier set note, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio."
+
+[[source]]
+id = "eva-simc-apl"
+kind = "pro"
+title = "SimulationCraft Augmentation Evoker action priority list (apl/apl_evoker.cpp, function augmentation_12_1_5)"
+url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/apl_evoker.cpp"
+author = "Saeldur, SimulationCraft"
+published = "2026-09-19"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "File at commit 852a46667b (tip of the midnight branch when read on 2026-12-26, the branch live for 12.1.7). The list is the function augmentation_12_1_5; the last commit that touched the file is 2ae932db99 of 2026-09-19 ('[Augmentation] Add better Sense Power implementation', Saeldur), earlier than the 12.1.5 release of 13 October, so it is tagged 12.1.5 as its name says. An older augmentation_12_1_0 list sits beside it and is not cited."
+
+[[source]]
+id = "eva-simc-sim"
+kind = "datamine"
+title = "SimulationCraft Evoker class module (sc_evoker.cpp): Augmentation ally model and options"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/engine/class_modules/sc_evoker.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570 (last change of the file, 2026-12-26, '[Augmentation] Remove SQRT dot clamp', Saeldur; identical at 852a46667b). Read: the options (ally_skill 0.9, estimated_raid_dps_allies 13, allied_virtual_cd_time 118 s, simulate_bombardments, make_simplified_if_alone, shifting_sands_target_if_str), create_permanent_actors (the four 'Bob' stand-in allies in dungeon fights, eight in raids), and the Ebon Might, Prescience, Shifting Sands and Breath of Eons actions."
+
+[[source]]
+id = "eva-simc-mid2-raid"
+kind = "datamine"
+title = "SimulationCraft profiles/MID2_Raid.simc (Season 2 profile list)"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/profiles/MID2_Raid.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-13"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570; last change f1aed11b55 of 2026-09-13. Lines 25 to 27 list the three Devastation profiles, all commented out; there is no Augmentation or Preservation Evoker line, and the midnight branch has no profile of the class in profiles/MID2 and none of Augmentation in profiles/MID1. So there is no Season 2 Augmentation profile to cite."
+
+[[source]]
+id = "eva-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Evokers, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/34276c9570394c92b0c2163b1b5113f0caa15ad4/SpellDataDump/evoker.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 34276c9570 (identical at 852a46667b); header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, durations and effect values. Host github.com, so eva-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "eva-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "eva-bm-augmentation"
+kind = "datamine"
+title = "Bloodmallet Trinkets | Augmentation Evoker | Castingpatchwerk (no chart)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/evoker/augmentation"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Fetched 2026-12-26 at 12.1.7: the endpoint answers {'status': 'error', 'message': 'No standard chart with these values found.'}. The same answer came for castingpatchwerk5, dungeonslice and hecticaddcleave, for the talents and secondary_distributions charts too. Cited only for the absence of an Augmentation chart."
+
+[[source]]
+id = "eva-yt-susuhno-guide"
+kind = "pro"
+title = "MASTER Aug Evoker in Mythic+! Everything You NEED to Know | 12.1.5 |"
+url = "https://www.youtube.com/watch?v=4EHLVzRXwxE"
+author = "SuSuhNo"
+published = "2026-10-10"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "YouTube, 30 minutes (chapters: 12.1.5 changes 0:33, talents 6:02, gear and stats 11:52, trinkets 16:44, Eons before Ebon Might or Ebon Might before Eons 19:10, triple Prescience 21:55, opener and rotation 24:47), 6,384 views and 2,510 subscribers when read on 2026-12-26. Proof of the player: SuSuhNo's raider.io profile is the character Augtoberfest-US-Zul'jin (Dracthyr Augmentation, guild Potency; its raider.io 'About' text names susuhno, and his Wago WeakAuras page carries an 'Augtoberfest Aug WeakAuras' aura) at https://raiderio.com/characters/us/zuljin/Augtoberfest: Season 1 score 3,998 (top 0.15% of 6,314 Augmentation players in the US), Season 2 score 3,818.8 (Augmentation spec rank 80 in the raider.io world list read on 2026-12-26, +20 Den of Nalorakk and The Blinding Vale, +19 elsewhere), AOTC and Mythic 7/8 in The Venomous Abyss. It is a Chronowarden player's view. Whisper large-v3 (faster-whisper, int8, CPU, glossary of the spec's spell names as initial prompt), 10-minute chunks, all four read. The ASR writes Prescience as 'prez', Breath of Eons as 'Eons', Chrono Flame as 'kernel flame', Vashnik as 'bashnik', Gebbo's as 'gebo's', the Recklessness potion as 'wreck pot', Clairvoyant as 'clairvoyance', Motes of Acceleration as 'modes of acceleration': names and numbers were read in their window before use. The video predates the 12.1.5 release (10 October, three days before 13 October) and the later hotfixes, so claims that rest on it alone carry P12.1.5. Season 2 key-level and dungeon claims are his own play, not logs."

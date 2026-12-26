@@ -593,3 +593,21 @@ fn a_coached_vengeance_demon_hunter_has_its_core_sections_and_not_the_lists() {
         sent.docs.iter().find(|d| d.file == "demon-hunter-vengeance.md").map(|d| d.text.len()).unwrap_or_default();
     println!("demon-hunter-vengeance.md sent to its coached player: {doc} bytes");
 }
+
+#[test]
+fn a_coached_brewmaster_monk_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("monk_brewmaster", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "monk-brewmaster.md"),
+        [
+            "What the spec does in M+",
+            "Priority (what to press)",
+            "Defensive cooldowns and when to press them",
+            "Interrupts and stops",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "monk-brewmaster.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("monk-brewmaster.md sent to its coached player: {doc} bytes");
+}

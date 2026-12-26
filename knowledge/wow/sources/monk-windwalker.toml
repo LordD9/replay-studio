@@ -1,0 +1,331 @@
+# Sources for knowledge/wow/monk-windwalker.md. `patch` is the WoW patch the content was made on. Ids are prefixed mkw-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. No page of those sites was read for this card.
+# Reference order set by the owner: Windwalker is a DPS spec, so SimulationCraft comes first (action list, MID2 profile, spell data at commit 67ac021f9e, tip of the midnight branch on 2026-12-26), then the Wowhead guide (Babylonius), which wins over the Method guide (J-Funk), then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and a recent video of a proven Windwalker player.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Windwalker list in engine/class_modules/apl/apl_monk.cpp has a live and a PTR version; the live one is used (the PTR one carries the Season 3 tier set). The MID2 profile (profiles/MID2/MID2_Monk_Windwalker.simc, 3 December 2026) has one talent string, whose hero tree was not decoded. Bloodmallet's dungeonslice fight style has no Windwalker chart ('No standard chart'); the one-target and five-target charts of 23 December 2026 were read.
+# Independence: the Wowhead guide (Babylonius) and the Method guide (J-Funk) are two authors, but their priority lists are identical apart from three lines (Strike of the Windlord and Slicing Winds appear only in Wowhead's, Tiger Palm's Energy rule differs), so the shared numbers are one measurement, not two. The two guides disagree on how much Spinning Crane Kick changed (Wowhead 38%, Method 40%, the official note -12%) and on whether pressing Zenith still gives 2 Chi (Wowhead yes, Method's own 12.0.5 change list no); the card records the differences. Wowhead's 'Midnight Season 2' overview page (guide/classes/monk/windwalker/midnight-season-2) still says Season 1 in its text and repeats the overview, so it is not registered; the abilities page (abilities-pve-dps) did not load and is not registered either.
+# Raider.IO Season 2 data: the world ranking of Windwalker Monks (ten pages of 100, wowkb/mkw/rio/) and the character profile of Jfunk, fetched 2026-12-26.
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py and asr_head.py with the glossary in glossary-mkw.txt, run_video.sh, mkw-search.sh, mkw-search2.sh, mkw-meta.sh, mkw-queue.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/transcripts/ and asr/.
+# Used: mkw-yt-jfunk-12-1 (J-Funk, 4 August 2026, 12.1, 5 minutes). J-Funk is the author of the Method guide and the raider.io character Jfunk (US, Sargeras), Windwalker world 853 in Season 2 (mkw-rio-jfunk). The owner's floor of a 12.1.5 or 12.1.7 video is NOT met: his channel (newest 30 uploads listed) has no later Windwalker M+ talk, only raid PoVs ('Humble vs Mythic ... Windwalker PoV') and the 12.1 outlook; the claims from the video carry 12.1.
+# Searches run with yt-dlp ytsearch on 2026-12-26 (10 to 12 results each, logged in wowkb/vid/search.log and mkw-search*.out):
+#   - Windwalker Monk Mythic+ guide Season 2 12.1.7
+#   - Windwalker Monk guide 12.1.5 Midnight Conduit of the Celestials Shado-Pan
+#   - Windwalker Monk M+ commentary Midnight Season 2 +24
+#   - Windwalker Monk rotation explained Mythic+ Midnight Zenith
+#   - Windwalker Monk rank 1 PoV commentary Mythic+
+#   - Dabnel, Simbaatv, Cixxmonk and Ipasonly + Windwalker Monk (four top-32 US Windwalkers on the raider.io Season 2 list): no video of theirs
+#   - J-Funk Windwalker Monk guide Midnight, and the channel list of @JFunkGaming (newest 30 uploads)
+# Candidates and why they were not used:
+#   - J-Funk 'Spin-to-Win is Back! The Blinding Vale +19 | Conduit WW Monk' (BfKV-Xm-WNU, 25 July 2026, 31 min, 12.1 PTR): the first 5 minutes (Whisper) are party comms and kick callouts with no spec commentary; not cited.
+#   - Pkpawner 'The Complete Windwalker Monk Guide For Season 2' (qqfKXd6GwPI, 14 August, 63 min, 111 thousand views) and 'The Only Windwalker Guide You Need for Heroic Ulatek' (XcrYnSEChws, 25 August): spoken guides, but no raider.io character or Method credential found for the author (no character of that name found); not transcribed.
+#   - Lilsmirdy 'How to play WW Monk with The New 4 Set' (x-60zEuBfTE, 13 September, the nearest to a 12.1.5 guide), 'HOW TO PLAY WINDWALKER MONK IN SEASON 2' (IsM1C9ASIko, 26 August) and a Kings' Rest key (g2e1a_XNu_A): raider.io shows Lilsmirdy (EU, Twisting Nether) Windwalker with a Season 2 score of 0, so no proof; not transcribed.
+#   - Daehyun key POVs (Kings' Rest +20, Murder Row +21, Den of Nalorakk +21): raider.io shows Daehyun (US, Sargeras) with a Season 2 score of 0; key POVs, probably party comms; not transcribed.
+#   - Mudd Media streams and keys ('Dizzy POV' is a viewer's character), Awil 'The Windwalker Nerf Nobody Wanted' (19 June, 12.1 PTR), Marcelian & Flame 'What Happened? Windwalker Monk Rework in Midnight' (December 2025, 12.0), JFunkGaming 12.0 and 12.0.5 videos (12.0, Season 1), ItsMrKami, Exaft, RampageWoW, TheKephas and Motivate beginner guides (no credentials, mostly one-minute to eight-minute rotation lists): older than the card's patch or no proof; not transcribed.
+#   - Murlok, Wowvalor and Drustvar pages: not read.
+
+[[source]]
+id = "mkw-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Monk, Windwalker section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Windwalker lines used: Dance of the Wind rework, melee auto-attack +30%, Zenith Stomp -30%, Blackout Kick +50%, Tiger Palm +200%, Dual Threat +30%, Spinning Crane Kick -12%, Whirling Dragon Punch area damage +30%, Jade Ignition +50%, Weapon of Wind 5%, Tigereye Brew rank 2, Vivify and Expel Harm +25%, Combat Wisdom, Calming Presence 10%, Celestial Conduit -25%, Temple Training 30%. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "mkw-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Windwalker entries used: 1 September (all ability damage +4%, not PvP), 22 September (melee auto-attack +25%, Dual Threat +20%, Rising Sun Kick +8%, not PvP; and a developers' note on Shado-Pan and Conduit with PvP-only changes), 23 September (PvP adjustments to Celestial Conduit and Flurry Strikes no longer apply in PvE), 25 August (Rushing Wind Kick, Rising Sun Kick, Tigereye Brew, PvP only)."
+
+[[source]]
+id = "mkw-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Cited for the absence of a Windwalker entry: its Monk section is one line about Transcendence: Transfer used while silenced."
+
+[[source]]
+id = "mkw-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Rolling page of the 12.1.5 cycle. Its Monk entries are Mistweaver only (Mistline, Celestial Conduit healing in PvP); no Windwalker line. Cited for that absence."
+
+[[source]]
+id = "mkw-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Monk line."
+
+[[source]]
+id = "mkw-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Monk section; cited for the patch being live and for the absence of a Windwalker change."
+
+[[source]]
+id = "mkw-wh-overview"
+kind = "pro"
+title = "Windwalker Monk DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/overview-pve-dps"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. Strengths and weaknesses, the 12.1 changes, the hero tree comparison, the three rules of play, stats, professions, races."
+
+[[source]]
+id = "mkw-wh-rotation"
+kind = "pro"
+title = "Windwalker Monk Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/rotation-cooldowns-pve-dps"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. Single-target and AoE priorities per hero tree, openers, Zenith, Celestial Conduit and Heart of the Jade Serpent, Invoke Xuen, Touch of Death, Touch of Karma and Fortifying Brew."
+
+[[source]]
+id = "mkw-wh-talents"
+kind = "pro"
+title = "Windwalker Monk Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/talent-builds-pve-dps"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. Import strings for raid, Mythic+ and Delves for both hero trees (not decoded here) and the reasoning for each build."
+
+[[source]]
+id = "mkw-wh-mplus"
+kind = "pro"
+title = "Windwalker Monk Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/mythic-plus-dungeon-tips"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. Viability, strengths and weaknesses, per-dungeon utility notes with the talent swap table, affix tips. The dungeon drop table lost its item names (dynamic block)."
+
+[[source]]
+id = "mkw-wh-bis"
+kind = "pro"
+title = "Windwalker Monk BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/bis-gear"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. BiS sources by slot, catalyst advice, trinket approach. Item names are in dynamic blocks and were lost; the trinket tier list is empty in the text copy. The page carries a banner for Archon's popular-gear tool: nothing from that link is used."
+
+[[source]]
+id = "mkw-wh-stats"
+kind = "pro"
+title = "Windwalker Monk Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/monk/windwalker/stat-priority-pve-dps"
+author = "Babylonius (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Babylonius in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost and the trinket tier list is empty in the copy. Stat priority for both hero trees, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "mkw-method-intro"
+kind = "pro"
+title = "Windwalker Monk Introduction and what has changed"
+url = "https://www.method.gg/guides/windwalker-monk/introduction"
+author = "J-Funk (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by J-Funk, headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026'. The author writes that he has played Windwalker since Mists of Pandaria, raids with the guild Humble (world 28th on Ula'tek in Midnight Season 2) and has been a Windwalker theorycrafter and guide maker for nearly a decade; raider.io lists the character Jfunk (US Sargeras) as Windwalker world 853 in Season 2 (mkw-rio-jfunk). Method has no player page for him (method.gg/player/j-funk answers 404). Read with curl and a plain HTML text extractor. Some of its text is older than the 12.1 notes (the 12.0.5 and 12.0.1 change lists are kept on the page). Author credentials, the 12.1, 12.0.7, 12.0.5 and 12.0.1 change lists."
+
+[[source]]
+id = "mkw-method-playstyle"
+kind = "pro"
+title = "Windwalker Monk Playstyle and Rotation"
+url = "https://www.method.gg/guides/windwalker-monk/playstyle-and-rotation"
+author = "J-Funk (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by J-Funk, headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026'. The author writes that he has played Windwalker since Mists of Pandaria, raids with the guild Humble (world 28th on Ula'tek in Midnight Season 2) and has been a Windwalker theorycrafter and guide maker for nearly a decade; raider.io lists the character Jfunk (US Sargeras) as Windwalker world 853 in Season 2 (mkw-rio-jfunk). Method has no player page for him (method.gg/player/j-funk answers 404). Read with curl and a plain HTML text extractor. Some of its text is older than the 12.1 notes (the 12.0.5 and 12.0.1 change lists are kept on the page). Priority lists for single target and AoE per hero tree, openers, cooldowns, defensives, mobility."
+
+[[source]]
+id = "mkw-method-talents"
+kind = "pro"
+title = "Windwalker Monk Talents"
+url = "https://www.method.gg/guides/windwalker-monk/talents"
+author = "J-Funk (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by J-Funk, headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026'. The author writes that he has played Windwalker since Mists of Pandaria, raids with the guild Humble (world 28th on Ula'tek in Midnight Season 2) and has been a Windwalker theorycrafter and guide maker for nearly a decade; raider.io lists the character Jfunk (US Sargeras) as Windwalker world 853 in Season 2 (mkw-rio-jfunk). Method has no player page for him (method.gg/player/j-funk answers 404). Read with curl and a plain HTML text extractor. Some of its text is older than the 12.1 notes (the 12.0.5 and 12.0.1 change lists are kept on the page). Four builds with import strings (not decoded here), class, spec and apex talent notes, hero talents."
+
+[[source]]
+id = "mkw-method-stats"
+kind = "pro"
+title = "Windwalker Monk Stats, Races and Consumables"
+url = "https://www.method.gg/guides/windwalker-monk/stats-races-and-consumables"
+author = "J-Funk (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by J-Funk, headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026'. The author writes that he has played Windwalker since Mists of Pandaria, raids with the guild Humble (world 28th on Ula'tek in Midnight Season 2) and has been a Windwalker theorycrafter and guide maker for nearly a decade; raider.io lists the character Jfunk (US Sargeras) as Windwalker world 853 in Season 2 (mkw-rio-jfunk). Method has no player page for him (method.gg/player/j-funk answers 404). Read with curl and a plain HTML text extractor. Some of its text is older than the 12.1 notes (the 12.0.5 and 12.0.1 change lists are kept on the page). Stat priority, races, enchants, gems, consumables."
+
+[[source]]
+id = "mkw-method-gearing"
+kind = "pro"
+title = "Windwalker Monk Midnight Gearing Guide"
+url = "https://www.method.gg/guides/windwalker-monk/gearing"
+author = "J-Funk (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by J-Funk, headed 'Patch 12.1.7, Last Updated: 2nd Dec, 2026'. The author writes that he has played Windwalker since Mists of Pandaria, raids with the guild Humble (world 28th on Ula'tek in Midnight Season 2) and has been a Windwalker theorycrafter and guide maker for nearly a decade; raider.io lists the character Jfunk (US Sargeras) as Windwalker world 853 in Season 2 (mkw-rio-jfunk). Method has no player page for him (method.gg/player/j-funk answers 404). Read with curl and a plain HTML text extractor. Some of its text is older than the 12.1 notes (the 12.0.5 and 12.0.1 change lists are kept on the page). Tier set bonuses and discussion, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls."
+
+[[source]]
+id = "mkw-simc-apl"
+kind = "pro"
+title = "SimulationCraft Windwalker Monk action priority list (apl_monk.cpp, namespace windwalker)"
+url = "https://github.com/simulationcraft/simc/blob/67ac021f9e9e6f40a6907c00cafaf55d167caa2e/engine/class_modules/apl/apl_monk.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-15"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 67ac021f9e, tip of the midnight branch on 2026-12-26 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Windwalker namespace has a live_apl (used here, lists default, opener, trinket, racials, big_coc, zenith, default_st, multitarget, fallback) and a ptr_apl for the Season 3 tier set (not used). The file's last change is 60e00a7fdd of 2026-12-15 ('Midnight S3 WW Tier Set'). The lists branch on talent.flurry_strikes (Shado-Pan) and talent.celestial_conduit (Conduit) and on fight_style dungeonroute and dungeonslice, the nearest thing to an M+ model."
+
+[[source]]
+id = "mkw-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Monk_Windwalker.simc"
+url = "https://github.com/simulationcraft/simc/blob/67ac021f9e9e6f40a6907c00cafaf55d167caa2e/profiles/MID2/MID2_Monk_Windwalker.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 67ac021f9e; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Troll, level 90, role attack, one talent string (hero tree not decoded here), five Omnium Folio nodes, Potion of Recklessness, Flask of the Blood Knights, Harandar Celebration, a Void-Touched rune, Thalassian Phoenix Oil, the Season 2 tier set, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, Abyssal Broodfiend's Bardiche, average item level 338.9."
+
+[[source]]
+id = "mkw-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Monks, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/67ac021f9e9e6f40a6907c00cafaf55d167caa2e/SpellDataDump/monk.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 67ac021f9e; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents and effects the dump keeps in linked spells: Zenith 2 charges of 90 seconds and 15 seconds, Fists of Fury 24 seconds and 3 Chi, Whirling Dragon Punch and Strike of the Windlord 35 seconds, Invoke Xuen 120 seconds and 20 seconds, Touch of Karma 90 seconds and 10 seconds, Touch of Death 180 seconds, Spear Hand Strike 15 seconds. The tier 4-piece is Unbroken Rhythm (spell 1296624 with the buff 1297033: +10% Rising Sun Kick or +20% Spinning Crane Kick per strike, 6 stacks, 20 seconds)."
+
+[[source]]
+id = "mkw-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script. The table has no row for spell 1296622, the other half of the 12.1 Windwalker set: only the 2-piece (1296621) and Unbroken Rhythm (1296624) are cited."
+
+[[source]]
+id = "mkw-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Windwalker Monk | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/monk/windwalker"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 67ac021f9e of the profile cited here), tier MID2, run 2026-12-23 03:16 UTC, the single talent string of the MID2 Windwalker profile (a single-build chart, not an M+ build; Troll; hero tree not decoded). Damage only. One stationary target. Baseline with no trinket 224,323 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek, Zul'jin's Guillotine Technique and Font of Venomous Rage, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets."
+
+[[source]]
+id = "mkw-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Windwalker Monk | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/monk/windwalker"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 67ac021f9e of the profile cited here), tier MID2, run 2026-12-23 03:16 UTC, the single talent string of the MID2 Windwalker profile (a single-build chart, not an M+ build; Troll; hero tree not decoded). Damage only. Five stationary targets. Baseline with no trinket 593,436 DPS. Same item levels as the 1 target chart. The dungeonslice fight style has no chart ('No standard chart with these values found')."
+
+[[source]]
+id = "mkw-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Windwalker Monk | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/monk/windwalker"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 67ac021f9e of the profile cited here), tier MID2, run 2026-12-23 02:46 UTC, the single talent string of the MID2 Windwalker profile (a single-build chart, not an M+ build; Troll; hero tree not decoded). Damage only. 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys); best 20/30/40/10 at 249,876 DPS, 30/30/30/10 at 249,197, worst 10/10/10/70 at 228,555."
+
+[[source]]
+id = "mkw-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Windwalker Monk | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/monk/windwalker"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 67ac021f9e of the profile cited here), tier MID2, run 2026-12-23 02:46 UTC, the single talent string of the MID2 Windwalker profile (a single-build chart, not an M+ build; Troll; hero tree not decoded). Damage only. 84 splits in steps of 10%; best 10/40/40/10 at 645,283 DPS, 20/30/40/10 at 643,330, worst 10/10/10/70 at 551,824."
+
+[[source]]
+id = "mkw-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Windwalker Monk (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/monk/windwalker"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class monk, spec windwalker, pages 0 to 9, fetched 2026-12-26). The spec filter mostly holds: of the 1,000 rows 907 are Windwalker, 51 Brewmaster, 39 Mistweaver (3 unlabelled). Each row has the best run in each of the eight dungeons; no hero tree and no group data. Rank 1 is 4,336 (CN) and the best US and EU rows are Dabnel (US Area-52, 7), Huanjin (EU, 4), Simbaatv (US Tichondrius, 19), Cixxmonk and Ipasonly (US Area-52, 22 and 31)."
+
+[[source]]
+id = "mkw-rio-jfunk"
+kind = "community"
+title = "Jfunk, Windwalker Monk, Sargeras (US) on raider.io"
+url = "https://raider.io/characters/us/sargeras/Jfunk"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public character API (profile last crawled 2026-12-16, fetched 2026-12-26, wowkb/mkw/rio/Jfunk.json): Human Windwalker Monk, Midnight Season 2 DPS score 3,794, mythic_plus_ranks spec_269 world 853, region 189, realm 11. The name matches the Method guide author J-Funk (YouTube channel JFunkGaming, whose raid videos are titled 'Humble vs Mythic ... Windwalker PoV' for the guild the Method guide names). Proof of the creator of the J-Funk videos."
+
+[[source]]
+id = "mkw-yt-jfunk-12-1"
+kind = "pro"
+title = "Should You Play Windwalker Monk in Patch 12.1?"
+url = "https://www.youtube.com/watch?v=nnvlZIENi84"
+author = "J-Funk (YouTube JFunkGaming; Method guide author; character Jfunk)"
+published = "2026-08-04"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "5-minute spoken video uploaded 2026-08-04 (the narrator says he records it on 4 August, two days before the official 12.1 notes), by the author of the Method Windwalker guide (mkw-method-intro) and the raider.io character Jfunk, Windwalker world 853 in Season 2 (mkw-rio-jfunk). A launch-week outlook, before Season 2 keys were played, so every claim from it carries 12.1. Whisper large-v3 (faster-whisper, int8, CPU, a Windwalker glossary as initial prompt, vid/glossary-mkw.txt), 1 chunk, timestamps as in the transcript (vid/asr/nnvlZIENi84.0.txt). The ASR writes 'Spinning Crankic' for Spinning Crane Kick, 'Zwen' for Xuen, 'Ulitech' for Ula'tek, 'Shadowpan' for Shado-Pan and 'Flurry of Zwen' for Flurry of Xuen; numbers from it (about 40% for the Spinning Crane Kick hotfix, roughly 4% for Xuen and Celestial Conduit) are low confidence. Same voice as the Method guide: counted once as an author."

@@ -10,6 +10,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - WoW coaching notes for Havoc Demon Hunter in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list, profiles, spell data), the Wowhead and Method guides, Bloodmallet simulations, official patch notes and hotfixes, and Shadarek's videos, and cover both hero trees.
 - WoW coaching notes for Vengeance Demon Hunter, a tank, in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list, profile, spell data) for the damage side, the Wowhead and Method guides for the tank side, Bloodmallet trinket simulations, official patch notes and hotfixes, and two videos of Vengeance players transcribed with Whisper. Healing and damage taken are not simulated by anyone: the notes say so.
+- WoW coaching notes for Devourer Demon Hunter, a new Midnight caster, in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list, profile, spell data), the Wowhead and Method guides, Bloodmallet trinket and stat simulations, official patch notes and hotfixes, and a video of the Method guide's author transcribed with Whisper, and cover both hero trees (Annihilator is the M+ pick).
 
 ## [0.7.1] - 2026-12-25
 

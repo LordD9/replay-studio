@@ -1,0 +1,361 @@
+# Sources for knowledge/wow/hunter-survival.md. `patch` is the WoW patch the content was made on. Ids are prefixed hsv-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page links the same: nothing from those links is used. Azortharion says in a video that he writes the Survival guide on Icy Veins: not cited. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit 852a46667b, tip of the midnight branch on 2026-12-26), then the Wowhead guide, then Method (Symex), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Survival list is engine/class_modules/apl/hunter/sv.txt, last changed 8606c6fde4 of 2026-10-27 by Azortharion ('BM & SV APL Updates'); sv_ptr.txt is the PTR copy and is not cited. MID2 has a single Survival profile (MID2_Hunter_Survival.simc, one talent string that opens like Wowhead's Sentinel raid build, with Omnium Folio nodes). There is no Pack Leader or M+ profile. The list has dungeonroute branches (a retarget to the highest-health enemy every 5 seconds), the nearest thing to an M+ model; Bloodmallet has no dungeon-style fight for this spec.
+# Independence: the Wowhead Survival guide is signed DoolB (JSON-LD author) and the SimulationCraft list is by Azortharion, so they are two voices. Method's guide is by Symex, a third author, and parts of it predate 12.1 (it still names Flamefang Pitch, Butchery and Explosive Shot). Wowhead's ability page is also partly out of date (Flamefang Pitch, old Grenade Juggler and Razor Edge) and its priority lists still print Flamefang Pitch, which Blizzard removed in 12.1; the live spell data has no such spell. Bansherz (raider.io Survival world rank 1) is a separate practitioner, heard through one 12.1 video.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): two videos are cited, both with Whisper large-v3 (faster-whisper, int8, CPU, a glossary as initial prompt; scripts in wowkb/vid/, glossary-hsv.txt for the Survival one): Bansherz's Survival guide (QeM2nB_qK00, 8 Aug 2026, 12.1 launch, 9 min), which carries P12.1 where only it speaks, and one sentence of Azortharion's 12.1.5 patch video (o82k9anGiUI, 12 Oct 2026). Proof of the players: raider.io, Banshers (US, Stormrage) Survival world rank 1 (hsv-rio-banshers), and Azortharion (EU, Kazzak) with no ranked Survival run, a weaker credential backed only by his SimulationCraft Survival list (hsv-rio-azortharion). No Survival video of 12.1.5 or 12.1.7 with spoken guidance from a proven player was found: Bansherz's 12.1 guide is the only usable one, and the owner's floor is met with a 12.1 video, tagged as such.
+# Searches run with yt-dlp ytsearch on 2026-12-26 (12 results each):
+#   - Survival Hunter Mythic+ guide Season 2 12.1.7
+#   - Survival Hunter M+ commentary Midnight Season 2 +24
+#   - Survival Hunter 12.1.5 guide Mythic+ Sentinel Pack Leader
+#   - Survival Hunter Mythic+ tips rotation explained Midnight S2
+#   - Survival Hunter Mythic+ rank 1 PoV commentary
+#   - channel listings of @Azortharion (40 newest, listed for the Beast Mastery card) and @Bansherz (40 newest), then yt-dlp metadata (upload date) per candidate. A date-sorted search (ytsearchdate) is not supported by this yt-dlp.
+# Candidates and why they were not used (or used):
+#   - Bansherz 'Midnight Season 2 Survival Hunter Guide --Talents & Rotation' (QeM2nB_qK00, 8 Aug 2026, 12.1, 9 min): proven (hsv-rio-banshers). Transcribed in full and cited (hsv-vid-bansherz-guide).
+#   - Azortharion's Survival videos are older or off-topic: 'It Actually Went Well?? | 3400 Tourist | SV Hunter M+ Commentary' (KPDxjbVQTK0, 18 May 2026, Season 1), 'This Macro Is a Huge DPS Gain' (ecUvlPuxQBs, 27 May 2026), 'Rank 1 SV Hunter DPS | 260K in Maisara Caverns' (GkACjTl1PRI, 5 Jul 2026, Season 1 dungeon), and 'BM & SV HUNTER BUFFS!' (dwfufW2Yclk, 25 Aug 2026, 4 min, whose numbers the Blizzard hotfix post already gives) and 'Marksmanship & Survival Mythic+ Buffs' (zwHbMVUPJyA, 22 Sep 2026, 1 min): not transcribed, and he holds no ranked Survival run. His 12.1.5 patch video (o82k9anGiUI) is cited for one sentence.
+#   - Bansherz Survival key PoVs: '+23 Voidscar Arena' (YaTOySRZiPw, key POV, first 5 minutes transcribed: party comms and chat about the route, kicks and boss mechanics, no spec commentary; nothing cited), and the same series '+23 Murder Row' (LcYTBTGa5Jk), '+23 Altar of Fangs' (pnMLoDPlYCY), '+23 Kings Rest' (RWvx9qh8C4c), '+23 Temple of Sethraliss' (SXZWj7rDrKA), '+23 Den of Nalorakk' (q-BoVV7K9kw), '+22 Blinding Vale' (2iqk3ZloKKc), '+21 Den of Nalorakk' (n-9SEoCrG6Y) and '+17 Den of Nalorakk' (Bd3l0rQ5_MY): not transcribed; his earlier key PoVs checked for Marksmanship and Beast Mastery were party comms only. '+23 Nexus Point Xenas' (s3TV8NYxhh4) and '+23 Skyreach' (QR1Zmx4VOW4) are Season 1 dungeons.
+#   - leak 'Survival Hunter Guide to Midnight Season 2 | Best Talents, Rotations, and More!' (EJq1vFBp1WE, 7 Aug 2026, 14 min, 12.1 launch, the most viewed Survival guide found): no raider.io or Method credential checked, so not proven; not transcribed. His rank 1 raid PoVs with commentary (Sszorak, Nekzali, Twin Fangs, Ula'tek) are raid content, and his 12.0.7 guide (tiIVtLOOvyU) predates Season 2.
+#   - Awoo 'Complete Hunter Guide - Midnight Season 2 BM, MM, Survival Rotation and Talents' (LSKkSnwBtbs, 19 Aug 2026, 19 min, all three Hunter specs) and Bidal 'Chasseur Survie 12.1' (bSZ1WSzT-mY, 10 Aug 2026, French, 12 min): 12.1 guides, no credential checked, not transcribed. FirstTry (cjH0-jIMgmI, 7 min beginner's guide), RampageWoW (8Z_f-xSYRiI) and the PvP guides (ClunkyDoo) are beginner or PvP content. Kyd WoW (ttFrWpCjlf8, +17 Altar of Fangs) and Naix (35UF1NgY1BE, +17 Voidscar Arena) are key PoVs by players with no credential checked. Tactyks, Venn, Tettles and Dalaran Gaming dungeon guides cover all specs, not Survival.
+# Wowhead enchants and consumables page (enchants-gems-pve-dps): read, but the enchant, gem and potion names are inside dynamic blocks and were lost; nothing from it is cited, so it is not registered. Method's stats page lists the names.
+
+[[source]]
+id = "hsv-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Hunter, Survival section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Survival lines: Razor Edge, Bombardier, Wildfire Imbuement redesigned, Grenade Juggler redesigned, Lunge, Wildfire Shells 3 seconds, Primal Surge moved up, the Sentinel's Mark target fix for Raptor Swipe, the Outland Venom and Spirit Bond fixes, Flamefang Pitch and Shower of Blood removed, and the Pack Leader and Sentinel hero tree lines (Hogstrider, Lethal Barbs, Open Fire). Values are the 12.1.0 launch values."
+
+[[source]]
+id = "hsv-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Survival entries used: 25 August (all damage by you and your pets +4%), 1 September (all damage by you and your pet +7%, 3% in PvP), 10 September (two bug fixes), 22 September (Wildfire Bomb damage +20%, primary-target bonus 50% instead of 80%, with the developers' note) and 1 October (Wildfire Bomb periodic damage +20%). The PvP-only Survival lines (25 August and 22 September, Takedown and Moonlight Chakram) are not cited."
+
+[[source]]
+id = "hsv-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Survival entry: two fixes (Strike as One bonus damage from Raptor Swipe rank 3 under Aspect of the Eagle, and Raptor Swipe's range under Aspect of the Eagle). No class change."
+
+[[source]]
+id = "hsv-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Rolling page of the 12.1.5 cycle. It has no Survival line (its Hunter lines are Marksmanship)."
+
+[[source]]
+id = "hsv-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. Its only Hunter line: Hunters with the Animal Companion talent should now have access to their bonus pet slot in the Stable UI. No Survival line."
+
+[[source]]
+id = "hsv-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Hunter section; cited for the patch being live and for the absence of a Survival change."
+
+[[source]]
+id = "hsv-wh-overview"
+kind = "pro"
+title = "Survival Hunter DPS Guide - Midnight (overview)"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/overview-pve-dps"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Strengths and weaknesses, Season 2 changes, hero trees, three rules of play, stat guideline, races."
+
+[[source]]
+id = "hsv-wh-rotation"
+kind = "pro"
+title = "Survival Hunter Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/rotation-cooldowns-pve-dps"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Single-target and AoE priorities for both hero trees, openers, pre-pull checks, Takedown and Boomstick notes, advanced tips, pet specializations."
+
+[[source]]
+id = "hsv-wh-talents"
+kind = "pro"
+title = "Survival Hunter Talent Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/talent-builds-pve-dps"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Import strings for raid, Mythic+ and Delves for both hero trees, hero tree comparison and notes on the builds."
+
+[[source]]
+id = "hsv-wh-mplus"
+kind = "pro"
+title = "Survival Hunter Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/mythic-plus-dungeon-tips"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Viability, strengths and weaknesses, per-dungeon utility ratings and tips, affix swaps. The dungeon drop table lost its item names (dynamic block)."
+
+[[source]]
+id = "hsv-wh-abilities"
+kind = "pro"
+title = "Survival Hunter Abilities and Talents - Midnight"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/abilities-talents-pve-dps"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Ability and talent descriptions for both hero trees and the class tree. Partly out of date: it still describes Flamefang Pitch, the old Grenade Juggler and the old Razor Edge, so those entries are not cited."
+
+[[source]]
+id = "hsv-wh-bis"
+kind = "pro"
+title = "Survival Hunter BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/bis-gear"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. BiS slot sources, weapon discussion, trinket notes, tier set. The item names are in dynamic blocks and were lost. The page carries a banner for Archon's popular-gear tool: nothing from it is used."
+
+[[source]]
+id = "hsv-wh-s2"
+kind = "pro"
+title = "Survival Hunter in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/midnight-season-2"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Season 2 changes, viability in raid and M+, builds, tier set, stat priority."
+
+[[source]]
+id = "hsv-wh-stats"
+kind = "pro"
+title = "Survival Hunter Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/hunter/survival/stat-priority-pve-dps"
+author = "DoolB (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed DoolB in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion, enchant and weapon names inside dynamic blocks were lost. Stat priority per hero tree, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "hsv-method-intro"
+kind = "pro"
+title = "Survival Hunter Introduction and what has changed"
+url = "https://www.method.gg/guides/survival-hunter/introduction"
+author = "Symex (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Symex says he has played Survival since its rework in BFA and has pushed keys and raided with it since. Read with curl and a plain HTML text extractor. Parts of the text predate 12.1 (Flamefang Pitch, Butchery and Explosive Shot are still named). Basics, changes from the 12.0.5 patch to 12.1.7."
+
+[[source]]
+id = "hsv-method-playstyle"
+kind = "pro"
+title = "Survival Hunter Playstyle and Rotation"
+url = "https://www.method.gg/guides/survival-hunter/playstyle-and-rotation"
+author = "Symex (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Symex says he has played Survival since its rework in BFA and has pushed keys and raided with it since. Read with curl and a plain HTML text extractor. Parts of the text predate 12.1 (Flamefang Pitch, Butchery and Explosive Shot are still named). Priority lists and openers for single target and multi target, cooldowns, defensives."
+
+[[source]]
+id = "hsv-method-talents"
+kind = "pro"
+title = "Survival Hunter Talents"
+url = "https://www.method.gg/guides/survival-hunter/talents"
+author = "Symex (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Symex says he has played Survival since its rework in BFA and has pushed keys and raided with it since. Read with curl and a plain HTML text extractor. Parts of the text predate 12.1 (Flamefang Pitch, Butchery and Explosive Shot are still named). Four builds with import strings, class, spec, Apex and hero talent discussion, dual wield versus two-handed."
+
+[[source]]
+id = "hsv-method-stats"
+kind = "pro"
+title = "Survival Hunter Stats, Races and Consumables"
+url = "https://www.method.gg/guides/survival-hunter/stats-races-and-consumables"
+author = "Symex (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Symex says he has played Survival since its rework in BFA and has pushed keys and raided with it since. Read with curl and a plain HTML text extractor. Parts of the text predate 12.1 (Flamefang Pitch, Butchery and Explosive Shot are still named). Stat ranking for single target and AoE, races, enchants, gems, consumables."
+
+[[source]]
+id = "hsv-method-gearing"
+kind = "pro"
+title = "Survival Hunter Midnight Gearing Guide"
+url = "https://www.method.gg/guides/survival-hunter/gearing"
+author = "Symex (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Symex says he has played Survival since its rework in BFA and has pushed keys and raided with it since. Read with curl and a plain HTML text extractor. Parts of the text predate 12.1 (Flamefang Pitch, Butchery and Explosive Shot are still named). Tier set bonuses, BiS lists for overall, raid and M+, trinkets, embellishments, bonus rolls, Venomstones, Omnium Folio."
+
+[[source]]
+id = "hsv-simc-apl"
+kind = "pro"
+title = "SimulationCraft Survival Hunter action priority list (apl/hunter/sv.txt)"
+url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/hunter/sv.txt"
+author = "Azortharion, SimulationCraft"
+published = "2026-10-27"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 852a46667b (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change 8606c6fde4 of 2026-10-27 '[Hunter] BM & SV APL Updates' by Azortharion (0.3% to 1% for Survival); the file is unchanged since, so it is current at 12.1.7. It holds four lists (plst, plcleave, sentst, sentcleave) chosen by Howl of the Pack Leader and by 2 or fewer targets, a cds list and a pre-combat list, and it retargets to the highest-health enemy every 5 seconds in the dungeon-route fight style. sv_ptr.txt is the PTR copy and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
+
+[[source]]
+id = "hsv-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Hunter_Survival.simc"
+url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Hunter_Survival.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 852a46667b; last change cdf09ce10b of 2026-12-03 (generated files, after f753198596 'update profiles after Omnium Folio changes'). The only MID2 Survival profile: sim name MID2_Hunter_Survival, Dwarf, role attack, one talent string (it opens like Wowhead's Sentinel raid build; hero tree not decoded here), 7 Omnium Folio nodes, item level 338.93, the Season 2 tier set 2 and 4 piece, one main-hand weapon, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique (both 344), Potion of Recklessness, Flask of the Shattered Sun, Silvermoon Parade. Its APL is the sv.txt list. There is no Pack Leader and no M+ profile."
+
+[[source]]
+id = "hsv-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Hunters, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/SpellDataDump/hunter.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit 852a46667b; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, durations and effect values (Takedown 90 seconds for 8 seconds with +20% damage, Boomstick 60 seconds and a 3-second channel, Wildfire Bomb 10 Focus and an 18-second charge, Kill Command 2 charges of 5 seconds for 15 Focus, Savagery 15 seconds per rank, Quick Reload 15 seconds, Mongoose Fury 10% for 8 seconds). Flamefang Pitch is not in the file. Host github.com, so hsv-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "hsv-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "hsv-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Survival Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/hunter/survival"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). One stationary target. Baseline with no trinket 229,830 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 337 for Darkmoon Dominion). 78 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+
+[[source]]
+id = "hsv-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Survival Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/hunter/survival"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:08 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 506,456 DPS. Same item levels as the 1 target chart."
+
+[[source]]
+id = "hsv-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Survival Hunter | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/hunter/survival"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 30/30/30/10 at 252,897 DPS, then 30/20/40/10 at 252,176 and 40/20/30/10 at 251,868; worst 10/10/10/70 at 216,134. The talent string is the one of the MID2 profile (MWgBmxoxyAYmgtZMzMGzy...)."
+
+[[source]]
+id = "hsv-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Survival Hunter | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/hunter/survival"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits in steps of 10%; best 30/30/30/10 at 553,420 DPS, then 40/20/30/10 at 551,098; worst 10/10/10/70 at 472,944."
+
+[[source]]
+id = "hsv-rio-banshers"
+kind = "community"
+title = "Banshers, Hunter, Stormrage (US) on raider.io"
+url = "https://raider.io/characters/us/stormrage/Banshers"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public character API (mythic_plus_ranks, mythic_plus_scores_by_season, mythic_plus_best_runs; profile last crawled 2026-12-21, active spec Survival): Midnight Season 2 score 4,341.7 overall, spec_255 (Survival) rank 1 in the world, 1 in the US region and 1 on the realm, spec_254 (Marksmanship) rank 1, spec_253 (Beast Mastery) rank 2; per-spec scores 4,341.7 (Beast Mastery), 4,193 (Marksmanship), 4,260.1 (Survival). The best-run list holds Beast Mastery runs only (+25 Den of Nalorakk, +24 in four dungeons), so no Survival key level is visible. Cited as the proof for the YouTube channel Bansherz."
+
+[[source]]
+id = "hsv-rio-azortharion"
+kind = "community"
+title = "Azortharion, Hunter, Kazzak (EU) on raider.io"
+url = "https://raider.io/characters/eu/kazzak/Azortharion"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public character API: Midnight Season 2 score 4,170.5, spec_254 (Marksmanship) rank 1,721 in the world, spec_253 (Beast Mastery) rank 40, spec_255 (Survival) rank 0 (no ranked Survival run). The same name is the author of the SimulationCraft Survival action list commits and of the YouTube channel Azortharion; the Wowhead Survival guide is signed DoolB, not him. Cited only to show that his Survival credential is the simulator, not a ranking."
+
+[[source]]
+id = "hsv-vid-bansherz-guide"
+kind = "pro"
+title = "Midnight Season 2 Survival Hunter Guide --Talents & Rotation"
+url = "https://www.youtube.com/watch?v=QeM2nB_qK00"
+author = "Bansherz"
+published = "2026-08-08"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "9 min spoken guide with in-game demonstration at the 12.1 launch, uploaded 2026-08-08 (before the 12.1 hotfixes, so its tier set and Boar numbers are launch state; the Wildfire Bomb retuning of 22 September came later). Whisper large-v3 (faster-whisper, int8, CPU, Survival glossary as initial prompt, vid/glossary-hsv.txt), one chunk, timestamps as in the transcript. The ASR writes the speaker's name as 'Bansheers' and Sentinel as 'scent'; proof is the raider.io profile Banshers (US, Stormrage): Survival world rank 1 (hsv-rio-banshers). The ASR also writes 'Boar' as 'board'."
+
+[[source]]
+id = "hsv-vid-azort-1215"
+kind = "pro"
+title = "MM Ruined By Another .5 Patch (7% Nerf) | New BiS 344 iLvl Gear | Patch 12.1.5 for Hunters"
+url = "https://www.youtube.com/watch?v=o82k9anGiUI"
+author = "Azortharion"
+published = "2026-10-12"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "4 min spoken patch review uploaded 2026-10-12 for 12.1.5, mostly about Marksmanship. Cited for one sentence at 4:00 that ranks Survival among the worst specs for Mythic+ (and for the speaker saying at 3:42 that he writes the Survival guide on Icy Veins; nothing from Icy Veins is cited). Whisper large-v3 (faster-whisper, int8, CPU, a Marksmanship glossary as initial prompt), one chunk, timestamps as in the transcript. The speaker is Azortharion: author of the SimulationCraft Survival list (hsv-simc-apl), Beast Mastery rank 40 and Marksmanship rank 1,721 on Raider.IO, no ranked Survival run (hsv-rio-azortharion). His statement is a spoken opinion, not a measurement."

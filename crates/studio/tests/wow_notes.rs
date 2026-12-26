@@ -631,3 +631,23 @@ fn a_coached_windwalker_monk_has_its_core_sections_and_not_the_lists() {
     let doc = sent.docs.iter().find(|d| d.file == "monk-windwalker.md").map(|d| d.text.len()).unwrap_or_default();
     println!("monk-windwalker.md sent to its coached player: {doc} bytes");
 }
+
+#[test]
+fn a_coached_mistweaver_monk_has_its_core_sections_and_the_healer_notes_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("monk_mistweaver", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "monk-mistweaver.md"),
+        [
+            "Role in Mythic+",
+            "Priority (what to press)",
+            "Cooldowns and when",
+            "Defensives",
+            "Utility",
+            "Common mistakes"
+        ]
+    );
+    assert!(files_of(&sent).contains(&"role-healer.md"), "a healer spec also gets the advice shared by healers");
+    let doc = sent.docs.iter().find(|d| d.file == "monk-mistweaver.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("monk-mistweaver.md sent to its coached player: {doc} bytes");
+}

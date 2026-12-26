@@ -463,12 +463,20 @@ fn a_frost_mage_gets_the_frost_notes_and_a_key_with_two_specs_gets_both() {
 }
 
 #[test]
+fn a_brewmaster_monk_gets_the_brewmaster_notes_and_a_key_with_two_specs_gets_both() {
+    let alone = [player("me", "1", "monk_brewmaster", true), player("tank", "1", "druid_guardian", false)];
+    assert_eq!(wow_files(&alone, None), ["druid-guardian.md", "monk-brewmaster.md"]);
+    let two = [player("me", "1", "monk_brewmaster", true), player("dps", "1", "mage_fire", false)];
+    assert_eq!(wow_files(&two, Some("murder_row")), ["mage-fire.md", "monk-brewmaster.md", "dungeon-murder-row.md"]);
+}
+
+#[test]
 fn explicit_roles_and_map_pick_the_notes_without_a_match() {
     let kb = Game::Wow.knowledge();
     let files = |scope: MatchScope| -> Vec<&str> { kb.select_for(&scope).docs.iter().map(|d| d.file).collect() };
     assert_eq!(kb.select(&["death_knight_unholy"]).docs.len(), 2);
     assert_eq!(kb.select(&["druid_restoration"]).docs.len(), 2, "roles by name, no local player: any of them");
-    assert_eq!(kb.select(&[]).docs.len(), 30);
+    assert_eq!(kb.select(&[]).docs.len(), 31);
     assert_eq!(
         files(MatchScope::from_roles(&["death_knight_unholy"]).on_map(Some("the_blinding_vale"))),
         ["death-knight-unholy.md", "death-knight-unholy-gear.md", "dungeon-the-blinding-vale.md"]
@@ -496,6 +504,7 @@ fn explicit_roles_and_map_pick_the_notes_without_a_match() {
             "mage-arcane.md",
             "mage-fire.md",
             "mage-frost.md",
+            "monk-brewmaster.md",
             "shaman-elemental.md",
             "role-healer.md",
             "dungeon-voidscar-arena.md"

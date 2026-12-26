@@ -1,0 +1,353 @@
+# Sources for knowledge/wow/mage-frost.md. `patch` is the WoW patch the content was made on. Ids are prefixed mgr-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page the same: nothing from those links is used. Search results from Icy Veins, Archon, Wowvalor, Mythistone and Murlok seen while searching were not cited, not even as a cross-check; the Preheat roundtable contains remarks about Warcraft Logs statistics that are not used.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profiles and class data at commit e828e98635, the tip of the midnight branch on 2026-12-26; no Mage file changed between 852a46667b, used by the Arcane and Fire cards, and this commit), then the Wowhead guide (Dorovon), then Method (Khaelt), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Frost list is engine/class_modules/apl/mage.cpp, function frost (between the markers frost_apl_start and frost_apl_end), last changed 3380f6055a (11 August) and e40e693329 (2 September); it runs its Frostfire list when Frostfire Bolt is talented and its Spellslinger list otherwise. MID2 has two Frost profiles (MID2_Mage_Frost.simc, Spellslinger, and MID2_Mage_Frost_Frostfire.simc), one talent string each (hero talents not decoded here), with Omnium Folio nodes; there is no M+ profile. Bloodmallet charts use the Spellslinger profile and have no dungeon-style fight for this spec (dungeonslice answers 'No standard chart').
+# Independence: the SimulationCraft list (commits by several authors), the Wowhead guide (Dorovon) and the Method guide (Khaelt) are three separate voices. Khaelt also wrote Method's Arcane guide and takes part in the Mage roundtable video, so the roundtable is not an independent voice from Method on the points where they repeat each other. Where the guides print values that differ from the spell data or the notes (Wowhead: Ice Barrier absorbing slightly less, the launch value; Method: Improved Ice Barrier with a 5% health absorb, Ice Block at 3 minutes, Frostfire's Ice Lance threshold at 10), the spell data and the Blizzard notes win, and the card says so.
+# Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): two are cited, with Whisper large-v3 (faster-whisper, int8, CPU, a Frost glossary as initial prompt; scripts in wowkb/vid/, glossary-mgr.txt): Binggles' Frostfire guide (pTUs6IJl4FE, 20 Nov 2026, 8 min, whole video, 12.1.5 era) and the first 30 minutes of the 12.1 Mage roundtable (vK9ttexGFVg, 9 Aug 2026; the Frost segment is 18:38 to 30:17 and the first 20 minutes also carry the Mage defensive talk). Proof of Binggles: raider.io Binggles (US Cho'gall), Frost rank 166 in the world, 39 in the US (mgr-rio-binggles); the video description links that character. No 12.1.7 Frost video with spoken guidance by a proven player was found, so claims only a video supports carry P12.1.5 (Binggles) or P12.1 (roundtable, a PTR-era conversation).
+# Searches run with yt-dlp ytsearch on 2026-12-26 (12 results each): 'Frost Mage Mythic+ guide Season 2 12.1.7'; 'Frost Mage M+ commentary Midnight Season 2 +24 explains'; 'Frost Mage 12.1.5 guide Mythic+ Spellslinger Frostfire'; 'Frost Mage rotation guide Midnight Season 2 talents Glacial Spike Comet Storm'; 'Frost Mage Mythic+ rank 1 PoV commentary'; 'Khaelt Frost Mage guide 12.1'; 'Frost Mage Midnight Season 2 tier set Glacial Spike guide'; plus yt-dlp metadata (upload date, chapters, description) per candidate. A date-sorted search (ytsearchdate) is not supported by this yt-dlp.
+# Candidates and why they were not used:
+#   - Binggles 'Is Frost Mage Good in Midnight Season 2? | +19 Den of Nalorakk' (r3tDONddyYc, 30 min) and '+20 Kings Rest Frost Mage Midnight Season 2' (KCvm8mB8-AY, 10 Nov 2026, 32 min): proven, but the first 7 minutes of each are game audio and boss callouts with no commentary; nothing cited.
+#   - Khaelt 'FROST Mage Midnight Guide | Rotation, Stats, Trinkets and Examples' (ILmgYdi__JY, 12 Mar 2026): the Method guide's author, but a 12.0 guide, older than the card's patch; his current text is the Method guide cited here. His 'MAGE 12.1 MAGE META' streams (M6E1IHRrAZ0, FU6h_tsyRuw, 204 to 209 minutes, August 2026) were not transcribed: 12.1 PTR talk covering all three specs, and the same speaker is already cited through the roundtable and the Method guide.
+#   - Method and Khaelt 'Mage Guide in 5 Minutes - Patch 12.1' (eMyc2-kcgvM, 31 Jul 2026) and Marcelian&Flame '12.1 Frost Mage: SO Close To Perfect' (SfG4YNC0mZE, 26 Jul 2026): PTR-era 12.1 videos from before the launch values changed (hotfixes of 25 August and 22 September); not transcribed. Binggles '+15 Iron Docks' (9mLyasYA6wA) is a later-season video.
+#   - KaidGames2 (PwYkac7VUz0, 27 Oct 2026) and KaidGames, JA Guides Platinum, RampageWoW, Realm Gaming TV, TheKephas, Dvalin Gaming beginner guides: no raider.io character tied to the creator was shown, or basic content; not transcribed. Older Frost videos of other seasons (Preheat 12.0 and 12.0.5, Markonicus, thegumbyz, Manather) describe other expansions or patches.
+
+[[source]]
+id = "mgr-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Mage, Frost section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Blizzard's notes reposted by Wowhead News. Frost lines: Glacial Bulwark no longer adds an Ice Barrier charge, Splitting Ice and Fractured Frost second-target cuts, all ability and pet damage +7%, Hand of Frost rank 2 halved with the developers' note; Mage defensives (Improved Warding, Improved Ice Barrier redesign, Temporal Realignment). Values are the 12.1.0 launch values."
+
+[[source]]
+id = "mgr-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "Frost entries used: 25 August (Ice Barrier absorb 35% of maximum health, Blizzard +10%, Frostbite Shatter +10%, Isothermic Core Meteor +25%, developers' note on Mythic Keystone survival) and 22 September (Frozen Orb +15%, Comet Storm +50%, Frostbite +10%, Glacial Assault comets +50%, developers' note that the Fire and Frost changes aim at Mythic+). PvP-only lines (Ice Barrier -25% in PvP, Winter's Protection in PvP) and the 6 October entries for Frost Bomb and Icy Feet (talents of the PvP tree) are not cited."
+
+[[source]]
+id = "mgr-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Mage entry: Arcane Spell Density line, and Frost fixes (Splitting Ice and Frostbolt, Frostfire to Spellslinger switch, Splitting Ice search radius, Shatter with two Ice Lances in flight, Crystalline Refraction with Ray of Frost, Frostfire Empowerment on the second target, Frostfire Infusion tooltip) and a Spellslinger Cooldown Manager line. No Frost number changes."
+
+[[source]]
+id = "mgr-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "Rolling page of the 12.1.5 cycle. Frost entry: 27 October, Frostfire's Isothermic Core Meteor and Duality's Pyroblast +20% in PvP combat only, with a developers' note that Frostfire was not competitive that season. It has no Frost line for PvE."
+
+[[source]]
+id = "mgr-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Newest Blizzard hotfix post when this file was written. It has no Mage line."
+
+[[source]]
+id = "mgr-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Mage section; cited for the patch being live and for the absence of a Frost change."
+
+[[source]]
+id = "mgr-wh-overview"
+kind = "pro"
+title = "Frost Mage DPS Guide - Midnight (overview)"
+url = "https://www.wowhead.com/guide/classes/mage/frost/overview-pve-dps"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Strengths and weaknesses, 12.1 changes, hero trees, the three rules of play, stats, professions, races."
+
+[[source]]
+id = "mgr-wh-rotation"
+kind = "pro"
+title = "Frost Mage Rotation Guide - Midnight"
+url = "https://www.wowhead.com/guide/classes/mage/frost/rotation-cooldowns-pve-dps"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Single-target and AoE priorities for Spellslinger and Frostfire, openers, pre-combat checks, Ray of Frost, Comet Storm, Time Warp, charged cooldowns."
+
+[[source]]
+id = "mgr-wh-talents"
+kind = "pro"
+title = "Frost Mage Talent Builds - Midnight"
+url = "https://www.wowhead.com/guide/classes/mage/frost/talent-builds-pve-dps"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Import strings for raid, Mythic+ and Delves for both hero trees, the Frostfire and tier set discussion."
+
+[[source]]
+id = "mgr-wh-mplus"
+kind = "pro"
+title = "Frost Mage Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/mage/frost/mythic-plus-dungeon-tips"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Viability, strengths and weaknesses, per-dungeon utility notes, builds per dungeon, affix swaps. The dungeon drop table lost its item names (dynamic block)."
+
+[[source]]
+id = "mgr-wh-abilities"
+kind = "pro"
+title = "Frost Mage Abilities and Talents - Midnight"
+url = "https://www.wowhead.com/guide/classes/mage/frost/abilities-talents-pve-dps"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Baseline spells, Frostfire and Spellslinger hero talents, class and spec talents with short descriptions."
+
+[[source]]
+id = "mgr-wh-bis"
+kind = "pro"
+title = "Frost Mage BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/mage/frost/bis-gear"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. BiS slot sources, trinket notes. Item names are in dynamic blocks and were lost; the trinket tier list is empty in the text copy. The page carries a banner for Archon's popular-gear tool: nothing from it is used."
+
+[[source]]
+id = "mgr-wh-s2"
+kind = "pro"
+title = "Frost Mage in Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/mage/frost/midnight-season-2"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Season 2 changes, raid and M+ viability, builds, tier set, stat priority."
+
+[[source]]
+id = "mgr-wh-stats"
+kind = "pro"
+title = "Frost Mage Stat Priority - Midnight"
+url = "https://www.wowhead.com/guide/classes/mage/frost/stat-priority-pve-dps"
+author = "Dorovon (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Wowhead page signed Dorovon in the page's JSON-LD (dateModified 2026-12-17). Page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, import strings, tooltips) were read from the guide markup embedded in the page (WH.markup.printHtml); item, potion and weapon names inside dynamic blocks were lost, and spells 116 (Frostbolt), 118 (Polymorph), 120, 122 and 475 (Remove Curse) are printed without a name. Stat priority per hero tree, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "mgr-method-intro"
+kind = "pro"
+title = "Frost Mage Introduction and what has changed"
+url = "https://www.method.gg/guides/frost-mage/introduction"
+author = "Khaelt (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Khaelt, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Khaelt says he is a high-key M+ pusher, a top 40 raider, a content creator and a Mage coach (he also wrote Method's Arcane guide). Read with curl and a plain HTML text extractor. Parts of the text predate the 12.1 notes and hotfixes (Improved Ice Barrier described with a 5% health absorb; Ice Block cooldown printed as 3 minutes where the spell data says 240 seconds; Frostfire's Ice Lance threshold printed as 10 in the text and 12 in the list). 12.1.7 and 12.1 changes, the author's credentials."
+
+[[source]]
+id = "mgr-method-playstyle"
+kind = "pro"
+title = "Frost Mage Playstyle and Rotation"
+url = "https://www.method.gg/guides/frost-mage/playstyle-and-rotation"
+author = "Khaelt (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Khaelt, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Khaelt says he is a high-key M+ pusher, a top 40 raider, a content creator and a Mage coach (he also wrote Method's Arcane guide). Read with curl and a plain HTML text extractor. Parts of the text predate the 12.1 notes and hotfixes (Improved Ice Barrier described with a 5% health absorb; Ice Block cooldown printed as 3 minutes where the spell data says 240 seconds; Frostfire's Ice Lance threshold printed as 10 in the text and 12 in the list). Openers, single-target and AoE priorities for both hero trees, general playstyle, cooldowns, defensives."
+
+[[source]]
+id = "mgr-method-talents"
+kind = "pro"
+title = "Frost Mage Talents"
+url = "https://www.method.gg/guides/frost-mage/talents"
+author = "Khaelt (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Khaelt, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Khaelt says he is a high-key M+ pusher, a top 40 raider, a content creator and a Mage coach (he also wrote Method's Arcane guide). Read with curl and a plain HTML text extractor. Parts of the text predate the 12.1 notes and hotfixes (Improved Ice Barrier described with a 5% health absorb; Ice Block cooldown printed as 3 minutes where the spell data says 240 seconds; Frostfire's Ice Lance threshold printed as 10 in the text and 12 in the list). Four builds with import strings, class, spec, Apex and hero talent discussion."
+
+[[source]]
+id = "mgr-method-stats"
+kind = "pro"
+title = "Frost Mage Stats, Races and Consumables"
+url = "https://www.method.gg/guides/frost-mage/stats-races-and-consumables"
+author = "Khaelt (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Khaelt, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Khaelt says he is a high-key M+ pusher, a top 40 raider, a content creator and a Mage coach (he also wrote Method's Arcane guide). Read with curl and a plain HTML text extractor. Parts of the text predate the 12.1 notes and hotfixes (Improved Ice Barrier described with a 5% health absorb; Ice Block cooldown printed as 3 minutes where the spell data says 240 seconds; Frostfire's Ice Lance threshold printed as 10 in the text and 12 in the list). Stat priority, races, enchants, gems, consumables."
+
+[[source]]
+id = "mgr-method-gearing"
+kind = "pro"
+title = "Frost Mage Midnight Gearing Guide"
+url = "https://www.method.gg/guides/frost-mage/gearing"
+author = "Khaelt (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Method page by Khaelt, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'. Khaelt says he is a high-key M+ pusher, a top 40 raider, a content creator and a Mage coach (he also wrote Method's Arcane guide). Read with curl and a plain HTML text extractor. Parts of the text predate the 12.1 notes and hotfixes (Improved Ice Barrier described with a 5% health absorb; Ice Block cooldown printed as 3 minutes where the spell data says 240 seconds; Frostfire's Ice Lance threshold printed as 10 in the text and 12 in the list). Tier set bonuses, BiS lists, trinkets, embellishments, bonus rolls, Venomstones, Omnium Folio."
+
+[[source]]
+id = "mgr-simc-apl"
+kind = "pro"
+title = "SimulationCraft Frost Mage action priority list (apl/mage.cpp, function frost)"
+url = "https://github.com/simulationcraft/simc/blob/e828e986359a8e867c6a85b463b4e942af7cd0bf/engine/class_modules/apl/mage.cpp"
+author = "SimulationCraft contributors"
+published = "2026-09-02"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit e828e98635 (tip of the midnight branch on 2026-12-26). The Frost list sits between the markers frost_apl_start and frost_apl_end; its last changes are 3380f6055a (11 August, 'Frost 12.1 APL and profile update') and e40e693329 (2 September, 'Frost profile update and trinket support'); later commits of the file touch Arcane (3 and 6 September) and Fire (22 October), so the list is current at 12.1.7. It holds precombat, cds, frostfire, spellslinger and movement lists; the Frostfire list runs when Frostfire Bolt is talented, the Spellslinger list otherwise. Only simple conditions are cited; the expression syntax is paraphrased."
+
+[[source]]
+id = "mgr-simc-profile-ss"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Mage_Frost.simc (Spellslinger)"
+url = "https://github.com/simulationcraft/simc/blob/e828e986359a8e867c6a85b463b4e942af7cd0bf/profiles/MID2/MID2_Mage_Frost.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit e828e98635; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Sim name MID2_Mage_Frost_Spellslinger, Tauren, role spell, one talent string (hero tree Spellslinger by the sim name; not decoded here), 7 Omnium Folio nodes, Season 2 tier set 2 and 4 piece, item level about 339, Twisted Horror's Tendril and Gebbo's Bottomless Bag at 341, Jan'thrazet the Soul Fang, Aln'hara Lantern, Potion of Recklessness, Flask of the Shattered Sun, Harandar Celebration, Void-Touched Augment Rune, Thalassian Phoenix Oil."
+
+[[source]]
+id = "mgr-simc-profile-ff"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Mage_Frost_Frostfire.simc"
+url = "https://github.com/simulationcraft/simc/blob/e828e986359a8e867c6a85b463b4e942af7cd0bf/profiles/MID2/MID2_Mage_Frost_Frostfire.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit e828e98635; last change f753198596 of 2026-12-03. Sim name MID2_Mage_Frost_Frostfire, Tauren, same gear and consumables as the Spellslinger profile; only the sim name and the talent string differ."
+
+[[source]]
+id = "mgr-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Mages, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/e828e986359a8e867c6a85b463b4e942af7cd0bf/SpellDataDump/mage.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "File at commit e828e98635; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Ray of Frost 60-second cooldown and 4-second channel; Frozen Orb 60 seconds and 15 seconds; Blizzard 12 seconds; Flurry 2 charges of 30 seconds; Glacial Spike and Frostbolt 1.75-second casts; Freezing 15 seconds, 20 stacks; Ice Barrier 30-second charge and 60-second absorb; Ice Block 240 seconds, 10 seconds; Ice Cold 6 seconds, -70% damage; Glacial Bulwark one charge and -30 seconds; Improved Ice Barrier one charge and -10% physical; Hand of Frost (last rank) 4 hands, Ray of Frost one charge and +25%; Splitting Ice and Fractured Frost 50%; tier set 2 and 4 piece values; Temporal Realignment 20% and 5% for 6 seconds; Counterspell 25 seconds, 7-second lockout; Alter Time 60 seconds; Time Warp 300 seconds; Dragon's Breath and Supernova 45 seconds; Greater Invisibility 120 seconds; Blink 20-second charge; Shimmer 30-second charge. Spell 55342 (Mirror Image) is not in this dump. Host github.com, so mgr-wago-spellname is the second datamine host for L1."
+
+[[source]]
+id = "mgr-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "mgr-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Frost Mage | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/mage/frost"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the e828e98635 of the profile cited here), tier MID2, run 2026-12-23 03:11 UTC, the single talent string of the MID2 Frost Spellslinger profile (a single-build chart, not an M+ build). One stationary target. Baseline with no trinket 211,445 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Font of Venomous Rage, 341 for most others, 337 for Darkmoon Dominion). 67 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+
+[[source]]
+id = "mgr-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Frost Mage | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/mage/frost"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the e828e98635 of the profile cited here), tier MID2, run 2026-12-23 03:12 UTC, the single talent string of the MID2 Frost Spellslinger profile (a single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 424,922 DPS. Same item levels as the 1 target chart."
+
+[[source]]
+id = "mgr-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Frost Mage | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/mage/frost"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the e828e98635 of the profile cited here), tier MID2, run 2026-12-23 02:45 UTC, the single talent string of the MID2 Frost Spellslinger profile (a single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys; the best and worst splits fit that order, since the worst splits put 70% in one stat); best 40/10/40/10 at 231,655 DPS, then 30/20/40/10 at 231,383 and 40/20/30/10 at 230,894; worst 10/10/10/70 at 209,147 and 10/70/10/10 at 208,125."
+
+[[source]]
+id = "mgr-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Frost Mage | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/mage/frost"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Simulation output, SimulationCraft build 518c670 (not the e828e98635 of the profile cited here), tier MID2, run 2026-12-23 02:45 UTC, the single talent string of the MID2 Frost Spellslinger profile (a single-build chart, not an M+ build). 84 splits in steps of 10%; best 40/10/40/10 at 468,189 DPS, then 30/20/40/10 at 466,619 and 30/10/50/10 at 466,481; worst 10/70/10/10 at 414,467."
+
+[[source]]
+id = "mgr-rio-binggles"
+kind = "community"
+title = "Binggles, Mage, Cho'gall (US) on raider.io"
+url = "https://raider.io/characters/us/chogall/Binggles"
+author = "Raider.IO"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-26"
+note = "Read through raider.io's public character API on 2026-12-26 (profile last crawled 2026-12-22): Midnight Season 2 score 4,021.8, Night Elf, active spec shown as Arcane; spec_64 (Frost) rank 166 in the world, 39 in the US region and 1 on the realm; best runs +22 The Blinding Vale and +21 in the other seven dungeons (the best-run list is not split by spec). The character shares its name with the YouTube channel Binggles, whose videos are titled Frost Mage Midnight Season 2. Cited as the proof of the creator."
+
+[[source]]
+id = "mgr-vid-binggles-ff"
+kind = "pro"
+title = "Frostfire Frost Mage M+ Guide Midnight Season 2"
+url = "https://www.youtube.com/watch?v=pTUs6IJl4FE"
+author = "Binggles"
+published = "2026-11-20"
+patch = "12.1.5"
+accessed = "2026-12-26"
+note = "8-minute spoken guide, uploaded 2026-11-20 (12.1.5 era, before 12.1.7), Frostfire only, with a Raidbots how-to and AoE gameplay (no speech from 5:47 to 7:35). Chapters: stats 0:32, enchants and gems 1:03, trinkets 1:46, talents 2:03, single-target rotation 2:23, AoE rotation 3:33, how to sim 5:03, AoE gameplay 5:48. Whisper large-v3 (faster-whisper, int8, CPU, a Frost glossary as initial prompt, vid/glossary-mgr.txt), 1 chunk, timestamps as in the transcript. The ASR writes 'Tindral' for Tendril, 'Gebo' for Gebbo, 'verse' for Versatility and 'Crit Ruin' for the critical strike rune. Proof of the creator: the video description links raider.io/characters/us/chogall/Binggles, which is Frost rank 166 in the world, 39 in the US (mgr-rio-binggles). The description also links Archon and Warcraft Logs pages and the speaker names Icy Veins and Archon at the end: nothing from those is used."
+
+[[source]]
+id = "mgr-vid-roundtable"
+kind = "pro"
+title = "12.1 Mage Roundtable ft. Porom, Forgy, Khaelt, Azuna | World of Warcraft: Midnight"
+url = "https://www.youtube.com/watch?v=vK9ttexGFVg"
+author = "Preheat (host), with Porom, Forgy, Khaelt and Azuna"
+published = "2026-08-09"
+patch = "12.1"
+accessed = "2026-12-26"
+note = "149-minute conversation of five Mage players about the 12.1 Mage changes on the PTR, uploaded 2026-08-09 on Preheat's channel. Only the first 30 minutes (three 10-minute chunks: the Mage defensive changes, then the Frost segment, chapters 18:38 to 30:17) were transcribed with Whisper large-v3 (faster-whisper, int8, CPU); chunks 0 and 1 (to 20:00) used a Fire glossary, chunk 2 (20:00 to 30:00) a Frost glossary (vid/glossary-mgr.txt). Speakers are not labelled by the ASR, so a claim names the group or 'a player'. The ASR writes 'Spellsinger' for Spellslinger and 'Glitchless Spike' for Glacial Spike. Each speaker states his credentials at 0:08 to 1:36: Forgy works on the Fire list in SimulationCraft, Preheat is a former world first raider (and the Wowhead Fire guide author), Khaelt a top 30 to 40 raider (and the Method Frost guide author), Azuna a long-time M+ streamer and Porom the Wowhead Arcane author. The video is a PTR-era conversation, so claims from it carry the 12.1 patch."

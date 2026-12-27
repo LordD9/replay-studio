@@ -35,6 +35,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Changed
 
+- The Unholy Death Knight gear sources now record why parses.gg is allowed: it runs its own open, downloadable log database and does not redistribute Warcraft Logs data.
 - WoW coaching notes for Outlaw Rogue, Frost and Unholy Death Knight (with its gear note), Elemental Shaman, Feral and Balance Druid and Arcane Mage: where a current SimulationCraft action list, spell data or Bloodmallet run disagrees with a guide, the card now gives SimulationCraft's value at normal confidence and marks the guide outdated or divergent (the owner's rule that SimulationCraft is the source of truth when current), and the SimulationCraft pins and Bloodmallet runs are refreshed.
 
 ## [0.7.1] - 2026-12-25

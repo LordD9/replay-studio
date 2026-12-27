@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/hunter-marksmanship.md. `patch` is the WoW patch the content was made on. Ids are prefixed hmm-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page the same: nothing from those links is used. Azortharion's website hunter sims (quoted by him in a video) are not cited, only his spoken conclusion. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
-# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit 852a46667b, tip of the midnight branch on 2026-12-26), then the Wowhead guide, then Method (Qenjua), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide, then Method (Qenjua), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Marksmanship list is engine/class_modules/apl/hunter/mm.txt, last changed e6e41a3ae6 of 2026-10-31 by Azortharion; mm_ptr.txt is the PTR copy and is not cited. MID2 has a single Marksmanship profile (MID2_Hunter_Marksmanship.simc, one talent string, hero tree not decoded here, with Omnium Folio nodes). There is no Sentinel or Dark Ranger split and no M+ profile. The list has dungeonroute branches, which are the closest thing to an M+ model; Bloodmallet has no dungeon-style fight for this spec.
 # Independence: the SimulationCraft list and the Wowhead guide are by the same person (Azortharion; the Wowhead page's JSON-LD author is TheAzortharion, and he says in his 12.1.5 video that he writes the Marksmanship guide there), so where they agree it counts as one voice. Qenjua (Method) is a separate author. Bansherz (raider.io Marksmanship world rank 1) is a separate practitioner, heard through one 12.1 video.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): three videos are cited, all with Whisper large-v3 (faster-whisper, int8, CPU, a Marksmanship glossary as initial prompt; scripts in wowkb/vid/, glossary-hmm.txt): Azortharion's 12.1.5 patch video (o82k9anGiUI, 12 Oct 2026) and his 12.1.5 buff talk (ersMuMaQ2Fg, 23 Oct 2026), and Bansherz's 12.1 guide (foRnDiuAC7E, 11 Aug 2026), which the 12.1.5 and 12.1.7 sources repeat in part and which is tagged P12.1 where only it speaks. Proof of the players: raider.io, Banshers (US, Stormrage) Marksmanship world rank 1 (hmm-rio-banshers); Azortharion (EU, Kazzak) Marksmanship rank 1,721 with a +23 Murder Row, which is the weaker credential, backed by his authorship of the SimulationCraft Marksmanship list and of the Wowhead guide (hmm-rio-azortharion). No 12.1.7 video with spoken guidance on Marksmanship in M+ was found: the two key POVs checked (Azortharion's Murder Row of 30 November and Bansherz's +22 Murder Row of 31 October) carry party comms and chat only. A 12.1 video claim is tagged P12.1 only when no 12.1.7 source repeats it.
@@ -17,6 +17,9 @@
 #   - Mr. Eggplant '12.1.5 MM Hunter Guide | Midnight: Curse of Ula'tek' (MM-a8fGoX3k, 21 Oct 2026, 23 min, chaptered, Sentinel and Dark Ranger priorities): the right patch and format, but his own description gives a raider.io score of 3,434 and a goal of top 100 NA for Marksmanship, so he is not proven by the owner's raider.io or Method standard; not transcribed. His 12.1 guide (dJv1Hqmgq4Y) and his +17 Murder Row and Altar of Fangs Sentinel POVs (o77sNzzCEIA, ajnGojKcIfg, 12.1.5) are the same case.
 #   - Azortharion's older Marksmanship guides (SEC5ONwhgQ8, 14 May 2026, Season 1; i5MbB0RSZpg and bts5RYy3D3Q, 2025), 'Yes, 12.1 Really Did Make Marksmanship Worse.. Again?' (LmyNNi0V9u8, 10 Jul 2026, 12.1 PTR) and 'Marksmanship & Survival Mythic+ Buffs' (zwHbMVUPJyA, 22 Sep 2026, 1 min, 12.1): predate 12.1.5 and describe older tuning; not transcribed. His raid POVs with commentary (EILmlXYyuK0 Ula'tek Mythic, SFlIZOSggGQ Coiled Altar Mythic, lSh9qaa-nrA Twin Fangs, P9t3DFCORVI Entombed Sentinels, KguGofFsSqU Vashnik, MHvZyIeJnUc Sszorak) are raid content, not Mythic+; not transcribed. His 12.2 PTR videos (mHK9XtTAMG4, n-cOhvigvIM, IIY_KwDrmZQ) describe a later patch and are not cited.
 #   - TheKephas 'Marksmanship Hunter EASY Rotation Guide' (EX56m-2zkuI, 4 min), RampageWoW (bOm5VBj4JMY, 1 min): no credential checked, dates not checked; not transcribed. Shadyy 'FAST Great Vault Fill! Mythic+ 12 Farm Keys' (P8NlQWJXtI8, 69 min key run): not a proven player, a key POV; Vatts (0qboi4bSALM, patch 11.2) and the PvP guides (Skill Capped, ClunkyDoo, Bucky Games, Readart) are the wrong patch or the wrong mode.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 852a46667b to aed40f91dc (tip of midnight, 2026-12-27): the Marksmanship list (apl/hunter/mm.txt, last change e6e41a3ae6 2026-10-31), the MID2 Marksmanship profile (f753198596 and cdf09ce10b, 2026-12-03) and the live spell data (SpellDataDump/hunter.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits; sc_hunter.cpp changed (26 December, Season 3 tier only) and is not cited. Currency: the profile regenerated on 2026-12-03, after 12.1.7, embeds all 81 action lines of the list (compared by script); the 12.1.5 Marksmanship changes (Unload removal, October buffs) came before the 31 October list change and no Marksmanship tuning follows it (12.1.7 notes and the 21 December hotfixes carry none), so the list is current. Guide dates: Wowhead pages (TheAzortharion, who also writes the list: one voice) 2026-12-17, Method (Qenjua) 2026-12-03, both after the list and neither predating a later tuning; Azortharion's videos are from 12.1.5 and Bansherz's guide from the 12.1 launch. Resolved to SimulationCraft at normal confidence: Trueshot's dungeon-route timing (the list holds it back near the end of a pull; Wowhead's 'on cooldown' is the general rule) and the Bloodmallet secondary run of 23 December (build 518c670; the Hunter engine has no live change since it): Critical Strike first, Haste last at five targets, agreeing with Wowhead, Method and Bansherz; Mastery and Versatility are within 0.3% of each other, so the guides' order of those two stays. Left as they were: Azortharion's spoken sim numbers on the 12.1.5 changes and his standing of the spec (low, his own simulations), openers, the Explosive Shot spreading rule (the list does not model it) and the utility notes. Bloodmallet re-fetched 2026-12-27: same runs, nothing newer.
+# Stat-order check (owner rule 2026-12-27: when two current guides agree against the simulation, the guides' justification is quoted and judged; a chart fit alone never overrides them). Marksmanship: both guides and Bansherz agree with the simulation on Critical Strike first and Haste last; Mastery against Versatility is within 0.3% in the simulation, so the guides' order stands.
 
 [[source]]
 id = "hmm-wow-12-1-notes"
@@ -242,34 +245,34 @@ note = "Method page by Qenjua, headed 'Patch 12.1.7, Last Updated: 3rd Dec, 2026
 id = "hmm-simc-apl"
 kind = "pro"
 title = "SimulationCraft Marksmanship Hunter action priority list (apl/hunter/mm.txt)"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/hunter/mm.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/hunter/mm.txt"
 author = "Azortharion, SimulationCraft"
 published = "2026-10-31"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change e6e41a3ae6 of 2026-10-31 '[Hunter] MM APL Update' by Azortharion (earlier f6cd28c073 of 2026-10-26 'Improve Trueshot CD Timing' and c1d9e112db of 2026-10-13 '[Hunter] 12.1.5'); the file is unchanged since, so it is current at 12.1.7. It holds one list for each hero tree and target count (drst, draoe, sentst, sentaoe) plus cds and trinkets, and branches on the dungeonroute fight style. mm_ptr.txt is the PTR copy and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27, the branch live for 12.1.7). Last change e6e41a3ae6 of 2026-10-31 '[Hunter] MM APL Update' by Azortharion (earlier f6cd28c073 of 2026-10-26 'Improve Trueshot CD Timing' and c1d9e112db of 2026-10-13 '[Hunter] 12.1.5'); the file is unchanged since, so it is current at 12.1.7. It holds one list for each hero tree and target count (drst, draoe, sentst, sentaoe) plus cds and trinkets, and branches on the dungeonroute fight style. mm_ptr.txt is the PTR copy and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
 
 [[source]]
 id = "hmm-simc-profile"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Hunter_Marksmanship.simc"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Hunter_Marksmanship.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Hunter_Marksmanship.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; last change cdf09ce10b of 2026-12-03 (generated files, after f753198596 'update profiles after Omnium Folio changes'). The only MID2 Marksmanship profile: sim name MID2_Hunter_Marksmanship, Dwarf, role attack, one talent string (hero tree not decoded here), 7 Omnium Folio nodes, item level 338.93, the Season 2 tier set 2 and 4 piece, Caustic Repose Greatbow, Voracious Heart of Ula'tek and Font of Venomous Rage (both 344), Potion of Recklessness, Flask of the Shattered Sun, Silvermoon Parade. Its APL is the mm.txt list."
+note = "File at commit aed40f91dc; last change cdf09ce10b of 2026-12-03 (generated files, after f753198596 'update profiles after Omnium Folio changes'). The only MID2 Marksmanship profile: sim name MID2_Hunter_Marksmanship, Dwarf, role attack, one talent string (hero tree not decoded here), 7 Omnium Folio nodes, item level 338.93, the Season 2 tier set 2 and 4 piece, Caustic Repose Greatbow, Voracious Heart of Ula'tek and Font of Venomous Rage (both 344), Potion of Recklessness, Flask of the Shattered Sun, Silvermoon Parade. Its APL is the mm.txt list."
 
 [[source]]
 id = "hmm-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Hunters, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/SpellDataDump/hunter.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/hunter.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, costs, durations and effect values (for example Trueshot 120 seconds for 15 seconds, Rapid Fire 16 seconds, Volley 45 seconds, Explosive Shot 20 Focus and 30 seconds, Precise Shots +50% and -60% cost, Trick Shots 85%, Blood Fletching 20%). Aimed Shot itself is not in the dump's Hunter file. Host github.com, so hmm-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, costs, durations and effect values (for example Trueshot 120 seconds for 15 seconds, Rapid Fire 16 seconds, Volley 45 seconds, Explosive Shot 20 Focus and 30 seconds, Precise Shots +50% and -60% cost, Trick Shots 85%, Blood Fletching 20%). Aimed Shot itself is not in the dump's Hunter file. Host github.com, so hmm-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "hmm-wago-spellname"
@@ -291,7 +294,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). One stationary target. Baseline with no trinket 219,615 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek, Font of Venomous Rage and Zul'jin's Guillotine Technique, 341 for most others, 337 for Darkmoon Dominion). Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). One stationary target. Baseline with no trinket 219,615 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek, Font of Venomous Rage and Zul'jin's Guillotine Technique, 341 for most others, 337 for Darkmoon Dominion). Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
 
 [[source]]
 id = "hmm-bm-trinkets-5t"
@@ -302,7 +305,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). Five stationary targets. Baseline with no trinket 415,923 DPS. Same item levels as the 1 target chart."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). Five stationary targets. Baseline with no trinket 415,923 DPS. Same item levels as the 1 target chart."
 
 [[source]]
 id = "hmm-bm-stats-1t"
@@ -313,7 +316,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 40/20/20/20 at 247,884 DPS, then 40/10/20/30 at 247,856; worst 10/70/10/10 at 222,023."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 40/20/20/20 at 247,884 DPS, then 40/10/20/30 at 247,856; worst 10/70/10/10 at 222,023."
 
 [[source]]
 id = "hmm-bm-stats-5t"
@@ -324,7 +327,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). 84 splits in steps of 10%; best 50/10/20/20 at 469,503 DPS, worst 10/70/10/10 at 401,094."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, 60,000 iterations, the single talent string of the MID2 Marksmanship profile (a single-target build, not an M+ build). 84 splits in steps of 10%; best 50/10/20/20 at 469,503 DPS, worst 10/70/10/10 at 401,094."
 
 [[source]]
 id = "hmm-rio-banshers"

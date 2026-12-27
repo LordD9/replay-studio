@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/hunter-survival.md. `patch` is the WoW patch the content was made on. Ids are prefixed hsv-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page links the same: nothing from those links is used. Azortharion says in a video that he writes the Survival guide on Icy Veins: not cited. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
-# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit 852a46667b, tip of the midnight branch on 2026-12-26), then the Wowhead guide, then Method (Symex), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide, then Method (Symex), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Survival list is engine/class_modules/apl/hunter/sv.txt, last changed 8606c6fde4 of 2026-10-27 by Azortharion ('BM & SV APL Updates'); sv_ptr.txt is the PTR copy and is not cited. MID2 has a single Survival profile (MID2_Hunter_Survival.simc, one talent string that opens like Wowhead's Sentinel raid build, with Omnium Folio nodes). There is no Pack Leader or M+ profile. The list has dungeonroute branches (a retarget to the highest-health enemy every 5 seconds), the nearest thing to an M+ model; Bloodmallet has no dungeon-style fight for this spec.
 # Independence: the Wowhead Survival guide is signed DoolB (JSON-LD author) and the SimulationCraft list is by Azortharion, so they are two voices. Method's guide is by Symex, a third author, and parts of it predate 12.1 (it still names Flamefang Pitch, Butchery and Explosive Shot). Wowhead's ability page is also partly out of date (Flamefang Pitch, old Grenade Juggler and Razor Edge) and its priority lists still print Flamefang Pitch, which Blizzard removed in 12.1; the live spell data has no such spell. Bansherz (raider.io Survival world rank 1) is a separate practitioner, heard through one 12.1 video.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): two videos are cited, both with Whisper large-v3 (faster-whisper, int8, CPU, a glossary as initial prompt; scripts in wowkb/vid/, glossary-hsv.txt for the Survival one): Bansherz's Survival guide (QeM2nB_qK00, 8 Aug 2026, 12.1 launch, 9 min), which carries P12.1 where only it speaks, and one sentence of Azortharion's 12.1.5 patch video (o82k9anGiUI, 12 Oct 2026). Proof of the players: raider.io, Banshers (US, Stormrage) Survival world rank 1 (hsv-rio-banshers), and Azortharion (EU, Kazzak) with no ranked Survival run, a weaker credential backed only by his SimulationCraft Survival list (hsv-rio-azortharion). No Survival video of 12.1.5 or 12.1.7 with spoken guidance from a proven player was found: Bansherz's 12.1 guide is the only usable one, and the owner's floor is met with a 12.1 video, tagged as such.
@@ -18,6 +18,9 @@
 #   - leak 'Survival Hunter Guide to Midnight Season 2 | Best Talents, Rotations, and More!' (EJq1vFBp1WE, 7 Aug 2026, 14 min, 12.1 launch, the most viewed Survival guide found): no raider.io or Method credential checked, so not proven; not transcribed. His rank 1 raid PoVs with commentary (Sszorak, Nekzali, Twin Fangs, Ula'tek) are raid content, and his 12.0.7 guide (tiIVtLOOvyU) predates Season 2.
 #   - Awoo 'Complete Hunter Guide - Midnight Season 2 BM, MM, Survival Rotation and Talents' (LSKkSnwBtbs, 19 Aug 2026, 19 min, all three Hunter specs) and Bidal 'Chasseur Survie 12.1' (bSZ1WSzT-mY, 10 Aug 2026, French, 12 min): 12.1 guides, no credential checked, not transcribed. FirstTry (cjH0-jIMgmI, 7 min beginner's guide), RampageWoW (8Z_f-xSYRiI) and the PvP guides (ClunkyDoo) are beginner or PvP content. Kyd WoW (ttFrWpCjlf8, +17 Altar of Fangs) and Naix (35UF1NgY1BE, +17 Voidscar Arena) are key PoVs by players with no credential checked. Tactyks, Venn, Tettles and Dalaran Gaming dungeon guides cover all specs, not Survival.
 # Wowhead enchants and consumables page (enchants-gems-pve-dps): read, but the enchant, gem and potion names are inside dynamic blocks and were lost; nothing from it is cited, so it is not registered. Method's stats page lists the names.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 852a46667b to aed40f91dc (tip of midnight, 2026-12-27): the Survival list (apl/hunter/sv.txt, last change 8606c6fde4 2026-10-27), the MID2 Survival profile (f753198596 and cdf09ce10b, 2026-12-03) and the live spell data (SpellDataDump/hunter.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits; sc_hunter.cpp changed (26 December, Season 3 tier only) and is not cited. Currency: the profile regenerated on 2026-12-03, after 12.1.7, embeds all 63 action lines of the list (compared by script); the last Survival tuning is the 12.1 hotfixes (September and 1 October) and two 12.1.5 fixes, all before the 27 October list change, and 12.1.7 and the 21 December hotfixes carry none, so the list is current. Guide dates: Wowhead pages (DoolB) 2026-12-17, Method (Symex) 2026-12-05, both after the list and neither predating a later tuning (Method still prints the removed Flamefang Pitch: outdated against the live spell data); Bansherz's guide is the 12.1 launch of 8 August, before the September Wildfire Bomb retuning. Resolved to SimulationCraft at normal confidence, guide marked outdated or divergent: Wildfire Bomb's recharge threshold (under 4 seconds; Wowhead 4 to 6), Boomstick before Takedown (Method reverses them), the secondary stat order from Bloodmallet's 23 December run of build 518c670 (the Hunter engine has no live change since it; Mastery first, Critical Strike and Haste level, Versatility last, agreeing with Wowhead) and Bansherz's extra Haste (not supported by the run). Left at low confidence: Azortharion's remark that Survival is among the worst specs (one author, no Survival rank; SimulationCraft does not rank specs). Bloodmallet re-fetched 2026-12-27: same runs, nothing newer.
+# Stat-order check (owner rule 2026-12-27: when two current guides agree against the simulation, the guides' justification is quoted and judged; a chart fit alone never overrides them). Survival: the simulation puts Mastery, Haste and Critical Strike within 0.2%, so Wowhead's Sentinel Critical Strike over Haste (reason: Stargazer) stands; Bansherz's extra Haste is one voice against two guides and the simulation.
 
 [[source]]
 id = "hsv-wow-12-1-notes"
@@ -232,34 +235,34 @@ note = "Method page by Symex, headed 'Patch 12.1.7, Last Updated: 5th Dec, 2026'
 id = "hsv-simc-apl"
 kind = "pro"
 title = "SimulationCraft Survival Hunter action priority list (apl/hunter/sv.txt)"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/hunter/sv.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/hunter/sv.txt"
 author = "Azortharion, SimulationCraft"
 published = "2026-10-27"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change 8606c6fde4 of 2026-10-27 '[Hunter] BM & SV APL Updates' by Azortharion (0.3% to 1% for Survival); the file is unchanged since, so it is current at 12.1.7. It holds four lists (plst, plcleave, sentst, sentcleave) chosen by Howl of the Pack Leader and by 2 or fewer targets, a cds list and a pre-combat list, and it retargets to the highest-health enemy every 5 seconds in the dungeon-route fight style. sv_ptr.txt is the PTR copy and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27, the branch live for 12.1.7). Last change 8606c6fde4 of 2026-10-27 '[Hunter] BM & SV APL Updates' by Azortharion (0.3% to 1% for Survival); the file is unchanged since, so it is current at 12.1.7. It holds four lists (plst, plcleave, sentst, sentcleave) chosen by Howl of the Pack Leader and by 2 or fewer targets, a cds list and a pre-combat list, and it retargets to the highest-health enemy every 5 seconds in the dungeon-route fight style. sv_ptr.txt is the PTR copy and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
 
 [[source]]
 id = "hsv-simc-profile"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Hunter_Survival.simc"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Hunter_Survival.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Hunter_Survival.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; last change cdf09ce10b of 2026-12-03 (generated files, after f753198596 'update profiles after Omnium Folio changes'). The only MID2 Survival profile: sim name MID2_Hunter_Survival, Dwarf, role attack, one talent string (it opens like Wowhead's Sentinel raid build; hero tree not decoded here), 7 Omnium Folio nodes, item level 338.93, the Season 2 tier set 2 and 4 piece, one main-hand weapon, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique (both 344), Potion of Recklessness, Flask of the Shattered Sun, Silvermoon Parade. Its APL is the sv.txt list. There is no Pack Leader and no M+ profile."
+note = "File at commit aed40f91dc; last change cdf09ce10b of 2026-12-03 (generated files, after f753198596 'update profiles after Omnium Folio changes'). The only MID2 Survival profile: sim name MID2_Hunter_Survival, Dwarf, role attack, one talent string (it opens like Wowhead's Sentinel raid build; hero tree not decoded here), 7 Omnium Folio nodes, item level 338.93, the Season 2 tier set 2 and 4 piece, one main-hand weapon, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique (both 344), Potion of Recklessness, Flask of the Shattered Sun, Silvermoon Parade. Its APL is the sv.txt list. There is no Pack Leader and no M+ profile."
 
 [[source]]
 id = "hsv-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Hunters, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/SpellDataDump/hunter.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/hunter.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, durations and effect values (Takedown 90 seconds for 8 seconds with +20% damage, Boomstick 60 seconds and a 3-second channel, Wildfire Bomb 10 Focus and an 18-second charge, Kill Command 2 charges of 5 seconds for 15 Focus, Savagery 15 seconds per rank, Quick Reload 15 seconds, Mongoose Fury 10% for 8 seconds). Flamefang Pitch is not in the file. Host github.com, so hsv-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, durations and effect values (Takedown 90 seconds for 8 seconds with +20% damage, Boomstick 60 seconds and a 3-second channel, Wildfire Bomb 10 Focus and an 18-second charge, Kill Command 2 charges of 5 seconds for 15 Focus, Savagery 15 seconds per rank, Quick Reload 15 seconds, Mongoose Fury 10% for 8 seconds). Flamefang Pitch is not in the file. Host github.com, so hsv-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "hsv-wago-spellname"
@@ -281,7 +284,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). One stationary target. Baseline with no trinket 229,830 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 337 for Darkmoon Dominion). 78 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:07 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). One stationary target. Baseline with no trinket 229,830 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 337 for Darkmoon Dominion). 78 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
 
 [[source]]
 id = "hsv-bm-trinkets-5t"
@@ -292,7 +295,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:08 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 506,456 DPS. Same item levels as the 1 target chart."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:08 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 506,456 DPS. Same item levels as the 1 target chart."
 
 [[source]]
 id = "hsv-bm-stats-1t"
@@ -303,7 +306,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 30/30/30/10 at 252,897 DPS, then 30/20/40/10 at 252,176 and 40/20/30/10 at 251,868; worst 10/10/10/70 at 216,134. The talent string is the one of the MID2 profile (MWgBmxoxyAYmgtZMzMGzy...)."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 30/30/30/10 at 252,897 DPS, then 30/20/40/10 at 252,176 and 40/20/30/10 at 251,868; worst 10/10/10/70 at 216,134. The talent string is the one of the MID2 profile (MWgBmxoxyAYmgtZMzMGzy...)."
 
 [[source]]
 id = "hsv-bm-stats-5t"
@@ -314,7 +317,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits in steps of 10%; best 30/30/30/10 at 553,420 DPS, then 40/20/30/10 at 551,098; worst 10/10/10/70 at 472,944."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:44 UTC, the single talent string of the MID2 Survival profile (a Sentinel-style single-build chart, not an M+ build). 84 splits in steps of 10%; best 30/30/30/10 at 553,420 DPS, then 40/20/30/10 at 551,098; worst 10/10/10/70 at 472,944."
 
 [[source]]
 id = "hsv-rio-banshers"

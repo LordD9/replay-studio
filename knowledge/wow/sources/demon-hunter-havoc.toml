@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/demon-hunter-havoc.md. `patch` is the WoW patch the content was made on. Ids are prefixed dhh-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page links Archon's popular-gear tool: nothing from that link is used. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
-# Reference order set by the owner: SimulationCraft first (APL, MID2 profiles, spell data at commit 960dc3fffd, tip of the midnight branch on 2026-12-25), then the Wowhead guide (Shadarek), then Method (Seqq), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (APL, MID2 profiles, spell data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide (Shadarek), then Method (Seqq), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Havoc profiles in MID2: Havoc (Fel-Scarred) and Havoc Aldrachi Reaver; no M+ profile exists, so the profile talent string is the single-target Fel-Scarred build.
 # Independence: the Wowhead guide, the videos and one SimulationCraft APL commit ('update APL per Shadarek') share one author's view, so they count as one voice.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials. One video is used: dhh-yt-shadarek-rlp (Shadarek, raider.io number 1 Havoc in the world; 26 Nov 2026, 12.1.5; 12:25 of audio, Whisper large-v3). Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py, run_video.sh); transcripts in wowkb/vid/transcripts/.
@@ -18,6 +18,9 @@
 #   - Shadarek 'Havoc Demon Hunter BiS List for Patch 12.1.5' (17 Oct, 13 min): not transcribed; the Wowhead and Method gear pages cover the same ground.
 #   - Shadarek 'Aldrachi Reaver Havoc DH Commentary Guide | Ruby Life Pools +20' (24 Sep, 57 min, 12.1 launch), 'Ruby Life Pools +16 Fel-Scarred' and 'Havoc Demon Hunter new BiS Gear Setup and Post-Buff Sims' (29 Aug, 12.1 launch), 'State of Havoc DH Season 2' (30 Jul, 12.1 PTR): before 12.1.5.
 #   - Jedith / Awoo 'Complete Havoc DH Mythic+ Guide with Jedith' (28 Jul) and Jedith's 'Fel-Scarred Build, Opener & Rotation': 12.1 launch period, before 12.1.5, and no raider.io or Method credential was found for him. Nintern's Season 2 guide (10 Aug): same, no credential. Raz_Games_, Bidal, Zogmaw, mvqdh (PvP), Ptheve: no credential found, dates not checked, not used.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 960dc3fffd to aed40f91dc (tip of midnight, 2026-12-27): the Havoc list (apl/demon_hunter/havoc.simc, last change d116aa5b28 2026-10-13), both MID2 Havoc profiles and MID2_Raid.simc (f753198596 2026-12-03) and the live spell data (SpellDataDump/demonhunter.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits (git diff --stat empty); only sc_demon_hunter.cpp changed (26 December: Devourer and Vengeance fixes, Immolation Aura reduced-AoE targets), and the card does not cite it. Currency: the MID2 profiles regenerated on 2026-12-03, after 12.1.7, embed all 46 action lines of the list (compared by script), and no Havoc tuning follows the 13 October list change (no Havoc line in the 12.1.5 notes, the 24 November and 21 December hotfixes or the 12.1.7 notes), so the list is current. Guide dates: Wowhead pages (Shadarek) 2026-12-17, Method (Seqq) 2026-12-10, both after the list and neither predating a later tuning; Shadarek's video 2026-11-26 (12.1.5). Resolved to SimulationCraft at normal confidence, guide marked outdated or divergent: Metamorphosis waits for Eye Beam at 8 seconds (Method 10), The Hunt's Eternal Hunt rule (Method 12), Eye Beam before Essence Break (Method reverses), trinket timing (Wowhead's BiS page ties 2-minute trinkets to Metamorphosis), stat order from Bloodmallet's 23 December run (Critical Strike, Mastery, Versatility, Haste; both guides put Haste third) and the trinket order within 0.5%. Bloodmallet re-fetched 2026-12-27: same runs (23 December, build 518c670); the engine moved on since (26 December Immolation Aura fix), so five-target numbers are the less certain. Left as they were: hero-tree choice, builds, gear lists and the 2-target list switch (SimulationCraft models none of them).
+# Stat-order check (owner rule 2026-12-27: when two current guides agree against the simulation, the guides' justification is quoted and judged; a chart fit alone never overrides them). Havoc: Wowhead and Method agree (Critical Strike, Mastery, Haste, Versatility); the simulation puts Haste last. Method's reason (auto-attack and Demon Blades) is modelled, Wowhead gives none, so the simulation wins on Haste against Versatility.
 
 [[source]]
 id = "dhh-wow-12-1-notes"
@@ -243,56 +246,56 @@ note = "Method page by Seqq, headed 'Patch 12.1.7, Last Updated 10th Dec, 2026'.
 id = "dhh-simc-apl"
 kind = "pro"
 title = "SimulationCraft Havoc Demon Hunter action priority list (apl/demon_hunter/havoc.simc)"
-url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/engine/class_modules/apl/demon_hunter/havoc.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/demon_hunter/havoc.simc"
 author = "Aezeor, Richard Harrah, SimulationCraft"
 published = "2026-10-13"
 patch = "12.1.7"
 accessed = "2026-12-25"
-note = "File at commit 960dc3fffd (tip of the midnight branch on 2026-12-25). Last change d116aa5b28 of 2026-10-13, '[Havoc] APL add back abyssal gaze (#11947)' by Aezeor; earlier commits include e6671d8778 of 2026-08-27 '[Havoc] update APL per Shadarek'. The list is compiled into apl_demon_hunter.cpp (generated 2026-10-26, it contains the abyssal_gaze line) and is one list for both hero trees. The generated ActionPriorityLists/default/demonhunter_havoc.simc is not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27). Last change d116aa5b28 of 2026-10-13, '[Havoc] APL add back abyssal gaze (#11947)' by Aezeor; earlier commits include e6671d8778 of 2026-08-27 '[Havoc] update APL per Shadarek'. The list is compiled into apl_demon_hunter.cpp (generated 2026-10-26, it contains the abyssal_gaze line) and is one list for both hero trees. The generated ActionPriorityLists/default/demonhunter_havoc.simc is not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
 
 [[source]]
 id = "dhh-simc-profile-fs"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Demon_Hunter_Havoc.simc (Fel-Scarred)"
-url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2/MID2_Demon_Hunter_Havoc.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Demon_Hunter_Havoc.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-25"
-note = "File at commit 960dc3fffd; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. Fel-Scarred, blood elf, the single-target talent string, item level 338.63, set bonuses midnight_season_2 2pc and 4pc and bite_of_zuljan 2pc. Cited for the gear baseline, stats and consumables."
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. Fel-Scarred, blood elf, the single-target talent string, item level 338.63, set bonuses midnight_season_2 2pc and 4pc and bite_of_zuljan 2pc. Cited for the gear baseline, stats and consumables."
 
 [[source]]
 id = "dhh-simc-profile-ar"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Demon_Hunter_Havoc_Aldrachi_Reaver.simc"
-url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2/MID2_Demon_Hunter_Havoc_Aldrachi_Reaver.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Demon_Hunter_Havoc_Aldrachi_Reaver.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-25"
-note = "File at commit 960dc3fffd; same last change as dhh-simc-profile-fs. Aldrachi Reaver gear (tier head, chest, gloves, legs, Vile Alchemist's Band, Voracious Heart of Ula'tek)."
+note = "File at commit aed40f91dc; same last change as dhh-simc-profile-fs. Aldrachi Reaver gear (tier head, chest, gloves, legs, Vile Alchemist's Band, Voracious Heart of Ula'tek)."
 
 [[source]]
 id = "dhh-simc-mid2-raid"
 kind = "datamine"
 title = "SimulationCraft MID2_Raid.simc (Season 2 profile list)"
-url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/profiles/MID2_Raid.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2_Raid.simc"
 author = "SimulationCraft contributors"
 published = "2026-09-13"
 patch = "12.1.7"
 accessed = "2026-12-25"
-note = "File at commit 960dc3fffd (last change f1aed11b55 of 2026-09-13). Lists MID2_Demon_Hunter_Havoc and MID2_Demon_Hunter_Havoc_Aldrachi_Reaver (and Devourer and Demonology); Bloodmallet builds its charts on these profiles."
+note = "File at commit aed40f91dc (last change f1aed11b55 of 2026-09-13). Lists MID2_Demon_Hunter_Havoc and MID2_Demon_Hunter_Havoc_Aldrachi_Reaver (and Devourer and Demonology); Bloodmallet builds its charts on these profiles."
 
 [[source]]
 id = "dhh-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Demon Hunters, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/960dc3fffd3ec990f538c4dbd18adb546f0b2318/SpellDataDump/demonhunter.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/demonhunter.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-25"
-note = "File at commit 960dc3fffd; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhh-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhh-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "dhh-wago-spellname"

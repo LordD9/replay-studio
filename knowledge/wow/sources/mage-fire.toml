@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/mage-fire.md. `patch` is the WoW patch the content was made on. Ids are prefixed mgf-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page the same: nothing from those links is used. Search results from Icy Veins, Archon, Wowvalor, Mythistone and Murlok seen while searching were not cited, not even as a cross-check; the Preheat roundtable contains one remark about Warcraft Logs statistics that is not used.
-# Reference order set by the owner: SimulationCraft first (action list, MID2 profiles and class data at commit 852a46667b, the commit of the midnight branch on 2026-12-26 for every Mage file), then the Wowhead guide (Preheat), then Method (Tamir), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profiles and class data at commit aed40f91dc, the commit of the midnight branch on 2026-12-26 for every Mage file), then the Wowhead guide (Preheat), then Method (Tamir), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Fire list is engine/class_modules/apl/mage.cpp, function fire (between the markers fire_apl_start and fire_apl_end), last changed 86fc7f5d71 and 771806cfe8 of 2026-10-22; it picks its Frostfire lists when Frostfire Bolt is talented and its Sunfury lists otherwise. MID2 has two Fire profiles (MID2_Mage_Fire.simc, Sunfury, and MID2_Mage_Fire_Frostfire.simc), one talent string each (hero talents not decoded here), with Omnium Folio nodes; there is no M+ profile. Bloodmallet charts use the Sunfury profile and have no dungeon-style fight for this spec (dungeonslice answers 'No standard chart').
 # Independence: the SimulationCraft list (commits by several authors), the Wowhead guide (Preheat) and the Method guide (Tamir) are three separate voices. The Wowhead Fire guide's author Preheat also hosts the roundtable video, so the video is not an independent voice from Wowhead on the points where they repeat each other. Where the guides print values that differ from the spell data (Method: all damage +6% for 12.1, the 4-piece bonus at 20%, Ashes of Inspiration as a Lesser Time Warp; Wowhead: Ashes of Inspiration as a haste buff), the spell data and the Blizzard notes win, and the card says so.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): two are cited, with Whisper large-v3 (faster-whisper, int8, CPU, a Fire glossary as initial prompt; scripts in wowkb/vid/, glossary-mgf.txt): Binggles' 12.1 Fire guide (jhvZFt7qXwk, 16 Aug 2026, 8 min, whole video) and the first 20 minutes of the 12.1 Mage roundtable (vK9ttexGFVg, 9 Aug 2026). Both are 12.1 videos, not 12.1.5 or 12.1.7: no 12.1.5 or 12.1.7 Fire video with spoken guidance by a proven player was found, and every claim only a video supports is tagged P12.1. Proof of Binggles: raider.io Binggles (US Cho'gall), Fire rank 37 in the world (mgf-rio-binggles); the description of his video links that character.
@@ -11,6 +11,9 @@
 #   - Binggles 'Fire Mage Got Buffed in 12.1 | +16 Altar of Fangs Midnight Season 2 PTR' (n5JvMdif0Zs, 3 Aug 2026): PTR values, not live; not transcribed.
 #   - Preheat '12.0 Fire Mage Guide Midnight' (9dcNkIcQeH4): a 12.0 guide, older than the card's patch; the same author's current text is the Wowhead guide cited here; not transcribed.
 #   - Foxy Guides 'Voidscar Arena +11 Fire Mage POV' (9bENQAkTEz0), JA Guides Platinum (FhQqg5zFwps) and RampageWoW (iieay33mUZY, 2rY9mlrx7Oc) beginner guides: no raider.io character tied to the creator was shown, or basic content; not transcribed. Older Fire videos of other seasons (Markonicus, Azuna, Kyuji, TaiiMaiiShuu, Lylah) describe other expansions.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 852a46667b to aed40f91dc (tip of midnight, 2026-12-27): the Fire list (apl/mage.cpp, last change 86fc7f5d71 2026-10-22), both MID2 Fire profiles (f753198596 2026-12-03) and the live spell data (SpellDataDump/mage.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits; sc_mage.cpp changed once (26 December, an Arcane Season 3 fix) and is not cited. Currency: the MID2 Fire profiles regenerated on 2026-12-03, after 12.1.7, embed all 89 action lines of the list (compared by script), and the only Fire tuning after the 22 October list change is the 27 October hotfix of +5% Fire damage (a number, not a rotation change; the 12.1.7 notes and the 21 December hotfixes carry no Fire line), so the list is current by the profile test. Guide dates: Wowhead pages (Preheat) 2026-12-17, Method (Tamir) 2026-12-03, both after the list and neither predating a later tuning; Binggles' video is a 12.1 guide. Resolved to SimulationCraft at normal confidence, guides marked outdated: Flamestrike's target count (3 for both hero trees; Wowhead 4 for Frostfire, Method 5), Pyroclasm inside Combustion (cast must end before Combustion does; Method says 4 seconds). The Wowhead compromise of 4 targets with a priority target present and Binggles' Firestarter rule stand beside it as in-key practice the list does not model. The secondary stat order already agreed with Bloodmallet's 23 December run of build 518c670 (Haste first, Critical Strike last; the mage engine has no live change since it). Bloodmallet re-fetched 2026-12-27: same runs, nothing newer.
+# Stat-order check (owner rule 2026-12-27: when two current guides agree against the simulation, the guides' justification is quoted and judged; a chart fit alone never overrides them). Fire: both guides and the simulation agree.
 
 [[source]]
 id = "mgf-wow-12-1-notes"
@@ -225,45 +228,45 @@ note = "Method page by Tamir (Tam1h), headed 'Patch 12.1.7, Last Updated: 3rd De
 id = "mgf-simc-apl"
 kind = "pro"
 title = "SimulationCraft Fire Mage action priority list (apl/mage.cpp, function fire)"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/mage.cpp"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/mage.cpp"
 author = "SimulationCraft contributors"
 published = "2026-10-22"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b (tip of the midnight branch on 2026-12-26 for the Mage files; the branch moved on by one commit that touches no Mage file). The Fire list sits between the markers fire_apl_start and fire_apl_end; its last changes are 771806cfe8 '[Mage] Updates to fire profile' and 86fc7f5d71 '[Mage] fix typo in fire apl', both of 2026-10-22, so the list is current at 12.1.7. It holds cds, fireblast, ff_combustion, ff_filler, sf_combustion and sf_filler lists; the Frostfire lists run when Frostfire Bolt is talented, the Sunfury lists otherwise. Only simple conditions are cited; the expression syntax is paraphrased."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27 for the Mage files; the branch moved on by one commit that touches no Mage file). The Fire list sits between the markers fire_apl_start and fire_apl_end; its last changes are 771806cfe8 '[Mage] Updates to fire profile' and 86fc7f5d71 '[Mage] fix typo in fire apl', both of 2026-10-22, so the list is current at 12.1.7. It holds cds, fireblast, ff_combustion, ff_filler, sf_combustion and sf_filler lists; the Frostfire lists run when Frostfire Bolt is talented, the Sunfury lists otherwise. Only simple conditions are cited; the expression syntax is paraphrased."
 
 [[source]]
 id = "mgf-simc-profile-sf"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Mage_Fire.simc (Sunfury)"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Mage_Fire.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Mage_Fire.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Sim name MID2_Mage_Fire_Sunfury, Dwarf, role spell, one talent string (hero tree Sunfury by the sim name; not decoded here), 5 Omnium Folio nodes, Season 2 tier set, Venomkeeper's Horrific Cowl, Aqirbane Reliquary, Jan'thrazet the Soul Fang at 344, Aln'hara Lantern at 338, Vile Vial of Volatile Venom and Stormbound Emblem of Dazar at 340, Light's Potential, Silvermoon Parade, Thalassian Phoenix Oil."
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Sim name MID2_Mage_Fire_Sunfury, Dwarf, role spell, one talent string (hero tree Sunfury by the sim name; not decoded here), 5 Omnium Folio nodes, Season 2 tier set, Venomkeeper's Horrific Cowl, Aqirbane Reliquary, Jan'thrazet the Soul Fang at 344, Aln'hara Lantern at 338, Vile Vial of Volatile Venom and Stormbound Emblem of Dazar at 340, Light's Potential, Silvermoon Parade, Thalassian Phoenix Oil."
 
 [[source]]
 id = "mgf-simc-profile-ff"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Mage_Fire_Frostfire.simc"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Mage_Fire_Frostfire.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Mage_Fire_Frostfire.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; last change f753198596 of 2026-12-03. Sim name MID2_Mage_Fire_Frostfire, Dwarf, same trinkets as the Sunfury profile; only the sim name and the talent string differ."
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03. Sim name MID2_Mage_Fire_Frostfire, Dwarf, same trinkets as the Sunfury profile; only the sim name and the talent string differ."
 
 [[source]]
 id = "mgf-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Mages, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/SpellDataDump/mage.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/mage.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: Combustion 10 seconds, 120-second cooldown, Kindling -60 seconds; Meteor 45 seconds; Fire Blast 1 charge of 14 seconds, always critical; Hyperthermia 5 seconds; Pyroclasm 20 seconds, 2 stacks, +230%, Sunfury Execution +20, 4-piece -20% cast time and +25% damage bonus; Fired Up 20% chance, 2% for 8 seconds, Fire Blast -2.5 seconds, +5% Fire damage, +1 second of Combustion; Burnout 75%; Blazing Barrier 30-second charge, 60-second absorb; Alter Time 60 seconds; Ice Block 240 seconds; Cauterize 35% health; Counterspell 25 seconds; Greater Invisibility 120 seconds; Shimmer 30-second charge. Host github.com, so mgf-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: Combustion 10 seconds, 120-second cooldown, Kindling -60 seconds; Meteor 45 seconds; Fire Blast 1 charge of 14 seconds, always critical; Hyperthermia 5 seconds; Pyroclasm 20 seconds, 2 stacks, +230%, Sunfury Execution +20, 4-piece -20% cast time and +25% damage bonus; Fired Up 20% chance, 2% for 8 seconds, Fire Blast -2.5 seconds, +5% Fire damage, +1 second of Combustion; Burnout 75%; Blazing Barrier 30-second charge, 60-second absorb; Alter Time 60 seconds; Ice Block 240 seconds; Cauterize 35% health; Counterspell 25 seconds; Greater Invisibility 120 seconds; Shimmer 30-second charge. Host github.com, so mgf-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "mgf-wago-spellname"
@@ -285,7 +288,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:10 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). One stationary target. Baseline with no trinket 224,246 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Hex Lord's Dooming Idol, 341 for most others, 337 for Darkmoon Dominion). 67 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:10 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). One stationary target. Baseline with no trinket 224,246 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Hex Lord's Dooming Idol, 341 for most others, 337 for Darkmoon Dominion). 67 trinkets. Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
 
 [[source]]
 id = "mgf-bm-trinkets-5t"
@@ -296,7 +299,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:11 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 643,928 DPS. Same item levels as the 1 target chart."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:11 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). Five stationary targets. Baseline with no trinket 643,928 DPS. Same item levels as the 1 target chart."
 
 [[source]]
 id = "mgf-bm-stats-1t"
@@ -307,7 +310,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:10 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys; the best and worst splits fit that order, since the worst split puts 70% in the first stat); best 10/40/20/30 at 242,290 DPS, then 10/40/30/20 at 242,238 and 10/30/30/30 at 241,856; worst 70/10/10/10 at 202,426."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:10 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys; the best and worst splits fit that order, since the worst split puts 70% in the first stat); best 10/40/20/30 at 242,290 DPS, then 10/40/30/20 at 242,238 and 10/30/30/30 at 241,856; worst 70/10/10/10 at 202,426."
 
 [[source]]
 id = "mgf-bm-stats-5t"
@@ -318,7 +321,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:11 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). 84 splits in steps of 10%; best 10/40/20/30 at 699,629 DPS, then 10/40/10/40 at 699,015 and 10/40/30/20 at 698,451; worst 70/10/10/10 at 598,648."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:11 UTC, the single talent string of the MID2 Fire Sunfury profile (a single-build chart, not an M+ build). 84 splits in steps of 10%; best 10/40/20/30 at 699,629 DPS, then 10/40/10/40 at 699,015 and 10/40/30/20 at 698,451; worst 70/10/10/10 at 598,648."
 
 [[source]]
 id = "mgf-rio-binggles"

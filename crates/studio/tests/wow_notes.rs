@@ -797,6 +797,26 @@ fn a_coached_subtlety_rogue_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_restoration_shaman_has_its_core_sections_and_the_healer_notes_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("shaman_restoration", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "shaman-restoration.md"),
+        [
+            "Role in Mythic+",
+            "Priority (what to press)",
+            "Cooldowns and when",
+            "Defensives",
+            "Utility",
+            "Common mistakes"
+        ]
+    );
+    assert!(files_of(&sent).contains(&"role-healer.md"), "a healer spec also gets the advice shared by healers");
+    let doc = sent.docs.iter().find(|d| d.file == "shaman-restoration.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("shaman-restoration.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_enhancement_shaman_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("shaman_enhancement", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

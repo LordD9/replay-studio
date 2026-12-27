@@ -455,11 +455,18 @@ async fn the_blinding_vale_is_sent_the_sections_of_this_key_and_its_loadout_gaps
     assert!(size < 80_000, "{size} bytes");
     assert_eq!(
         files(&facts),
-        ["death-knight-blood.md", "druid-balance.md", "shaman-elemental.md", "dungeon-the-blinding-vale.md"]
+        [
+            "death-knight-blood.md",
+            "druid-balance.md",
+            "priest-holy.md",
+            "shaman-elemental.md",
+            "dungeon-the-blinding-vale.md"
+        ]
     );
     // The others bring their interrupts and utility, since a cast went through the player's interrupt.
     assert_eq!(headings(&facts, "death-knight-blood.md"), ["Grips, kiting and utility", "Interrupts and stops"]);
     assert_eq!(headings(&facts, "druid-balance.md"), ["Interrupts and utility"]);
+    assert_eq!(headings(&facts, "priest-holy.md"), ["Utility"]);
     assert_eq!(
         headings(&facts, "shaman-elemental.md"),
         [

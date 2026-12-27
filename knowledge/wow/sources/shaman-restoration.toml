@@ -1,0 +1,326 @@
+# Sources for knowledge/wow/shaman-restoration.md. `patch` is the WoW patch the content was made on. Ids are prefixed shr-.
+# Healer card. SimulationCraft refuses Restoration healing (sc_shaman.cpp validate_actor: "Restoration Shaman healing ... is not currently supported" unless allow_experimental_specializations is set), has no Restoration action list file, no MID2 Restoration profile and only a seven-line damage list in the class module; its output applies to the damage side only. Healing comes from QE Live's Restoration Shaman model (the owner's healing counterpart to SimC) and the Wowhead and Method guides, with Blizzard's notes and hotfixes and the 12.1.7 spell data; the damage lines cite SimC's code.
+# Excluded by the owner and cited nowhere: Icy Veins, archon.gg, Warcraft Logs and sites redistributing their data (Murlok, u.gg, mplus.gg, gearinsight and the like). Wowhead's best-in-slot page links Archon's popular-gear tool: nothing from it is used.
+# parses.gg (allowed for popularity only): https://parses.gg/talents/264 answered a plain fetch with an empty 3.6 KB script shell (2026-12-27, wowkb/shr/parsesgg-264.html), so no popularity figure is cited.
+# SimulationCraft currency: branch midnight at commit aed40f91dc (2026-12-27; the Shaman files are unchanged up to the tip f7b2e8c971 of the same day), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19). sc_shaman.cpp last changed 2026-12-26.
+# Wowhead's Restoration pages (all signed Harreks in the JSON-LD, dateModified 2026-12-17) and QE Live's Restoration Shaman model (commits signed Harrek, last 2026-09-03) are counted as one voice: the committer is taken to be the Wowhead author (same name; a YouTube channel Harrek has a video titled "The Problems with Restoration Shaman - According to its Guide Writer"). Method's guide (Radio, 10 December) is a second, independent voice. Wowhead's healer tier list is signed AutomaticJak.
+# Talent strings: decoded against SimC's trait_data.inc of the pinned commit (wowkb/shr/cmp_talents.py). Wowhead's Mythic+ Totemic string and Method's decode to the same tree except one choice node (Wowhead Oversurge, Method Amplification Core). All eight per-dungeon builds linked from Wowhead's Mythic+ page are one string, which decodes to the raid build (Ascendance, no Poison Cleansing Totem, Purge or Capacitor Totem), contradicting the page's own utility ratings.
+# Stat order check (owner rule 2026-12-27: if two current guides agree against the sims, find their justification). Here the guides do not disagree with the sim on the ends: Wowhead (Intellect, Critical Strike, Haste = Versatility, Mastery), Method (Mythic+: Critical Strike = Versatility = Haste, Mastery) and QE Live's dungeon weights (Critical Strike 0.76, Haste 0.66, Versatility 0.58, Mastery 0.54) all put Critical Strike first and Mastery last. Only Haste against Versatility is unsettled (a tie in both guides, Haste ahead in the model); Wowhead's justification (Haste costs mana, depends on the number of Innervates; sim your own gear in QE Live) is quoted in the claim, and QE Live counts as the sim for healing.
+# Videos used (Whisper large-v3 with a Restoration Shaman glossary, scripts in wowkb/vid/, never YouTube captions): Ictinus C7cAXTOAqH0 (28 October 2026, 12.1.5, +24 Murder Row PoV with commentary, 35 minutes, four chunks; proof: raider.io character Driptinus, EU Argent Dawn, Restoration world rank 27 in Season 2, profile youtube_profile @ictinuswow verified by raider.io) and AutomaticJak UFMXeWTUXg0 (1 September 2026, 12.1, 22 minutes, three chunks; Wowhead's healer tier-list author and a healer voice named by the owner). The floor for a healer is two or three different proven players: this card has two, and no video dates from 12.1.7 (no source records a Restoration change since 12.1).
+# Videos searched and not used: Laren zbMriE8abWs (rank 28, +22 Ruby Life Pools POV, 14 October): first 5 minutes are party comms only; Cyn (rank 62, UCU4i0K0Rj9t9aIU17BKD25Q) six 12.1.5 +23 POVs not head-checked; Ankhin (rank 46, @ba1t3r) no Shaman video; Vashezzo, Wildzaps, Pookiexo, Xhanon, Insertysz (ranks 2, 12, 17, 22, 30) have a Twitch channel and no YouTube channel in their profile; KoozieJR YtTiISjxLJI (2019); Harrek a7IoZ5U5gDY (12.0) and NNPdcVOzPVU (12.1 PTR), the Wowhead author's channel; Morg 15H3oNHPuxc (12.0); MOARCOOKIEZ bg4LGgjCSQ8 and EMHoopLTtQQ (creator's main is a Priest); MadSkillzzTV, Korimae, Geezax, Ashenwave, Thor Heals, A pug life: no credential found by name. Ictinus's other commentary videos (UhgMcXCcZw0, uAGI2DB_qmE, dgY8CYg8zrk, MieqnNQZUx4) were not transcribed.
+# Guide-versus-data conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Pulse Capacitor 25% and Surging Totem's Healing Rain bonus 20% (Wowhead's abilities page) against 10% and 10% (Blizzard's 12.1 notes): the notes win.
+#   2. Ascendance (Wowhead's abilities page still prints the old design) against the spell data and Wowhead's own rotation page: the spell data win.
+#   3. Surging Totem's duration 24 seconds (Method) against 25 (spell data and Wowhead's abilities page): the spell data win.
+#   4. Astral Shift 90 seconds base (Method) against 120 (spell data; Planes Traveler -30): the spell data win.
+#   5. Ruby Whelp Shell trained 7 days (Method) against 6 days (Wowhead): both written, low confidence; no data checked.
+#   6. Healing Rain's 12-second cooldown (Wowhead's overview says Farseer's) against Blizzard's note that Healing Rain has it for all (not Surging Totem's rain): the notes win.
+#   7. Method's pruned list says Healing Surge is gone and its overview praises it as a spot heal; the spell data holds a Restoration cost for it. Nothing is claimed about it.
+
+[[source]]
+id = "shr-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Restoration Shaman section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1 notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md, lines 1086 to 1125). Restoration entry: developers' notes (adjust underperforming talents, improve the Farseer ancestors' Chain Heal), the new talent Swelling Tides, Healing Wave +10%, Unleash Life +100%, Healing Rain +20% and 6 targets with a 12-second cooldown and 18-second duration, Riptide direct +25% and periodic +100%, Acid Rain +50% every 2 seconds, Season 1 2-set Unleash Life 50%, Earthen Accord additive +20%, Current Control also -15% Chain Heal cost, Wavespeaker's Blessing moved, Calm Waters removed; Farseer ancestor Chain Heal (5 targets, -10% per jump, 20 yards, +50%); Totemic Pulse Capacitor 10% (was 25%) and Surging Totem's Healing Rain bonus 10% (was 20%). Values are 12.1.0 launch values."
+
+[[source]]
+id = "shr-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Restoration entries used: 1 September (Farseer's Natural Harmony healed Nature's Guardian 20% instead of 10%), 3 September (Totemic's Oversurge did not raise Surging Totem and Overflowing Shores healing), 10 September (Soothing Rain did not cut Healing Rain's cast time by 0.5 seconds), 6 October (Earth Shield and Earthen Harmony changes, all marked PvP combat). No PvE numeric Restoration change."
+
+[[source]]
+id = "shr-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. No Shaman section (its Restoration entries are Druid). Cited for the absence of a Restoration Shaman change."
+
+[[source]]
+id = "shr-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). Restoration Shaman entry: 27 October, Healing Stream Totem and Stormstream Totem healing increased by 20% in PvP combat. Other Shaman entries are Enhancement."
+
+[[source]]
+id = "shr-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written (cached copy pages/blizzard-hotfix-1221.md). No Restoration Shaman line. Its 15 December section raises the Omnium Folio damage and healing runes by 200% and Rune of Empowerment to 50% (was 20%), which is cited."
+
+[[source]]
+id = "shr-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News; 1 December is the live date. The fetched copy has no Shaman or Restoration entry; cited for the patch being live and for the absence of a change."
+
+[[source]]
+id = "shr-wh-overview"
+kind = "pro"
+title = "Restoration Shaman Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/overview-pve-healer"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. Strengths and weaknesses, the 12.1 change list, the hero tree comparison, the three rules of play, gearing, professions, races."
+
+[[source]]
+id = "shr-wh-rotation"
+kind = "pro"
+title = "Restoration Shaman Rotation, Cooldowns and Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/rotation-cooldowns-pve-healer"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. Priority lists for Farseer and Totemic, Stormstream Totem use, Chain Heal against Healing Wave, the Ascendance sequence, major cooldowns and advanced tips."
+
+[[source]]
+id = "shr-wh-talents"
+kind = "pro"
+title = "Restoration Shaman Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/talent-builds-pve-healer"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. Import strings for raid, Mythic+ and delves for both hero trees (decoded for this card against the SimC trait data), the swaps, the hero tree comparison and the Ascendance against Healing Tide Totem choice."
+
+[[source]]
+id = "shr-wh-abilities"
+kind = "pro"
+title = "Restoration Shaman Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/abilities-talents-pve-healer"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. All baseline spells and class, spec and hero talents with short descriptions. Some descriptions are older than the rest (Ascendance still reads as the old design, Pulse Capacitor 25%, Surging Totem 20%)."
+
+[[source]]
+id = "shr-wh-mplus"
+kind = "pro"
+title = "Restoration Shaman Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/mythic-plus-dungeon-tips"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. Viability, strengths and weaknesses, per-dungeon utility ratings and tips, the affix table and tips. The per-dungeon build links are one import string for all eight dungeons, which decodes to the raid build."
+
+[[source]]
+id = "shr-wh-bis"
+kind = "pro"
+title = "Restoration Shaman BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/bis-gear"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. BiS sources by slot, catalyst advice, tier set text and trinket advice. Item names are in dynamic blocks and were lost. The page carries banners for Archon's tools: nothing from them is used."
+
+[[source]]
+id = "shr-wh-stats"
+kind = "pro"
+title = "Restoration Shaman Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/restoration/stat-priority-pve-healer"
+author = "Harreks (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Harreks in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Harreks is taken to be the Harrek who commits the Restoration Shaman model of QE Live (see shr-qe-model for how that is inferred), so the Wowhead pages and the model are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic blocks (wowkb/whmarkup.py, cached pages/shr-wh-*.ids.md); item names inside dynamic blocks were lost. Stat priority for both hero trees, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "shr-wh-tier-mplus"
+kind = "pro"
+title = "Mythic+ Healer Rankings - Tier List for Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus"
+author = "AutomaticJak (Wowhead)"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Wowhead page (dateModified 2026-10-13) read from the embedded markup (wowkb/pages/plh-wh-tier-mplus.ids.md). Order: Holy Paladin S, Restoration Shaman A, Holy Priest, Preservation Evoker and Mistweaver Monk B, Discipline Priest and Restoration Druid C. The Restoration Shaman paragraph is used for the role claims. Written by AutomaticJak, a different author from the Restoration pages' Harreks."
+
+[[source]]
+id = "shr-method-intro"
+kind = "pro"
+title = "Restoration Shaman Introduction and what has changed"
+url = "https://www.method.gg/guides/restoration-shaman/introduction"
+author = "Radio (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Radio (a Method healer who plays all healers but focuses on Priest, Shaman and Evoker; joined Method in 11.1), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Harreks, so the two guides are two voices (the Method guide's own text is independent of QE Live). Read with curl and a plain HTML text extractor (wowkb/shr/m-*.body.txt). Author credentials, role in Mythic+ and raid, the 12.1.7, 12.1, 12.0.7, 12.0.5 and Midnight change lists. Its pruned-ability list and its claim that Healing Surge is gone sit beside a sentence that praises Healing Surge as a spot heal."
+
+[[source]]
+id = "shr-method-playstyle"
+kind = "pro"
+title = "Restoration Shaman Playstyle and Rotation"
+url = "https://www.method.gg/guides/restoration-shaman/playstyle-and-rotation"
+author = "Radio (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Radio (a Method healer who plays all healers but focuses on Priest, Shaman and Evoker; joined Method in 11.1), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Harreks, so the two guides are two voices (the Method guide's own text is independent of QE Live). Read with curl and a plain HTML text extractor (wowkb/shr/m-*.body.txt). Priority list, damage opener, Totemic and Farseer playstyle, cooldowns, defensives, utility and movement."
+
+[[source]]
+id = "shr-method-talents"
+kind = "pro"
+title = "Restoration Shaman Talents"
+url = "https://www.method.gg/guides/restoration-shaman/talents"
+author = "Radio (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Radio (a Method healer who plays all healers but focuses on Priest, Shaman and Evoker; joined Method in 11.1), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Harreks, so the two guides are two voices (the Method guide's own text is independent of QE Live). Read with curl and a plain HTML text extractor (wowkb/shr/m-*.body.txt). Import strings for raid (Totemic, Farseer) and Mythic+ (Totemic, decoded for this card), class, spec, apex and hero talent notes."
+
+[[source]]
+id = "shr-method-stats"
+kind = "pro"
+title = "Restoration Shaman Stats, Races and Consumables"
+url = "https://www.method.gg/guides/restoration-shaman/stats-races-and-consumables"
+author = "Radio (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Radio (a Method healer who plays all healers but focuses on Priest, Shaman and Evoker; joined Method in 11.1), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Harreks, so the two guides are two voices (the Method guide's own text is independent of QE Live). Read with curl and a plain HTML text extractor (wowkb/shr/m-*.body.txt). Stat priority for raid and Mythic+, races, enchants, gems, consumables."
+
+[[source]]
+id = "shr-method-gearing"
+kind = "pro"
+title = "Restoration Shaman Midnight Gearing Guide"
+url = "https://www.method.gg/guides/restoration-shaman/gearing"
+author = "Radio (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Radio (a Method healer who plays all healers but focuses on Priest, Shaman and Evoker; joined Method in 11.1), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Harreks, so the two guides are two voices (the Method guide's own text is independent of QE Live). Read with curl and a plain HTML text extractor (wowkb/shr/m-*.body.txt). Tier set, BiS lists, trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "shr-qe-model"
+kind = "pro"
+title = "QE Live (Voulk/QuestionablyEpic), Restoration Shaman model files"
+url = "https://github.com/Voulk/QuestionablyEpic/tree/7f7dfe0901b56c24cc0df32f5f75214eb6903918/src/General/Modules/Player/ClassDefaults/RestoShaman"
+author = "Voulk and Harreks (QE Live)"
+published = "2026-12-15"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "QE Live is the owner's healing counterpart to SimulationCraft (the site answers 403 to plain requests, so the open repository was read: commit 7f7dfe09, dev tip of 2026-12-15, folder ClassDefaults/RestoShaman, wowkb/shr/qe/). RestoShamanDefaults.js (last change 4fab97ed, 2026-08-15, Voulk) holds separate Raid and Dungeon tables: stat weights Raid Intellect 1, Haste 0.72, Critical Strike 0.77, Mastery 0.55, Versatility 0.59, Leech 0.2 and Dungeon Intellect 1, Haste 0.66, Critical Strike 0.76, Mastery 0.54, Versatility 0.58, Leech 0.2; special queries OneManaHealing 1.2 (raid) and 0.4 (dungeon), CastsPerMinute 24 and 30, HoldYourGroundUptime 0.8. RestoShamanProfile.ts (last change 7bc6fcd9, 2026-09-03, Harrek, 'Innervate sim fix and ancestor data update') models the Season 2 tier set (S2-2 and S2-4), Ascendance, Totemic by default (a Farseer string exists), fight lengths of 5 or 7 minutes and its own default stat weights (Critical Strike 0.71, Haste 0.70, Versatility 0.59, Mastery 0.55). The model was built for 12.1 (spell data 2026-08-05 and 2026-08-07) and Restoration Shaman has had no PvE change since. Its default Totemic talent string (a raid-style build with Ascendance) is not the Mythic+ build both guides recommend. The committer Harrek wrote the 12.1 Restoration updates; he is taken to be Wowhead's author Harreks (same name, and a YouTube channel Harrek has a video titled 'The Problems with Restoration Shaman - According to its Guide Writer'; no page states the link in so many words), so Wowhead and this model are counted as one voice."
+
+[[source]]
+id = "shr-simc-module"
+kind = "pro"
+title = "SimulationCraft Shaman class module (engine/class_modules/sc_shaman.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/sc_shaman.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc, tip of the midnight branch on 2026-12-27 (unchanged for Shaman files up to the tip f7b2e8c971 of the same day). Read for validate_actor (a Restoration Shaman with the healing role is refused unless allow_experimental_specializations is set, with the message 'Restoration Shaman healing for player ... is not currently supported', line 13264 in the pinned copy) and for init_action_list_restoration_dps (lines 13643 to 13670: a seven-line damage list whose comment says it grabs what Elemental uses). There is no Restoration list under engine/class_modules/apl/shaman or ActionPriorityLists/default and no MID2 Restoration profile (profiles/MID2 holds Elemental and Enhancement only)."
+
+[[source]]
+id = "shr-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Shamans, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/shaman.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Healing Rain 12 seconds cooldown and 18 seconds duration; Riptide 18 seconds and a 6-second recharge; Healing Stream Totem 30 seconds and 15 seconds; Stormstream Totem 30-second recharge and 6% proc chance on Riptide (talent 1267016); Surging Totem 25 seconds duration and cooldown; Spirit Link Totem 180 seconds and 6 seconds; Healing Tide Totem 180 and 10; Ascendance 180 and 15 with the reworked text; Nature's Swiftness 60 seconds; Ancestral Swiftness 30; Wind Shear 12 seconds plus 18 from the Restoration specialization (effect 9 of spell 137039) = 30; Capacitor Totem 60; Poison Cleansing Totem 120; Wind Rush Totem 120 and 15; Gust of Wind 20; Astral Shift 120 seconds and 12; Earth Elemental 180 and 30; Healing Wave, Chain Heal and Healing Rain 2-second casts; the Season 2 tier set text (1296629, 1296630, Condensation 1300642 with a 2.8 spell power coefficient and a 10-second duration, and the 2-piece's 8-second rain). Restoration Shaman's specialization passive adds 15% to direct and periodic healing."
+
+[[source]]
+id = "shr-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data (engine/dbc/generated/trait_data.inc), build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc (header 'wow build 12.1.7.71586'). Used to decode the Blizzard talent export strings of both guides and of QE Live (node order by node id, class tree, spec tree and hero trees; scripts wowkb/shr/cmp_talents.py and she/decode_talents.py). Decoding checks: every string is version 2, spec 264 and ends within 5 bits of its length (padding). It has no Cloudburst Totem node."
+
+[[source]]
+id = "shr-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "shr-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Restoration Shaman (world)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/shaman/restoration"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class shaman, spec restoration, pages 0 to 2, fetched 2026-12-27, wowkb/shr/rio-rank.json). The list is ranked by the Restoration score; each row's spec label is the character's current spec. Used to find the creators of the videos below and their world rank."
+
+[[source]]
+id = "shr-yt-ictinus"
+kind = "pro"
+title = "+24 Murder Row | Resto Shaman PoV & Commentary (Ictinus, 12.1.5, 35 min)"
+url = "https://www.youtube.com/watch?v=C7cAXTOAqH0"
+author = "Ictinus (YouTube @ictinuswow)"
+published = "2026-10-28"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Whisper large-v3 with a Restoration Shaman glossary (wowkb/vid/asr/C7cAXTOAqH0.*.txt; four 10-minute chunks), a +24 Murder Row timed with the creator's team and talked through with commentary (a Warrior tank, a Retribution Paladin, a Rogue and the Shaman), a Totemic build with Tidewaters over Earthweaver, Hex, Earth Elemental and Unleash Life and no Spirit Walk or Gust of Wind in this key. Proof of the creator: raider.io character Driptinus (EU Argent Dawn, Restoration Shaman, Season 2 spec rank world 27, shr-rio-ictinus); the character's profile lists youtube_profile @ictinuswow (verified by raider.io) and the bio begins 'Multi 0.1% / HoF RSham'; the video says 'my name is Ictinus'. ASR numbers stay low confidence."
+
+[[source]]
+id = "shr-rio-ictinus"
+kind = "community"
+title = "Driptinus, Shaman, Argent Dawn (EU) on raider.io"
+url = "https://raider.io/characters/eu/argent-dawn/Driptinus"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public character API and its internal profile JSON (fetched 2026-12-27, wowkb/shr/rio-driptinus-v1.json and rio-driptinus-int.json): class Shaman, active spec Restoration, Season 2 Restoration world rank 27 (region 3, realm 1) in the ranking cited above; youtube_profile @ictinuswow with youtube_verified true, twitch_profile ictinus_ with twitch_verified true; the bio says 'Multi 0.1% / HoF RSham' and lists Restoration Shaman titles from The War Within Season 2 and 3."
+
+[[source]]
+id = "shr-yt-jak"
+kind = "pro"
+title = "Resto Shaman Mythic+ Guide Midnight Season 2 (AutomaticJak, 12.1, 22 min)"
+url = "https://www.youtube.com/watch?v=UFMXeWTUXg0"
+author = "AutomaticJak (YouTube)"
+published = "2026-09-01"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Whisper large-v3 with a Restoration Shaman glossary (wowkb/vid/asr/UFMXeWTUXg0.*.txt; three chunks), posted 1 September 2026, before 12.1.5 (which has no Shaman change) and 12.1.7. AutomaticJak signs Wowhead's Mythic+ healer tier list (shr-wh-tier-mplus) and the owner named him a validated healer voice; he is a different person from Harreks, the author of Wowhead's Restoration pages and of QE Live's model. The video opens with a sponsor segment (GearUp) that is not cited. Statements about what most players or logs run describe that date; his remark about what 'most of the logs' run is not cited because it rests on an excluded log site. ASR numbers stay low confidence."

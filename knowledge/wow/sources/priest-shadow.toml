@@ -1,9 +1,11 @@
 # Sources for knowledge/wow/priest-shadow.md. `patch` is the WoW patch the content was made on. Ids are prefixed prs-.
-# DPS card. SimulationCraft first: the live Shadow action list, both MID2 profiles (Voidweaver and Archon) and the spell data of the midnight branch at commit c2557b353b; Bloodmallet's charts built on it (one Voidweaver build, no dungeon fight). Then the Wowhead guide, which wins over Method's, then Method, Blizzard's notes and hotfixes (12.1, 12.1.5, 12.1.7) and Season 2 videos.
+# DPS card. SimulationCraft first: the live Shadow action list, both MID2 profiles (Voidweaver and Archon) and the spell data of the midnight branch at commit aed40f91dc; Bloodmallet's charts built on it (one Voidweaver build, no dungeon fight). Then the Wowhead guide, which wins over Method's, then Method, Blizzard's notes and hotfixes (12.1, 12.1.5, 12.1.7) and Season 2 videos.
 # Excluded by the owner and cited nowhere: Icy Veins, archon.gg, Warcraft Logs and sites redistributing their data (Murlok and Warcraft Logs pages for the video author turned up in a web search and were not used; Wowhead's best-in-slot page links Archon).
 # Wowhead's Shadow Priest guide (overview, rotation, talents, Mythic+, gear, stats, abilities) is signed EllipsisPriest (JSON-LD) and its DPS tier list tettles: one voice per author, counted once. Method's guide is by Jaerv, a separate author.
 # Videos used (Whisper large-v3 with a glossary): LoyalxDice, the one proven Shadow Priest with Season 2 videos that was found (raider.io Shadow world rank 71, US Zul'jin, best runs +20 to +22 in all eight dungeons): the 12.1.7 update ewAkCFGugjM (3 December, 57 seconds), the 12.1.5 update 02V9BcsRAx8 (14 October, 2 minutes), the talk on Archon against Voidweaver icBUt6LdANw (1 October), the utility talk 3Zf9UWR9Utc (10 October), the reaction to the 22 September hotfix vmEKnHRW250 (19 September) and the guide update u9BJydxOt1o (28 August). The videos of the live patch and of 12.1.5 are short updates that say the spec did not change; the longer ones are 12.1 videos, so a claim only they support carries P12.1. They are one player's view: where he differs from Wowhead and Method (Mastery over Haste, Archon the bursty tree and Voidweaver the sustained one) the card says so. His key POVs, his other talks and his 12.2 PTR videos were not transcribed.
 # Videos searched and not used: Nhaji (raider.io Shadow world 13, EU Tarren Mill; the two Shadow key videos found, qtXoRpE-d2k and 5cjpe2LPN3k, are Season 1 dungeons), Salty Clams (uscp4dZSdmU 12.1 guide, fv6f6kU9nGg Murder Row +20 with commentary and other key POVs; no raider.io proof was checked), Faxy (bcksq6oSRT0 and mlBZ1WHfSyg of April 2026, Midnight 12.0; 9dqJPJUl3xc a Den of Nalorakk +12 stream; no proof checked), Realm Gaming TV fJ4xPLMu4Qs, RampageWoW fr4euLRyp5M and FirstTry GI2UMDxBEK0 (beginner guides, no credentials), Marcelian&Flame i8MNZz4iYBU (a general channel), Publik jJ_9JPX_bXY (Season 3), EjrSP 90a3_pFBKVg and XY7My2RkSqY (12.1 build videos; no character of that name in the top 1,000 Shadow rows of raider.io), ZucoWoW xMJxrjvd1vc, boreas 2FufSzJnAFg and Milaaha MtxU8nx--Mk (key POVs, no proof checked). Searches (yt-dlp ytsearch, 11 queries on guides, talk, commentated keys, rank 1 POVs, hero trees, and name searches for Nhaji, Xipto, Dukkie and EllipsisPriest; the Xipto, Dukkie and EllipsisPriest searches returned no video of theirs) returned no other Season 2 video with a proven author.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from c2557b353b to aed40f91dc (tip of midnight, 2026-12-27): apl_priest.cpp, both MID2 Shadow profiles (f753198596 and cdf09ce10b, 2026-12-03), SpellDataDump/priest.txt (6d9afecab9 2026-12-19, build 12.1.7.71586 Live) and sc_priest.cpp are byte-identical at both commits. Correction: the card said the live Shadow list was last changed on 6 December; that is the date of the file, whose 3 and 6 December commits (258b429260, cc7a44acdb) only touch the PTR copy (shadow_ptr, 12.2); the live function last changed on 2026-09-27 (e5c4bc01d6), which the generated ActionPriorityLists/default/priest_shadow.simc (4c7c73621e, 2026-09-27) confirms. Currency: the MID2 Shadow profiles regenerated on 2026-12-03, after 12.1.7, embed all 66 action lines of the live list (compared by script) and the 22 September hotfix (Mind Blast, Void Blast, Mind Flay, Psychic Link) is the last Shadow tuning and precedes the 27 September list change, so the list is current by both tests. Guide dates: Wowhead pages (EllipsisPriest) 2026-12-17 (one page 2026-10-22), Method (Jaerv) 2026-12-07, both after the list and neither predating a later tuning; LoyalxDice's videos are from 12.1 to 3 December. Resolved to Bloodmallet and the list at normal confidence, guide marked divergent: the secondary stat order of the Voidweaver run of 23 December (build 518c670; the priest engine's only change since is Discipline): Mastery leads a single target, Haste leads AoE by far, so the guides' Haste-first order and Method's single-target Haste targets diverge at one target; LoyalxDice's Mastery over Haste agrees with the single-target run. Left at low confidence: Archon against Voidweaver (the Archon profile is not charted, and the LoyalxDice sims are his own), Power Infusion and utility practice, kick loads by dungeon (SimulationCraft models none of them). Bloodmallet re-fetched 2026-12-27: same runs, nothing newer.
 
 [[source]]
 id = "prs-wow-12-1-notes"
@@ -75,12 +77,12 @@ note = "Blizzard's hotfix post of 21 December (wowkb/pages/blizzard-hotfix-1221.
 id = "prs-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft SpellDataDump/priest.txt (build 12.1.7.71586)"
-url = "https://github.com/simulationcraft/simc/blob/c2557b353b6b2042d34d5e98e109c6896107b44f/SpellDataDump/priest.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/priest.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Spell data dump of the midnight branch at commit c2557b353b6b2042d34d5e98e109c6896107b44f (last change to the file 2026-12-19; wowkb/prs/simc/priest.txt). Cooldowns, durations, charges, effect values (Psychic Link 20, Voidform +20% spell damage, tier set effects) and the spell family of each spec spell were read from the blocks by spell id."
+note = "Spell data dump of the midnight branch at commit aed40f91dc288558e5ebf5e3ff3d612b6525fe0e (last change to the file 2026-12-19; wowkb/prs/simc/priest.txt). Cooldowns, durations, charges, effect values (Psychic Link 20, Voidform +20% spell damage, tier set effects) and the spell family of each spec spell were read from the blocks by spell id."
 
 [[source]]
 id = "prs-wago-spellname"
@@ -97,34 +99,34 @@ note = "SpellName CSV of build 12.1.7.71586 (wowkb/wago/SpellName-12.1.7.71586.c
 id = "prs-simc-apl"
 kind = "pro"
 title = "SimulationCraft action list for Shadow Priest (apl_priest.cpp, function shadow)"
-url = "https://github.com/simulationcraft/simc/blob/c2557b353b6b2042d34d5e98e109c6896107b44f/engine/class_modules/apl/apl_priest.cpp"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/apl_priest.cpp"
 author = "SimulationCraft contributors (Priest APL maintainers)"
 published = "2026-12-06"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Live Shadow list at commit c2557b353b6b2042d34d5e98e109c6896107b44f (file last changed 2026-12-06, wowkb/prs/simc/apl_priest.cpp lines 45 to 130). One list for both hero trees: default, aoe (variables only), main, cds and trinkets, with Archon and Voidweaver split only by talent conditions. The PTR copy (function shadow_ptr, which differs in the Voidform, Mind Blast and Shadow Word: Death conditions) is not the live list and is not cited."
+note = "Live Shadow list at commit aed40f91dc288558e5ebf5e3ff3d612b6525fe0e (the Shadow function last changed e5c4bc01d6 on 2026-09-27, '[Shadow] Dot fresh targets for Psychic Link'; the file changed again on 2026-12-06 and 2026-12-03 for the PTR copy only; wowkb/prs/simc/apl_priest.cpp lines 45 to 130). One list for both hero trees: default, aoe (variables only), main, cds and trinkets, with Archon and Voidweaver split only by talent conditions. The PTR copy (function shadow_ptr, which differs in the Voidform, Mind Blast and Shadow Word: Death conditions) is not the live list and is not cited."
 
 [[source]]
 id = "prs-simc-profile-vw"
 kind = "pro"
 title = "SimulationCraft profile MID2_Priest_Shadow (Voidweaver)"
-url = "https://github.com/simulationcraft/simc/blob/c2557b353b6b2042d34d5e98e109c6896107b44f/profiles/MID2/MID2_Priest_Shadow.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Priest_Shadow.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Default MID2 profile at commit c2557b353b6b2042d34d5e98e109c6896107b44f (last change 2026-12-03): Void Elf, hero tree Voidweaver (profile name MID2_Priest_Shadow_Voidweaver), item level 337.4 with the 2-piece and 4-piece set, Omnium Folio runes Unleashed Fire, Self-Mending, Lingering, Critical Power, Overload, consumables Light's Potential, Flask of the Magisters, Silvermoon Parade, Void-Touched rune, Thalassian Phoenix Oil, trinkets Wavecaller's Seastone and Freightrunner's Flask, weapon Jan'thrazet."
+note = "Default MID2 profile at commit aed40f91dc288558e5ebf5e3ff3d612b6525fe0e (last change 2026-12-03): Void Elf, hero tree Voidweaver (profile name MID2_Priest_Shadow_Voidweaver), item level 337.4 with the 2-piece and 4-piece set, Omnium Folio runes Unleashed Fire, Self-Mending, Lingering, Critical Power, Overload, consumables Light's Potential, Flask of the Magisters, Silvermoon Parade, Void-Touched rune, Thalassian Phoenix Oil, trinkets Wavecaller's Seastone and Freightrunner's Flask, weapon Jan'thrazet."
 
 [[source]]
 id = "prs-simc-profile-archon"
 kind = "pro"
 title = "SimulationCraft profile MID2_Priest_Shadow_Archon"
-url = "https://github.com/simulationcraft/simc/blob/c2557b353b6b2042d34d5e98e109c6896107b44f/profiles/MID2/MID2_Priest_Shadow_Archon.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Priest_Shadow_Archon.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Second MID2 profile at commit c2557b353b6b2042d34d5e98e109c6896107b44f (last change 2026-12-03): the same gear as the Voidweaver profile with an Archon talent string (the diff is the talents line and the name). Bloodmallet's charts do not use it."
+note = "Second MID2 profile at commit aed40f91dc288558e5ebf5e3ff3d612b6525fe0e (last change 2026-12-03): the same gear as the Voidweaver profile with an Archon talent string (the diff is the talents line and the name). Bloodmallet's charts do not use it."
 
 [[source]]
 id = "prs-bm-trinkets-1t"
@@ -135,7 +137,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Simulation output, SimulationCraft build 518c670 (not the c2557b353b of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). One stationary target. Baseline with no trinket 211,218 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Hex Lord's Dooming Idol, 341 for most others, 337 for Darkmoon Dominion). 67 entries. Bloodmallet has no dungeon-style fight for this spec (dungeonslice and hecticaddcleave answer 'No standard chart')."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). One stationary target. Baseline with no trinket 211,218 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Hex Lord's Dooming Idol, 341 for most others, 337 for Darkmoon Dominion). 67 entries. Bloodmallet has no dungeon-style fight for this spec (dungeonslice and hecticaddcleave answer 'No standard chart')."
 
 [[source]]
 id = "prs-bm-trinkets-5t"
@@ -146,7 +148,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Simulation output, SimulationCraft build 518c670 (not the c2557b353b of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). Five stationary targets. Baseline with no trinket 576,207 DPS. Same item levels as the 1 target chart."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). Five stationary targets. Baseline with no trinket 576,207 DPS. Same item levels as the 1 target chart."
 
 [[source]]
 id = "prs-bm-stats-1t"
@@ -157,7 +159,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Simulation output, SimulationCraft build 518c670 (not the c2557b353b of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys, and the worst splits put 70% in the first and in the last stat); best 20/30/40/10 at 228,206 DPS, then 20/40/30/10 at 228,023 and 10/40/40/10 at 227,763; worst 70/10/10/10 at 208,131 and 10/10/10/70 at 206,226."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys, and the worst splits put 70% in the first and in the last stat); best 20/30/40/10 at 228,206 DPS, then 20/40/30/10 at 228,023 and 10/40/40/10 at 227,763; worst 70/10/10/10 at 208,131 and 10/10/10/70 at 206,226."
 
 [[source]]
 id = "prs-bm-stats-5t"
@@ -168,7 +170,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-27"
-note = "Simulation output, SimulationCraft build 518c670 (not the c2557b353b of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). 84 splits in steps of 10%; best 30/40/20/10 at 629,428 DPS, then 20/40/30/10 at 629,267 and 30/30/30/10 at 628,792; worst 10/10/10/70 at 557,100."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23, the single talent string of the MID2 Shadow Voidweaver profile (a single-build chart, not an M+ build; the Archon profile is not simulated). 84 splits in steps of 10%; best 30/40/20/10 at 629,428 DPS, then 20/40/30/10 at 629,267 and 30/30/30/10 at 628,792; worst 10/10/10/70 at 557,100."
 
 [[source]]
 id = "prs-wh-overview"

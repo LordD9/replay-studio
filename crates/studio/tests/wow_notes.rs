@@ -673,6 +673,26 @@ fn a_coached_holy_paladin_has_its_core_sections_and_the_healer_notes_and_not_the
 }
 
 #[test]
+fn a_coached_discipline_priest_has_its_core_sections_and_the_healer_notes_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("priest_discipline", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "priest-discipline.md"),
+        [
+            "Role in Mythic+",
+            "Priority (what to press)",
+            "Cooldowns and when",
+            "Defensives",
+            "Utility",
+            "Common mistakes"
+        ]
+    );
+    assert!(files_of(&sent).contains(&"role-healer.md"), "a healer spec also gets the advice shared by healers");
+    let doc = sent.docs.iter().find(|d| d.file == "priest-discipline.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("priest-discipline.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_protection_paladin_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("paladin_protection", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

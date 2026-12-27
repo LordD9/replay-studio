@@ -33,6 +33,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - WoW coaching notes for Marksmanship Hunter in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list with its dungeon-route lines, profile, spell data), the Wowhead and Method guides, Bloodmallet trinket and stat simulations, official patch notes and hotfixes, and three videos by two of the best Marksmanship players (transcribed with Whisper; no 12.1.7 video with spoken guidance exists, and the notes say so), and cover both hero trees; Sentinel is the pick. The Wowhead guide and the SimulationCraft list share an author, and the notes say so. The coach sends them to a coached Marksmanship Hunter and to a key with two specs.
 - WoW coaching notes for Survival Hunter in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft (action list with its dungeon-route lines, profile, spell data), the Wowhead and Method guides, Bloodmallet trinket and stat simulations, official patch notes and hotfixes, and one video by a Survival world rank 1 player (a 12.1 launch guide, transcribed with Whisper; no 12.1.5 or 12.1.7 Survival video was found, and the notes say so), and cover both hero trees; Sentinel is the pick. Sources disagree on how strong the spec is in M+ and the notes show both reads. The coach sends them to a coached Survival Hunter and to a key with two specs.
 
+### Changed
+
+- WoW coaching notes for Outlaw Rogue, Frost and Unholy Death Knight (with its gear note), Elemental Shaman, Feral and Balance Druid and Arcane Mage: where a current SimulationCraft action list, spell data or Bloodmallet run disagrees with a guide, the card now gives SimulationCraft's value at normal confidence and marks the guide outdated or divergent (the owner's rule that SimulationCraft is the source of truth when current), and the SimulationCraft pins and Bloodmallet runs are refreshed.
+
 ## [0.7.1] - 2026-12-25
 
 ### Security

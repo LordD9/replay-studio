@@ -1,0 +1,386 @@
+# Sources for knowledge/wow/shaman-enhancement.md. `patch` is the WoW patch the content was made on. Ids are prefixed she-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (u.gg, gearinsight, mplus.gg, wowvalor and the like). A web search for Enhancement popularity returned snippets of archon.gg, u.gg and gearinsight.app; nothing from those snippets is used (no popularity figure appears in the card). Wowhead's BiS page carries banners for Archon's tools: nothing from that link is used.
+# parses.gg (allowed for popularity only, an open log database of its own): https://parses.gg/talents/263 answered the plain fetch with an empty 3.6 KB script shell (2026-12-27) and a web search returned only a snippet for another spec (spec=264), which is partial, so nothing is cited from it; the card therefore has no popularity figure for either hero tree.
+# Reference order set by the owner (updated 2026-12-27): Enhancement is a DPS spec, so SimulationCraft is the source of truth where it is current and models the point; the guides (Wowhead, then Method) decide only where SimulationCraft is stale or does not model the point; then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and recent videos of proven Enhancement players.
+# SimulationCraft currency (proved before the guides were checked against it): branch midnight at commit aed40f91dc (2026-12-27), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19). Enhancement has no list file in engine/class_modules/apl/shaman (only Elemental); its list is the generated ActionPriorityLists/default/shaman_enhancement.simc, last regenerated 3ca15dedd4 on 2026-10-26 (after the 12.1.5 patch of 13 October and the 6 October tuning); both MID2 profiles (Stormbringer and Totemic) were regenerated f753198596 on 2026-12-03, after 12.1.7 went live (1 December), and carry the same 114 action lines as that list (compared as sets); sc_shaman.cpp has commits up to 2026-12-26. Bloodmallet charts (SimC 518c670, 2026-12-23) use the Stormbringer profile's talent string and predate the four 24 to 26 December class-module fixes (Stormblast target multipliers, Lightning Rod Versatility scaling, Stormflurry chaining, guardian modifiers on totems), so chart numbers may move slightly.
+# Talent strings: decoded against SimC's trait_data.inc of the same commit (wowkb/she/decode_talents.py, cmp_talents.py). The Stormbringer profile and every Stormbringer string of both guides differ in no spec-tree or hero-tree node except Storm Swell (SimC profile, Wowhead's single-target and raid strings, Method's single-target string) against Supercharge (Wowhead's cleave, Mythic+ and dungeon strings, Method's Mythic+ string); the class-tree differences are utility picks. The profile's talents hold no Sundering, Surging Elements, Primordial Storm, Hot Hand or Lashing Flames, so those lines of the Stormbringer branch of the list never fire.
+# Guide dates: Wowhead's six Enhancement pages (JSON-LD author wordup) have dateModified 2026-12-17 and say Midnight Season 2 without a patch number; Method's five pages (author Weber) say 'Patch 12.1.7' and 'Last Updated: 10th Dec, 2026'. They are two different authors, so their agreement counts as two voices. Both postdate the last Enhancement tuning (6 October hotfix) and 12.1.5; neither predates the latest tuning.
+# Guide-versus-SimulationCraft conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Hero tree: no conflict. SimC's default Enhancement profile is Stormbringer; both guides say Stormbringer in all content and not to play Totemic. SimC ran no head-to-head, so the size of the gap is not simulated (Wowhead says Stormbringer is ahead in all situations).
+#   2. Voltaic Blaze timing: both guides say cast it on cooldown as the top priority once the 2-piece is worn; the list casts it before Crash Lightning only under 9 Maelstrom Weapon (Fire Nova adds stacks) and skips it at 9 or more; without the 2-piece it is a filler after Stormstrike (the guides also call it a filler before the set). Resolved: the list.
+#   3. Maelstrom Weapon spending: the guides give 10 (Tempest, Lightning Bolt) and 5 as the last filler; the list adds a stage at 8 or more when Voltaic Blaze or Crash Lightning comes off cooldown within one global. Resolved: the list.
+#   4. Lines of the list that the Stormbringer profile never fires (Sundering, Primordial Storm, Surging Elements, Hot Hand, Lashing Flames, Whirling Elements lines): both guides' Stormbringer lists omit them too; no conflict, found by decoding the profile's talent string.
+#   5. AoE Ascendance: the guides cast Ascendance on cooldown; the list casts it only when Thorim's Invocation is primed to Chain Lightning (Method also says to fix the priming before the window). Resolved: the list.
+#   6. Storm Swell against Supercharge: the profile (single target) takes Storm Swell; both guides take Supercharge for Mythic+ and cleave (Wowhead's reason: more Maelstrom Weapon cycling, Storm Swell only in pure single target because the tier set needs many globals). No sim of Supercharge was run, so the guides' reason is the justification the owner's rule asks for: dungeon cleave against the profile's single-target setup. Resolved: the guides' Mythic+ pick stands for dungeons, the profile's pick for single target.
+#   7. Stat order (owner rule: when two current guides disagree with the sim, find their justification). The guides do not agree with each other: Wowhead's Stormbringer page says Agility, Critical Strike = Mastery, Haste, Versatility (reason: Season 2 gear lost its crit and Stormbringer moved toward Critical Strike for Overcharge); Method says Mastery >= Haste > Critical Strike >= Versatility without a reason; Wowhead's overview and BiS pages print older orders. Bloodmallet (SimC 518c670, key order critical strike, haste, mastery, versatility): one target flat (30/30/30/10 best, the next two within 0.6%), three and five targets 30/20/40/10, Versatility last everywhere. Resolved: the chart and Wowhead's Stormbringer page agree (Mastery, then Critical Strike, then Haste on several targets, Versatility last) and the card follows them; Method's Haste ahead of Critical Strike has no reason and the chart does not support it; on one target no order is claimed.
+#   8. Zul'jin's Guillotine Technique: Method says use it on pure single target and Twisted Horror's Tendril beats it in AoE; the Bloodmallet charts agree (Zul'jin's second on one and three targets, tenth on five). No conflict.
+#   9. Numbers against the 12.1.7.71586 spell data: Surging Totem's one-minute cooldown (both guides) is 25 seconds base plus 35 seconds from the Enhancement spec spell in the data; Astral Shift is 120 seconds in the data and 90 to 120 in Method (the lower figure is not in the data). Resolved: the game files.
+#   10. Priming of Thorim's Invocation: the video says it is irrelevant (the first Tempest of Ascendance or the spender that procced Doom Winds primes it); Method says to fix the priming before Doom Winds, Wowhead says to know what it is primed to, and SimC's AoE list casts Ascendance only when it is primed to Chain Lightning. Resolved: SimulationCraft (the video's advice is recorded as one player's practice).
+#   11. Stat budget: the video says about 800 Critical Strike rating from the three Ula'tek crit items and then Haste and Mastery with Mastery highest (the Potion of Recklessness must buff it); Bloodmallet's 3,051-rating budget has 30% (about 915) Critical Strike in the best split and Mastery 40% on several targets; no conflict.
+# Raider.IO Season 2 data (fetched 2026-12-27): the world ranking of Enhancement Shamans (ten pages of 100, wowkb/she/rio/rank*.json, ranked by Enhancement score; 926 Enhancement, 59 Elemental, 14 Restoration, 1 blank; ranks 1 to 5 are China-region characters) and the profile of Zorthar (US Frostmourne, Enhancement world 7).
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py with glossary-she.txt, she-search.sh, she-queue.sh), faster-whisper large-v3 int8 on CPU, yt-dlp calls 25 seconds apart.
+# RESULT: one video of one proven player is cited: zor thas (YouTube @zorthas; Zorthar, US Frostmourne, raider.io Enhancement world rank 7 for Season 2, Enhancement score 4,214.9; the video description links twitch.tv/zorthas, the verified Twitch field of the raider.io profile) 5Q2y5bzzVE8 'Enhancement Shaman Guide for Midnight Season 2', uploaded 2026-08-17, 7 minutes, transcribed in full. It is a 12.1 launch video, not 12.1.5 or 12.1.7: no 12.1.5 or 12.1.7 Enhancement guide or key video of a proven player was found (the 12.1.5 and 12.1.7 notes change no Enhancement ability, so the rotation advice still holds and each claim from it carries a second source or the 12.1 tag).
+# Searched (yt-dlp ytsearch, 25 seconds apart, 2026-12-27): 'Enhancement Shaman Mythic+ guide Season 2 12.1.7', 'Enhancement Shaman guide 12.1.5 Midnight Stormbringer Totemic', 'Enhancement Shaman M+ commentary Midnight Season 2 +24', 'Enhancement Shaman rotation explained Maelstrom Weapon Doom Winds Midnight', 'Enhancement Shaman rank 1 world Mythic+ Season 2', 'Enhancement Shaman Surging Totem Tempest Voltaic Blaze guide', and the newest 25 uploads of the zor thas channel. Candidates not used: Vareion RUAlc2lSuJw (37 minutes, 6 August, 12.1; his Enhancement character is not in the top 1,000 of the Season 2 ranking by name and his raider.io page found is a Druid, so no proof) and 7GlXV9_8Kxo; Sorgol97 JtlSV0Yz40s, KlVU4jQC55g, EKpg-nwReW0; Bidal IAZrIbVwOao; Berserked zJkTMYPDUho; Realm Gaming TV 7aId1UzTqjc; TheKephas _LjxWjuwB9g8 and F1DAxM_tGyE; Marcelian and Flame 4wBMNlsfjns; sour_vv key POVs PXRdOGnlMAc and Pmxj0P62sHg; Waves v8ahnLmyStw and C0DRo0Xmw38 (key POVs): none has a raider.io or Method proof checked, so none was transcribed. Method's author Weber and Wowhead's wordup have no Season 2 video found in those searches. Other Enhancement players of the Season 2 top 60 checked for a YouTube link on raider.io: only Shadi (EU Stormscale, rank 32, @shadieu) has one; his channel's newest 25 uploads were listed (vid/chan-shadi.out): all are key POVs with no talk title (the newest, -xYIl4M8A8M, is a Temple of Sethraliss +19 POV of Season 2; the rest are Season 1 or earlier dungeons), and none was head-checked or transcribed because the zor thas guide already meets the owner's floor.
+
+[[source]]
+id = "she-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Shaman, Enhancement section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md). Enhancement entry: developers' note (preserve the gameplay and improve performance outside cooldown windows), melee damage +15%, Lightning Bolt and Chain Lightning +20%, Lava Lash and Stormstrike +15%, Doom Winds' Windfury chance +50% (was +100%), Elemental Tempo no longer raises Stormstrike and Windstrike damage, healing +25%; Stormbringer Tempest main target -10% and secondary -30%, Arc Discharge fix; Totemic Surging Totem Tremor -15% and Surging Bolt -10%. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "she-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Enhancement entries used: 18 August all damage +5%; 4 September the Venomous Abyss 4-set now raises Crash Lightning's upfront damage; 9 September Doom Winds no longer interrupts channelled effects and Stormbringer's Crash Lightning no longer lets Windfury hit unintended targets; 6 October all ability and auto-attack damage +4% and Lava Lash +35% (developers' note: Enhancement underperforming, Lava Lash should contribute more). The 1 September Stormstrike and Lava Lash entry says PvP combat only and is not used as PvE."
+
+[[source]]
+id = "she-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. Enhancement entry: Static Accumulation no longer stops generating Maelstrom Weapon when activated during parts of Ascendance or Doom Winds. No other Enhancement line."
+
+[[source]]
+id = "she-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). Enhancement entries: 23 October Surging Elements missing from the Cooldown Manager, 26 October Voltaic Blaze now hits secondary targets when Ula'tek is the main target. No damage tuning for Enhancement in this log."
+
+[[source]]
+id = "she-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written (cached copy pages/blizzard-hotfix-1221.md). No Shaman line."
+
+[[source]]
+id = "she-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Shaman or Enhancement entry; cited for the patch being live and for the absence of an Enhancement change."
+
+[[source]]
+id = "she-wh-overview"
+kind = "pro"
+title = "Enhancement Shaman Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/overview-pve-dps"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. Strengths and weaknesses, the Season 2 and Midnight change lists, the hero tree comparison, the three rules of play, stats, professions, races."
+
+[[source]]
+id = "she-wh-rotation"
+kind = "pro"
+title = "Enhancement Shaman Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/rotation-cooldowns-pve-dps"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. Single-target and AoE priority lists per hero tree, openers, pre-combat check, Doom Winds, Ascendance, Thorim's Invocation, Sundering and Surging Totem."
+
+[[source]]
+id = "she-wh-talents"
+kind = "pro"
+title = "Enhancement Shaman Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/talent-builds-pve-dps"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. Import strings for raid, cleave, Mythic+ and Delves for both hero trees (decoded for this card against the SimC trait data) and the swaps."
+
+[[source]]
+id = "she-wh-mplus"
+kind = "pro"
+title = "Enhancement Shaman Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/mythic-plus-dungeon-tips"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. Viability, strengths and weaknesses, the utility table, per-dungeon builds, utility, tips and priority interrupts, the affix table."
+
+[[source]]
+id = "she-wh-bis"
+kind = "pro"
+title = "Enhancement Shaman BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/bis-gear"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. BiS sources by slot, catalyst advice, tier set text, trinket advice, crafting. Item names are in dynamic blocks and were lost. The page carries banners for Archon's tools: nothing from that link is used."
+
+[[source]]
+id = "she-wh-stats"
+kind = "pro"
+title = "Enhancement Shaman Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/shaman/enhancement/stat-priority-pve-dps"
+author = "wordup (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed wordup in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. wordup is a different author from the Method guide's Weber (she-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py); item names inside dynamic blocks were lost. Parts of the page are older than the rest: its overview still prints the 6 October tuning as news and a Mastery = Haste stat order, its BiS page a Critical Strike = Mastery = Haste order, while its stat page says Critical Strike = Mastery > Haste for Stormbringer. Stat priority per hero tree, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "she-method-intro"
+kind = "pro"
+title = "Enhancement Shaman Introduction and what has changed"
+url = "https://www.method.gg/guides/enhancement-shaman/introduction"
+author = "Weber (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Weber (moderator of the Shaman class Discord, raids with Deposit Coin on Stormscale EU, Hall of Fame on a two-day schedule), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's wordup (she-wh-overview), so the two guides are two voices. Read with curl and a plain HTML text extractor (wowkb/she/pages/m-*.body.txt). Author credentials, the 12.1.7, 12.1.5 and 12.1 change lists."
+
+[[source]]
+id = "she-method-playstyle"
+kind = "pro"
+title = "Enhancement Shaman Playstyle and Rotation"
+url = "https://www.method.gg/guides/enhancement-shaman/playstyle-and-rotation"
+author = "Weber (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Weber (moderator of the Shaman class Discord, raids with Deposit Coin on Stormscale EU, Hall of Fame on a two-day schedule), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's wordup (she-wh-overview), so the two guides are two voices. Read with curl and a plain HTML text extractor (wowkb/she/pages/m-*.body.txt). Stormbringer and Totemic priorities and openers, general playstyle (Elemental Tempo, Hot Hand, Thorim's Invocation, tab targeting), cooldowns, defensives."
+
+[[source]]
+id = "she-method-talents"
+kind = "pro"
+title = "Enhancement Shaman Talents"
+url = "https://www.method.gg/guides/enhancement-shaman/talents"
+author = "Weber (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Weber (moderator of the Shaman class Discord, raids with Deposit Coin on Stormscale EU, Hall of Fame on a two-day schedule), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's wordup (she-wh-overview), so the two guides are two voices. Read with curl and a plain HTML text extractor (wowkb/she/pages/m-*.body.txt). Two import strings for Stormbringer (single target and Mythic+; decoded for this card), class, spec, apex and hero talent notes."
+
+[[source]]
+id = "she-method-stats"
+kind = "pro"
+title = "Enhancement Shaman Stats, Races and Consumables"
+url = "https://www.method.gg/guides/enhancement-shaman/stats-races-and-consumables"
+author = "Weber (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Weber (moderator of the Shaman class Discord, raids with Deposit Coin on Stormscale EU, Hall of Fame on a two-day schedule), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's wordup (she-wh-overview), so the two guides are two voices. Read with curl and a plain HTML text extractor (wowkb/she/pages/m-*.body.txt). Stat priority, races, enchants, gems, consumables."
+
+[[source]]
+id = "she-method-gearing"
+kind = "pro"
+title = "Enhancement Shaman Midnight Gearing Guide"
+url = "https://www.method.gg/guides/enhancement-shaman/gearing"
+author = "Weber (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Weber (moderator of the Shaman class Discord, raids with Deposit Coin on Stormscale EU, Hall of Fame on a two-day schedule), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's wordup (she-wh-overview), so the two guides are two voices. Read with curl and a plain HTML text extractor (wowkb/she/pages/m-*.body.txt). Tier set, BiS lists, trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "she-simc-apl"
+kind = "pro"
+title = "SimulationCraft Enhancement Shaman default action priority list (ActionPriorityLists/default/shaman_enhancement.simc)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/ActionPriorityLists/default/shaman_enhancement.simc"
+author = "SimulationCraft contributors"
+published = "2026-10-26"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Enhancement has no list file under engine/class_modules/apl/shaman (only elemental.simc and elemental_ptr.simc); this generated default list is the one the profiles carry (lists precombat, default, aoe, cooldowns, single_sb for Stormbringer, single_totemic for Totemic; the line 'single_sb' runs with one target and no Surging Totem, 'aoe' from two targets). No fight_style branch except the raid_event.adds waits, so there is no dungeon-route model. Last regenerated 3ca15dedd4 of 2026-10-26 ('Update Generated Files ad361da'), after d5b6174999 ('Update enhancement's totemic APL & profile') and ad361da2f2 ('Undo change to potion usage condition') of the same day: it postdates 12.1.5 (13 October) and the 6 October tuning. Currency check (owner rule: SimC is the source of truth when current): both MID2 profiles of 2026-12-03 carry the same 114 action lines as this file (compared as sets), the spell data is 12.1.7.71586, and sc_shaman.cpp has commits up to 2026-12-26."
+
+[[source]]
+id = "she-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Shaman_Enhancement.simc (Stormbringer)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Shaman_Enhancement.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Internally named MID2_Shaman_Enhancement_Stormbringer: troll, level 90, role attack, five Omnium Folio nodes, Potion of Recklessness (potion_of_recklessness_2), Flask of the Blood Knights, Harandar Celebration, Void-Touched augment rune, gear ilvl 339 with the Season 2 2-piece and 4-piece and the Bite of Zul'jan 2-piece, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, Aman'muso Warlord's Vengeance and Farstrider's Chopper. Its talent string (decoded for this card against the trait data of the same commit) is the Stormbringer build with Storm Swell and no Sundering."
+
+[[source]]
+id = "she-simc-profile-totemic"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Shaman_Enhancement_Totemic.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Shaman_Enhancement_Totemic.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03. The same action lines and gear as the Stormbringer profile except the talent string (Totemic with Sundering, Surging Elements, Primordial Storm, Hot Hand and Lashing Flames, no Ascendance) and the boots."
+
+[[source]]
+id = "she-simc-module"
+kind = "pro"
+title = "SimulationCraft Shaman class module (engine/class_modules/sc_shaman.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/sc_shaman.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-26"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last commits 2026-12-26 (6b42fe3a09 'Disable target multipliers from Stormblast', d919947dc2, 4ab1f89024 'Fix Stormflurry damage multiplier chaining', 48c64762c6 'Globally enable Enhancement Shaman guardian modifier for totems'). Cited only for the module being maintained after 12.1.7; the Bloodmallet runs of 23 December predate these four fixes, so chart numbers may move slightly in the next run."
+
+[[source]]
+id = "she-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Shamans, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/shaman.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Doom Winds 60 seconds; Ascendance 15 seconds and 180 seconds; Thorim's Invocation (effect 4 -60 seconds on Ascendance's cooldown, effect 5 +2 seconds); Maelstrom Weapon 20% proc; Voltaic Blaze 10 seconds; Sundering 30 seconds; Surging Totem 25 seconds base cooldown plus 35 seconds from the Enhancement Shaman spec spell (137041 effect 29); Storm Unleashed 2% per stack spent; Supercharge 35% to refund 2 stacks; tier set 1296627 and 1296628 and Burning Core 1299975; Astral Shift 12 seconds and 120 seconds; Wind Shear 4 seconds and 12 seconds; Capacitor Totem 60 seconds; Poison Cleansing Totem 120 seconds; Cleanse Spirit 8 seconds; Wind Rush Totem 15 seconds and 120 seconds; Spirit Walk 60 seconds; Gust of Wind 20 seconds; Earthgrab Totem 30 seconds; Hex 30 seconds; Feral Lunge 30 seconds."
+
+[[source]]
+id = "she-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data (engine/dbc/generated/trait_data.inc), build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc (header 'wow build 12.1.7.71586'). Used to decode the Blizzard talent export strings of the SimC profiles and of both guides (node order by node id, class tree, spec tree and hero trees; scripts wowkb/she/decode_talents.py and cmp_talents.py). Decoding checks: the Stormbringer profile string is version 2, spec 263, 611 of 612 bits read, 34 class, 31 spec and 13 hero points."
+
+[[source]]
+id = "she-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "she-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Enhancement Shaman | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 1 target. Baseline with no trinket 213,061 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-bm-trinkets-3t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Enhancement Shaman | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 3 targets. Baseline with no trinket 430,858 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Enhancement Shaman | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 5 targets. Baseline with no trinket 689,859 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Enhancement Shaman | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 1 target. 84 splits in steps of 10%. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-bm-stats-3t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Enhancement Shaman | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 3 targets. 84 splits in steps of 10%. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Enhancement Shaman | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/shaman/enhancement"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 (wowkb/she/bm/), the talent string of the MID2 Stormbringer profile (a single-build chart, not an M+ build; troll). Damage only. Stationary targets: 5 targets. 84 splits in steps of 10%. The dungeonslice and dungeonroute fight styles answer 'No standard chart' for this spec."
+
+[[source]]
+id = "she-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Enhancement Shaman (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/shaman/enhancement"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class shaman, spec enhancement, pages 0 to 9, fetched 2026-12-27, wowkb/she/rio/rank*.json). The list is ranked by the Enhancement score; each row's spec label is the character's current spec (926 Enhancement, 59 Elemental, 14 Restoration, 1 blank). Rank 1 is a China-region character; the list is used to find proven players."
+
+[[source]]
+id = "she-rio-zorthar"
+kind = "community"
+title = "Zorthar, Shaman, Frostmourne (US) on raider.io"
+url = "https://raider.io/characters/us/frostmourne/Zorthar"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public character API and its internal profile JSON (fetched 2026-12-27, wowkb/she/rio/zorthar-prof.json and zorthar-int.json): active spec Enhancement, Season 2 Enhancement score 4,214.9 (world rank 7 in the list above, region 2, realm 1); the profile's Twitch field is 'zorthas' (verified by raider.io) and the description of the video cited here says 'i stream on https://www.twitch.tv/zorthas' under the YouTube channel zor thas (@zorthas, UCcex_X_PE_64DZNkx7toPiQ). The link is by the Twitch handle (his YouTube field on raider.io is empty)."
+
+[[source]]
+id = "she-yt-zorthas"
+kind = "pro"
+title = "Enhancement Shaman Guide for Midnight Season 2 (zor thas)"
+url = "https://www.youtube.com/watch?v=5Q2y5bzzVE8"
+author = "zor thas (Zorthar)"
+published = "2026-08-17"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Transcribed with faster-whisper large-v3 (int8, CPU) from the downloaded audio, with a glossary of the spec's spell names (vid/glossary-she.txt); [m:ss] lines in wowkb/vid/transcripts/5Q2y5bzzVE8.txt; ASR, so names and numbers can be wrong (Flame Shock is heard as 'Flametruck' and Apex wording is loose). Uploader channel zor thas (@zorthas, UCcex_X_PE_64DZNkx7toPiQ); the description says 'i stream on https://www.twitch.tv/zorthas', the verified Twitch handle of the raider.io character Zorthar (US Frostmourne): Enhancement world rank 7 for Season 2 (she-rio-zorthar). 7 minutes, 1 chunk. Uploaded 17 August 2026 (12.1 launch): 12.1.5 and 12.1.7 changed no Enhancement ability, but the numbers are launch numbers and the later 6 October tuning (+4% all damage, Lava Lash +35%) postdates it. A standalone Stormbringer guide for raid and Mythic+; chapters: talents, Maelstrom Weapon, builders, S2 tier set, spenders, priority list, Ascendance, sample gameplay, Doom Winds procs, what to ignore, gear and stats, alternative talents."

@@ -737,6 +737,26 @@ fn a_coached_holy_priest_has_its_core_sections_and_the_healer_notes_and_not_the_
 }
 
 #[test]
+fn a_coached_assassination_rogue_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("rogue_assassination", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "rogue-assassination.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (2 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Mistakes to look for"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "rogue-assassination.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("rogue-assassination.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_protection_paladin_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("paladin_protection", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

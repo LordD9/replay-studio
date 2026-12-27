@@ -1,0 +1,359 @@
+# Sources for knowledge/wow/rogue-assassination.md. `patch` is the WoW patch the content was made on. Ids are prefixed rga-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and its talent page names Archon and Murlok as places where no-Zoldyck builds show up: nothing from those links or sites is used. No page of those sites was read for this card.
+# Reference order set by the owner: Assassination is a DPS spec, so SimulationCraft comes first (action list, MID2 profiles, spell data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide (Whispyr), which wins over the Method guide (also Whispyr), then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and recent videos of proven Assassination players.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Assassination list (engine/class_modules/apl/rogue/assassination.simc, compiled into apl_rogue.cpp) has one version, for both hero trees, with no fight_style branch (no dungeon-route model); its last change is b845947a34 of 2026-09-07 by Jannick Mueller. The two MID2 profiles (Deathstalker and Fatebound, 3 December 2026) differ by a talent string and a trinket; their hero trees were not decoded. Bloodmallet charts use the Deathstalker string; the one-target and five-target charts of 23 December 2026 were read; the dungeonslice charts were not fetched.
+# Independence: the Wowhead guide and the Method guide are written by the same person, Whispyr (Wowhead's JSON-LD author; Method's page says he is 'the leading theorycrafter for Assassination Rogues' and writes the Wowhead guide), so their shared statements are one voice, not two, and the card grades them accordingly (L3 med at most where nothing else agrees). Whispyr is also a SimulationCraft contributor; the Assassination list's commit author is a different name (Jannick Mueller), so the card does not call the list Whispyr's. Inside the Wowhead guide the overview says Deathstalker is 'generally considered the stronger' and, in the same section, that Fatebound 'is recommended'; the talent page resolves it (Deathstalker 2% to 5% stronger, Fatebound easier and the recommendation for most players, top players on Deathstalker) and the card follows the talent page.
+# Raider.IO Season 2 data: the world ranking of Assassination Rogues (ten pages of 100, wowkb/rga/rio/; ranked by Assassination score, with each row labelled by the character's current spec, 331 of them Assassination) and the character profiles of Lassitude, Speedamn and Shindigw, fetched 2026-12-27.
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-rga.txt, run_video.sh, rga-search.sh, rga-meta.sh, rga-queue.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/transcripts/ and asr/.
+# Used: rga-yt-whispyr-1215 (Whispyr, 15 October 2026, 12.1.5, 18 minutes, Method guide author) and rga-yt-lassitude-1215 (Lassitude, 12 October 2026, 12.1.5, 11 minutes; raider.io Lassitude, US Area-52, Assassination world 373, bio links his channel). Both are 12.1.5 videos from proven players, which meets the owner's floor of a 12.1.5 or 12.1.7 video. Whispyr is the same voice as the Wowhead and Method guides, so his video adds facts and does not count as agreement; Lassitude is the independent one, but Assassination is his second spec (his main is Subtlety, world 192), a moderate credential, and his guide is for Fatebound only.
+# Searches run with yt-dlp ytsearch on 2026-12-27 (12 results each, logged in wowkb/vid/search.log and rga-search.out):
+#   - Assassination Rogue Mythic+ guide Season 2 12.1.7
+#   - Assassination Rogue guide 12.1.5 Midnight Deathmark Fatebound Deathstalker
+#   - Assassination Rogue M+ commentary Midnight Season 2 +24
+#   - Assassination Rogue rotation explained Mythic+ Midnight Kingsbane
+#   - Assassination Rogue rank 1 PoV commentary Mythic+
+#   - Whispyr Assassination Rogue guide Midnight
+# Candidates checked with ytmeta.py (rga-meta.out) and why they were not used:
+#   - Whispyr 'Everything Assassination in Season 2' (b3kZyBt660U, 15 August 2026, 95 minutes, 12.1 launch week) and 'The Assassination Guide For Everything' (HZXEXxFABJM, 11 August 2025, 213 minutes, a previous season): same voice as the guides and older than his 12.1.5 video; not transcribed.
+#   - Whispyr 'Midnight Assassination Rogue Bugs that NEED to be fixed' (0m09wC6hpYE) and 'Deathstalker Assassination is coming...' (nMXaCpzO7ug): listed in the search, dates not checked, titles point to pre-launch content; not read.
+#   - Lassitude's Deathstalker video: not found for Assassination (his 'Practical Guide to Deathstalker' result is Subtlety, BYx_8f0XcLs); not transcribed.
+#   - Musguete 'Assassination Rogue is Broken! Season 2 Guide' (igWiPoYPlV4, 24 August, 12.1), 'What Is Assa Rogue Better With? Fatebond vs Deathstalker Analysis' (gpE3J7s5_zM, 28 September, 12.1.5) and 'Assa Rogue is S-Tier in Season 2?! Full 12.1 PTR Breakdown' (Q-GpTpWedYk): spoken guides, but no raider.io character or Method credential found for the author (no Musguete in the 1,000 Season 2 Assassination rows); not transcribed.
+#   - Dalaran Gaming 'Assassination Rogue Guide 12.1' (lFJw787T2Do, 15 August, 54 thousand views): a general guide channel, no player credential; not transcribed.
+#   - VSpeed (YouTube @SpeedV) 'RANK 1 KING'S REST +23' (818VXg8RSjM, 11 October) and 'ASSASSINATION ROGUE IS NOT FAIR IN +21 RUBY LIFE POOLS' (PrQ-EtqWK3c, 27 September): the creator is proven (the Kings' Rest run linked in the first description, raider.io run 19758261, lists Speedamn, EU Twisting Nether, Assassination Rogue, whose Assassination rank is world 5), but the first 5 minutes of each (Whisper) are party comms and callouts (kicks, dodges, cooldown calls) with no spec commentary; not cited. 'Rank 1 + 17 Kings' Rest' (rwmJQLVEjbc) shows in the search list and was not checked.
+#   - Luranor 'King's Rest +14 | Assassination Rogue POV' (7upOhIaJkwg, 1 September, 3 thousand views): its description says 'No commentary - full gameplay POV', and no raider.io character was found for the channel; not transcribed.
+#   - Shindigg 'Mythic Twin Fangs | Assassination Rogue PoV' (VjSHQNMR37A, 3 September, 8 minutes, description 'Killed in 57 pulls with the guild'): a raid boss POV, not M+; the creator is proven (raider.io Shindigw, US Area-52, Assassination world 25, lists the verified YouTube channel @shindigg672); not transcribed.
+#   - Whispyr's channel list (@whispyrRogue, newest 25, chan-whispyr.out) and ytmeta dates (rga-meta2.out): the newest upload is 'Raid + Assassination Season 3 Overview' (oWNsluNM3FA, 7 December 2026, 55 minutes), about Season 3 (12.2 PTR), out of this card's season; 'Kith'ix First Look - Patch 12.1.5' (_RqREgnO62w, 17 September, PTR), 'Bye Bye Puzzle Box' (WtRqmNBkcEo, 16 September), 'Blizzcon and My Season so far!' (2MDTo_hOrwQ, 9 September), 'All the small things' (5wcIl2cPoMw, 6 September), 'Fatebound is BACK' (1qclgMKPdz4, 30 August) and 'Bonus Rolling as an Assassination Rogue in Midnight Season 2' (EvMNv-r1gz0, 24 August) are 12.1 or PTR videos by the same voice, all older than his 12.1.5 update; not transcribed.
+#   - Zerocool (YouTube @Zerocoolpro, raider.io Zerøcool EU Silvermoon, Assassination world 11, channel listed in his profile) and SpeedV: channel lists (chan-zerocool.out, chan-speedv.out) are key POVs titled by key and score, with no talk or guide upload; not transcribed (Speedamn's two heads were checked above).
+#   - RampageWoW and TheKephas rotation clips (1 to 2 minutes), Subtlety and Outlaw videos (Killakris, Bidal, Dalaran Gaming Outlaw), PvP guides and 2025 or earlier videos: other specs, PvP or older seasons.
+# The owner's rule of one proven 12.1.5 or 12.1.7 video is met by the two videos used.
+# Not searched: Laleta and Duhquavion (US ranks 13 and 21; no channel in their raider.io profiles); the search queries and channel lists above are the whole search.
+
+[[source]]
+id = "rga-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Rogue, Assassination section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News. Rogue class lines (Thistle Tea choice node, Atrophic Poison), Fatebound (Deal Fate 60%), Deathstalker (Unshakeable Drive fixes) and the Assassination list (energy economy developers' note, Unstable Toxin, Implacable ranks 1 and 3, Internal Bleeding, Iron Wire, Dashing Scoundrel, all damage +20%, Deathmark 75%, Kingsbane -15%, Shrouded Suffocation, Avulsion, Motivated Murderer, Rapid Injection, Venomous Wounds, Blindside). Values are the 12.1.0 launch values."
+
+[[source]]
+id = "rga-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Assassination entries used: 18 August (all damage +4%), 27 August (Deathstalker's Mark removed from an unattackable target; Darkest Night granted), 1 September (Caustic Spatter no longer triggers from non-class Nature damage), 10 September (Thistle Tea in the Cooldown Manager), 22 September (Deathmark as a large aura on raid frames). Read and not used because PvP only: 25 August (Kingsbane, Implacable rank 3, Fatebound Coin), 1 September and 22 September (all damage -4% in PvP)."
+
+[[source]]
+id = "rga-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cited for the absence of an Assassination balance change: its Rogue section holds a Shiv visual fix, a Mutilate weapon trail and a Crimson Tempest animation (and an Outlaw Deft Maneuvers change)."
+
+[[source]]
+id = "rga-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling page of the 12.1.5 cycle. Its Assassination entry (27 October) is Deathstalker's Mark, Hunt Them Down and Darkest Night in PvP combat only; the Subtlety entries are not used. Cited for the absence of a PvE Assassination change."
+
+[[source]]
+id = "rga-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written. It has no Rogue line."
+
+[[source]]
+id = "rga-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Rogue section; cited for the patch being live and for the absence of an Assassination change."
+
+[[source]]
+id = "rga-wh-overview"
+kind = "pro"
+title = "Assassination Rogue DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/overview-pve-dps"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. Strengths and weaknesses, the 12.1 changes, the hero tree comparison, the three rules of play, stats, professions, races."
+
+[[source]]
+id = "rga-wh-rotation"
+kind = "pro"
+title = "Assassination Rogue Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/rotation-cooldowns-pve-dps"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. Single-target and AoE priorities per hero tree, openers, Deathmark, Kingsbane, Vanish, Improved Garrote, pooling and the Envenom chain."
+
+[[source]]
+id = "rga-wh-talents"
+kind = "pro"
+title = "Assassination Rogue Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/talent-builds-pve-dps"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. Import strings for raid, Mythic+ and Delves for both hero trees (not decoded here) and the swaps (Sudden Demise, Implacable, Zoldyck, Avulsion, Dashing Scoundrel)."
+
+[[source]]
+id = "rga-wh-mplus"
+kind = "pro"
+title = "Assassination Rogue Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/mythic-plus-dungeon-tips"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. Viability, strengths and weaknesses, per-dungeon utility, interrupt and defensive notes, affix swap table and tips."
+
+[[source]]
+id = "rga-wh-bis"
+kind = "pro"
+title = "Assassination Rogue BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/bis-gear"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. BiS sources by slot, catalyst picks and gear approach. Item names are in dynamic blocks and were lost. The page carries a banner for Archon's popular-gear tool: nothing from that link is used."
+
+[[source]]
+id = "rga-wh-stats"
+kind = "pro"
+title = "Assassination Rogue Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/assassination/stat-priority-pve-dps"
+author = "Whispyr (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Whispyr in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, openers, tooltips, talent import strings) were read from the guide markup embedded in the page (WH.markup.printHtml), not from search snippets; item names inside dynamic blocks were lost. Whispyr also writes the Method guide (rga-method-intro), so the two guides are one voice. Stat priority for both hero trees, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "rga-method-intro"
+kind = "pro"
+title = "Assassination Rogue Introduction and what has changed"
+url = "https://www.method.gg/guides/assassination-rogue/introduction"
+author = "Whispyr (Method)"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Whispyr, headed 'Midnight 12.1.7', 'Last Updated: 3rd Dec, 2026'. The author describes himself as a Shadow in the Rogue class Discord Ravenholdt, a SimulationCraft contributor, 'the leading theorycrafter for Assassination Rogues' and the writer of the Wowhead Assassination guide (rga-wh-overview): the same voice as Wowhead, counted once. Read with curl and a plain HTML text extractor. Author credentials, the 12.1.7, 12.1.5, 12.1 and Midnight change lists."
+
+[[source]]
+id = "rga-method-playstyle"
+kind = "pro"
+title = "Assassination Rogue Playstyle and Rotation"
+url = "https://www.method.gg/guides/assassination-rogue/playstyle-and-rotation"
+author = "Whispyr (Method)"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Whispyr, headed 'Midnight 12.1.7', 'Last Updated: 3rd Dec, 2026'. The author describes himself as a Shadow in the Rogue class Discord Ravenholdt, a SimulationCraft contributor, 'the leading theorycrafter for Assassination Rogues' and the writer of the Wowhead Assassination guide (rga-wh-overview): the same voice as Wowhead, counted once. Read with curl and a plain HTML text extractor. General rotation, single-target and AoE openers, cooldowns, defensives."
+
+[[source]]
+id = "rga-method-talents"
+kind = "pro"
+title = "Assassination Rogue Talents"
+url = "https://www.method.gg/guides/assassination-rogue/talents"
+author = "Whispyr (Method)"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Whispyr, headed 'Midnight 12.1.7', 'Last Updated: 3rd Dec, 2026'. The author describes himself as a Shadow in the Rogue class Discord Ravenholdt, a SimulationCraft contributor, 'the leading theorycrafter for Assassination Rogues' and the writer of the Wowhead Assassination guide (rga-wh-overview): the same voice as Wowhead, counted once. Read with curl and a plain HTML text extractor. Hero tree comparison, three import strings, class, spec and apex talent notes."
+
+[[source]]
+id = "rga-method-stats"
+kind = "pro"
+title = "Assassination Rogue Stats, Races and Consumables"
+url = "https://www.method.gg/guides/assassination-rogue/stats-races-and-consumables"
+author = "Whispyr (Method)"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Whispyr, headed 'Midnight 12.1.7', 'Last Updated: 3rd Dec, 2026'. The author describes himself as a Shadow in the Rogue class Discord Ravenholdt, a SimulationCraft contributor, 'the leading theorycrafter for Assassination Rogues' and the writer of the Wowhead Assassination guide (rga-wh-overview): the same voice as Wowhead, counted once. Read with curl and a plain HTML text extractor. Stat priority, races, enchants, gems, consumables."
+
+[[source]]
+id = "rga-method-gearing"
+kind = "pro"
+title = "Assassination Rogue Midnight Gearing Guide"
+url = "https://www.method.gg/guides/assassination-rogue/gearing"
+author = "Whispyr (Method)"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Whispyr, headed 'Midnight 12.1.7', 'Last Updated: 3rd Dec, 2026'. The author describes himself as a Shadow in the Rogue class Discord Ravenholdt, a SimulationCraft contributor, 'the leading theorycrafter for Assassination Rogues' and the writer of the Wowhead Assassination guide (rga-wh-overview): the same voice as Wowhead, counted once. Read with curl and a plain HTML text extractor. Tier set bonuses, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "rga-simc-apl"
+kind = "pro"
+title = "SimulationCraft Assassination Rogue action priority list (apl/rogue/assassination.simc, compiled into apl_rogue.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/rogue/assassination.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). One list for both hero trees (lists default, cds, core_dot, generate, spend, items, misc_cds, vanish), single target decided by `spell_targets.fan_of_knives=1`. The file's last change is b845947a34 of 2026-09-07 ('[Assassination] Fix Axe + Update Profiles'); nothing in the list reads fight_style, so it has no dungeon-route branch. The same text is compiled into engine/class_modules/apl/apl_rogue.cpp."
+
+[[source]]
+id = "rga-simc-profile-ds"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Rogue_Assassination.simc (Deathstalker)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Rogue_Assassination.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Troll, level 90, role attack, a Deathstalker talent string (not decoded here), five Omnium Folio nodes, Light's Potential, Flask of the Shattered Sun, Harandar Celebration, Void-Touched rune, Thalassian Phoenix Oil, the Season 2 tier set (2 and 4 pieces), Font of Venomous Rage and Voracious Heart of Ula'tek, Zatha'tek, Breath of Corruption and Sharpened Lightwood Slasher, average item level 338.6."
+
+[[source]]
+id = "rga-simc-profile-fb"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Rogue_Assassination_Fatebound.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Rogue_Assassination_Fatebound.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last change f753198596. Same character as the Deathstalker profile with a Fatebound hero tree talent string and Voracious Heart of Ula'tek with Zul'jin's Guillotine Technique as trinkets."
+
+[[source]]
+id = "rga-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Rogues, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/rogue.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Deathmark 120 seconds, 16 seconds, +75% Garrote, Rupture and Lethal Poison damage; Kingsbane 35 energy, 60 seconds, 14 seconds, 1 combo point; Garrote 45 energy, 6 seconds; Rupture 25 energy; Crimson Tempest 60 energy; Fan of Knives 35 energy; Shiv 30 energy, 30 seconds; Vanish 120 seconds; Feint 35 energy, 6 seconds, 15-second charge; Cloak of Shadows 120 seconds, 5 seconds; Evasion 120 seconds, 10 seconds; Kick 15 seconds, 6-second lock; the tier 2-piece (spell 1296590: Envenom +10%, damage +3%) and 4-piece (spell 1296591)."
+
+[[source]]
+id = "rga-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "rga-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Assassination Rogue | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/rogue/assassination"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:23 UTC, the Deathstalker talent string of the MID2 Assassination profile (a single-build chart, not an M+ build; Troll). Damage only. One stationary target. Baseline with no trinket 216,145 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Voracious Heart of Ula'tek, Zul'jin's Guillotine Technique and Font of Venomous Rage, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets."
+
+[[source]]
+id = "rga-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Assassination Rogue | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/rogue/assassination"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:25 UTC, the Deathstalker talent string of the MID2 Assassination profile (a single-build chart, not an M+ build; Troll). Damage only. Five stationary targets. Baseline with no trinket 373,290 DPS. Same item levels as the 1 target chart. The dungeonslice fight style was not fetched."
+
+[[source]]
+id = "rga-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Assassination Rogue | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/rogue/assassination"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:47 UTC, the Deathstalker talent string of the MID2 Assassination profile (a single-build chart, not an M+ build; Troll). Damage only. 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys); best 40/30/20/10 at 237,365 DPS, 30/30/30/10 at 236,958, worst 10/10/10/70 at 207,897."
+
+[[source]]
+id = "rga-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Assassination Rogue | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/rogue/assassination"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:48 UTC, the Deathstalker talent string of the MID2 Assassination profile (a single-build chart, not an M+ build; Troll). Damage only. 84 splits in steps of 10%; best 30/40/20/10 at 403,516 DPS, 40/40/10/10 at 402,791, worst 10/10/10/70 at 331,794."
+
+[[source]]
+id = "rga-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Assassination Rogue (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/rogue/assassination"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class rogue, spec assassination, pages 0 to 9, fetched 2026-12-27). The list is ranked by the Assassination score (checked on Speedamn, Shindigw and Lassitude: each row's rank and score equal the character profile's spec_259 rank and Assassination spec score), but each row's spec label is the character's current spec: of the 1,000 rows 658 say Subtlety, 331 Assassination, 8 Outlaw and 3 are unlabelled. Each row has the best run in each of the eight dungeons; no hero tree and no group data. Rows 1 to 6: 4,324 (CN, Subtlety label), Kevylx (US Frostmourne, 4,280), 4,255 (CN), 4,254 (CN), Speedamn (EU Twisting Nether, 4,250) and Slimak (EU Lordaeron)."
+
+[[source]]
+id = "rga-rio-lassitude"
+kind = "community"
+title = "Lassitude, Rogue, Area-52 (US) on raider.io"
+url = "https://raider.io/characters/us/area-52/Lassitude"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public character API (profile last crawled 2026-12-26, fetched 2026-12-27, wowkb/rga/rio/lassitude.json and lassitude-int.json): Dwarf Rogue, active spec Subtlety, Midnight Season 2 DPS score 4,277 (Assassination 3,940), mythic_plus_ranks spec_259 (Assassination) world 373, spec_261 (Subtlety) world 192; a Ruby Life Pools +23 run as Assassination. The character biography links the YouTube channel UChhczJJ-mhFkjZocM_UaEeA ('I make Rogue Guide Videos'), the channel of the 'Practical Guide' videos. Proof of the creator of the Lassitude video; Assassination is his second spec, which the card says wherever it uses him."
+
+[[source]]
+id = "rga-yt-whispyr-1215"
+kind = "pro"
+title = "Kith'ix Loot? Deathstalker? Assassination Rogue 12.1.5 Mid Season Update"
+url = "https://www.youtube.com/watch?v=A-w7jDLpxiU"
+author = "Whispyr (YouTube Whispyr; Method and Wowhead guide author)"
+published = "2026-10-15"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "18-minute spoken video uploaded 2026-10-15, after the 12.1.5 patch, by the author of the Method and Wowhead Assassination guides (rga-method-intro, rga-wh-overview): Method credentials as the leading Assassination theorycrafter, same voice as the guides, counted once as an author. Whisper large-v3 (faster-whisper, int8, CPU, an Assassination glossary as initial prompt, vid/glossary-rga.txt), 2 chunks, timestamps as in the transcript (vid/asr/A-w7jDLpxiU.0.txt and .1.txt). ASR writes 'Ulitech' for Ula'tek, 'kithix' for Kith'ix and 'Murloc' for the Murlok site; numbers from it (about -1.5% and +3% for the trinket, 6.5% to 7% second hand) are low confidence. He names the Archon and Murlok sites only to explain why they lag a patch; nothing from them is used."
+
+[[source]]
+id = "rga-yt-lassitude-1215"
+kind = "pro"
+title = "[12.1.5] A Practical Guide to Assassination Rogue"
+url = "https://www.youtube.com/watch?v=Vl3wRNQThtQ"
+author = "Lassitude (YouTube; raider.io Lassitude, US Area-52)"
+published = "2026-10-12"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "11-minute spoken guide uploaded 2026-10-12 (12.1.5) for the Fatebound build; he says the Deathstalker build gets a separate video, which the searches did not find. Creator proof: the raider.io profile of Lassitude (US Area-52) lists the YouTube channel UChhczJJ-mhFkjZocM_UaEeA ('I make Rogue Guide Videos') in its biography and shows Assassination (spec 259) world 373 and an Assassination score of 3,940 in Season 2 (rga-rio-lassitude); his main spec is Subtlety, so the credential is moderate for this spec. Whisper large-v3 (faster-whisper, int8, CPU, an Assassination glossary as initial prompt, vid/glossary-rga.txt), 2 chunks, timestamps as in the transcript (vid/asr/Vl3wRNQThtQ.0.txt and .1.txt). The ASR writes 'Invenom' for Envenom, 'Band of Knives' and 'Phantom Knives' for Fan of Knives, 'Ossic's batter' for Caustic Spatter, 'resell' for what is probably restealth and 'Garote' for Garrote; numbers from it (Pandemic 30%, autoattacks up to 15% of single-target damage) are low confidence. Independent voice from the Whispyr guides."

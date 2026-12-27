@@ -689,3 +689,23 @@ fn a_coached_protection_paladin_has_its_core_sections_and_not_the_lists() {
     let doc = sent.docs.iter().find(|d| d.file == "paladin-protection.md").map(|d| d.text.len()).unwrap_or_default();
     println!("paladin-protection.md sent to its coached player: {doc} bytes");
 }
+
+#[test]
+fn a_coached_retribution_paladin_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("paladin_retribution", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "paladin-retribution.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (2 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "paladin-retribution.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("paladin-retribution.md sent to its coached player: {doc} bytes");
+}

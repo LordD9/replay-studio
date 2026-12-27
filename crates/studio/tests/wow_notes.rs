@@ -897,6 +897,26 @@ fn a_coached_destruction_warlock_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
+fn a_coached_arms_warrior_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("warrior_arms", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "warrior-arms.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target (and cleave)",
+            "Priority: AoE (3 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Mistakes to look for"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "warrior-arms.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("warrior-arms.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_protection_paladin_has_its_core_sections_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("paladin_protection", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

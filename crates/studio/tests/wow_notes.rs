@@ -697,6 +697,26 @@ fn a_coached_discipline_priest_has_its_core_sections_and_the_healer_notes_and_no
 }
 
 #[test]
+fn a_coached_shadow_priest_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("priest_shadow", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "priest-shadow.md"),
+        [
+            "What the spec does in M+",
+            "Priority: single target",
+            "Priority: AoE (3 or more targets)",
+            "Cooldowns and alignment",
+            "Defensives and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "priest-shadow.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("priest-shadow.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
 fn a_coached_holy_priest_has_its_core_sections_and_the_healer_notes_and_not_the_lists() {
     let none = BTreeSet::new();
     let sent = wow().select_sections(&ask("priest_holy", &[], &none)).unwrap_or_else(|e| panic!("{e}"));

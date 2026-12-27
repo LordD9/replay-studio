@@ -671,3 +671,21 @@ fn a_coached_holy_paladin_has_its_core_sections_and_the_healer_notes_and_not_the
     let doc = sent.docs.iter().find(|d| d.file == "paladin-holy.md").map(|d| d.text.len()).unwrap_or_default();
     println!("paladin-holy.md sent to its coached player: {doc} bytes");
 }
+
+#[test]
+fn a_coached_protection_paladin_has_its_core_sections_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("paladin_protection", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "paladin-protection.md"),
+        [
+            "What the spec does in M+",
+            "Priority (what to press)",
+            "Defensive cooldowns and when to press them",
+            "Interrupts and utility",
+            "Common mistakes"
+        ]
+    );
+    let doc = sent.docs.iter().find(|d| d.file == "paladin-protection.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("paladin-protection.md sent to its coached player: {doc} bytes");
+}

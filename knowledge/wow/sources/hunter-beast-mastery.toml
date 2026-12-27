@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/hunter-beast-mastery.md. `patch` is the WoW patch the content was made on. Ids are prefixed hbm-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool, and Method's gearing page the same: nothing from those links is used. The video descriptions of the Bansherz uploads link to Warcraft Logs reports: nothing from them is used. Search results from Icy Veins, Archon and Murlok seen while searching were not cited, not even as a cross-check.
-# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit 852a46667b, tip of the midnight branch on 2026-12-26), then the Wowhead guide (Tarlo), then Method (Qenjua), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (action list, MID2 profile and class data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide (Tarlo), then Method (Qenjua), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Beast Mastery list is engine/class_modules/apl/hunter/bm.txt, last changed 8606c6fde4 of 2026-10-27 by Azortharion; bm_ptr.txt is the PTR copy and is not cited. MID2 has a single Beast Mastery profile (MID2_Hunter_Beast_Mastery.simc, a single-target Pack Leader build with Omnium Folio nodes). There is no Dark Ranger or M+ profile.
 # Independence: the SimulationCraft list is by Azortharion; Tarlo (Wowhead) and Qenjua (Method) are separate authors and no source says which follows which. The two guides agree on most priorities, and both are close to the SimulationCraft list.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2): three videos are cited, all with Whisper large-v3 (faster-whisper, int8, CPU, glossary of the spec's spell names as initial prompt; scripts in wowkb/vid/, glossary-hbm.txt): Azortharion's 12.1.5 patch video (o82k9anGiUI, 12 Oct 2026, the one 12.1.5 video with spoken commentary), and two 12.1 talk videos that the 12.1.5 and 12.1.7 sources repeat: Azortharion's 'Apex Trick' (X9f_KDPUIT0, 15 Sep 2026) and Bansherz's guide (67DPiF5MD40, 9 Aug 2026). No 12.1.5 or 12.1.7 video with spoken guidance on Beast Mastery in M+ was found: the key runs of both proven players from that period carry party comms only. Proof of the players: raider.io Beast Mastery rankings, Banshers (US, Stormrage) world rank 2 and Azortharion (EU, Kazzak) world rank 40 (hbm-rio-banshers, hbm-rio-azortharion); Azortharion also wrote the SimulationCraft Beast Mastery list. Beast Mastery had no change in 12.1.5 or 12.1.7, so a 12.1 video claim is tagged P12.1 only when no 12.1.7 source repeats it.
@@ -16,6 +16,8 @@
 #   - Bansherz '+24 Den of Nalorakk | BM Hunter PoV' (baTJJe_79q8, 16 Dec 2026, 12.1.7, 29 min): proven by raider.io (Banshers, rank 2, +24 Den of Nalorakk Beast Mastery run on 15 Dec). First 5 minutes transcribed: party comms (kicks, fishing, route), no spec commentary; nothing cited. His '+20 Murder Row BM Hunter PoV' (5Rim-58SN5o, 4 Sep) is the same series.
 #   - Vesp 'ULTIMATE Midnight Beast Mastery Hunter Guide' (S9MiSe_z7r0, 30 Mar 2026, Season 1) and 'ULTIMATE Pack Leader Beast Mastery Hunter Guide' (CxSwZH8aEm0, 11 Apr 2026): chaptered guides, but they predate 12.1 and Season 2 and no raider.io or Method credential was checked; not transcribed. TheKephas (8PiT0MWPVAY, 7x_83cxampM, April), TwoAngryFrogs (8n6HNW06BjA, April), Aladdin (EuJFXKk5rmQ, March), Azortharion's 'Best Hunter Spec for High Keys' (GQiL-H8IZwA, 4 Apr): Season 1, not transcribed.
 #   - Saltii '12.1 BM Hunter M+ Guide' (svp3_QmmYxU, 11 Aug 2026, 3 min) and Awoo 'Complete Hunter Guide' (LSKkSnwBtbs, 19 Aug 2026, 19 min, all three Hunter specs): 12.1 guides, no credential checked, not transcribed. Azortharion's 'Is BM Actually Good Now?' (gtSjVz_PDvI, 1 Sep), the Aug 25 tuning video (dwfufW2Yclk), the sims overview (heNsxQq8oLY, 18 Aug) and the 1-minute Font and bug videos: 12.1 talk videos, not transcribed in this run for lack of time (the two 12.1 talk videos above were taken first). Azortharion's 12.2 PTR videos (mHK9XtTAMG4, n-cOhvigvIM, gg72-B5XxWU, IIY_KwDrmZQ) describe a later patch and are not cited.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 852a46667b to aed40f91dc (tip of midnight, 2026-12-27): the Beast Mastery list (apl/hunter/bm.txt, last change 8606c6fde4 2026-10-27), the MID2 Beast Mastery profile (f753198596 and cdf09ce10b, 2026-12-03) and the live spell data (SpellDataDump/hunter.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits; sc_hunter.cpp changed (26 December, Season 3 tier only) and is not cited. Currency: the profile regenerated on 2026-12-03, after 12.1.7, embeds all 58 action lines of the list (compared by script), and no Beast Mastery tuning follows the 27 October list change (no Beast Mastery line in the 12.1.5 notes and hotfixes, the 12.1.7 notes or the 21 December hotfixes), so the list is current. Guide dates: Wowhead pages (Tarlo) 2026-12-17, Method (Qenjua) 2026-12-03, both after the list and neither predating a later tuning; Bansherz's video is from the 12.1 launch and Azortharion's from 12.1.5. Resolved to SimulationCraft at normal confidence, guide marked divergent: the secondary stat order from Bloodmallet's 23 December run of build 518c670 (the Hunter engine has no live change since that build; one target Mastery, Haste, Critical Strike, Versatility; five targets Mastery, Critical Strike, Versatility, Haste; Wowhead's Critical Strike over Haste diverges in single target, Method's Haste-Versatility tie in AoE is not borne out) and the Cobra Shot rule with Cobra Fang (maximum stacks). The list carries no opener, so the guides' openers, pet and Hunter's Mark advice, the pack-timing practice of Azortharion and Bansherz and the utility notes stay as they were: SimulationCraft does not model them. Bloodmallet re-fetched 2026-12-27: same runs, nothing newer.
 
 [[source]]
 id = "hbm-wow-12-1-notes"
@@ -241,34 +243,34 @@ note = "Method page by Qenjua, headed 'Patch 12.1.7, Last Updated: 3rd Dec, 2026
 id = "hbm-simc-apl"
 kind = "pro"
 title = "SimulationCraft Beast Mastery Hunter action priority list (apl/hunter/bm.txt)"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/engine/class_modules/apl/hunter/bm.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/hunter/bm.txt"
 author = "Azortharion, SimulationCraft"
 published = "2026-10-27"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change 8606c6fde4 of 2026-10-27 '[Hunter] BM & SV APL Updates' by Azortharion (earlier 1b8bcd1d76 of 2026-09-30 '[Hunter] BM AoE APL Update'); the file is unchanged since, so it is current at 12.1.7. It holds a single-target and a cleave list for each hero tree (st and cleave for Pack Leader, drst and drcleave for Dark Ranger), selected by whether Black Arrow is talented. bm_ptr.txt is the PTR copy (it differs in the Kill Command and trinket lines) and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27, the branch live for 12.1.7). Last change 8606c6fde4 of 2026-10-27 '[Hunter] BM & SV APL Updates' by Azortharion (earlier 1b8bcd1d76 of 2026-09-30 '[Hunter] BM AoE APL Update'); the file is unchanged since, so it is current at 12.1.7. It holds a single-target and a cleave list for each hero tree (st and cleave for Pack Leader, drst and drcleave for Dark Ranger), selected by whether Black Arrow is talented. bm_ptr.txt is the PTR copy (it differs in the Kill Command and trinket lines) and is not cited. Only simple conditions are cited; the expression syntax is paraphrased."
 
 [[source]]
 id = "hbm-simc-profile"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Hunter_Beast_Mastery.simc"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/profiles/MID2/MID2_Hunter_Beast_Mastery.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Hunter_Beast_Mastery.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. The only MID2 Beast Mastery profile: sim name MID2_Hunter_Beast_Mastery, Dwarf, role attack, a single-target talent string, 7 Omnium Folio nodes, item level 338.67, the Season 2 tier set 2 and 4 piece, Caustic Repose Greatbow, Twisted Horror's Tendril and Voracious Heart of Ula'tek, Potion of Recklessness, Flask of the Blood Knights, Silvermoon Parade. Its APL is the bm.txt list."
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. The only MID2 Beast Mastery profile: sim name MID2_Hunter_Beast_Mastery, Dwarf, role attack, a single-target talent string, 7 Omnium Folio nodes, item level 338.67, the Season 2 tier set 2 and 4 piece, Caustic Repose Greatbow, Twisted Horror's Tendril and Voracious Heart of Ula'tek, Potion of Recklessness, Flask of the Blood Knights, Silvermoon Parade. Its APL is the bm.txt list."
 
 [[source]]
 id = "hbm-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Hunters, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/852a46667bbc4603f6206cc5b7653189cd84f039/SpellDataDump/hunter.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/hunter.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 852a46667b; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, costs, durations and effect values (for example Bestial Wrath 90 seconds with The Beast Within -60 seconds, Beast Cleave 70% for 10 seconds, Nature's Ally 15%, the Kill Command buff 30% for 8 seconds). Host github.com, so hbm-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, charges, costs, durations and effect values (for example Bestial Wrath 90 seconds with The Beast Within -60 seconds, Beast Cleave 70% for 10 seconds, Nature's Ally 15%, the Kill Command buff 30% for 8 seconds). Host github.com, so hbm-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "hbm-wago-spellname"
@@ -290,7 +292,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:03 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). One stationary target. Baseline with no trinket 241,281 DPS. Each trinket is listed at its highest simulated item level (344 for raid trinkets Voracious Heart of Ula'tek, Zul'jin's Guillotine Technique and Font of Venomous Rage, 341 for most others, 337 for Darkmoon Dominion). Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:03 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). One stationary target. Baseline with no trinket 241,281 DPS. Each trinket is listed at its highest simulated item level (344 for raid trinkets Voracious Heart of Ula'tek, Zul'jin's Guillotine Technique and Font of Venomous Rage, 341 for most others, 337 for Darkmoon Dominion). Bloodmallet has no dungeon-style fight for this spec (dungeonslice answers 'No standard chart')."
 
 [[source]]
 id = "hbm-bm-trinkets-5t"
@@ -301,7 +303,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 03:05 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). Five stationary targets. Baseline with no trinket 383,396 DPS. Same item levels as the 1 target chart."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:05 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). Five stationary targets. Baseline with no trinket 383,396 DPS. Same item levels as the 1 target chart."
 
 [[source]]
 id = "hbm-bm-stats-1t"
@@ -312,7 +314,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 20/30/40/10 at 263,418 DPS, worst 10/10/10/70 at 242,174 and 70/10/10/10 at 242,050. The chart overrides the profile's talents with a single-target Pack Leader string."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility, as in the other Bloodmallet charts of this knowledge base); best 20/30/40/10 at 263,418 DPS, worst 10/10/10/70 at 242,174 and 70/10/10/10 at 242,050. The chart overrides the profile's talents with a single-target Pack Leader string."
 
 [[source]]
 id = "hbm-bm-stats-5t"
@@ -323,7 +325,7 @@ author = "Bloodmallet (bloodytools, SimulationCraft)"
 published = "2026-12-23"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "Simulation output, SimulationCraft build 518c670 (not the 852a46667b of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). 84 splits in steps of 10%; best 30/10/40/20 at 421,901 DPS, worst 10/70/10/10 at 379,716."
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:43 UTC, 60,000 iterations, the single-target Pack Leader talent string of the MID2 profile (not an M+ build, not Dark Ranger). 84 splits in steps of 10%; best 30/10/40/20 at 421,901 DPS, worst 10/70/10/10 at 379,716."
 
 [[source]]
 id = "hbm-rio-bm-ranking"

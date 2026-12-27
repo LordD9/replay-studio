@@ -420,8 +420,12 @@ fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_t
 
     let missed = Ask { interrupt_missed: true, ..ask("shaman_elemental", &group, &none) };
     let sent = wow().select_sections(&missed).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(files_of(&sent), ["druid-balance.md", "shaman-elemental.md", "dungeon-the-blinding-vale.md"]);
+    assert_eq!(
+        files_of(&sent),
+        ["druid-balance.md", "priest-holy.md", "shaman-elemental.md", "dungeon-the-blinding-vale.md"]
+    );
     assert_eq!(headings_of(&sent, "druid-balance.md"), ["Interrupts and utility"]);
+    assert_eq!(headings_of(&sent, "priest-holy.md"), ["Utility"]);
 
     // A player who is coached and in the group at once is coached: a mirror is not two docs.
     let mirror = ["shaman_elemental"];
@@ -690,6 +694,26 @@ fn a_coached_discipline_priest_has_its_core_sections_and_the_healer_notes_and_no
     assert!(files_of(&sent).contains(&"role-healer.md"), "a healer spec also gets the advice shared by healers");
     let doc = sent.docs.iter().find(|d| d.file == "priest-discipline.md").map(|d| d.text.len()).unwrap_or_default();
     println!("priest-discipline.md sent to its coached player: {doc} bytes");
+}
+
+#[test]
+fn a_coached_holy_priest_has_its_core_sections_and_the_healer_notes_and_not_the_lists() {
+    let none = BTreeSet::new();
+    let sent = wow().select_sections(&ask("priest_holy", &[], &none)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        headings_of(&sent, "priest-holy.md"),
+        [
+            "Role in Mythic+",
+            "Priority (what to press)",
+            "Cooldowns and when",
+            "Defensives",
+            "Utility",
+            "Common mistakes"
+        ]
+    );
+    assert!(files_of(&sent).contains(&"role-healer.md"), "a healer spec also gets the advice shared by healers");
+    let doc = sent.docs.iter().find(|d| d.file == "priest-holy.md").map(|d| d.text.len()).unwrap_or_default();
+    println!("priest-holy.md sent to its coached player: {doc} bytes");
 }
 
 #[test]

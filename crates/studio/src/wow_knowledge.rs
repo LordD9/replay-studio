@@ -1,7 +1,7 @@
 use crate::knowledge::{Doc, KnowledgeBase, Scope};
 
 /// Every spec with a registered doc, as `PlayerSummary::role` spells it: class and spec, lowercase, `_` between.
-pub const SPECS: [&str; 34] = [
+pub const SPECS: [&str; 35] = [
     "death_knight_blood",
     "death_knight_frost",
     "death_knight_unholy",
@@ -36,6 +36,7 @@ pub const SPECS: [&str; 34] = [
     "shaman_elemental",
     "shaman_enhancement",
     "shaman_restoration",
+    "warlock_affliction",
 ];
 
 /// Every dungeon with a registered doc. For a WoW match `MatchSummary::map` is the dungeon's id: its English name in
@@ -98,6 +99,7 @@ pub static BASE: KnowledgeBase = KnowledgeBase {
         doc!("shaman-elemental.md", Scope::Role("shaman_elemental")),
         doc!("shaman-enhancement.md", Scope::Role("shaman_enhancement")),
         doc!("shaman-restoration.md", Scope::Role("shaman_restoration")),
+        doc!("warlock-affliction.md", Scope::Role("warlock_affliction")),
         doc!("role-healer.md", Scope::AnyRole(&wow::HEALERS)),
         doc!("dungeon-altar-of-fangs.md", Scope::Map("altar_of_fangs")),
         doc!("dungeon-den-of-nalorakk.md", Scope::Map("den_of_nalorakk")),

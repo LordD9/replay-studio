@@ -1,0 +1,410 @@
+# Sources for knowledge/wow/warrior-arms.md. `patch` is the WoW patch the content was made on. Ids are prefixed wra-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone, u.gg and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. No page of those sites was opened for this card. A video description (Ragish, X8wEQAHj8ZM) names Maxroll as a source players can read instead of Wowhead; Maxroll was not opened and nothing is cited from it.
+# parses.gg (allowed for popularity only, an open log database of its own): https://parses.gg/ answered the plain fetch with a 3.6 KB script shell and no content (2026-12-27, wowkb/wra/pages/parses-home.html), so no Arms talent or gear page could be read; nothing is cited from it. Popularity comes from the raider.io ranking rows below.
+# Reference order set by the owner (updated 2026-12-27): Arms is a DPS spec, so SimulationCraft is the source of truth where it is current and models the point; the guides (Wowhead, then Method) decide only where SimulationCraft is stale or does not model the point; then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and recent videos of proven Arms players.
+# SimulationCraft currency (proved before the guides were checked against it): branch midnight at commit 4b20b69c52 (2026-12-27), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19); the Arms action list (ActionPriorityLists/default/warrior_arms.simc) was last regenerated on 2026-09-01 (ede6c4771a), after the 12.1 launch notes (6 August) and the August hotfixes (14 and 18 August Executioner and Slayer fix, 26 August Sudden Death cooldown bug) and before 12.1.5 (13 October) and 12.1.7 (1 December); none of the 12.1.5 notes, the 12.1.5 hotfix page, the 12.1.7 notes or the 21 December hotfixes has an Arms entry, so no Arms change post-dates the list; the MID2 profile was regenerated on 2026-12-03, after 12.1.7 went live, and its 103 action lines are the same set as the list and as the arms() function of apl_warrior.cpp (compared by script); the later apl_warrior.cpp commits (4 October Protection profile, 11 December 12.2 changes) leave that function unchanged; the class module has commits up to 27 December, the newest for the 12.2 Arms set. The list has one Slayer set of lists and one Colossus set chosen by talent, no fight_style condition, so there is no dungeon-route model; the MID2 profile is Slayer (decoded: hero selection node, sub-tree 60); Bloodmallet charts (SimC 518c670 of 23 December for one target, c8b1d63 of 25 November for three and five targets) use Slayer strings.
+# Guide dates: Wowhead's seven Arms pages (JSON-LD author Archimtiros) have dateModified 2026-12-17T22:11 and say Midnight Season 2 without a patch number; Method's five pages (author Danwarr, a Method raider) say 'Patch 12.1.7' and 'Last Updated: 10th Dec, 2026'. They are two different authors, so their agreement counts as two voices. Both postdate the last Arms tuning (August and September), neither predates it. A third voice, Ragish (below), says Wowhead and the APL team write the guide he follows.
+# Guide-versus-SimulationCraft conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Hero tree. SimulationCraft's profile, all Bloodmallet charts, Wowhead's recommended Mythic+ build ('Slayer is largely better than Colossus in Season 2') and 944 of the 945 decoded Arms loadouts in raider.io's Season 2 world top 1,000 are Slayer; Method's talent page says Colossus has the superior AoE and Slayer the better single target, 'as of 12.0.5', and to play what you prefer. Resolved: Slayer at medium confidence; Method's comparison is dated before the 12.1 rewrite and no Colossus simulation exists, so it is recorded as outdated, not as a measured difference.
+#   2. Priority details where the lists disagree with Wowhead and Method: Imminent Demise (Wowhead 'less than 3 stacks' before Bladestorm, the list: no stack), Colossus Smash against the 2-stack Execute (Wowhead puts Colossus Smash first, the list only casts it below 2 Sudden Death stacks), Bladestorm window (Wowhead 'during Colossus Smash', the list also with Avatar up), Method's Execute at 4 Executioner stacks (the list asks for one) and Avatar 'on cooldown' in Wowhead's single-target list (the list holds it to a Colossus Smash window, which Anger Management keeps aligned anyway). Resolved: the action list for each; the guides' wording is noted as outdated or loose.
+#   3. Stat order (owner rule: when two current guides disagree with the sim, find their justification). Here there is no disagreement to resolve: Wowhead (Strength, Critical Strike, Haste, Mastery, Versatility; its BiS page 'Critical Strike >= Haste') and Method (Critical Strike, Haste, Mastery, Versatility) match the Bloodmallet one-target and three-target charts (best 40/40/10/10) and the five-target chart on Wowhead's Mythic+ build (40/20/30/10: Critical Strike first, Mastery within 0.07% of Haste, then Versatility). Their stated reasons (Haste and Critical Strike both raise Rage generation, Haste also speeds spending; Critical Strike is worth more to Colossus) are quoted in the card. The charts and the card's recommended hero tree are both Slayer, so the sim order holds for the recommended build.
+#   4. Talent builds. SimulationCraft's profile is the raid single-target string and lacks the cleave nodes (Broad Strokes, Powerful Momentum, Collateral Damage, Fervor of Battle, Dreadnaught, Opportunist) that both guides and 90% or more of the ranking take for Mythic+; the list lines for those nodes are inert in the profile and live for the guides' builds. Resolved: the guides' Mythic+ builds (checked against the ranking) are the Mythic+ talents at medium confidence; the list's priority is used for them.
+#   5. Potion. SimulationCraft's profile uses Light's Potential; Method names Potion of Recklessness. Resolved: the profile's potion; Wowhead's names were lost.
+#   6. Numbers against the 12.1.7.71586 spell data: Method's Cut to the Bone 25% (Colossus; the data say 15%) and its Reap the Storm wording (Bloodthirst, the Fury trigger; the data give Cleave for Arms). Resolved: the game files.
+# Raider.IO Season 2 data (fetched 2026-12-27): the world ranking of Arms Warriors (ten pages of 100, wowkb/wra/rio/rank*.json; ranked by the Arms score, each row labelled by the character's current spec: 945 Arms, 19 Protection, 7 Fury among the rows with a loadout, 29 rows without) and the character profile of Critcake (EU Silvermoon, Arms world 146, Season 2 Arms score 4,310.4; his profile links the YouTube channel UCfC80iaA3kaKZ4wk9OQqtgw, which the yt-dlp metadata of his videos shows as their channel) and of Ragish (EU Twisting Nether, Arms world 417, Arms score 4,253.5; his profile's verified Twitch is ragishwow, the link in the description of his video).
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py, asr_head.py with the glossary in glossary-wra.txt, wra-search.sh, wra-meta.sh, wra-head.sh), faster-whisper large-v3 int8 on CPU, yt-dlp calls 25 seconds apart.
+# RESULT: the owner's rule of one proven recent video is met with one talk guide of one proven player: Ragish (raider.io EU Twisting Nether, Arms world 417, Season 2 Arms score 4,253.5, verified Twitch ragishwow linked in the description), 'Slayer Arms Warrior FOR DUMMIES' (X8wEQAHj8ZM, 9 September, 36 minutes; patch 12.1, so it predates 12.1.5 and 12.1.7; no Arms change followed it), transcribed in full with Whisper large-v3 and cited with timestamps; a claim that rests on it alone carries P12.1. No Arms video from 12.1.5 (13 October) or 12.1.7 (1 December) by a proven pro was found: Critcake (raider.io EU Silvermoon, Arms world 146, score 4,310.4; his profile links the YouTube channel UCfC80iaA3kaKZ4wk9OQqtgw, the channel of his videos) is the best-credentialed commentator found, but the first five minutes of his '+24 Den pugged' key of 24 October (WE0E5OpmVZA, 12.1.5, 81k views) are party communication (kicks, callouts, cake and bear mechanics) with two asides about losing Sudden Death and Imminent Demise, so it was stopped there and not cited; his other key videos (cd4EBdjGl80 +23 RLP 8 November, oIbrnsfwEOc +21 RLP 30 September, IWSkU9AESS4, ccjTZkATHRU, wghts5YtcwA, 9I5DBoBV43I Mythic Ula'tek raid kill) were not head-checked.
+# Candidates not used, with the reason: Dorki (eoh6M6x0ohU, '19 minute M+ guide with uptime VOD examples', 14 September, 12.1; he is a tank-content creator and a name search on raider.io returns many Dorki characters of several classes, so no Arms character could be tied to the channel), Cnewbster (WUKQytbab-Q 14 September guide and brHARhwoZ5k '+21 Kings Rest educational dungeon review' 25 September; no raider.io character named Cnewbster, the name search answered empty, and the top-1000 ranking has no row by that name), Baze (juq6rwvS-2g, 8 August, 12.1 guide; no raider.io character tied to the channel, and the guide predates the August hotfixes), Warrax_ttv (F3vADDgmvNo, 12 August, 981 views, no proof), Swordish (rio US Aerie Peak Arms world 288, YouTube @swordfish350 verified; '_TFomdaHeYs' NA first +20 Altar of Fangs POV, a key POV not head-checked), Casualaddict (gy7bYJPGRM8, a +20 RLP Warrior POV; the proof found for him in other cards is as a Subtlety Rogue and no Arms character was looked up), Ralfsmash/RalfKm7 (his character is Fury), Biz (NPFclo1FnK8, +18 Murder Row week 1 POV; a raider.io Arms row 'Bizentein' EU Silvermoon (rank 763) exists but nothing ties it to the channel; a key POV, not head-checked), Saltii, Yuki, Realm Gaming TV, NinoMMO, ShirlytheBandit, Mad Ox, Dvalin Gaming and the PvP guides (no raider.io link found, not Mythic+, or older than Season 2); the tier-list and meta videos (Marcelian&Flame, Petko, zor thas, Geezax, Kiratank, izen, mulltiy, Shadarek) are about all classes, not Arms (not transcribed). Critcake's 'Upcoming Arms and Fury Changes' (RitDn4DgllQ) and the Season 1 videos are 12.0.
+# Searches run with yt-dlp ytsearch on 2026-12-27 (12 results each, logged in wowkb/vid/search.log, wra-search.out):
+#   - Arms Warrior Mythic+ guide Season 2 12.1.7
+#   - Arms Warrior guide 12.1.5 Midnight Slayer Colossus
+#   - Arms Warrior M+ commentary Midnight Season 2 +24
+#   - Arms Warrior rotation explained Mortal Strike Overpower Midnight
+#   - Arms Warrior rank 1 world Mythic+ Season 2
+#   - Arms Warrior talk Slayer Colossus tier list dungeon guide pro
+#   - Arms Warrior tier list Midnight Season 2 Mythic+ discussion
+
+[[source]]
+id = "wra-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Warrior, Arms section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md, Warrior entry). Arms entries used: Rend is Arms-only, single target again, 10 Rage, Cleave applies it to every target; Tactical Edge redesigned (Colossus Smash grants 1 use of Sudden Death); Ravager redesigned (+50% damage, bleed amplifier of 50% for 12 seconds, duration not reduced by Haste); Bloodletting; Broad Strokes (6 stacks of Sweeping Strikes); Dreadnaught (+100%, no longer hits the Overpower target); melee auto-attacks +100%; Cleave -10%; Execute -15%; Ignore Pain +25%; Powerful Momentum 20% (was 25%); Improved Sweeping Strikes removed; Colossus: Demolish cooldown 30 seconds, Dominance of the Colossus, No Stranger to Pain 30%, Tide of Battle also Execute; Slayer: Slayer's Dominance 25% (was 15%), Opportunist 20% (was 10%). Values are the 12.1.0 launch values."
+
+[[source]]
+id = "wra-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Arms entries used: 14 August (Slayer, Arms and Fury: Executioner had double the intended effect, fixed); 18 August (developers' note that Slayer overperformed for both specs because of that bug and that the fix brought overall Arms performance down into the intended range; Fury compensated); 26 August (Warrior: a bug that could cause Sudden Death to incorrectly increase cooldowns); 9 September (the 4-set Winding Up buff and Rend can be tracked in the Cooldown Manager). Entries that apply to PvP combat only (Colossus Practiced Strikes, Arterial Bleed, Cut to the Bone, Demolish +15% and Slayer's Strike +5% in PvP, Fueled by Violence healing, Safeguard) are not used."
+
+[[source]]
+id = "wra-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. The only Warrior entry is Protection (Execute damage +30%, Colossus Practiced Strikes); no Arms entry (searched for Warrior, Arms, Colossus, Slayer, Mortal Strike, Execute, Sweeping Strikes, Bladestorm, Demolish); cited for the absence of an Arms change."
+
+[[source]]
+id = "wra-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). No Arms or Warrior class entry (the only match for 'Warrior' is the Storm Warrior Delve enemy); cited for the absence of an Arms change in the 12.1.5 cycle."
+
+[[source]]
+id = "wra-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written (cached copy pages/blizzard-hotfix-1221.md). No Warrior line (its only 'Slayer' entry belongs to the Prey hero class)."
+
+[[source]]
+id = "wra-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December; cached copy pages/wowhead-patch-12-1-7.md). The fetched copy has no Arms or Warrior class section (its Warrior mentions are the Omnium Folio runes shared by all classes); cited for the patch being live and for the absence of an Arms change."
+
+[[source]]
+id = "wra-wh-overview"
+kind = "pro"
+title = "Arms Warrior DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/overview-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Strengths and weaknesses, changes in Midnight (removed abilities), hero tree comparison, the three rules of play, stat line, professions, races."
+
+[[source]]
+id = "wra-wh-rotation"
+kind = "pro"
+title = "Arms Warrior Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/rotation-cooldowns-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Single-target and AoE priority lists for Slayer and Colossus, execute lists, openers, pre-combat check, major cooldown paragraphs (ability names lost), advanced tips on aligning cooldowns."
+
+[[source]]
+id = "wra-wh-talents"
+kind = "pro"
+title = "Arms Warrior Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/talent-builds-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Import strings for raid, Mythic+ and Delves for both hero trees (decoded for this card against the SimC trait data), hero tree comparison, pros and cons, swaps."
+
+[[source]]
+id = "wra-wh-mplus"
+kind = "pro"
+title = "Arms Warrior Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/mythic-plus-dungeon-tips"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Viability, strengths and weaknesses, one Slayer string for all eight dungeons, the same utility text per dungeon, the affix swap table and tips."
+
+[[source]]
+id = "wra-wh-bis"
+kind = "pro"
+title = "Arms Warrior BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/bis-gear"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. BiS sources by slot, catalyst advice, tier set text, crafting order, trinket advice. Item names are in dynamic blocks and were lost. The page carries banners for Archon's tools: nothing from that link is used."
+
+[[source]]
+id = "wra-wh-stats"
+kind = "pro"
+title = "Arms Warrior Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/stat-priority-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Stat priority per hero tree (identical: Strength, Critical Strike, Haste, Mastery, Versatility), what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "wra-wh-enchants"
+kind = "pro"
+title = "Arms Warrior Enchants, Gems and Consumables - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/arms/enchants-gems-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wra-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wra-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest: its stat page still lists Skullsplitter, which Midnight removed, and its BiS page writes Critical Strike >= Haste where its stat page writes Critical Strike > Haste. Consumable and enchant guidance; the item names are in dynamic blocks and were lost, only the explanatory sentences are readable."
+
+[[source]]
+id = "wra-method-intro"
+kind = "pro"
+title = "Arms Warrior Introduction and what has changed"
+url = "https://www.method.gg/guides/arms-warrior/introduction"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wra-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wra/pages/m-*.txt). Parts are older than the date: the talent page's hero tree paragraph says 'as of 12.0.5' and describes Reap the Storm with the Fury wording (Bloodthirst). Author credentials, 12.1.7 (no Arms change besides the Omnium Folio), the 12.1 change list for Arms, Slayer and Colossus."
+
+[[source]]
+id = "wra-method-playstyle"
+kind = "pro"
+title = "Arms Warrior Playstyle and Rotation"
+url = "https://www.method.gg/guides/arms-warrior/playstyle-and-rotation"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wra-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wra/pages/m-*.txt). Parts are older than the date: the talent page's hero tree paragraph says 'as of 12.0.5' and describes Reap the Storm with the Fury wording (Bloodthirst). General and execute rotation, openers, Charge weaving, cooldowns, defensives (Spell Reflection, Die by the Sword, Impending Victory, Defensive Stance, Interpose)."
+
+[[source]]
+id = "wra-method-talents"
+kind = "pro"
+title = "Arms Warrior Talents"
+url = "https://www.method.gg/guides/arms-warrior/talents"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wra-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wra/pages/m-*.txt). Parts are older than the date: the talent page's hero tree paragraph says 'as of 12.0.5' and describes Reap the Storm with the Fury wording (Bloodthirst). Six import strings (Slayer and Colossus: single target, cleave, AoE / Mythic+; decoded for this card), class and spec talent notes (Piercing Howl, Javelineer, Interpose, Field Dressing, Fervor of Battle, Broad Strokes, Crushing Combo), the Apex talent Master of Warfare, hero talent summaries."
+
+[[source]]
+id = "wra-method-stats"
+kind = "pro"
+title = "Arms Warrior Stats, Races and Consumables"
+url = "https://www.method.gg/guides/arms-warrior/stats-races-and-consumables"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wra-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wra/pages/m-*.txt). Parts are older than the date: the talent page's hero tree paragraph says 'as of 12.0.5' and describes Reap the Storm with the Fury wording (Bloodthirst). Stat priority (Crit > Haste > Mastery > Vers), what each stat does, races, enchants, gems, consumables."
+
+[[source]]
+id = "wra-method-gearing"
+kind = "pro"
+title = "Arms Warrior Midnight Gearing Guide"
+url = "https://www.method.gg/guides/arms-warrior/gearing"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wra-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wra/pages/m-*.txt). Parts are older than the date: the talent page's hero tree paragraph says 'as of 12.0.5' and describes Reap the Storm with the Fury wording (Bloodthirst). Tier set bonuses and discussion, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "wra-simc-apl"
+kind = "pro"
+title = "SimulationCraft Arms Warrior default action priority list (ActionPriorityLists/default/warrior_arms.simc)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/ActionPriorityLists/default/warrior_arms.simc"
+author = "SimulationCraft contributors"
+published = "2026-09-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Generated from engine/class_modules/apl/apl_warrior.cpp; last regenerated by ede6c4771a of 2026-09-01 ('Update Generated Files 823b3a8'). Lists: precombat (trinket variables), default, variables (st_planning, adds_remain, execute_phase), trinkets, colossus_aoe / colossus_execute / colossus_st (talent.demolish) and slayer_aoe / slayer_execute / slayer_st (talent.slayers_dominance); the AoE lists run above 2 active enemies, the execute lists on the lowest-health target when execute_phase is true (Massacre and below 35%, else below 20%). One list for both hero trees chosen by talent, no fight_style branch, so there is no dungeon-route model. Read in full for this card; every line quoted in the card is from it."
+
+[[source]]
+id = "wra-simc-aplcode"
+kind = "pro"
+title = "SimulationCraft Warrior APL source (engine/class_modules/apl/apl_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/apl/apl_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-11"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; commits since the list: f448c7ee69 of 2026-10-04 (Protection profile update) and 8829f77965 of 2026-12-11 ('[Warrior] 12.2 Changes', +4 -1 lines: the version-tested Protection execute_phase variable). The 103 action lines of the arms() function (between arms_apl_start and arms_apl_end) equal those of the generated list and of the MID2 profile as sets (compared by script, wowkb/wra)."
+
+[[source]]
+id = "wra-simc-module"
+kind = "pro"
+title = "SimulationCraft Warrior class module (engine/class_modules/sc_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/sc_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; the module has commits up to 03f420db70 of 2026-12-27 ('Update Arms tier, fix critical block': the 12.2 Arms tier code (void_detonation_t) and a Protection line) and 43a63dd64e of 2026-12-16 ('Fix arms mid3 4pc'); the Season 2 sets (12.1 Class Set 2pc and 4pc) are separate spells from the 12.2 sets. Many version tests (wowv() against 12.1.0 and 12.2.0) keep the older code paths; the Arms 12.1 behaviour used here is the branch for 12.1.0 and later."
+
+[[source]]
+id = "wra-simc-player"
+kind = "pro"
+title = "SimulationCraft player code (engine/player/player.cpp), talent parsing"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/player/player.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52 (last change e6fb4766a0 of 2026-12-23). Read for how a talent string is turned into talents: a selected but not purchased node is granted at rank 1 (parse_traits_hash), and a hero talent whose sub-tree is not active is returned at rank 0 (the trait lookup near line 11407), so only the hero selection node decides which hero tree a profile plays."
+
+[[source]]
+id = "wra-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Warrior_Arms.simc (Slayer single-target talents)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/profiles/MID2/MID2_Warrior_Arms.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; last change f753198596 of 2026-12-03 ('[Profiles] update profiles after Omnium Folio changes': the omnium_talents line only). Dwarf, level 90, role attack, five Omnium Folio nodes, Light's Potential, Flask of the Blood Knights, Harandar Celebration, a Void-Touched augment, Thalassian Phoenix Oil; the Jade Warlord tier set, Aqirbane Reliquary, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, Maze-Roa, Warlord's Fury. Its talent string (decoded for this card) selects the Slayer hero tree and equals Wowhead's 'Raid ST' Slayer string; its action lines equal the default list as sets. It is the only MID2 Arms profile (there is no Colossus profile)."
+
+[[source]]
+id = "wra-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Warriors, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/SpellDataDump/warrior.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Avatar 90 seconds, 20 seconds, +20% damage, -5% damage from area attacks; Colossus Smash 45 seconds, 10 second debuff of +30% damage taken; Anger Management 20 Rage per second of cooldown; Sweeping Strikes 30 seconds, 12 stacks, 75% damage, 18 stacks at most; Bladestorm 90 seconds, 6 seconds; Demolish 30 seconds; Die by the Sword 120 seconds, 8 seconds, +100% parry, -30% damage; Spell Reflection 25 seconds, -20% magic damage; Impending Victory 25 seconds, 30% health; Rallying Cry 180 seconds; Pummel 15 seconds; Storm Bolt 30 seconds, 4 second stun; Shockwave 40 seconds; Charge 20 seconds, 20 Rage; the 12.1 Class Set 2pc and 4pc (spells 1296643 and 1296644) and Winding Up (1300670); Imminent Demise, Executioner, Collateral Damage and Master of Warfare stacks."
+
+[[source]]
+id = "wra-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data (engine/dbc/generated/trait_data.inc), build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52 (last change 6d9afecab9 of 2026-12-19, build 71586). Used to decode the Blizzard talent export strings of the SimC profile, of both guides, of the Bloodmallet charts and of the raider.io ranking rows (node order by node id, class tree 1, spec tree 2, hero tree 3, hero selection tree 4; scripts wowkb/wra/decode_talents.py, cmp_talents.py and rio/dec.py). Decoding checks: every string is spec 71 and ends within 6 bits of the end of the string (597 of 600 bits for the SimC profile), with 34 class, 31 spec and 13 hero points. Hero sub-trees: 60 Slayer, 61 Mountain Thane, 62 Colossus."
+
+[[source]]
+id = "wra-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script (wowkb/wra/idcheck_wra.py)."
+
+[[source]]
+id = "wra-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Arms Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wra/bm/), the talent string of the MID2_Warrior_Arms profile (Slayer single-target build, equal to Wowhead's 'Raid ST' string; Dwarf). Damage only. Stationary targets: 1 target. Baseline with no trinket 233,139 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-bm-trinkets-3t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Arms Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wra/bm/), Wowhead's Slayer 'Raid MT' talent string (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 3 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. Baseline with no trinket 403,486 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Arms Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wra/bm/), Wowhead's Slayer Mythic+ talent string, the one it uses for all eight dungeons (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 5 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. Baseline with no trinket 642,239 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Arms Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wra/bm/), the talent string of the MID2_Warrior_Arms profile (Slayer single-target build, equal to Wowhead's 'Raid ST' string; Dwarf). Damage only. Stationary targets: 1 target. 84 splits in steps of 10%, 3,051 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-bm-stats-3t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Arms Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wra/bm/), Wowhead's Slayer 'Raid MT' talent string (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 3 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. 84 splits in steps of 10%, 3,051 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Arms Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/warrior/arms"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wra/bm/), Wowhead's Slayer Mythic+ talent string, the one it uses for all eight dungeons (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 5 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. 84 splits in steps of 10%, 3,051 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wra-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Arms Warrior (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/warrior/arms"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class warrior, spec arms, pages 0 to 9, fetched 2026-12-27, wowkb/wra/rio/rank*.json). The list is ranked by the Arms score; each row's spec label is the character's current spec (945 Arms, 19 Protection, 7 Fury among the 971 rows with a loadout; 29 rows have no loadout). Each row's talentLoadoutText was decoded against the 12.1.7 trait data (rio/dec.py): 945 Arms loadouts, 944 Slayer and 1 Colossus; top 100 rows: 95 decodable Arms loadouts, all Slayer. Popularity of what the best players run, not a simulation result."
+
+[[source]]
+id = "wra-yt-ragish"
+kind = "pro"
+title = "Slayer Arms Warrior FOR DUMMIES (WoW Midnight 12.1)"
+url = "https://www.youtube.com/watch?v=X8wEQAHj8ZM"
+author = "Ragish"
+published = "2026-09-09"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "YouTube talk guide, 36 minutes, uploaded 2026-09-09 (patch 12.1, before 12.1.5), channel UCsXTOmVA2BrMy_fYyaTY5cg; description links twitch.tv/ragishwow and a linktr.ee page and carries his three talent strings. Proof of the author: raider.io Ragish, EU Twisting Nether, Arms (wra-rio-ragish): Season 2 Arms score 4,253.5, world rank 417, verified Twitch ragishwow. He says he is a multi-title Cutting Edge raider with years of almost only Warrior play. Transcribed in full with faster-whisper large-v3 (int8, CPU, Arms glossary wowkb/vid/glossary-wra.txt, four chunks of 10 minutes at most, wowkb/vid/asr/X8wEQAHj8ZM.0 to .3.txt); audio ASR, so names (Ullatek, 'alliance' for lines, 'natty') are corrupted in places and every cited timestamp was read in its window. Numbers he says (70% for Executioner's Precision at 2 stacks, 20% Reap the Storm chance, 5 stacks and 5 seconds of Executioner) agree with the game files; his '30% damage reduction' for Defensive Stance with Stance Mastery is the sum of the files' 15% and 15% for a big hit and is cited with that note. Chapters: 0:00 Introduction, 1:28 TL;DR Talents, 3:54 to 16:38 talent by talent, 16:38 Niche advice, 19:21 Simming, 22:56 Gearing, 24:33 ST opener, 25:36 AOE opener, 27:07 Mythic+ nuances, 28:28 cleaving rotation, 29:47 positioning and hitboxes, 33:14 farewell and Discord questions."
+
+[[source]]
+id = "wra-rio-ragish"
+kind = "community"
+title = "Ragish, Warrior, Twisting Nether (EU) on raider.io"
+url = "https://raider.io/characters/eu/twisting-nether/Ragish"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public character API and its internal profile JSON (fetched 2026-12-27, wowkb/wra/rio/prof-eu-twisting-nether-Ragish.json): active spec Arms, row 417 of the Season 2 Arms world ranking (score 4,253.53); the profile's Twitch field ragishwow is verified and is the channel linked in the description of his video; the bio links the same Twitch page."

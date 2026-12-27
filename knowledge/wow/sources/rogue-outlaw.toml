@@ -1,0 +1,332 @@
+# Sources for knowledge/wow/rogue-outlaw.md. `patch` is the WoW patch the content was made on. Ids are prefixed rgo-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. Tomelvis's forum post links Warcraft Logs reports for his claims: no report was opened and nothing is cited from them, so his figures stand as his own statements.
+# Reference order set by the owner: Outlaw is a DPS spec, so SimulationCraft comes first (action list, the MID2 profile, spell data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide, which wins over the Method guide, then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and recent videos of proven Outlaw players.
+# SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Outlaw list (engine/class_modules/apl/rogue/outlaw.simc, compiled into apl_rogue.cpp) has one version, for both hero trees (Fatebound changes the finish condition), with no fight_style branch (no dungeon-route model); its last change is b8059da902 of 2026-10-20. There is one MID2 profile (3 December 2026, no separate Fatebound profile); its hero tree was not decoded. Bloodmallet charts use that profile's talent string; the one-target and five-target charts of 23 December 2026 were read; the dungeonslice charts were not fetched.
+# Independence: the Wowhead guide (JSON-LD author JustGuy) and the Method guide (author 'Guy') are one voice: the author box of the Wowhead page reads 'my name is ForeverGuy or just Guy' ('Top 10 US Raider', 'helped work on the APL') and Method's introduction says 'My name is ForeverGuy or Guy', a Rogue for GN who has done simulation work for all 3 rogue specs. Their shared statements are one voice, not two, and the card grades them accordingly (L3 med at most where nothing else agrees). The Wowhead pages disagree with each other in places (Haste 21% to 23%, 23% and 27%; a hero tree comparison that says 'in patch 12.0.5'; the same placeholder talent string 17153 for every dungeon): the card writes the range and does not pick.
+# Raider.IO Season 2 data: the world ranking of Outlaw Rogues (ten pages of 100, wowkb/rgo/rio/; ranked by Outlaw score, each row labelled by the character's current spec, 469 of them Outlaw) and the character profile of Tomelvis (EU Draenor), fetched 2026-12-27. Tomelvis is Outlaw world rank 1 (spec_260 world 1, rating 4,337.58), his profile's biography links his Blizzard forum post, his YouTube channel (named Zac) is in the profile and the forum post says 'I'm zac, most of you may know me as Tomelvis'. His forum post (2 December 2026, after 12.1.7) is a text source, not a video: it counts as a recognised player's recommendation (L3).
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_head.py with the glossary in glossary-rgo.txt, rgo-search.sh, rgo-search2.sh, rgo-meta.sh, rgo-meta2.sh, rgo-head.sh), faster-whisper large-v3 int8 on CPU.
+# RESULT: no qualifying video; none is cited. The search found no proven player's Outlaw talk or guide for 12.1.5 or 12.1.7. What was searched and why each candidate was not used:
+# Searches run with yt-dlp ytsearch on 2026-12-27 (8 to 12 results each, logged in wowkb/vid/search.log, rgo-search.out, rgo-search2.out):
+#   - Outlaw Rogue Mythic+ guide Season 2 12.1.7
+#   - Outlaw Rogue guide 12.1.5 Midnight Trickster Fatebound
+#   - Outlaw Rogue M+ commentary Midnight Season 2 +24
+#   - Outlaw Rogue rotation explained Mythic+ Midnight Between the Eyes
+#   - Outlaw Rogue rank 1 PoV commentary Mythic+ Season 2
+#   - Outlaw Rogue Roll the Bones Adrenaline Rush talent build Midnight
+#   - ForeverGuy Outlaw Rogue; JustGuy Outlaw Rogue guide Midnight; Outlaw Rogue 12.1.5 mythic+ guide Trickster Killing Spree; Outlaw Rogue 12.1.7 guide
+#   - Tomelvis Outlaw Rogue; Outlaw Rogue Season 2 12.1.5 Killing Spree Trickster guide M+ world first; Lassitude Practical Guide Outlaw Rogue Trickster; Ravenholdt Tricks of the Trade Outlaw Midnight Season 2; Method Outlaw Rogue Midnight Season 2 guide Guy; Outlaw Rogue Mythic+ tips Season 2 Killing Spree Blade Flurry Blade Rush talents 12.1.5 explained
+# Proven players (raider.io Season 2 Outlaw rank, spec_260) and their videos:
+#   - Tomelvis (EU Draenor, world 1; YouTube channel 'Zac', @zac__________________________3 verified in his profile): his uploads are key POVs titled by dungeon and level. First 5 minutes of 'Outlaw 24 Ruby - R2 timer World' (bTW7QCL-oV0, 11 November), '2nd fastest key in the world but we did it with off meta comp' (pKR_vvfDEbA, 28 November), '23 Vale Fastest timer EU/NA' (V2ldwFsPLFQ, 23 October) and 'This Dazar guy killed my whole team 23 King Rest Outlaw' (MGlKSITYbiY, 27 October) were transcribed with Whisper: one line each ('Five, four, three, two, one'), no commentary; not cited.
+#   - Woldorogue (US Stormrage, Outlaw world 6, @woldorogue verified): his channel is POVs. First 5 minutes of 'Jackpot! Murder Row 20' (mrjR9Y5JS6Y, 15 September, 12.1.0): addon callouts only; his Blinding Vale +20 POV (PLugd3QhM24) and a Mythic Nek'zali raid POV were not checked.
+#   - Awangawangaw (US Area-52, Outlaw world 9, youtube_profile @awangawangawangaw) and Shantiana (US Stormrage, Outlaw rank 53, @shantiana593): yt-dlp answers 404 for both channel handles; nothing to read.
+#   - ForeverGuy (the Wowhead and Method author): his YouTube videos 'World of Warcraft Midnight - Rogue Overview' (FFq-U2ioYnM, 16 October 2025) and 'Beta Launch Rogue Recap' (tEOIu10bD-s, 28 November 2025) are older than Season 2; no Season 2 upload; the channel has no videos tab for listing.
+#   - Without proof (no raider.io character or Method credential found; not transcribed): LiveShowFieldy 'BOOST Your DPS with NO Apex/Blade Rush Builds for Outlaw Rogue in Midnight S2 + GREAT 12.1.5 Update' (caJvbzlZ9DU, 29 September, 34 minutes; the raid character Immortalis is not on raider.io and a Rogue named Fieldy there is Assassination with score 0), Dalaran Gaming 'Outlaw Rogue Guide 12.1' (rKjGaAE1k3w, 16 August; a general guide channel), Musguete 'Outlaw feels INSANE in Season 2! 12.1 Guide' (ps4If_WbBPQ, 27 August; raider.io Musguete EU Kazzak is Outlaw world 20,649), Bidal 'Voleur Hors-la-loi 12.1' (NVtt0_wk3WA, 31 July, French), Shatter (JEoLZsMozMg, 22 August, a Blinding Vale +11 POV), FugitivoTV (TebB9D-9Jy0, 3 September, +17 POV), Marcelian 'Don't RUIN This Spec' (swDflrK6b9I), SuSuhNo (goVwBqvIC1Q, 2021) and Tuskeh (h7KgLLYrvdE, 2016): too old, no proof or party comms.
+# The owner's rule of one proven 12.1.5 or 12.1.7 video is NOT met for this spec; the 2 December forum post of Tomelvis (world 1) is the substitute and is cited as a text source only.
+
+[[source]]
+id = "rgo-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Rogue, Outlaw section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News. Outlaw list: developers' note (build diversity and flexibility), Killing Spree rework (+60% damage outside PvP, +15% per combo point spent beyond the maximum, Adrenaline Rush speeds it by 20%, target preference), Improved Between the Eyes (critical strike 2.5 times, was 3), Fast Action (8 seconds, was 5, +1% per Between the Eyes stack), all damage +9% outside PvP, Heavy Hitter 15%/30%, Zero In 2% per stack, Audacity (+80% Ambush damage), Hidden Opportunity (100% of Sinister Strike's chance, Ambush costs 5 less), Summarily Dispatched 15%/30%. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "rgo-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Outlaw entries on this page: 25 August (Dispatch +20% and Between the Eyes +12% in PvP combat), 22 September and 6 October (all damage +5% in PvP combat). All are PvP only; no PvE Outlaw hotfix in the 12.1 cycle."
+
+[[source]]
+id = "rgo-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Outlaw entry: Deft Maneuvers no longer adds 30 Energy to Blade Flurry's cost; it adds 5 Energy per target hit, up to 30 (developers' note: cheaper to maintain Blade Flurry on small groups of extra targets)."
+
+[[source]]
+id = "rgo-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling page of the 12.1.5 cycle. Its Rogue entries are Subtlety (all ability damage -8%, Trickster's Fazed 5% instead of 7%) and Assassination (PvP only); it has no Outlaw line. Cited for the absence of an Outlaw change."
+
+[[source]]
+id = "rgo-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written. It has no Rogue line."
+
+[[source]]
+id = "rgo-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Rogue section; cited for the patch being live and for the absence of an Outlaw change."
+
+[[source]]
+id = "rgo-wh-overview"
+kind = "pro"
+title = "Outlaw Rogue DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/overview-pve-dps"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). Strengths and weaknesses, hero tree comparison, the three rules of play, stats, professions, races."
+
+[[source]]
+id = "rgo-wh-rotation"
+kind = "pro"
+title = "Outlaw Rogue Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/rotation-cooldowns-pve-dps"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). Single-target and AoE priority lists per hero tree, opener, Adrenaline Rush, Roll the Bones, Keep It Rolling and Preparation."
+
+[[source]]
+id = "rgo-wh-talents"
+kind = "pro"
+title = "Outlaw Rogue Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/talent-builds-pve-dps"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). Import strings for raid, Mythic+ and Delves for both hero trees (not decoded here) and the Mythic+ swaps."
+
+[[source]]
+id = "rgo-wh-mplus"
+kind = "pro"
+title = "Outlaw Rogue Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/mythic-plus-dungeon-tips"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). Viability, strengths and weaknesses, per-dungeon utility and tips, affix swap table."
+
+[[source]]
+id = "rgo-wh-bis"
+kind = "pro"
+title = "Outlaw Rogue BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/bis-gear"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). BiS sources by slot and catalyst picks; the stat guideline. Item names are in dynamic blocks and were lost. The page carries a banner for Archon's popular-gear tool: nothing from that link is used."
+
+[[source]]
+id = "rgo-wh-stats"
+kind = "pro"
+title = "Outlaw Rogue Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/rogue/outlaw/stat-priority-pve-dps"
+author = "JustGuy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed JustGuy in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. JustGuy's author box on the page reads 'my name is ForeverGuy or just Guy' and 'Top 10 US Raider', and the Method guide (rgo-method-intro) is signed 'Guy' by the same ForeverGuy, so the two guides are one voice, counted once. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips; item names inside dynamic blocks were lost. Parts of the page are older than the rest (it says 'in patch 12.0.5' for the hero tree comparison, its dungeon talent import strings are the placeholder 17153, and the stat advice differs between its pages). Stat priority for both hero trees, what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "rgo-method-intro"
+kind = "pro"
+title = "Outlaw Rogue Introduction and what has changed"
+url = "https://www.method.gg/guides/outlaw-rogue/introduction"
+author = "Guy (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by 'Guy', headed 'Patch 12.1.7', 'Last Updated: 5th Dec, 2026'. He introduces himself as ForeverGuy, a Rogue for GN (previously Healer Chat) who has done simulation work for all three rogue specs and has 'only recently started pushing world ranks'; the Wowhead guide's author box carries the same name (rgo-wh-overview), so the two guides are one voice, counted once. Read with curl and a plain HTML text extractor. Author credentials, the 12.1.7, 12.1 and Midnight change lists, Roll the Bones stages."
+
+[[source]]
+id = "rgo-method-playstyle"
+kind = "pro"
+title = "Outlaw Rogue Playstyle and Rotation"
+url = "https://www.method.gg/guides/outlaw-rogue/playstyle-and-rotation"
+author = "Guy (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by 'Guy', headed 'Patch 12.1.7', 'Last Updated: 5th Dec, 2026'. He introduces himself as ForeverGuy, a Rogue for GN (previously Healer Chat) who has done simulation work for all three rogue specs and has 'only recently started pushing world ranks'; the Wowhead guide's author box carries the same name (rgo-wh-overview), so the two guides are one voice, counted once. Read with curl and a plain HTML text extractor. General rotation, opener, cooldowns, defensives."
+
+[[source]]
+id = "rgo-method-talents"
+kind = "pro"
+title = "Outlaw Rogue Talents"
+url = "https://www.method.gg/guides/outlaw-rogue/talents"
+author = "Guy (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by 'Guy', headed 'Patch 12.1.7', 'Last Updated: 5th Dec, 2026'. He introduces himself as ForeverGuy, a Rogue for GN (previously Healer Chat) who has done simulation work for all three rogue specs and has 'only recently started pushing world ranks'; the Wowhead guide's author box carries the same name (rgo-wh-overview), so the two guides are one voice, counted once. Read with curl and a plain HTML text extractor. Two import strings (Trickster single target and cleave), class, spec, apex and hero talent notes."
+
+[[source]]
+id = "rgo-method-stats"
+kind = "pro"
+title = "Outlaw Rogue Stats, Races and Consumables"
+url = "https://www.method.gg/guides/outlaw-rogue/stats-races-and-consumables"
+author = "Guy (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by 'Guy', headed 'Patch 12.1.7', 'Last Updated: 5th Dec, 2026'. He introduces himself as ForeverGuy, a Rogue for GN (previously Healer Chat) who has done simulation work for all three rogue specs and has 'only recently started pushing world ranks'; the Wowhead guide's author box carries the same name (rgo-wh-overview), so the two guides are one voice, counted once. Read with curl and a plain HTML text extractor. Stat priority, races, enchants, gems, consumables."
+
+[[source]]
+id = "rgo-method-gearing"
+kind = "pro"
+title = "Outlaw Rogue Midnight Gearing Guide"
+url = "https://www.method.gg/guides/outlaw-rogue/gearing"
+author = "Guy (Method)"
+published = "2026-12-05"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by 'Guy', headed 'Patch 12.1.7', 'Last Updated: 5th Dec, 2026'. He introduces himself as ForeverGuy, a Rogue for GN (previously Healer Chat) who has done simulation work for all three rogue specs and has 'only recently started pushing world ranks'; the Wowhead guide's author box carries the same name (rgo-wh-overview), so the two guides are one voice, counted once. Read with curl and a plain HTML text extractor. Tier set bonuses, BiS lists (overall, raid, Mythic+), trinkets, crafting, bonus rolls, Ascendant Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "rgo-simc-apl"
+kind = "pro"
+title = "SimulationCraft Outlaw Rogue action priority list (apl/rogue/outlaw.simc, compiled into apl_rogue.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/rogue/outlaw.simc"
+author = "SimulationCraft contributors"
+published = "2026-10-20"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). One list for both hero trees (lists precombat, default, build, cds, finish), with Fatebound handled by `hero_tree.fatebound` in the finish condition. The file's last change is b8059da902 of 2026-10-20; nothing in the list reads fight_style, so it has no dungeon-route branch. The same text is compiled into engine/class_modules/apl/apl_rogue.cpp."
+
+[[source]]
+id = "rgo-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Rogue_Outlaw.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Rogue_Outlaw.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). The only Outlaw profile (no separate Fatebound file): Dwarf, level 90, role attack, one talent string (not decoded here; it differs from the Trickster single-target string of Wowhead and Method in two characters), five Omnium Folio nodes, Light's Potential, Flask of the Shattered Sun, Harandar Celebration, Void-Touched rune, Thalassian Phoenix Oil on both weapons, the Season 2 tier set (2 and 4 pieces), Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, Aman'muso and Sharpened Lightwood Slasher, average item level 336.75."
+
+[[source]]
+id = "rgo-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Rogues, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/rogue.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Adrenaline Rush 180 seconds, 15 seconds; Roll the Bones (dump id 1214909) 25 energy, 45 seconds, 30 seconds long; Keep It Rolling 360 seconds; Preparation 240 seconds, resets Adrenaline Rush, Between the Eyes, Blade Flurry, Blade Rush and Killing Spree; Killing Spree 45 energy, 180 seconds; Between the Eyes 25 energy, 45 seconds; Dispatch 35 energy; Blade Rush 60 seconds; Blade Flurry 15 energy, 30 seconds, 10 seconds; Feint 35 energy, 6 seconds, 15-second charge; Cloak of Shadows 120 seconds, 5 seconds; Evasion 120 seconds, 10 seconds; the Outlaw tier set 2-piece (spell 1296588) and 4-piece (spell 1296589, procs Fang Strike, spell 1301405)."
+
+[[source]]
+id = "rgo-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script."
+
+[[source]]
+id = "rgo-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Outlaw Rogue | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/rogue/outlaw"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:27 UTC, the talent string of the MID2 Outlaw profile (a single-build chart, not an M+ build; Dwarf). Damage only. One stationary target. Baseline with no trinket 223,296 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (344 for Zul'jin's Guillotine Technique, Voracious Heart of Ula'tek and Font of Venomous Rage, 341 for most others, 298 for Algeth'ar Puzzle Box). 78 trinkets."
+
+[[source]]
+id = "rgo-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Outlaw Rogue | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/rogue/outlaw"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 03:27 UTC, the talent string of the MID2 Outlaw profile (a single-build chart, not an M+ build; Dwarf). Damage only. Five stationary targets. Baseline with no trinket 517,026 DPS. Same item levels as the 1 target chart. The dungeonslice fight style was not fetched."
+
+[[source]]
+id = "rgo-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Outlaw Rogue | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/rogue/outlaw"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:48 UTC, the talent string of the MID2 Outlaw profile (a single-build chart, not an M+ build; Dwarf). Damage only. 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility as in the other Bloodmallet charts of this knowledge base; the chart file does not label the keys); best 40/40/10/10 at 249,887 DPS, 30/40/10/20 at 248,499, worst 10/10/70/10 at 200,953."
+
+[[source]]
+id = "rgo-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Outlaw Rogue | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/rogue/outlaw"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the aed40f91dc of the profile cited here), tier MID2, run 2026-12-23 02:48 UTC, the talent string of the MID2 Outlaw profile (a single-build chart, not an M+ build; Dwarf). Damage only. 84 splits in steps of 10%; best 30/50/10/10 at 575,530 DPS, 20/50/10/20 at 570,597, 40/40/10/10 at 569,344, worst 10/10/70/10 at 438,157."
+
+[[source]]
+id = "rgo-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Outlaw Rogue (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/rogue/outlaw"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class rogue, spec outlaw, pages 0 to 9, fetched 2026-12-27). The list is ranked by the Outlaw score; each row's spec label is the character's current spec: of the 1,000 rows 469 say Outlaw, 442 Subtlety, 87 Assassination and 2 are blank. Each row has the best run in each of the eight dungeons; no hero tree and no group data. Rows 1 to 6: Tomelvis (EU Draenor, 4,337.58), a CN character (4,209.59), Klockyzer (EU, 4,135.88), Nyatasha (EU), Scoreboard (US) and Woldorogue (US Stormrage, 4,114.51)."
+
+[[source]]
+id = "rgo-rio-tomelvis"
+kind = "community"
+title = "Tomelvis, Rogue, Draenor (EU) on raider.io"
+url = "https://raider.io/characters/eu/draenor/Tomelvis"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public character API and its internal profile JSON (fetched 2026-12-27, wowkb/rgo/rio/api-eu-draenor-Tomelvis.json and int-eu-draenor-Tomelvis.json): active spec Outlaw, mythic_plus_ranks spec_260 (Outlaw) world 1, region 1, realm 1; the biography links the Blizzard forum post 'Outlaw Rogue A Spec Slowly Losing Its Niches' and offers Outlaw coaching; youtube_profile @zac__________________________3 (verified) and twitch_profile zac__________________. Proof that the author of the forum post (who signs 'zac, most of you may know me as Tomelvis') is the world 1 Outlaw."
+
+[[source]]
+id = "rgo-forum-tomelvis"
+kind = "pro"
+title = "Outlaw Rogue A Spec Slowly Losing Its Niches (Blizzard WoW forum, by Zac, known as Tomelvis)"
+url = "https://us.forums.blizzard.com/en/wow/t/outlaw-rogue-a-spec-slowly-losing-its-niches/2435640"
+author = "Tomelvis (Zac), raider.io Outlaw world 1"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "First post of a 16-post thread, read through the forum's JSON (wowkb/rgo/pages/forum-outlaw.json and .txt), written the day after 12.1.7 went live. The author one-tricks Outlaw at high end content and says so; the post covers cooldown inflexibility and the damage profile, energy, raid niches, and in keys Blade Flurry tuning (28%), the target cap, Killing Spree targeting and Roll the Bones odds, with proposals. The figures are his own measurements (several refer to Warcraft Logs reports, none of which was opened; nothing is cited from them) and are not checked against the game files except Blade Flurry's 28%, which the spell data shows. The other 15 posts are replies; two are by the author (3 and 7 December) and discuss 12.2 PTR changes, which are not live in 12.1.7 and were not used."

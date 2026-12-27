@@ -1,0 +1,423 @@
+# Sources for knowledge/wow/warlock-demonology.md. `patch` is the WoW patch the content was made on. Ids are prefixed wld-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (u.gg, gearinsight, mplus.gg, wowvalor and the like). Nothing from them is used. Wowhead's BiS page carries banners for Archon's tools: nothing from that link is used. One candidate video title cites a Warcraft Logs ranking ('100 log keylevel'): not used.
+# parses.gg (allowed for popularity only, an open log database of its own): not fetched for this card; the hero tree and build popularity comes from raider.io's Season 2 ranking rows (wld-rio-ranking), which carry each character's talent string.
+# Reference order set by the owner (updated 2026-12-27): Demonology is a DPS spec, so SimulationCraft is the source of truth where it is current and models the point; the guides (Wowhead, then Method) decide only where SimulationCraft is stale or does not model the point (survival, utility, movement, hero tree strength); then official patch notes and hotfix posts, Bloodmallet trinket, stat and race charts (same tier as simulator output) and recent videos of proven Demonology players.
+# SimulationCraft currency (proved before the guides were checked against it): branch midnight at commit 820254b814 (2026-12-27), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19). The default list ActionPriorityLists/default/warlock_demonology.simc and its source engine/class_modules/apl/warlock.cpp were last changed by 5c7879644b on 2026-12-16 (after 12.1.7 went live on 2026-12-01 and 12.1.5 on 2026-10-13; the commit before it is 50aa1e2eff of 2026-08-30). That commit is titled 'Implement 12.2.0 updates' but its only change to the Demonology lines is reading available_imps instead of the Wild Imp buff stack in two Implosion lines, and no Demonology line sits behind a sim->dbc->wowv() < wowv_t(12, 2, 0) test (all seven such tests are in the Affliction function, lines 92 to 220), so the live list is the default list. Both profiles (MID2_Warlock_Demonology.simc, named MID2_Warlock_Demonology_Diabolist, and MID2_Warlock_Demonology_Soul_Harvester.simc; changed 2026-12-16 and 2026-12-03 'update profiles after Omnium Folio changes') carry exactly the 61 action lines of the list (compared as sets). The class module's later commit 588b90edf3 (2026-12-17, 'Update Affliction talents, SoC effectiveness and Demonology 12.2 tier') adds 12.2 behaviour. Not audited: every line of the class module commits; the claims here rest on the list, the profiles and the spell dump, with the module read only for the tier 4-piece and the pet interrupts.
+# Talent strings: decoded against SimC's trait_data.inc of the same commit (wowkb/wld/decode_talents.py, cmp_talents.py; Warlock class 9; each decode used 34 class, 31 spec and 13 hero points and ended within 6 bits of the string's end). SimulationCraft's default profile is a Diabolist build (Practiced Rituals, Gloomhound, Inner Demons, Infernal Vitality; no Dreadlash, Doom or Doomguard) and its Soul Harvester profile a single-target build without Implosion, Antoran Armaments, To Hell and Back and Reign of Tyranny. Wowhead's Diabolist raid string is the profile with Curse of Exhaustion, Foul Mouth, Gorefiend's Avarice and Empowered Drain Life for Banish, Shadowfury and Fel Synergy; Wowhead's Diabolist Mythic+ string (also its raid cleave and Delves strings, and all eight dungeon strings) adds Dreadlash, Charhound (Mark of F'harg) and Infernal Bulwark for Practiced Rituals, Gloomhound and Infernal Vitality; its Doomguard Mythic+ string takes Doom, Summon Doomguard, Grimoire: Fel Ravager and Empowered Felstorm and drops Reign of Tyranny, Summon Vilefiend and Grimoire: Imp Lord. Method's Diabolist single-target string and its Mythic+ / AoE / Raid Cleave string (Dreadlash and Charhound instead of Practiced Rituals and Gloomhound) both differ from the profile in class nodes and in Fel Armaments, Spiteful Reconstitution, Improved Demonic Tactics and Infernal Bulwark; Method's Soul Harvester Mythic+/AoE string holds Implosion, Antoran Armaments, To Hell and Back and Dreadlash but neither Doom nor Summon Doomguard, which its text names. No simulation of any of these Mythic+ builds exists, so none is ranked by a sim; popularity decides between them.
+# Guide dates: Wowhead's eight Demonology pages (JSON-LD author NotWarlock) have dateModified 2026-12-17 and say Midnight Season 2 without a patch number; Method's five pages (author Sjeletyven, Method analyst; credentials on method.gg/player/sjeletyven) say 'Patch 12.1.7' and 'Last Updated: 7th Dec, 2026'. They are two different authors, so their agreement counts as two voices. Both postdate the last Demonology tuning (25 August hotfix) and 12.1.7; neither predates it. Both carry text older than their dates: Wowhead's ability page still cites the removed Reign of Tyranny (spell 427684) and its overview still lists Reign of Tyranny among removed abilities next to the new one (spell 1276748); both guides print the 4-piece at 250% and 225%.
+# Guide-versus-SimulationCraft conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Hero tree: SimulationCraft's default profile is Diabolist; Method says Diabolist is stronger in 12.1 even after the cleave nerf; Wowhead says the trees are on similar footing and that going strictly by sim damage Soul Harvester would be played, adding that you see few play it; raider.io's ranking shows 896 of 898 Demonology loadouts on Diabolist. SimulationCraft has profiles and a list for both trees but its repository has no head-to-head, and Bloodmallet charts Diabolist only, so Wowhead's 'sim damage higher' is not checkable here. Resolved: Diabolist for Mythic+ (SimulationCraft's default, Method, Wowhead's own Mythic+ build, popularity); the gap is not simulated and Soul Harvester is not called wrong.
+#   2. Summon Demonic Tyrant timing: Wowhead has no shard condition, Method (Diabolist) builds to 5 shards, the list casts the Diabolist Tyrant at exactly 5 shards and the Soul Harvester Tyrant with no shard test while Method says to cast it with 2 of 5 shards (Shadow of Death gives 3). Resolved: the list for Diabolist; Method's Soul Harvester 2-shard rule is an unsimulated refinement and is labelled so.
+#   3. Order of the opening buttons: Wowhead puts Power Siphon or Implosion first and Method uses Power Siphon unless 3 or more cores; the list uses Power Siphon only at 1 core or less and Implosion at 6 available imps. Resolved: the list.
+#   4. Call Dreadstalkers: Wowhead says have them out before the Tyrant, Method says never hold them without Reign of Tyranny and hold a few seconds with it; the list holds them only with Reign of Tyranny and only when the Tyrant is 12 to 20 seconds away. Resolved: the list (it contains both guides' advice).
+#   5. Tier 4-piece: both guides print 250% (main target) and 225% (others); spell 1296574 in the 12.1.7.71586 dump holds 350% and 315% and the module reads those effects. Resolved: the data.
+#   6. Pet kicks: Wowhead says Grimoire: Fel Ravager interrupts on demand and gives Spell Lock on cooldown; the 12.1.7 spell text says it purges one beneficial magic effect and turns into Devour Magic on cooldown (the module's Fel Ravager pet does carry a Spell Lock action). Wowhead also calls the Fel Ravager the more common Grimoire while the top 1,000 hold 892 Imp Lord against 4 Fel Ravager among 896 Diabolist loadouts and the default profile and Method's strings take the Imp Lord. Resolved: the game text and the ranking; the Fel Ravager's interrupt is unconfirmed.
+#   7. Summon Doomguard cooldown: Wowhead says Hand of Gul'dan reduces it; the spell text says each Demonic Core consumed does. Resolved: the data (for a build 0 of 896 ranked loadouts play).
+#   8. Method's Soul Harvester Mythic+ text names Doom and Summon Doomguard; its exported string holds neither. Resolved: the string is what decodes; the text is recorded as divergent.
+#   9. Mythic+ builds: Wowhead's Mythic+ string (Infernal Bulwark, Charhound), Method's (single-target nodes plus Dreadlash and Charhound) and the profile (Practiced Rituals, Gloomhound) differ; the commonest ranking shape (509 of 896 spec and hero node sets) is the profile plus Dreadlash, matching none exactly. SimulationCraft has no cleave profile, so no resolution by sim: written as popularity at low-to-medium confidence.
+#   10. Stat order (owner rule: when two current guides disagree with the sim, find their justification). Wowhead: Intellect, Haste equal to Critical Strike, Mastery, Versatility, 'likes all stats fairly equally with some preference towards Haste and Critical Strike', item level the best stat; Method: Intellect, Critical Strike, Haste or Mastery, Versatility, with the only stated reason being that Haste makes imps time out sooner but summons them faster so it 'evens itself out'. Bloodmallet (Diabolist profile string; key order critical strike, haste, mastery, versatility confirmed from bloodytools' source): one target (SimC 518c670, 23 December): best split 50/10/20/20, Haste at its 10% floor in the best splits, average DPS falling as Haste share rises, Mastery and Versatility level; three and five targets (older SimC c8b1d63 of 25 November, fallback Diabolist cleave profile): best 40/20/30/10 and 40/30/20/10, Haste worth about as much as Mastery and more than Versatility. No dungeon-slice chart exists. Resolution: no justification in either guide for Haste above Mastery or Versatility on a single target (Method's imp reason argues it is neutral), so the sim wins for single target (Critical Strike, then Mastery and Versatility level, then Haste) and both guides diverge there; for Mythic+ packs the multi-target charts and Method agree on Critical Strike, then Haste and Mastery level, then Versatility, and Wowhead's Haste tied with Critical Strike diverges by the charts. The pack order rests on charts older than the 16 December module commit and on Method, so it is written at medium confidence.
+#   11. Trinkets: Method calls Stormbound Emblem of Dazar and Twisted Horror's Tendril best in slot and Gebbo's and Wavecaller's Seastone the passives; the charts agree on the Emblem (first on all three) and the Tendril (fourth, second and second), rank Gebbo's above the Seastone (second to fourth against ninth to eleventh) and put Fang of Umbral Malignance 18th, 25th and 29th. Resolved: the charts (Diabolist profile, stationary targets).
+#   12. Potion: Method says Potion of Recklessness; SimulationCraft's profile and list use Liquid Luster (potion=liquid_luster_2). Resolved: the profile.
+#   13. Race: Orc first on Bloodmallet's one- and five-target race charts, in Method and in the profile; Wowhead says race is moot. No conflict beyond Wowhead's silence.
+#   14. Numbers against the 12.1.7.71586 spell data: Summon Demonic Tyrant 60 second cooldown and 15 seconds long (Wowhead and Method agree), Reign of Tyranny +5 seconds and +15 seconds on the Dreadstalkers, Dominion of Argus 15 seconds base with the apex talent adding 5 seconds per rank (Method says 25), Implosion 15 second cooldown (Wowhead), Power Siphon 30 second cooldown, Unending Resolve 8 seconds, 180 second cooldown, -25% (+15% with Strength of Will, -45 seconds with Dark Accord; Method's 40% and 2 minutes 15), Dark Pact 20% and 200% on 60 seconds (Method the same), Mortal Coil 15% plus 10% with Improved Mortal Coil (Method 25%). Method's text gives the Healthstone-with-Soulburn heal as 60% in one section and 65% in another; the card writes 60 to 65% and cites no data for it.
+# Raider.IO Season 2 data (fetched 2026-12-27): the world ranking of Demonology Warlocks (ten pages, wowkb/wld/rio/rank*.json, ranked by Demonology score; 999 rows: 898 Demonology loadouts, 50 Affliction, 35 Destruction, 16 without a decodable string) and the profile of Babybrain (US Area 52, Demonology world 20).
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_head.py and asr_chunk.py with glossary-wld.txt), faster-whisper large-v3 int8 on CPU, yt-dlp calls 25 seconds apart.
+# RESULT: no video is cited. Nothing found after a real search met all of: Season 2 (12.1.5 or 12.1.7), a proven Demonology player, and spoken talk about the spec. Searched (yt-dlp ytsearch, 25 seconds apart, 2026-12-27): 'Demonology Warlock Mythic+ guide Season 2 12.1.7', 'Demonology Warlock guide 12.1.5 Midnight Diabolist Soul Harvester', 'Demonology Warlock M+ commentary Midnight Season 2 +24', 'Demonology Warlock rotation explained Demonic Tyrant Midnight', 'Demonology Warlock rank 1 world Mythic+ Season 2', 'Demonology Warlock talk Demonic Tyrant Hand of Gul'dan Midnight dungeon guide', 'Thdlock Demonology Warlock Midnight', 'Warrlock Demonology Warlock guide Midnight', 'Demonology Warlock Mythic+ guide 12.1.5 Diabolist talents rotation pro', 'Calculusii / Saleyna / Trayway / Nonglobal Demonology Warlock', 'Sjele Demonology Warlock Method Midnight Season 2', 'Demonology Warlock Dominion of Argus Reign of Tyranny explained', 'Demonology Warlock 12.1.7 guide', 'Demonology Warlock key commentary talking through the pull Season 2 +22', 'Demonology Warlock Mythic+ Season 2 talking commentary Diabolist Hex Lord Dooming Idol', 'Demonology Warlock best talents 12.1.5 Hellbent Commander Dominion of Argus'; channel lists of Babybrainlock, Abiecherry, Nipplets and Thdlock. Proof was looked up for the top non-China rows of the ranking (raider.io internal profile JSON: linked YouTube and Twitch fields, wowkb/wld/rio/int/).
+#   Proven players whose Season 2 videos were head-checked (first 5 minutes, Whisper large-v3 with glossary-wld.txt, vid/asr/<id>.head.txt) and not cited: Babybrain (US Area 52, Season 2 Demonology score 4,244.4, world rank 20, region 3; linked and verified channel @babybrainlock): DOR6S5oI26o (Murder Row +23, 2026-11-24, 12.1.5), lqIyVN-_4f4 (Murder Row +21, 2026-10-09) and HHjkgma8VbM (King's Rest +22, 2026-10-18): party comms only (kick, pull and pick callouts), no talk about the spec; his other Season 2 key uploads (D5O611G87xU, BqdrZZZw4ig, CNEqWNpauQk, TmdpoHpGbSA) have the same POV format and were not head-checked, and his newest uploads are Season 3 PTR. Abiegaelle (EU Tarren Mill, score 4,042.9, world rank 192; channel @abiecherry linked, not verified): PLG9RoZbDB0 (Murder Row +22, 2026-11-05): no speech in the first 5 minutes; OApGp_CkvP0 (Blinding Vale +20) and jSviJDd6QGw (Ruby Life Pools +21) not head-checked, his newest uploads are 12.2 PTR. Niipplets (US Senjin, score 4,055.7, world rank 164; channel @nipplets verified): wwRRRnH-FaQ (Murder Row +21, 2026-12-11): party comms only; YZERriJvB98 not checked.
+#   No proof (no raider.io Demonology character in the top 1,000 or none found by name): Ronfreezly (raider.io lists only Mage characters; 12.1 guide Sdalgc6ohZw of 2026-08-27, 91k views), Kalamazi (AnowMRPtsbI, 12.1 guide of 2026-08-08; the raider.io Demonology Kalamazi, US Hyjal, is world rank 18,827, and the Wowhead Demonology pages are signed NotWarlock), KaidGames and KaidGames2, TheKephas, Araphorgaming, RampageWoW, JA Guides Platinum, MMakhai (+17 key POVs), Dvalin Gaming, Bloomwl (world rank 1,193; his title cites a Warcraft Logs ranking). Too old for Season 2: Method's Seat of the Triumvirate +17 PoV (zcOjrqZbw_Q, 2026-03-02), Oonolive's French guide (83-G0-tcJPg, 2026-03-01), Kanon with Thdlock (VPuZM_TTzSA, 2026-02-12), RedCloud (imU-tzwCQeg, 2026-04-28), Ronfreezly (OCO8US2Jnhc, 2026-05-29), Thdlock's raid PoVs for Liquid (2026 spring, raid, not Mythic+; his raider.io profile links Twitch only), Sjeletyven's own coaching video (S1z437M4WaA, 2021-03-21).
+
+[[source]]
+id = "wld-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Warlock, Demonology section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md). Demonology entries used: Shadow Bolt +45%, Demonbolt +55%, Summon Gloomhound +35%, the Diabolist cleave nerf (Chaos Salvo, Felseeker, Wicked Cleave, Eye Explosion -20%, Flames of Xoroth 3% instead of 4%), Drain Life +25%, and the list of abilities that now grant Soul Leech."
+
+[[source]]
+id = "wld-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Demonology entry used: the 25 August block (developers' note on throughput and demon damage; Shadow Bolt +35%, Demonbolt +30%, Wild Imp +20%, Summon Felguard +20%, Dominion of Argus demons +20%, Call Dreadstalkers +30%, Imp, Voidwalker, Sayaad and Felhunter +350%). The PvP-only Demonology entries (22 September) and the 6 October Call Fel Lord line were not used."
+
+[[source]]
+id = "wld-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. No Warlock or Demonology entry (searched for Warlock, Demonology, Demonic Tyrant, Dreadstalker, Wild Imp, Implosion, Demonbolt and Hand of Gul'dan); cited for the absence of a Demonology change."
+
+[[source]]
+id = "wld-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). Demonology entry used: 23 October, warlock summons and Diabolic Oculi sometimes targeted enemies out of combat (Demonology's Dominion of Argus and the Diabolist summons). No other Demonology line."
+
+[[source]]
+id = "wld-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written (cached copy pages/blizzard-hotfix-1221.md). No Warlock line."
+
+[[source]]
+id = "wld-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Warlock entry; cited for the patch being live and for the absence of a Demonology change."
+
+[[source]]
+id = "wld-wh-overview"
+kind = "pro"
+title = "Demonology Warlock Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/overview-pve-dps"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Strengths and weaknesses, the Midnight changes, the Diabolist against Soul Harvester comparison, the two rules of play, stats, professions, races."
+
+[[source]]
+id = "wld-wh-rotation"
+kind = "pro"
+title = "Demonology Warlock Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/rotation-cooldowns-pve-dps"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Single-target and AoE priority lists per hero tree, openers, pre-combat check, major cooldowns, Felstorm tip, Demonic Core advice."
+
+[[source]]
+id = "wld-wh-talents"
+kind = "pro"
+title = "Demonology Warlock Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/talent-builds-pve-dps"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Import strings for raid, raid cleave, Mythic+ and Delves for both hero trees plus a Doomguard Mythic+ string (decoded for this card against the SimC trait data) and the hero tree remark."
+
+[[source]]
+id = "wld-wh-mplus"
+kind = "pro"
+title = "Demonology Warlock Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/mythic-plus-dungeon-tips"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Viability, strengths and weaknesses, per-dungeon builds (all eight are one string), utility, tips, the affix table."
+
+[[source]]
+id = "wld-wh-bis"
+kind = "pro"
+title = "Demonology Warlock BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/bis-gear"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. BiS sources by slot, catalyst advice, tier set text, crafting. Item names are in dynamic blocks and were lost. The page carries banners for Archon's tools: nothing from that link is used."
+
+[[source]]
+id = "wld-wh-stats"
+kind = "pro"
+title = "Demonology Warlock Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/stat-priority-pve-dps"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Stat priority per hero tree (identical), what each stat does, diminishing returns breakpoints."
+
+[[source]]
+id = "wld-wh-abilities"
+kind = "pro"
+title = "Demonology Warlock Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warlock/demonology/abilities-talents-pve-dps"
+author = "NotWarlock (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed NotWarlock in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. NotWarlock is a different author from the Method guide's Sjeletyven (wld-method-intro). Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists, openers and tooltips (wowkb/whmarkup.py, pages/wld-wh-*.ids.md); item names inside dynamic blocks were lost. Baseline spells, both hero trees' talents, class and spec talent text with spell ids (still cites the removed Reign of Tyranny, spell 427684)."
+
+[[source]]
+id = "wld-method-intro"
+kind = "pro"
+title = "Demonology Warlock Midnight Introduction Guide (Method)"
+url = "https://www.method.gg/guides/demonology-warlock/introduction"
+author = "Sjeletyven (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Sjeletyven (Sjele), headed 'Patch 12.1.7', 'Last Updated: 7th Dec, 2026'. Credentials: Method's own player page (method.gg/player/sjeletyven, cached pages/m-player-sjeletyven.html) lists him as a DPS player and Analyst, 'well recognized for his Warlock gameplay and Mythic+ experience', 9 raid tiers with Method, highest world rank 2; his introduction calls Demonology his favourite spec. Text read through the page copy in wowkb/wld/pages/m-*.txt. Overview, 12.1.7 and 12.1 change lists with the developer-visible numbers."
+
+[[source]]
+id = "wld-method-talents"
+kind = "pro"
+title = "Demonology Warlock Talents (Method)"
+url = "https://www.method.gg/guides/demonology-warlock/talents"
+author = "Sjeletyven (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Sjeletyven (Sjele), headed 'Patch 12.1.7', 'Last Updated: 7th Dec, 2026'. Credentials: Method's own player page (method.gg/player/sjeletyven, cached pages/m-player-sjeletyven.html) lists him as a DPS player and Analyst, 'well recognized for his Warlock gameplay and Mythic+ experience', 9 raid tiers with Method, highest world rank 2; his introduction calls Demonology his favourite spec. Text read through the page copy in wowkb/wld/pages/m-*.txt. Single-target, Mythic+/AoE/Raid Cleave strings for both hero trees (decoded for this card), class, spec and apex talent notes, hero tree discussion."
+
+[[source]]
+id = "wld-method-playstyle"
+kind = "pro"
+title = "Demonology Warlock Playstyle and Rotation (Method)"
+url = "https://www.method.gg/guides/demonology-warlock/playstyle-and-rotation"
+author = "Sjeletyven (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Sjeletyven (Sjele), headed 'Patch 12.1.7', 'Last Updated: 7th Dec, 2026'. Credentials: Method's own player page (method.gg/player/sjeletyven, cached pages/m-player-sjeletyven.html) lists him as a DPS player and Analyst, 'well recognized for his Warlock gameplay and Mythic+ experience', 9 raid tiers with Method, highest world rank 2; his introduction calls Demonology his favourite spec. Text read through the page copy in wowkb/wld/pages/m-*.txt. General rotation, opener, priority outside Tyrant setups, multi target, cooldown holding, movement, defensives."
+
+[[source]]
+id = "wld-method-stats"
+kind = "pro"
+title = "Demonology Warlock Stats, Races and Consumables (Method)"
+url = "https://www.method.gg/guides/demonology-warlock/stats-races-and-consumables"
+author = "Sjeletyven (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Sjeletyven (Sjele), headed 'Patch 12.1.7', 'Last Updated: 7th Dec, 2026'. Credentials: Method's own player page (method.gg/player/sjeletyven, cached pages/m-player-sjeletyven.html) lists him as a DPS player and Analyst, 'well recognized for his Warlock gameplay and Mythic+ experience', 9 raid tiers with Method, highest world rank 2; his introduction calls Demonology his favourite spec. Text read through the page copy in wowkb/wld/pages/m-*.txt. Stat ranking, stat outlines, race, enchants, gems, consumables."
+
+[[source]]
+id = "wld-method-gearing"
+kind = "pro"
+title = "Demonology Warlock Gearing (Method)"
+url = "https://www.method.gg/guides/demonology-warlock/gearing"
+author = "Sjeletyven (Method)"
+published = "2026-12-07"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Sjeletyven (Sjele), headed 'Patch 12.1.7', 'Last Updated: 7th Dec, 2026'. Credentials: Method's own player page (method.gg/player/sjeletyven, cached pages/m-player-sjeletyven.html) lists him as a DPS player and Analyst, 'well recognized for his Warlock gameplay and Mythic+ experience', 9 raid tiers with Method, highest world rank 2; his introduction calls Demonology his favourite spec. Text read through the page copy in wowkb/wld/pages/m-*.txt. Tier set bonuses and discussion, best-in-slot list, trinkets, embellishments, bonus rolls, Venomstones, Omnium Folio picks."
+
+[[source]]
+id = "wld-simc-apl"
+kind = "pro"
+title = "SimulationCraft action list: warlock_demonology.simc (default, generated)"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/ActionPriorityLists/default/warlock_demonology.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Lists precombat, default, diabolist (talent.diabolic_ritual), soulharvest (talent.demonic_soul), items, racials. Last changed by 5c7879644b (2026-12-16, 'Implement 12.2.0 updates and refine spell, pet, and RNG behaviors'): only the two Implosion lines now test available_imps; the commit before that is 50aa1e2eff of 2026-08-30. A kind-pro entry because the list is the maintainers' strategy, not game data."
+
+[[source]]
+id = "wld-simc-aplcode"
+kind = "pro"
+title = "SimulationCraft source of the lists: apl/warlock.cpp (function demonology)"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/engine/class_modules/apl/warlock.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). The same lines as the generated list; no sim->dbc->wowv() test sits inside demonology() (the seven version tests of the commit are all in affliction(), lines 92 to 220)."
+
+[[source]]
+id = "wld-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Warlock_Demonology.simc (Diabolist)"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/profiles/MID2/MID2_Warlock_Demonology.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Character name MID2_Warlock_Demonology_Diabolist, Orc, talents CoQAAAAAAAAAAAAAAAAAAAAAAYmxMzoZjZ2mZGzyAAAAAAAAGzYYBGYb0CNsYMGLzyMzMmBAmZMzMzMDgZGzAAAYMzMjhhlZMgB (decoded for this card), gear, consumables and the same 61 action lines as the default list. Last commits 5c7879644b (2026-12-16) and f753198596 (2026-12-03, 'update profiles after Omnium Folio changes'). Bloodmallet's one-target charts use this talent string."
+
+[[source]]
+id = "wld-simc-profile-sh"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Warlock_Demonology_Soul_Harvester.simc"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/profiles/MID2/MID2_Warlock_Demonology_Soul_Harvester.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Soul Harvester talents CoQAAAAAAAAAAAAAAAAAAAAAAwMzMzoZjhZmxsMAAAAAAAjtlBGwAmhtQGbmhZ2mlZmZMDAYMzMzAMzMmxMDAAwMzMzMjZYZAYA (decoded for this card), the same gear as the Diabolist profile and the same action lines as the default list."
+
+[[source]]
+id = "wld-simc-module"
+kind = "pro"
+title = "SimulationCraft Warlock module: sc_warlock_actions.cpp"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/engine/class_modules/warlock/sc_warlock_actions.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Last commit 588b90edf3 (2026-12-17, 'Update Affliction talents, SoC effectiveness and Demonology 12.2 tier'). Read only for the Season 2 tier 4-piece (the Isolated Implosion action reads effects 1 and 2 of spell 1296574). Not audited: the 12.2 Demonology work in that commit."
+
+[[source]]
+id = "wld-simc-pets"
+kind = "pro"
+title = "SimulationCraft Warlock module: sc_warlock_pets.cpp"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/engine/class_modules/warlock/sc_warlock_pets.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-16"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Read only for the pet interrupts: the Felhunter and the Grimoire: Fel Ravager both carry a Spell Lock special action; the Fel Ravager also casts Devour Magic on summon and uses Abyssal Bite."
+
+[[source]]
+id = "wld-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump: SpellDataDump/warlock.txt (12.1.7.71586)"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/SpellDataDump/warlock.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last commit 6d9afecab9 (2026-12-19, build 71586). Read per spell through wowkb/wld/spell.py."
+
+[[source]]
+id = "wld-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data: engine/dbc/generated/trait_data.inc"
+url = "https://github.com/simulationcraft/simc/blob/820254b8144d842f10d4285c7b157747cfc7a54d/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Fetched at SimulationCraft commit 820254b814 (branch midnight, 2026-12-27; wowkb/wld/simc/). Used to decode every talent string in this card (wowkb/wld/decode_talents.py, cmp_talents.py; class id 9)."
+
+[[source]]
+id = "wld-wago-spellname"
+kind = "datamine"
+title = "Wago Tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (wowkb/wago/SpellName-12.1.7.71586.csv); every spell id of this card was checked against it by wowkb/wld/idcheck_wld.py (0 mismatches)."
+
+[[source]]
+id = "wld-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Demonology Warlock | Castingpatchwerk (one target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build 518c670, tier MID2, 2026-12-23, fight style castingpatchwerk; chart JSON in wowkb/wld/bm/. The talent string is the one of MID2_Warlock_Demonology (Diabolist, Practiced Rituals and Gloomhound build). Hero tree of the chart: Diabolist. No-trinket baseline at item level 292, each trinket up to its highest simulated item level, 68 entries."
+
+[[source]]
+id = "wld-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary distributions | Demonology Warlock | Castingpatchwerk (one target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build 518c670, tier MID2, 2026-12-23, fight style castingpatchwerk; chart JSON in wowkb/wld/bm/. The talent string is the one of MID2_Warlock_Demonology (Diabolist, Practiced Rituals and Gloomhound build). Hero tree of the chart: Diabolist. Key order of the splits is critical strike, haste, mastery, versatility (bloodytools secondary_distribution_simulator.py, confirmed in wowkb/wla/bm/bt_secdist.py); 2,899 rating shared in 84 splits of 10%."
+
+[[source]]
+id = "wld-bm-trinkets-3t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Demonology Warlock | Castingpatchwerk (three targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build c8b1d63, tier MID2, 2026-11-25, fight style castingpatchwerk3; chart JSON in wowkb/wld/bm/. The talent string is the fallback profile's (a Diabolist cleave build with Dreadlash and Charhound; older than the 16 December module commit). Hero tree of the chart: Diabolist. No-trinket baseline at item level 292, each trinket up to its highest simulated item level, 68 entries."
+
+[[source]]
+id = "wld-bm-stats-3t"
+kind = "pro"
+title = "Bloodmallet Secondary distributions | Demonology Warlock | Castingpatchwerk (three targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build c8b1d63, tier MID2, 2026-11-25, fight style castingpatchwerk3; chart JSON in wowkb/wld/bm/. The talent string is the fallback profile's (a Diabolist cleave build with Dreadlash and Charhound; older than the 16 December module commit). Hero tree of the chart: Diabolist. Key order of the splits is critical strike, haste, mastery, versatility (bloodytools secondary_distribution_simulator.py, confirmed in wowkb/wla/bm/bt_secdist.py); 2,899 rating shared in 84 splits of 10%."
+
+[[source]]
+id = "wld-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Demonology Warlock | Castingpatchwerk (five targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build c8b1d63, tier MID2, 2026-11-25, fight style castingpatchwerk5; chart JSON in wowkb/wld/bm/. The talent string is the fallback profile's (a Diabolist cleave build with Dreadlash and Charhound; older than the 16 December module commit). Hero tree of the chart: Diabolist. No-trinket baseline at item level 292, each trinket up to its highest simulated item level, 68 entries."
+
+[[source]]
+id = "wld-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary distributions | Demonology Warlock | Castingpatchwerk (five targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output of bloodytools run on SimulationCraft build c8b1d63, tier MID2, 2026-11-25, fight style castingpatchwerk5; chart JSON in wowkb/wld/bm/. The talent string is the fallback profile's (a Diabolist cleave build with Dreadlash and Charhound; older than the 16 December module commit). Hero tree of the chart: Diabolist. Key order of the splits is critical strike, haste, mastery, versatility (bloodytools secondary_distribution_simulator.py, confirmed in wowkb/wla/bm/bt_secdist.py); 2,899 rating shared in 84 splits of 10%."
+
+[[source]]
+id = "wld-bm-races-1t"
+kind = "pro"
+title = "Bloodmallet Races | Demonology Warlock | Castingpatchwerk (one target)"
+url = "https://bloodmallet.com/chart/get/races/castingpatchwerk/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output on SimulationCraft 518c670 (2026-12-23), one target: Orc 238,137 first, Human 237,166, Pandaren 237,082, Mechagnome 236,883, Dwarf 236,699; the lowest are the Zandalari Troll variants near 233,700 (wowkb/wld/bm/races-castingpatchwerk.json)."
+
+[[source]]
+id = "wld-bm-races-5t"
+kind = "pro"
+title = "Bloodmallet Races | Demonology Warlock | Castingpatchwerk (five targets)"
+url = "https://bloodmallet.com/chart/get/races/castingpatchwerk5/warlock/demonology"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output on SimulationCraft c8b1d63 (2026-11-25), five targets: Orc 723,390 first, Troll 722,139, Human 719,450, Pandaren 718,944, Mechagnome 718,850 (wowkb/wld/bm/races-castingpatchwerk5.json)."
+
+[[source]]
+id = "wld-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Demonology Warlock (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/warlock/demonology"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class warlock, spec demonology, pages 0 to 9, fetched 2026-12-27, wowkb/wld/rio/rank*.json; 999 rows, 485 from China, 332 EU, 132 US, 36 KR, 14 TW). The list is ranked by the Demonology score, but each row carries the character's current loadout string: 984 rows have one and 983 decoded against the 12.1.7.71586 trait data (wowkb/wld/decode_talents.py), of which 898 are Demonology (spec 266), 50 Affliction and 35 Destruction. Of the 898, 896 take Diabolist nodes (Ruination and Abyssal Dominion purchased) and 2 Soul Harvester (rows 196 and 972). It is a count of the best-score character's loadout, not of runs."

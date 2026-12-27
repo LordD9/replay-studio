@@ -1,6 +1,6 @@
 # Sources for knowledge/wow/demon-hunter-devourer.md. `patch` is the WoW patch the content was made on. Ids are prefixed dhd-.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone and the like). Wowhead's BiS page links Archon's popular-gear tool: nothing from that link is used. No result from those sites was cited, not even as a cross-check.
-# Reference order set by the owner: SimulationCraft first (APL, MID2 profile, spell data at commit 4e9f9c92da, tip of the midnight branch on 2026-12-26), then the Wowhead guide (VooDooSaurus), then Method (Nintern), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
+# Reference order set by the owner: SimulationCraft first (APL, MID2 profile, spell data at commit aed40f91dc, tip of the midnight branch on 2026-12-27), then the Wowhead guide (VooDooSaurus), then Method (Nintern), Bloodmallet for trinket and stat sims, official posts for changes. Wowhead wins over Method.
 # SimulationCraft branch: midnight (live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). The Devourer APL is one list with a branch for each hero tree. MID2 has a single Devourer profile (Void-Scarred, single-target talent string); there is no Annihilator or M+ profile, so Bloodmallet's charts (built on that profile) describe a Void-Scarred single-target character.
 # Independence: the Wowhead guide (VooDooSaurus) and the Method guide (Nintern) are two authors. The APL commits are by taherbert and Richard Harrah; no source says which guide they follow. The video is by the Method guide's author, so it is not independent of dhd-method-*.
 # Videos (owner decision of 2026-12-25: at least one video from a proven pro, 12.1.5 or 12.1.7, Season 2). Proven = raider.io or Method credentials. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, fetch_audio.py, asr_chunk.py with glossary-dhd.txt, run_video.sh); transcripts in wowkb/vid/transcripts/.
@@ -20,6 +20,8 @@
 #   - Shadarek 'Altar of Fangs +23 | Anni Devourer' (19 Nov, 30 min), 'Blinding Vale +20' (17 Sep), 'Devourer Demon Hunter 12.1.5 Changes are IMPORTANT' (3 Sep, 12.1.5 PTR, 9 min) and his August guide: raider.io number 1 Havoc, but his Devourer is rank 770 (3,938.5), and his key runs are party comms (his Havoc Murder Row run was comms only in earlier runs); the 3 September video predates 12.1.5 live. Not transcribed.
 #   - Jedith 'How to Play Annihilator Devourer Demon Hunter in 12.1.5' (13 Oct, 15 min): his Devourer is 3,625.1 (+18 best), outside the first 1,000 of the ranking, and no Method credential was found; not used.
 #   - Xivuarath (rank 406 US) 'Altar of Fangs +21 Void-Scarred' (30 Oct), Banderspatch (rank 576 EU) 'Temple of Sethraliss +17' (S2), KaidGames2, Raz_Games_ and the PvP videos (Grippy, mvqdh, Skill Capped): key runs or PvP, no credential check beyond rank, not transcribed.
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 4e9f9c92da to aed40f91dc (tip of midnight, 2026-12-27): the Devourer list (apl/demon_hunter/devourer.simc, last change bb0edb107f 2026-10-26), the MID2 Devourer profile (f753198596 2026-12-03) and the live spell data (SpellDataDump/demonhunter.txt, 6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits; sc_demon_hunter.cpp changed on 26 December (Soul Immolation cooldown not hasted, Voidrush, reduced AoE targets) and is cited only for the Voidrush 'Partial implementation' comment, which is still there. Currency of the list: the MID2 Devourer profile regenerated on 2026-12-03, after 12.1.7, embeds all 102 action lines of the list (compared by script), and no Devourer tuning follows the 26 October list change (no Devourer line in the 12.1.7 notes or the 21 December hotfixes; the 24 November one is PvP only), so the list is current and its priority is what SimulationCraft plays for both hero trees. Guide dates: Wowhead pages (VooDooSaurus) 2026-12-17, Method (Nintern) 2026-12-02, Nintern's video 2026-10-31 (12.1.5). Resolved to SimulationCraft at normal confidence: Void Ray timing (Wowhead's 'on cooldown' diverges in the single-target list), Void Metamorphosis before Reap outside the form (Wowhead reverses), Swift Erasure's Haste per Voidfall stack from the live spell data (2%; Nintern's 1% is outdated). Left at low confidence with both values: the secondary stat order. Bloodmallet re-fetched 2026-12-27 is still the 23 December run of build 518c670 (21 December), which predates the 22 to 26 December Devourer engine fixes (one of them concerns Haste scaling) and models only the Void-Scarred profile, so it does not settle Wowhead's Mastery-first order for Annihilator, the M+ tree. Trinket ranks stay at their confidence for the same reason.
 
 [[source]]
 id = "dhd-wow-12-1-notes"
@@ -91,45 +93,45 @@ note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The 
 id = "dhd-simc-apl"
 kind = "pro"
 title = "SimulationCraft Devourer Demon Hunter action priority list (apl/demon_hunter/devourer.simc)"
-url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/engine/class_modules/apl/demon_hunter/devourer.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/apl/demon_hunter/devourer.simc"
 author = "taherbert, Richard Harrah, SimulationCraft"
 published = "2026-10-26"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 4e9f9c92da (tip of the midnight branch on 2026-12-26, the branch live for 12.1.7). Last change bb0edb107f of 2026-10-26 '[Devourer] APL Update (#11980)' by taherbert; before it 0ed91e33dd of 2026-10-13 '[Devourer] 12.1.5 APL update'. One list with a branch per hero tree (annihilator, voidscarred). The generated ActionPriorityLists/default/demonhunter_devourer.simc is identical and not cited; the assisted_combat list was read and not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
+note = "File at commit aed40f91dc (tip of the midnight branch on 2026-12-27, the branch live for 12.1.7). Last change bb0edb107f of 2026-10-26 '[Devourer] APL Update (#11980)' by taherbert; before it 0ed91e33dd of 2026-10-13 '[Devourer] 12.1.5 APL update'. One list with a branch per hero tree (annihilator, voidscarred). The generated ActionPriorityLists/default/demonhunter_devourer.simc is identical and not cited; the assisted_combat list was read and not cited. Only simple conditions are cited; the operator syntax of the expressions is not interpreted beyond them."
 
 [[source]]
 id = "dhd-simc-profile"
 kind = "datamine"
 title = "SimulationCraft profile MID2_Demon_Hunter_Devourer.simc (Void-Scarred)"
-url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/profiles/MID2/MID2_Demon_Hunter_Devourer.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Demon_Hunter_Devourer.simc"
 author = "SimulationCraft contributors"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 4e9f9c92da; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. The only MID2 Devourer profile: the sim name is MID2_Demon_Hunter_Devourer_Void-Scarred, void elf, single-target talent string, item level 338, the season 2 tier set 2 and 4 piece, Freightrunner's Flask and Gebbo's Bottomless Bag. There is no Annihilator or M+ profile. Cited for the gear baseline, stats and consumables."
+note = "File at commit aed40f91dc; last change f753198596 of 2026-12-03 '[Profiles] update profiles after Omnium Folio changes'. The only MID2 Devourer profile: the sim name is MID2_Demon_Hunter_Devourer_Void-Scarred, void elf, single-target talent string, item level 338, the season 2 tier set 2 and 4 piece, Freightrunner's Flask and Gebbo's Bottomless Bag. There is no Annihilator or M+ profile. Cited for the gear baseline, stats and consumables."
 
 [[source]]
 id = "dhd-simc-classmodule"
 kind = "datamine"
 title = "SimulationCraft Demon Hunter class module (sc_demon_hunter.cpp)"
-url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/engine/class_modules/sc_demon_hunter.cpp"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/engine/class_modules/sc_demon_hunter.cpp"
 author = "SimulationCraft contributors"
 published = "2026-12-22"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 4e9f9c92da; last change daf8a6c742 of 2026-12-22 '[Devourer] Violent Transformation resets all Soul Immolation charges (#12093)'. Cited for the source comment that the Voidrush talent is a partial implementation."
+note = "File at commit aed40f91dc; last change 94f5098b1b of 2026-12-26 '[Devourer] Soul Immolation CD is not hasted' (the 22 to 26 December Devourer commits: Violent Transformation resets all Soul Immolation charges, Voidrush buff durations, reduced AoE targets for Void Ray and Soulburst). Cited for the source comment that the Voidrush talent is a partial implementation, still there at this commit."
 
 [[source]]
 id = "dhd-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Demon Hunters, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/4e9f9c92dac51ea5ff9ad895a651cc60ba2fd763/SpellDataDump/demonhunter.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/demonhunter.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-26"
-note = "File at commit 4e9f9c92da; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhd-wago-spellname is the second datamine host for L1."
+note = "File at commit aed40f91dc; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: cooldowns, costs, durations and effect values. Host github.com, so dhd-wago-spellname is the second datamine host for L1."
 
 [[source]]
 id = "dhd-wago-spellname"

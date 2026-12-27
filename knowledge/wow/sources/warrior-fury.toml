@@ -1,0 +1,434 @@
+# Sources for knowledge/wow/warrior-fury.md. `patch` is the WoW patch the content was made on. Ids are prefixed wrf-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone, u.gg and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. No page of those sites was opened for this card.
+# parses.gg (allowed for popularity only, an open log database of its own): https://parses.gg/ answered a plain fetch with a 3.6 KB script shell and no content for the Arms card on 2026-12-27 (wowkb/wra/pages/parses-home.html, same host and same day), so no Fury talent or gear page could be read; nothing is cited from it. Popularity comes from the raider.io ranking rows below.
+# Reference order set by the owner (updated 2026-12-27): Fury is a DPS spec, so SimulationCraft is the source of truth where it is current and models the point; the guides (Wowhead, then Method) decide only where SimulationCraft is stale or does not model the point; then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output) and recent videos of proven Fury players.
+# SimulationCraft currency (proved before the guides were checked against it): branch midnight at commit 4b20b69c52 (2026-12-27), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19). The Fury action list (ActionPriorityLists/default/warrior_fury.simc) was last regenerated on 2026-08-11 (e3c2e66e91, from e88106c830 'Fury APL update for Patch 12.1'), after the 12.1 launch notes (6 August) and before the three later Fury hotfixes of the 12.1 cycle (14 August Executioner, 18 August Fury +6% damage and the 4-piece change, 22 September Mountain Thane Lightning Strike and Ground Current +50%), which change numbers read from the live spell data and add no ability or condition; none of the 12.1.5 notes, the 12.1.5 hotfix page, the 12.1.7 notes or the 21 December hotfixes has a Fury entry. The MID2 profile was regenerated on 2026-12-03, after 12.1.7 went live, and its 118 distinct action lines are the same set as the list and as the fury() function of apl_warrior.cpp (compared by script); the later apl_warrior.cpp commits (Arms updates, the 4 October Protection profile, the 11 December 12.2 changes) leave that function unchanged. The list has one Slayer pair of lists (one enemy; two or more) and one Mountain Thane pair chosen by talent, no fight_style condition, so there is no dungeon-route model. The MID2 profile is the Slayer raid single-target build (decoded: equal to Wowhead's 'Raid ST' Slayer string; there is no Mountain Thane profile); Bloodmallet's one-target charts use that profile, its three- and five-target charts use Wowhead's Slayer 'Raid MT' and Mythic+ strings (SimC 518c670 of 23 December for one target, c8b1d63 of 25 November for three and five).
+# Guide dates: Wowhead's eight Fury pages (JSON-LD author Archimtiros) have dateModified 2026-12-17T22:11 and say Midnight Season 2 without a patch number; Method's five pages (author Danwarr, a Method raider) say 'Patch 12.1.7' and 'Last Updated: 10th Dec, 2026'. They are two different authors, so their agreement counts as two voices. Both postdate the last Fury tuning (22 September), neither predates it.
+# Guide-versus-SimulationCraft conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Hero tree. SimulationCraft's profile and all Bloodmallet charts are Slayer, raider.io's Season 2 world ranking has 395 Slayer against 384 Mountain Thane Fury loadouts (top 100: 55 against 27), and Wowhead marks both Mythic+ builds 'Best' (Thane for big and extended pulls, Slayer for boss damage) while its own Mythic+ page gives the Slayer string for all eight dungeons; Method says Slayer has the burst AoE and Thane the sustained AoE and that the gap is smaller than ever. Resolved: neither tree is proven better; Slayer is written first because it is the tree SimulationCraft models and the majority at the top, Mountain Thane is given from the guides and the ranking only, at medium confidence.
+#   2. Stat order (owner rule: when two current guides disagree with the sim, find their justification). Here the guides disagree with each other: Wowhead has Haste > Mastery > Critical Strike ~= Versatility (its BiS page Haste >= Mastery), Method Mastery > Haste > Critical Strike = Versatility; the Bloodmallet charts (one, three and five targets) all have the best split Critical Strike 20 / Haste 40 / Mastery 30 / Versatility 10. Wowhead agrees with the sim; Method's reason (Enrage uptime is about 90%, so Mastery is worth a lot) is modelled by the sim already, so the sim's order stands: Haste, Mastery, Critical Strike, Versatility. The charts and the card's first hero tree are Slayer, so the sim order holds for that profile and its Mythic+ build; for Mountain Thane there is no sim, and both guides give the same order for both trees.
+#   3. Tier set 4-piece. Both guides print Recklessness' critical strike bonus as 5% per Bloodthirst up to 10%; the 18 August hotfix and the 12.1.7.71586 spell data say 3% up to 6%. Resolved: the game files; both guides marked outdated on that number (the rest of their set text matches the data).
+#   4. Talent builds. SimulationCraft's profile is the Slayer raid single-target string (Massacre, Enraged Regeneration, Cold Steel Hot Blood, Second Wind, Piercing Howl, Field Dressing) and lacks the cleave nodes (Improved Whirlwind, Meat Cleaver, Rampaging Ruin, Shockwave, Rumbling Earth) that both guides and most of the ranking take for Mythic+; the list lines for those nodes are inert in the profile and live for the guides' builds. Resolved: the guides' Mythic+ builds, checked against the ranking, are the Mythic+ talents (medium confidence); the list's priority is used for them. For Mountain Thane Wowhead's Mythic+ string differs from the ranking's commonest choices (Deft Experience, Vicious Contempt, Enraged Regeneration, Leeching Strikes) where Method's string matches them.
+#   5. Priority details. Method casts Bladestorm after Recklessness and Rampage with no Recklessness condition and spends Sudden Death at 2 stacks; the list wants Recklessness up (or a dying target) for Bladestorm and takes any Sudden Death stack in Recklessness. Resolved: the action list; Method's wording noted as looser.
+#   6. Flask. SimulationCraft's profile uses Flask of the Magisters (default changed on 2026-08-27); Method names Flask of the Blood Knights (Haste); Wowhead's names are lost to dynamic blocks. Resolved: the profile's flask, Method's divergence written beside it.
+#   7. Javelineer. Method says it adds a 3 second silence on non-player enemies hit by Wrecking or Shattering Throw; the dump text read for this card only shows more range for thrown abilities. Written as Method's claim at medium confidence, unconfirmed.
+# Raider.IO Season 2 data (fetched 2026-12-27): the world ranking of Fury Warriors (ten pages of 100, wowkb/wrf/rio/rank*.json; ranked by the Fury score, each row labelled by the character's current spec and holding the current loadout: 779 Fury loadouts among 1,000 rows, 168 Arms, 41 Protection, 12 none), and the character profiles used as proof of the video authors below.
+# Videos (owner decision of 2026-12-25: at least one recent video, 12.1.5 or 12.1.7, Season 2, from a proven pro of the spec; DPS needs one). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py, asr_head.py with the glossary in glossary-wrf.txt, wrf-search.sh, wrf-meta.sh, wrf-head.sh, wrf-chan.sh, wrf-queue1.sh), faster-whisper large-v3 int8 on CPU, yt-dlp calls 25 seconds apart.
+# RESULT: the owner's rule of one proven recent video is met with one talk guide of one proven player, at the edge of the window: Cnewbster (raider.io Cnewbwar, US Stormrage, Fury spec 72, Season 2 world rank 87, Fury score 3,933.5; the Twitch name on his profile is the channel name and his key videos are titled 'Cnewbwar (Gulp) - Stormrage'; the profile has no YouTube link of its own, so the channel match rests on the shared name and those titles), 'Midnight Season 2 Slayer Fury Warrior Rotation Guide!' (XBhjV6g3HRE, 25 August, 7 minutes, patch 12.1, so it predates 12.1.5 and 12.1.7; no Fury change followed it), transcribed in full with Whisper large-v3 and cited with timestamps; a claim that rests on it alone carries P12.1. His 'Midnight Season 2 Warrior Talent Guide - Arms and Fury Warrior!' (UzqZucpKAsc, 21 August, 17 minutes) was transcribed for its first 10 minutes (the Fury builds); the audio is not clear English, forced English gave a rough translation, so it is cited at low confidence for named talent choices only. No Fury video from 12.1.5 (13 October) or 12.1.7 (1 December) by a proven pro was found with usable speech: Noxiv (raider.io US Zul'jin, Fury world 1, Season 2 Fury score 4,341.7, youtube_profile @noxiv verified in his profile; 29 Slayer Fury key uploads on his channel) is the best-credentialed player, and the first five minutes of his +22 Den of Nalorakk (9PuGUz6j8Dc, 16 October, 12.1.5) and +23 Ruby Life Pools (aGqgHDFJ6P0, 14 November, 12.1.5) keys are party communication (kick and bait callouts, pulls, the group joking) with no spec commentary, so they were stopped there and not cited; his other key videos were not head-checked (all are titled as plain key POVs). Deswind (raider.io US Area-52, Fury world 56, youtube_profile @deswind verified; Mountain Thane Fury key POVs of 25 October and 12 November): the first five minutes of 2YI7dT08T8A (+21 Murder Row, 12 November) hold one spoken line and of EyizRLwjs8g (+20 Kings' Rest, 25 October) only game voice lines, so no commentary; not cited.
+# Candidates not used, with the reason: NinoMMO (mTx_5AmB9xw, 28 September, 12.1.5 guide, 11 minutes, 23k views; no raider.io Fury character tied to the channel), Baze (6QEok5FCd9M, 15 August, 12.1 guide, 25k views; no character tied to the channel, and it predates the 18 August hotfix), Dare538 (D9GayvxKDMs, 21 August, guide; FqNUiLCfJFo, 25 August, a +10 key; the one ranking row named Dareg, EU Blackmoore, rank 450, links to a Protection main and no channel), Mad Ox (cdvsLeek2u4, 9 August, 12.1 changes; no proof), Yuki (kRqnOIeoT_E, 4 minutes, no proof), TheKephas (H62fTtFJbEc and GVQfTXok804, 'one button' and easy rotation guides, no proof), Warrdaddy (PL1WvhR8BzE, a +12 key), Chestaur (raider.io US Area-52, Fury world 16, @chesterirl: only 9.1.5-era uploads), Alexander (raider.io EU Blades Edge, Fury world 26, @alexanderwowgaming: one Dragonflight upload), Toymaker (EU Tarren Mill, Fury world 112, @thetoymakerwow: Season 1 and older), Critcake (Arms world 41; his Fury videos are Dragonflight and his Season 2 videos are Arms), Cnewbster's own key POVs (uFYd4ci08mg +19 Kings Rest Fury PoV, XH6P-EBBwYo +18 Blinding Vale; not head-checked), and the tier-list and meta videos (zor thas, Marcelian&Flame, Geezax, mulltiy, Venn, Kiratank; about all classes, not Fury, not transcribed).
+# Searches run with yt-dlp ytsearch on 2026-12-27 (12 results each, logged in wowkb/vid/wrf-search.out):
+#   - Fury Warrior Mythic+ guide Season 2 12.1.7
+#   - Fury Warrior guide 12.1.5 Midnight Slayer Mountain Thane
+#   - Fury Warrior M+ commentary Midnight Season 2 +24
+#   - Fury Warrior rotation explained Rampage Bloodthirst Midnight
+#   - Fury Warrior talk tier list dungeon guide pro Slayer Thane
+#   - Fury Warrior rank 1 world Mythic+ Season 2
+#   - Warrior tier list Midnight Season 2 Mythic+ discussion Fury
+#   plus the newest 40 uploads of the channels of the proven players found in the ranking (wowkb/vid/chan-wrf-*.out).
+
+[[source]]
+id = "wrf-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Warrior, Fury section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md, Warrior entry). Fury entries used: Rend is Arms-only and the new Fury talent Storm of Blood (Whirlwind applies Rend to all targets, Thunder Clap too with Crashing Thunder); new talent Carving Blades (Whirlwind +50% damage against one target); Whirlwind generates 3 Rage and Improved Whirlwind adds 1 Rage per target up to 8; Rampaging Ruin redesigned (Rampage's final strike slams the ground within 8 yards, damage reduced beyond 5 targets); Hack and Slash (75% chance to refund a Raging Blow charge and +20% on the next one); Bloodbath initial damage -12% and bleed +300%; Mountain Thane: Thunder Blast +20%, Crashing Thunder +10% on Thunder Clap (was 30%), Ground Current +150%. Values are the 12.1.0 launch values."
+
+[[source]]
+id = "wrf-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Fury entries used: 14 August (Slayer, Arms and Fury: Executioner had double the intended effect, fixed); 18 August (developers' note: Fury's 4-piece set bonus overperformed, value moved to the baseline, Slayer's Executioner bug fixed and Fury's baseline raised to compensate; Fury all damage +6%; Venomous Abyss 4-piece: Bloodthirst +10%, Recklessness critical strike bonus per Bloodthirst +3% up to 6%, was 5% up to 10%); 26 August (Warrior: a bug that could cause Sudden Death to incorrectly increase cooldowns); 22 September (developers' note: Mountain Thane is a bit behind on Fury and Protection; Fury Mountain Thane: Lightning Strike and Ground Current damage +50%, not in PvP). Entries for Arms, Protection and PvP-only Safeguard are not used."
+
+[[source]]
+id = "wrf-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. The only Warrior entry is Protection (Execute damage +30%, Colossus Practiced Strikes); no Fury entry (searched for Warrior, Fury, Slayer, Mountain Thane, Rampage, Bloodthirst, Raging Blow, Recklessness, Odyn's Fury); cited for the absence of a Fury change."
+
+[[source]]
+id = "wrf-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). No Fury or Warrior class entry (the only match for 'Warrior' is the Storm Warrior Delve enemy); cited for the absence of a Fury change in the 12.1.5 cycle."
+
+[[source]]
+id = "wrf-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written (cached copy pages/blizzard-hotfix-1221.md; the same rolling page also served the 15 December entries). No Warrior line."
+
+[[source]]
+id = "wrf-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December; cached copy pages/wowhead-patch-12-1-7.md). The fetched copy has no Fury or Warrior class section (its Warrior mention is the Omnium Folio rune shared by all classes); cited for the patch being live and for the absence of a Fury change."
+
+[[source]]
+id = "wrf-wh-overview"
+kind = "pro"
+title = "Fury Warrior DPS Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/overview-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Strengths and weaknesses, changes in Midnight (removed abilities), hero tree comparison, the three rules of play, a one-line stat priority (Haste > Mastery > Critical Strike ~= Versatility), professions, races."
+
+[[source]]
+id = "wrf-wh-rotation"
+kind = "pro"
+title = "Fury Warrior Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/rotation-cooldowns-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Single-target and AoE priority lists for Slayer and Mountain Thane, openers, pre-combat check, major cooldown paragraphs (ability names lost), advanced tips on aligning cooldowns."
+
+[[source]]
+id = "wrf-wh-talents"
+kind = "pro"
+title = "Fury Warrior Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/talent-builds-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Import strings for raid, Mythic+ and Delves for both hero trees (decoded for this card against the SimC trait data), hero tree comparison, pros and cons, swaps."
+
+[[source]]
+id = "wrf-wh-mplus"
+kind = "pro"
+title = "Fury Warrior Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/mythic-plus-dungeon-tips"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Viability, strengths and weaknesses, one Slayer string for all eight dungeons, the same utility text for each, the affix swap table and tips; the viability paragraph is a placeholder."
+
+[[source]]
+id = "wrf-wh-bis"
+kind = "pro"
+title = "Fury Warrior BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/bis-gear"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). BiS sources by slot, catalyst advice, tier set text, trinket tier list. Item names are in dynamic blocks and were lost. The page carries banners for Archon's tools: nothing from that link is used."
+
+[[source]]
+id = "wrf-wh-stats"
+kind = "pro"
+title = "Fury Warrior Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/stat-priority-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Stat priority per hero tree (identical: Strength, Haste, Mastery, Critical Strike, Versatility), what each stat does (the Haste paragraph is older text), diminishing returns breakpoints."
+
+[[source]]
+id = "wrf-wh-enchants"
+kind = "pro"
+title = "Fury Warrior Enchants, Gems and Consumables - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/enchants-gems-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Consumable and enchant guidance; the item names are in dynamic blocks and were lost, only the explanatory sentences are readable."
+
+[[source]]
+id = "wrf-wh-abilities"
+kind = "pro"
+title = "Fury Warrior Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/fury/abilities-talents-pve-dps"
+author = "Archimtiros (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page with 'Archimtiros' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Archimtiros is a different author from the Method guide's Danwarr (wrf-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrf-wh-*.ids.md); spell names and item names inside dynamic blocks were lost. Parts of the page are older than the rest (the tier set 4-piece still prints the pre-18 August values; the stat and BiS pages differ by one sign). Talent-by-talent comments for the class, spec and both hero trees. Part of the text is older (it still describes Onslaught, Ravager and Thunderous Roar, which the overview lists as removed in Midnight); used only where the spell data agrees."
+
+[[source]]
+id = "wrf-method-intro"
+kind = "pro"
+title = "Fury Warrior Introduction and what has changed"
+url = "https://www.method.gg/guides/fury-warrior/introduction"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wrf-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wrf/pages/m-*.txt). Parts are older than the date: the tier set 4-piece still prints the pre-18 August values. Author credentials, 12.1.7 (no Fury change besides the Omnium Folio), the 12.1 change list for Fury, Mountain Thane and Slayer."
+
+[[source]]
+id = "wrf-method-playstyle"
+kind = "pro"
+title = "Fury Warrior Playstyle and Rotation"
+url = "https://www.method.gg/guides/fury-warrior/playstyle-and-rotation"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wrf-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wrf/pages/m-*.txt). Parts are older than the date: the tier set 4-piece still prints the pre-18 August values. General rotation for Slayer and Mountain Thane, opener, cooldowns, defensives (Spell Reflection, Enraged Regeneration, Impending Victory, Defensive Stance, Interpose)."
+
+[[source]]
+id = "wrf-method-talents"
+kind = "pro"
+title = "Fury Warrior Talents"
+url = "https://www.method.gg/guides/fury-warrior/talents"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wrf-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wrf/pages/m-*.txt). Parts are older than the date: the tier set 4-piece still prints the pre-18 August values. Six import strings (Slayer and Mountain Thane: single target, cleave, AoE / Mythic+; decoded for this card), class and spec talent notes (Piercing Howl, Javelineer, Interpose, Field Dressing, Rampaging Ruin, Surge of Adrenaline, Kill or Be Killed), the Apex talent Rampaging Berserker, hero talent summaries."
+
+[[source]]
+id = "wrf-method-stats"
+kind = "pro"
+title = "Fury Warrior Stats, Races and Consumables"
+url = "https://www.method.gg/guides/fury-warrior/stats-races-and-consumables"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wrf-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wrf/pages/m-*.txt). Parts are older than the date: the tier set 4-piece still prints the pre-18 August values. Stat priority (Mastery > Haste > Crit = Vers), what each stat does, races, enchants, gems, consumables."
+
+[[source]]
+id = "wrf-method-gearing"
+kind = "pro"
+title = "Fury Warrior Midnight Gearing Guide"
+url = "https://www.method.gg/guides/fury-warrior/gearing"
+author = "Danwarr (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page by Danwarr ('Dan', a Method raider since Castle Nathria, always as DPS Warrior; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Archimtiros (wrf-wh-overview), so the two guides are two voices. Read with curl and a text extractor (wowkb/wrf/pages/m-*.txt). Parts are older than the date: the tier set 4-piece still prints the pre-18 August values. Tier set bonuses and discussion, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls, Ascendant Venomstones, an Omnium Folio list headed for Arms Warrior."
+
+[[source]]
+id = "wrf-simc-apl"
+kind = "pro"
+title = "SimulationCraft Fury Warrior default action priority list (ActionPriorityLists/default/warrior_fury.simc)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/ActionPriorityLists/default/warrior_fury.simc"
+author = "SimulationCraft contributors"
+published = "2026-08-11"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Generated from engine/class_modules/apl/apl_warrior.cpp; last regenerated by e3c2e66e91 of 2026-08-11 ('Update Generated Files 8955a6d') after e88106c830 '[Warrior] Fury APL update for Patch 12.1' of the same day. Lists: precombat (trinket variables), default, variables (st_planning, adds_remain, execute_phase, on_gcd_racials), trinkets, slayer (talent.slayers_dominance, one enemy), slayer_aoe (two or more), thane (talent.lightning_strikes, one enemy) and thane_aoe (two or more); execute_phase is Massacre and below 35%, else below 20%. One list for both hero trees chosen by talent, no fight_style branch, so there is no dungeon-route model. Read in full for this card; every line quoted in the card is from it."
+
+[[source]]
+id = "wrf-simc-aplcode"
+kind = "pro"
+title = "SimulationCraft Warrior APL source (engine/class_modules/apl/apl_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/apl/apl_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-11"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; commits since the Fury list: d9ab1b1abb, 823b3a88e1 and f61263a886 (Arms), f448c7ee69 of 2026-10-04 (Protection profile update) and 8829f77965 of 2026-12-11 ('[Warrior] 12.2 Changes', +4 -1 lines, a version-tested Protection variable). The 118 distinct action lines of the fury() function equal those of the generated list and of the MID2 profile as sets (compared by script, wowkb/wrf)."
+
+[[source]]
+id = "wrf-simc-module"
+kind = "pro"
+title = "SimulationCraft Warrior class module (engine/class_modules/sc_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/sc_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; the module has commits up to 03f420db70 of 2026-12-27 (Arms tier and a Protection line). Fury-relevant commits since the list: 1ad7e09dbc of 2026-08-13 (a manual hotfix for Rampaging Ruin), a7c4b49ed0 of 2026-08-19 (Rampaging Ruin uses the off-hand weapon for attack power), 32146c2cc6 of 2026-08-27 ('Updated Midnight Season 2 profiles, update Fury default flask'), d5814f1ce0 of 2026-09-06 (weapon checks); the Fury Season 2 tier set is the buff fury_mid2_4pc_crit (stacks reset on a hard cast of Recklessness)."
+
+[[source]]
+id = "wrf-simc-player"
+kind = "pro"
+title = "SimulationCraft player code (engine/player/player.cpp), talent parsing"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/player/player.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52 (last change e6fb4766a0 of 2026-12-23). Read for how a talent string is turned into talents: a selected but not purchased node is granted at rank 1 (parse_traits_hash), and a hero talent whose sub-tree is not active is returned at rank 0 (the trait lookup near line 11407), so only the purchased hero nodes decide which hero tree a string plays."
+
+[[source]]
+id = "wrf-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Warrior_Fury.simc (Slayer raid single-target talents)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/profiles/MID2/MID2_Warrior_Fury.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; last change f753198596 of 2026-12-03 ('[Profiles] update profiles after Omnium Folio changes': the omnium_talents line only; before it 30555effff of 2026-08-27). Dwarf, level 90, role attack, five Omnium Folio nodes, Light's Potential, Flask of the Magisters, Harandar Celebration, a Void-Touched augment, Thalassian Phoenix Oil on both weapons; the Jade Warlord tier set, Aqirbane Reliquary, Voracious Heart of Ula'tek and Zul'jin's Guillotine Technique, Maze-Roa, Warlord's Fury and Blood Knight's Impetus. Its talent string (decoded for this card) selects the Slayer hero tree and equals Wowhead's 'Raid ST' Slayer string; its action lines equal the default list as sets. It is the only MID2 Fury profile (there is no Mountain Thane profile)."
+
+[[source]]
+id = "wrf-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Warriors, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/SpellDataDump/warrior.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Recklessness 90 seconds, 12 seconds, +50% Rage generation, +20% critical strike chance; Avatar 90 seconds, 20 seconds, +20% damage, Storm Surge +50% Thunder Clap damage and -50% cooldown; Rampage 80 Rage; Bloodthirst 4.5 seconds; Raging Blow 8 second charge (hasted, Fury spec spell); Execute 6 seconds; Odyn's Fury 45 seconds; Bladestorm 90 seconds, 6 seconds minus 2 from the Fury spec spell (137050); Enrage 4 seconds; Anger Management 20 Rage per second of cooldown; Whirlwind buff 4 stacks, 4 extra targets at 65%, Meat Cleaver +50% on 3 or more targets; Hack and Slash 75%, +20%; Improved Raging Blow 25% reset; Spell Reflection 25 seconds, 5 seconds; Impending Victory 25 seconds, 10 Rage; Enraged Regeneration 120 seconds, 8 seconds; Rallying Cry 180 seconds; Pummel 15 seconds; Storm Bolt 30 seconds; Shockwave 40 seconds; the 12.1 Class Set 2pc and 4pc (spells 1296645 and 1296646: 4pc Bloodthirst +10%, Recklessness crit bonus +3% per Bloodthirst, 2 stacks)."
+
+[[source]]
+id = "wrf-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data (engine/dbc/generated/trait_data.inc), build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 4b20b69c52 (last change 6d9afecab9 of 2026-12-19, build 71586). Used to decode the Blizzard talent export strings of the SimC profile, of both guides, of the Bloodmallet charts and of the raider.io ranking rows (node order by node id, class tree 1, spec tree 2, hero tree 3, hero selection tree 4; scripts wowkb/wrf/decode_talents.py and rio/dec.py). Decoding checks: every string is spec 72 and ends within 6 bits of the end of the string (594 of 594 bits for the SimC profile), with 34 class, 31 spec and 13 hero points. Hero sub-trees: 60 Slayer, 61 Mountain Thane, 62 Colossus."
+
+[[source]]
+id = "wrf-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script (wowkb/wrf/idcheck_wrf.py)."
+
+[[source]]
+id = "wrf-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Fury Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrf/bm/), the talent string of the MID2_Warrior_Fury profile (Slayer raid single-target build, equal to Wowhead's 'Raid ST' string; Dwarf). Damage only. Stationary targets: 1 target. Baseline with no trinket 236,390 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-bm-trinkets-3t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Fury Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wrf/bm/), Wowhead's Slayer 'Raid MT' talent string (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 3 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. Baseline with no trinket 448,564 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Fury Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wrf/bm/), Wowhead's Slayer Mythic+ talent string, the one it uses for all eight dungeons (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 5 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. Baseline with no trinket 692,471 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Fury Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrf/bm/), the talent string of the MID2_Warrior_Fury profile (Slayer raid single-target build, equal to Wowhead's 'Raid ST' string; Dwarf). Damage only. Stationary targets: 1 target. 84 splits in steps of 10%, 3,252 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-bm-stats-3t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Fury Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wrf/bm/), Wowhead's Slayer 'Raid MT' talent string (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 3 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. 84 splits in steps of 10%, 3,252 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Fury Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/warrior/fury"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-11-25"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build c8b1d63 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-11-25 (wowkb/wrf/bm/), Wowhead's Slayer Mythic+ talent string, the one it uses for all eight dungeons (decoded for this card; Dwarf), not the default profile's string. Damage only. Stationary targets: 5 targets. Run before 12.1.7 went live on 2026-12-01, so claims resting on it alone carry P12.1.5. 84 splits in steps of 10%, 3,252 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrf-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Fury Warrior (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/warrior/fury"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class warrior, spec fury, pages 0 to 9, fetched 2026-12-27, wowkb/wrf/rio/rank*.json). The list is ranked by the Fury score; each row's spec label is the character's current spec, and the loadout is the current one, so only rows whose loadout decodes as Fury (spec 72) are counted: 779 of the 1,000 rows (168 hold an Arms loadout, 41 Protection, 12 have none). Each Fury loadout was decoded against the 12.1.7 trait data (rio/dec.py): 395 Slayer and 384 Mountain Thane; top 100 rows: 82 Fury loadouts, 55 Slayer and 27 Mountain Thane. Popularity of what the best players run, not a simulation result."
+
+[[source]]
+id = "wrf-yt-cnewbster-rot"
+kind = "pro"
+title = "Midnight Season 2 Slayer Fury Warrior Rotation Guide! (Cnewbster, 7 minutes)"
+url = "https://www.youtube.com/watch?v=XBhjV6g3HRE"
+author = "Cnewbster (raider.io Cnewbwar, US Stormrage)"
+published = "2026-08-25"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Talk guide of 25 August 2026 (patch 12.1, after the 18 August Fury hotfix and before 12.1.5 on 13 October; no Fury change followed it), 7 minutes, transcribed in one chunk with Whisper large-v3 (int8, glossary-wrf.txt; wowkb/vid/asr/XBhjV6g3HRE.0.txt). The speaker's name is garbled by the ASR in the first line, so it is not quoted; the channel is Cnewbster (the channel's key videos are titled 'Cnewbwar (Gulp) - Stormrage'). Proof of the player: see wrf-rio-cnewbwar. Numbers heard (3% up to 6% critical strike bonus, 2 seconds up to 6) agree with the spell data. The video describes the Slayer build with Improved Whirlwind, the Raging Blow side of the tree and Unhinged."
+
+[[source]]
+id = "wrf-rio-cnewbwar"
+kind = "community"
+title = "Raider.IO character profile: Cnewbwar (US, Stormrage), Fury Warrior"
+url = "https://raider.io/characters/us/stormrage/Cnewbwar"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Character profile fetched 2026-12-27 (wowkb/wrf/rio/prof-us-stormrage-Cnewbwar.json and api-Cnewbwar.json): Fury (spec 72), Season 2 world rank 87 for Fury (region 15, realm 2), Fury score 3,933.5; the profile's verified Twitch link is 'cnewbster', the name of the YouTube channel of the video (wrf-yt-cnewbster-rot), whose key videos are titled 'Cnewbwar (Gulp) - Stormrage' (uFYd4ci08mg +19 Kings Rest Fury PoV, 1JRo2p4AtIU +20 Altar of Fangs Arms PoV; wowkb/vid/chan-wrf-Cnewbster.out). The profile has no YouTube link of its own, so the channel link rests on the shared name and the video titles."
+
+[[source]]
+id = "wrf-yt-cnewbster-tal"
+kind = "pro"
+title = "Midnight Season 2 Warrior Talent Guide - Arms and Fury Warrior! (Cnewbster, 17 minutes; Fury part 0:30 to 8:00)"
+url = "https://www.youtube.com/watch?v=UzqZucpKAsc"
+author = "Cnewbster (raider.io Cnewbwar, US Stormrage)"
+published = "2026-08-21"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Talent guide of 21 August 2026 (patch 12.1, before 12.1.5 on 13 October), 17 minutes; the first chunk (0:00 to 10:00: the Fury Mythic+, single-target and raid builds and the start of the Arms part) was transcribed with Whisper large-v3 (int8, glossary-wrf.txt; wowkb/vid/asr/UzqZucpKAsc.0.txt). The audio is not clear English (the same speaker's 25 August rotation video is), so forcing English gave a rough translation in which spell names are garbled ('lute', 'people' and 'weapons' stand for Fury and Arms); only the talent choices a sentence names plainly are cited, at low confidence, and none of the numbers. The rest of the video (Arms talents) was not transcribed. Proof of the player: wrf-rio-cnewbwar. The description lists a Fury Mythic+ string that decodes (against the 12.1.7 trait data) as a Slayer build with Improved Whirlwind, Rampaging Ruin, Meat Cleaver, Shockwave, Stance Mastery, Field Dressing and Enraged Regeneration."

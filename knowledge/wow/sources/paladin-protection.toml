@@ -1,0 +1,429 @@
+# Sources for knowledge/wow/paladin-protection.md. `patch` is the WoW patch the content was made on. Ids are prefixed plp-.
+# Tank card. SimulationCraft models Protection Paladin damage only (action list, two MID2 profiles, spell data, Bloodmallet charts), so the tank side comes from the Wowhead guide (Pumps), the Method guide (Tactyks), the Wowhead tank tier list (YoDaTV), official notes and hotfixes, and spoken videos of two proven Protection Paladins (Tactyks and YoDa).
+# Excluded by the owner and cited nowhere: Icy Veins, archon.gg, Warcraft Logs and sites redistributing their data (Murlok, mplus.gg, TopBuilds, Wowvalor, Mythistone, Mythic Tracker and the like). Searches for the proof of the video authors returned Warcraft Logs and Mythistone pages for Yodafotm: they were not read beyond the search snippet and nothing is cited from them; the proof is raider.io and Method.
+# Independence: Wowhead's guide (Pumps) and Method's guide (Tactyks) are two authors, but they quote the same spell tooltips and the official note, so numbers they share are not two measurements. Tactyks also speaks the Method guide in his 12.1 video, so his video and the Method page are one voice and count once for agreement (the toml notes say so). YoDa signs the Wowhead tank tier list and speaks the 12.1 and 12.1.5 videos: also one voice.
+# SimulationCraft branch: midnight, commit 6b42fe3a09 (tip on 2026-12-26; live for 12.1.7, spell dump header 12.1.7.71586). The Protection action list (apl_paladin.cpp, function protection) is one list for both hero trees; the two MID2 profiles (MID2_Paladin_Protection and MID2_Paladin_Protection_Templar, 3 December 2026) each hold one talent string whose hero tree was not decoded. 
+# Raider.IO Season 2 data: the world ranking of Paladin specs (ten pages of 100, wowkb/plp/rio/) and the character profile of Yodafotm, fetched 2026-12-27.
+# Videos (owner decision of 2026-12-25: tanks need 2 to 3 videos from different proven pros, Season 2). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-plp.txt, run_video.sh, plp-search.sh, plp-meta.sh, plp-meta2.sh, plp-queue1.sh, plp-queue2.sh), faster-whisper large-v3 int8 on CPU in 10-minute chunks, transcripts in wowkb/vid/transcripts/ and asr/.
+# Used: plp-yt-tactyks-12-1 (Tactyks, 10 August 2026, 12.1, 21 minutes), plp-yt-yoda-12-1 (YoDa, 3 August 2026, 12.1 PTR-era, 23 minutes), plp-yt-yoda-12-1-5-update (YoDa, 28 October 2026, 12.1.5, 4 minutes) and plp-yt-yoda-murder-row (YoDa, 26 October 2026, 12.1.5, 7 minutes). Two different proven pros: Tactyks (Method guide author; his video and the Method page are one voice) and YoDa (raider.io Yodafotm, Protection spec_66 world rank 17 in Season 2, and Method content creator; his three videos and the Wowhead tier list are one voice). The owner's floor of two to three different proven pros is met with two; no third proven Protection Paladin with a spoken Season 2 video was found. None of the videos is dated 12.1.7 (the guides are 12.1, YoDa's two shorts 12.1.5).
+# Searches run with yt-dlp ytsearch on 2026-12-27 (12 results each, logged in wowkb/vid/search.log and plp-search.out):
+#   - Protection Paladin Mythic+ guide Season 2 12.1.7
+#   - Protection Paladin guide 12.1.5 Midnight Templar Lightsmith
+#   - Protection Paladin tank M+ commentary Midnight Season 2 +24
+#   - Protection Paladin tank tips high keys talk Season 2
+#   - Protection Paladin rank 1 tank PoV
+#   - channel lists of Tactyks (UC_0qsnA6yJ_DzEvKsm-XdvQ) and YoDa (@YoDaEZ), newest 30 uploads each
+# Candidates and why they were not used:
+#   - Awoo 'Protection Paladin Guide Midnight Season 2' (R0bnOuO9eLA, 12 Aug 2026, 16 min): Awoo's Season 2 raider.io character is a Guardian Druid (Awooweewaa, tank score 3,904) and his Protection Paladin alt Awoopally has no Season 2 run, so there is no Protection Paladin credential. Not transcribed.
+#   - Oonolive 'GUIDE COMPLET : PALADIN PROTECTION - MIDNIGHT' (MK-UNBkR4EQ, 24 Feb 2026, 65 min): French and from 12.0, older than the card's patch.
+#   - Brink Gaming, WoW at Night, TheKephas, FirstTry, Jusfer TV, Miya, JannetaWOW, The Iron Paladin, Equinox, Calybara, Kiratank_tv, Warrax and Maz the Metal Tailor (guides and key POVs): no raider.io or Method credential found for a Protection Paladin of those names in the first 1,000 Season 2 rows of the spec (or the video predates 12.1). Not transcribed.
+#   - Sha 'Tank Tips & Tricks for Dungeon Bosses' (pBrG9id-5OM, 63 min): Sha is a Brewmaster (see the Brewmaster card), not a Protection Paladin. Not transcribed.
+#   - Tactyks 'Tips, Tricks, and Tech for ALL 8 Midnight Season 2 Mythic+ Dungeons' (Bg29hU3BBz4, 17 Aug), 'Top 1% Mythic+ Routes, Tips, and Tech' (fPRvZQgMsBI, 17 Oct) and 'EVERYTHING that will KILL TANKS' (ZS1GMWVLegs, 16 Aug): dungeon and tank-general videos, not about the spec; not transcribed (the dungeon documents carry the packs).
+#   - YoDa's key commentaries with Lightsmith Protection Paladin (+22 Murder Row VaUIMGPbjIA, Ruby Life Pools lSHkqYHfEGQ, Voidscar Arena YAeOTGB9b-M, The Blinding Vale oGO6SnyCObk, Altar of Fangs oLw6_oGioHw, Kings' Rest ZkIdQKkcIN4, Temple of Sethraliss wO8eLTI4Vh8, 26 to 28 Oct): 26 to 33 minutes each; 26 to 33 minutes each, uploaded 26 to 28 October (12.1.5). The first 7 minutes of the Voidscar Arena one (Whisper, asr/YAeOTGB9b-M.head.txt) are live play-by-play and party talk (sacrifice calls, 'five stack with wings', 'bubble') with no explained advice, so it was not cited; the other six are the same series and were not transcribed. YoDa's explained material is in the three videos above.
+
+[[source]]
+id = "plp-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Protection Paladin section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Blizzard's notes reposted by Wowhead News. Protection Paladin lines used, with the developers' note on Sentinel's opportunity cost, defensive talent options and moving power from cooldown windows into baseline throughput: Blessed Word, Improved Ardent Defender, Seal of Reprisal, the damage lines (Judgment +51%, Consecration +100%, Shield of the Righteous +150%, Hammer of the Righteous +50%, Avenger's Shield +30%, Hammer of Light and Empyrean Hammer -33%, Divine Exaction), Sentinel 20 seconds, Bulwark of Order, Solace, Undying Embers, Guardian of Ancient Kings 8-second initial cooldown, Sanctified Wrath removed, the Cooldown Manager lines. These are the 12.1.0 launch values."
+
+[[source]]
+id = "plp-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "Read in full for Paladin entries. Protection Paladin entries used: 1 September (developers' note: damage adjusted to keep up with other tanks, especially in dungeons; Blaze of Glory +150%, Consecration +30%, Divine Guidance +30%) and 22 September (all ability damage +6%, not in PvP). The 25 August entries (Guardian of the Forgotten Queen, Sacrifice of the Just) apply in PvP combat only and are not cited; the 9, 10 and 15 September Protection entries are fixes (Glory of the Vanguard, Consecration's first tick with the earlier tier set)."
+
+[[source]]
+id = "plp-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Cited for the absence of a Protection Paladin entry: the notes name no Paladin change."
+
+[[source]]
+id = "plp-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Rolling page of the 12.1.5 cycle, read in full. Its Paladin entries are Holy Paladin lines (27 October throughput and Holy Light mana cost in PvP combat, a Spreading the Word fix); it has no Protection Paladin line."
+
+[[source]]
+id = "plp-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December). The fetched copy has no Paladin section; cited for the patch being live and for the absence of a Protection Paladin change."
+
+[[source]]
+id = "plp-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Newest Blizzard hotfix post when this file was written. It has no Protection Paladin line."
+
+[[source]]
+id = "plp-wh-overview"
+kind = "pro"
+title = "Protection Paladin Tank Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/overview-pve-tank"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Strengths and weaknesses, the cheat sheet, the Midnight and 12.1 change lists, hero tree summaries, the five rules, gearing notes, races."
+
+[[source]]
+id = "plp-wh-rotation"
+kind = "pro"
+title = "Protection Paladin Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/rotation-cooldowns-pve-tank"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Single-target and area priority lists for Templar and Lightsmith, the opener, the pre-combat check, the major cooldowns (the cooldown tabs lost their headings in the markup, so only the text of the Guardian of Ancient Kings and Divine Shield tabs is used) and advanced tips."
+
+[[source]]
+id = "plp-wh-talents"
+kind = "pro"
+title = "Protection Paladin Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/talent-builds-pve-tank"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Import strings for raid, Mythic+ and Delves per hero tree (not decoded here) and the reasoning for the raid and Mythic+ builds."
+
+[[source]]
+id = "plp-wh-mplus"
+kind = "pro"
+title = "Protection Paladin Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/mythic-plus-dungeon-tips"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Viability, strengths and weaknesses, one talent string and the same four utility notes for each of the eight dungeons, affix swap table and tips. The dungeon drop table lost its item names."
+
+[[source]]
+id = "plp-wh-bis"
+kind = "pro"
+title = "Protection Paladin Gear and Best in Slot - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/bis-gear"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Gearing notes, trinket advice, tier set, crafting order, upgrade and bonus-roll text. The item and trinket tables lost their names in the markup and are not used. The page carries a banner for Archon's popular-gear tool: nothing from that link is used."
+
+[[source]]
+id = "plp-wh-stats"
+kind = "pro"
+title = "Protection Paladin Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/stat-priority-pve-tank"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Stat priority for survivability and for damage, what each stat does, the block and parry notes, the advice not to simulate for defence, diminishing returns breakpoints."
+
+[[source]]
+id = "plp-wh-abilities"
+kind = "pro"
+title = "Protection Paladin Abilities and Talents Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/abilities-talents-pve-tank"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Baseline spells, class, spec and both hero trees with their talents and tooltips."
+
+[[source]]
+id = "plp-wh-s2"
+kind = "pro"
+title = "Protection Paladin in Midnight Season 2 (quick guide)"
+url = "https://www.wowhead.com/guide/classes/paladin/protection/midnight-season-2"
+author = "Pumps (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Wowhead page signed Pumps in the page's JSON-LD (dateModified 2026-12-17). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Dynamic blocks (priority lists, tooltips, talent import strings, cooldown tabs) were read from the guide markup embedded in the page (WH.markup.printHtml, wowkb/pages/plp-wh-*.ids.md), not from search snippets. Cheat sheet, the changes list, viability, builds, the Season 2 tier set text, stats and the best gear sources by slot."
+
+[[source]]
+id = "plp-method-intro"
+kind = "pro"
+title = "Protection Paladin Introduction and what has changed"
+url = "https://www.method.gg/guides/protection-paladin/introduction"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Tactyks' introduction, the 12.1.7, 12.1 and Midnight change lists."
+
+[[source]]
+id = "plp-method-talents"
+kind = "pro"
+title = "Protection Paladin Talents"
+url = "https://www.method.gg/guides/protection-paladin/talents"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Mythic+ and raid builds with import strings (not decoded here), class, spec and Apex talent notes, both hero trees."
+
+[[source]]
+id = "plp-method-gearing"
+kind = "pro"
+title = "Protection Paladin Midnight Gearing Guide"
+url = "https://www.method.gg/guides/protection-paladin/gearing"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Tier set bonuses and discussion, BiS lists (overall, raid, Mythic+), trinkets, embellishments, bonus rolls, Ascendant Venomstones, Omnium Folio."
+
+[[source]]
+id = "plp-method-stats"
+kind = "pro"
+title = "Protection Paladin Stats, Races and Consumables"
+url = "https://www.method.gg/guides/protection-paladin/stats-races-and-consumables"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Stat priority and what each stat does, races, enchants, gems, consumables."
+
+[[source]]
+id = "plp-method-playstyle"
+kind = "pro"
+title = "Protection Paladin Playstyle and Rotation"
+url = "https://www.method.gg/guides/protection-paladin/playstyle-and-rotation"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Priority lists for Lightsmith and Templar, the opener, general playstyle, defensive layers and cooldown usage including the immunities."
+
+[[source]]
+id = "plp-method-interface"
+kind = "pro"
+title = "Protection Paladin Interface and Macros"
+url = "https://www.method.gg/guides/protection-paladin/interface-and-macros"
+author = "Tactyks (Method)"
+published = "2026-12-02"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method page signed Tactyks, headed 'Midnight 12.1.7, Last Updated: 2nd Dec, 2026'. The introduction says he played paladin at the top 100 world level in raiding and holds the 0.1% Mythic+ title in Dragonflight and The War Within, and creates tank guides on YouTube and Twitch; the credential is the Method byline and that text. Read with curl and a plain HTML text extractor (wowkb/plp/pages/m-*.html). Interface advice and the mouseover and cancel-aura macros."
+
+[[source]]
+id = "plp-wh-tier-mplus"
+kind = "pro"
+title = "Mythic+ Tank Rankings - Tier List for Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-mythic-plus"
+author = "YoDaTV (Wowhead)"
+published = "2026-10-23"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "Wowhead page signed YoDaTV in its JSON-LD (dateModified 2026-10-23, the 12.1.5 cycle); read from the guide markup, not from a search snippet (wowkb/pages/plp-wh-tier-mplus.ids.md). Part of the text was written on the 12.1 PTR (it speaks of late PTR nerfs) and the page contradicts itself on Protection Paladin: its ranking list says A tier, its tier chart puts the spec in B, and its paragraph says the late nerfs have most likely taken it out of the meta. Cited for what it says about the spec's utility and the Season 2 changes, always with that caveat."
+
+[[source]]
+id = "plp-method-yoda"
+kind = "community"
+title = "YoDa joins Method as a Content Creator!"
+url = "https://www.method.gg/yoda-joins-method-as-a-content-creator"
+author = "Method"
+published = "2025-10-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Method's announcement of 27 October 2025: YoDa is a well known Mythic+ tank streamer and content creator who has achieved rank 1 in every season and is known for his Protection Paladin gameplay, won the Mythic Dungeon International, and lists twitch.tv/yodatv and youtube.com/@YoDaEZ. Cited only for the credential of the video author YoDa (the date is the announcement's, not a claim about Season 2)."
+
+[[source]]
+id = "plp-simc-apl"
+kind = "pro"
+title = "SimulationCraft Paladin action priority lists (apl_paladin.cpp, function protection)"
+url = "https://github.com/simulationcraft/simc/blob/6b42fe3a09cae6cce4d773c44b07cd97fe2efb9e/engine/class_modules/apl/apl_paladin.cpp"
+author = "SimulationCraft contributors"
+published = "2026-09-25"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 6b42fe3a09, tip of the midnight branch on 2026-12-26 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live); last change to the file 8f78e1e0e9 of 2026-09-25. The function protection (lines 69 to 124) is one default list plus a trinkets list for both hero trees (it tests talent.eye_for_an_eye, apex.3, buff.vanguard, buff.hammer_of_light_ready and similar); there is no condition on damage taken, so it does not model Shield of the Righteous timing, Word of Glory or any defensive cooldown except Ardent Defender with Eye for an Eye."
+
+[[source]]
+id = "plp-simc-profile"
+kind = "pro"
+title = "SimulationCraft MID2 profile MID2_Paladin_Protection.simc"
+url = "https://github.com/simulationcraft/simc/blob/6b42fe3a09cae6cce4d773c44b07cd97fe2efb9e/profiles/MID2/MID2_Paladin_Protection.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 6b42fe3a09; last change f753198596 of 2026-12-03. Role tank, Tauren, level 90, one talent string (hero tree not decoded; the other MID2 profile is named Templar), flask Flask of the Blood Knights, food Silvermoon Parade, Void-Touched augment rune, Thalassian Phoenix Oil unless a Rite is talented, gear summary item level 338.63 with the Season 2 2-piece and 4-piece sets and the Bite of Zul'jan 2-piece (Zul'jin's Guillotine Technique and Aman'muso), trinkets Zul'jin's Guillotine Technique and Voracious Heart of Ula'tek, Haste 1,225, Critical Strike 1,128, Mastery 542, Versatility 288."
+
+[[source]]
+id = "plp-simc-profile-templar"
+kind = "pro"
+title = "SimulationCraft MID2 profile MID2_Paladin_Protection_Templar.simc"
+url = "https://github.com/simulationcraft/simc/blob/6b42fe3a09cae6cce4d773c44b07cd97fe2efb9e/profiles/MID2/MID2_Paladin_Protection_Templar.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 6b42fe3a09; last change f753198596 of 2026-12-03. Same layout as the other profile with the Templar talent string and other gear (head Warhelm of the Consecrated Flame, crafted bracers and boots, Band of the Amani Warlord): gear summary item level 338.63, Haste 1,445, Critical Strike 1,039, Mastery 653, Versatility 107, the same two trinkets and the same Season 2 sets."
+
+[[source]]
+id = "plp-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Paladins, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/6b42fe3a09cae6cce4d773c44b07cd97fe2efb9e/SpellDataDump/paladin.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "File at commit 6b42fe3a09; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Base values before talents: Ardent Defender 90 seconds and 12 seconds, Guardian of Ancient Kings 180-second charge and 8 seconds, Divine Shield 300 seconds and 8 seconds, Lay on Hands 600 seconds, Avenging Wrath and Sentinel 120 seconds and 20 seconds, Divine Toll 60 seconds, Blessing of Sacrifice 120 seconds and 12 seconds, Blessing of Protection and Blessing of Spellwarding a 300-second charge and 10 seconds, Avenger's Shield 15 seconds, Consecration 9 seconds and 12 seconds, Blessed Hammer 3 charges at 5 seconds, Hammer of the Righteous 2 charges at 5 seconds, Holy Armaments (Holy Bulwark and Sacred Weapon) 2 charges at 60 seconds, Shield of the Righteous 3 Holy Power (3 to 5 with Instrument of the Divine), Word of Glory 3 Holy Power."
+
+[[source]]
+id = "plp-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script (wowkb/plp/ids.py)."
+
+[[source]]
+id = "plp-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Protection Paladin | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/paladin/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670 (not the commit of the profiles cited here), tier MID2, run 2026-12-23 03:16 UTC, one stationary target, the MID2 Protection profile (hero tree not decoded). Damage only: the chart says nothing about survival. 75 trinkets at their highest simulated item level; baseline with no trinket 147,974 at item level 292. File cached under wowkb/plp/bm/."
+
+[[source]]
+id = "plp-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Protection Paladin | Castingpatchwerk (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/paladin/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670, tier MID2, run 2026-12-23, five targets, same profile. Damage only. Baseline with no trinket 337,752 at item level 292. File cached under wowkb/plp/bm/."
+
+[[source]]
+id = "plp-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Protection Paladin | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/paladin/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670, tier MID2, run 2026-12-23, the single talent string of the MID2 Protection profile (a single-build chart, not an M+ build; hero tree not decoded). Damage only. 84 splits of the secondary stats in steps of 10% (key order critical strike, haste, mastery, versatility as in the other Bloodmallet charts of this knowledge base; the chart file does not label it)."
+
+[[source]]
+id = "plp-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Protection Paladin | Castingpatchwerk (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/paladin/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Simulation output, SimulationCraft build 518c670, tier MID2, run 2026-12-23, five targets, same profile and key order as the one-target chart. Damage only."
+
+[[source]]
+id = "plp-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Protection Paladin (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/paladin/protection"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class paladin, spec protection, pages 0 to 9, fetched 2026-12-27, wowkb/plp/rio/). The spec filter does not hold: of the 1,000 rows 830 are Protection, 132 Retribution and 31 Holy (7 unlabelled). Rank 1 is Executionèr (US Hyjal, 4,344.62, +24) and rank 1,000 scores 3,848.5. Each row has the best run in each of the eight dungeons; no hero tree and no group data (the rows carry a talent loadout string, not decoded here)."
+
+[[source]]
+id = "plp-rio-yodafotm"
+kind = "community"
+title = "Yodafotm, Protection Paladin, Illidan (US) on raider.io"
+url = "https://raider.io/characters/us/illidan/Yodafotm"
+author = "Raider.IO"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-27"
+note = "Read through raider.io's public API (fetched 2026-12-27, wowkb/plp/rio/Yodafotm.json and Yodafotm-internal.json): Dwarf Protection Paladin, Midnight Season 2 tank score 4,197.6, mythic_plus_ranks spec_66 world 17, region 3, realm 1; best runs +23 in Altar of Fangs, Den of Nalorakk, Murder Row and Temple of Sethraliss and +22 in the other four. The character's biography reads 'stream: twitch.tv/yodatv, vods: youtube.com/@yodaez'; the YouTube metadata of the cited videos gives the uploader @YoDaEZ (channel UCZiUK-jnb84rNrCANrHsIBg, YoDaTV), so the match is by the two links, and the rank by raider.io."
+
+[[source]]
+id = "plp-yt-tactyks-12-1"
+kind = "pro"
+title = "12.1 PROTECTION PALADIN Mythic+ and Raid Guide | Midnight Season 2 (Tactyks)"
+url = "https://www.youtube.com/watch?v=C0HuvxhvNnA"
+author = "Tactyks (YouTube; Method guide author)"
+published = "2026-08-10"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "21-minute spoken guide with chapters (12.1 Changes 0:00, Season 2 Tier Bonus 5:06, Mythic+ Talents 6:43, Raid Talents 11:35, Rotation and Defensive Usage 14:36, Stats and Gearing 17:31), uploaded 2026-08-10, a few days after the 12.1 launch and recorded on PTR gear (he says he is not optimising stats there). The description links the Method written guide (method.gg/guides/protection-paladin), whose author is Tactyks with Method credentials (the guide's introduction: top 100 world raiding on a paladin, the 0.1% Mythic+ title in Dragonflight and The War Within), so the video and the Method page are one voice and count once for agreement. Whisper large-v3 (faster-whisper, int8, CPU), a Protection Paladin glossary as initial prompt (vid/glossary-plp.txt), 10-minute chunks, timestamps as in the transcript (vid/transcripts/<id>.txt). The ASR writes 'Imperial Ward' for Empyreal Ward, 'Seal of Appraisal' for Seal of Reprisal, 'Readout' for Redoubt, 'prop paladin' for Prot Paladin and 'cantrip' items correctly; numbers such as 'over 50%' for the Reflection of Radiance nerf are as spoken and unconfirmed by the notes, so they stay at medium or low confidence. The video predates 12.1.5 and 12.1.7."
+
+[[source]]
+id = "plp-yt-yoda-12-1"
+kind = "pro"
+title = "General Guide for Protection Paladin in 12.1! (Mythic+) (YoDaTV)"
+url = "https://www.youtube.com/watch?v=15eTmWfKrLc"
+author = "YoDaTV (YouTube @YoDaEZ)"
+published = "2026-08-03"
+patch = "12.1"
+accessed = "2026-12-27"
+note = "23-minute spoken guide with chapters (Intro 0:00, Talents 1:37, Stats 4:20, Defensive Rotation 8:22, Offensive Rotation 13:22, Interrupts 18:38, Utility 21:04), uploaded 2026-08-03, before the 12.1 official notes (6 August): YoDa says he speaks to 'current PTR tuning', so numbers and strength judgments are PTR-era and are written at medium or low confidence unless a later source agrees. The author is YoDa of the Method content team and the character Yodafotm (raider.io spec_66 world rank 17, plp-rio-yodafotm; the channel is the one named in the character's biography, plp-method-yoda). Whisper large-v3 (faster-whisper, int8, CPU), a Protection Paladin glossary as initial prompt (vid/glossary-plp.txt), 10-minute chunks, timestamps as in the transcript (vid/transcripts/<id>.txt). The ASR writes 'Tyrian's Devotion' for Tirion's Devotion, 'Divine Inspiration' for Divine Guidance, 'Zelda's Paragon' for Zealot's Paragon, 'camera and anvil' for Hammer and Anvil, 'Ruth's Council' for Uther's Counsel, 'staring sunlight' for Searing Sunlight, 'Blood Decay' for Blood Death Knight and 'Garden/Guardian Mage and Kings' for Guardian of Ancient Kings, and gives the Ardent Defender cooldown as '103' (unclear); those numbers are not used."
+
+[[source]]
+id = "plp-yt-yoda-12-1-5-update"
+kind = "pro"
+title = "A QUICK Prot Pal Talents Update for 12.1.5... (YoDaTV)"
+url = "https://www.youtube.com/watch?v=jF-D_m2DIlA"
+author = "YoDaTV (YouTube @YoDaEZ)"
+published = "2026-10-28"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "4-minute spoken talent update uploaded 2026-10-28 (12.1.5): YoDa says he timed every +22 in the last week, mostly in pugs, and lists the changes from his launch guide (plp-yt-yoda-12-1). Same author and credential as that video (plp-rio-yodafotm, plp-method-yoda), so the two count as one voice. Whisper large-v3 (faster-whisper, int8, CPU), a Protection Paladin glossary as initial prompt (vid/glossary-plp.txt), 10-minute chunks, timestamps as in the transcript (vid/transcripts/<id>.txt). The ASR writes 'Prop Paladin' for Prot Paladin, 'impute shield' for Imbued Shield, 'poison sack' and 'poison the spell' for the Righteous Protection and Cleanse nodes, 'Light bear' for Lightbearer, 'Ulitek' for Ula'tek and 'Kithix' for Kith'ix."
+
+[[source]]
+id = "plp-yt-yoda-murder-row"
+kind = "pro"
+title = "How to Survive the First Boss of Murder Row as Prot Paladin! (YoDaTV)"
+url = "https://www.youtube.com/watch?v=z_svWOkNWWI"
+author = "YoDaTV (YouTube @YoDaEZ)"
+published = "2026-10-26"
+patch = "12.1.5"
+accessed = "2026-12-27"
+note = "7-minute spoken walkthrough uploaded 2026-10-26 (12.1.5) of the first boss of Murder Row (Chaos Barrage, Fel Nova) in a +22 key as a Lightsmith Protection Paladin, with YoDa's cooldown order. Same author and credential as plp-yt-yoda-12-1 (plp-rio-yodafotm, plp-method-yoda). Whisper large-v3 (faster-whisper, int8, CPU), a Protection Paladin glossary as initial prompt (vid/glossary-plp.txt), 10-minute chunks, timestamps as in the transcript (vid/transcripts/<id>.txt). The ASR writes 'prod paladin' for Prot Paladin, 'sack' for the healer's external, 'wall' for Guardian of Ancient Kings, 'bubble' for Divine Shield, 'spell ward' for Spellwarding, 'the gun' for a trinket and gives one talent as '12 magic dr' (unclear, not used)."

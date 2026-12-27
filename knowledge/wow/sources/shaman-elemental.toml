@@ -1,7 +1,9 @@
 # Sources for knowledge/wow/shaman-elemental.md. `patch` is the WoW patch the content was made on.
 # Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok and any site that redistributes their data (this includes aggregator pages built on them, such as spawnwise.net); Icy Veins (pages unreadable, search snippets mislead).
 # Source policy (Balraj): SimulationCraft (the Elemental action priority list, the MID2 profiles, the spell data) is the reference for what an Elemental Shaman presses and wears; Bloodmallet (SimC-based) for trinket and stat sims; Wowhead before Method when they differ.
-# Every SimC URL is pinned to commit 518c6700845b0ddc429d61ea8c3736cccb74102e (tip of the midnight branch on 2026-12-22). Cached copies: ~/.hermes/profiles/code/cache/wowkb/ (simc-ele/, gear/ele/, pages/ele-*, html/ele-*, transcripts-ele/).
+# Every SimC URL is pinned to commit aed40f91dc288558e5ebf5e3ff3d612b6525fe0e (tip of the midnight branch on 2026-12-27; moved from 518c670084 of 2026-12-22 in the SimC audit). Cached copies: ~/.hermes/profiles/code/cache/wowkb/ (simc-ele/, gear/ele/, pages/ele-*, html/ele-*, transcripts-ele/).
+
+# SimC currency audit (2026-12-27, owner rule: SimC is the source of truth when it is current). Pin moved from 518c670084 to aed40f91dc. The Elemental list (engine/class_modules/apl/shaman/elemental.simc, last change ac3284e809 2026-09-25), both MID2 Elemental profiles (cdf09ce10b 2026-12-03, after 12.1.7, embedding the same list: diffed) and the live spell dump (6d9afecab9 2026-12-19, build 12.1.7.71586 Live) are byte-identical at both commits, so the list is current. Only sc_shaman.cpp changed since (24 to 26 December: Lightning Rod and Stormblast target multipliers, Stormflurry chaining, guardian modifiers on totems); those fixes postdate the Bloodmallet runs of 2026-12-23 (build 518c670), so chart numbers may move slightly in the next run. Guide dates: Wowhead pages (HawkCorrigan) dateModified 2026-12-17, Method (Celz) 2 December 2026 (12.1.7), BOND's video 2026-08-18 (12.1). Resolved to SimulationCraft at normal confidence: Farseer AoE Earthquake against Elemental Blast, Voltaic Blaze in the Ascendance window, Astral Bulwark value (spell data), secondary stat order (Bloodmallet), gem, boots enchant and craft picks of the profile. Mobility, Lava Surge luck, Purging Flames min-max, BOND's craft advice stay at low confidence: SimulationCraft does not model them.
 
 [[source]]
 id = "ele-wow-12-1-notes"
@@ -183,45 +185,45 @@ note = "Same author and caveats as ele-method-intro."
 id = "ele-simc-apl"
 kind = "pro"
 title = "SimulationCraft default Elemental Shaman action priority list (live)"
-url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/ActionPriorityLists/default/shaman_elemental.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/ActionPriorityLists/default/shaman_elemental.simc"
 author = "MadBubble, SimulationCraft"
 published = "2026-09-25"
 patch = "12.1.7"
 accessed = "2026-12-23"
-note = "File at commit 518c670084. Generated from engine/class_modules/apl/shaman/elemental.simc, whose last change is ac3284e809 of 2026-09-25 by MadBubble ('[ele] Fix profiles for cantrip changes, APL: simplify SK/Asc syncs'); before it HawkCorrigan wrote the Midnight base (2026-02). It already carries the Season 2 tier-set conditions (set_bonus.mid2_4pc) and both hero trees (Farseer and Stormbringer lines are tagged in its comments). Cited where it backs or contradicts a claim; the list is not reproduced. Not independent of HawkCorrigan's Wowhead guides (same Earthshrine community)."
+note = "File at commit aed40f91dc (same content as the 518c670084 copy). Generated from engine/class_modules/apl/shaman/elemental.simc, whose last change is ac3284e809 of 2026-09-25 by MadBubble ('[ele] Fix profiles for cantrip changes, APL: simplify SK/Asc syncs'); before it HawkCorrigan wrote the Midnight base (2026-02). It already carries the Season 2 tier-set conditions (set_bonus.mid2_4pc) and both hero trees (Farseer and Stormbringer lines are tagged in its comments). Cited where it backs or contradicts a claim; the list is not reproduced. Not independent of HawkCorrigan's Wowhead guides (same Earthshrine community)."
 
 [[source]]
 id = "ele-simc-profile-farseer"
 kind = "pro"
 title = "SimulationCraft Midnight Season 2 profile MID2_Shaman_Elemental (Farseer)"
-url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/profiles/MID2/MID2_Shaman_Elemental.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Shaman_Elemental.simc"
 author = "SimulationCraft (generated)"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-23"
-note = "File at commit 518c670084; last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Reference best-in-slot gear (item ids, bonus ids, gems, enchant ids), talent string CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZMMjBAAAAsYmNYADY2YCZWAgZbmZGjtFTYmxYxMzMmZWsMjFzMMzyAAGGAzMGGGA, Omnium Folio ids and consumables. Tauren. Gear summary: item level 337.38, set bonus midnight_season_2 2pc and 4pc."
+note = "File at commit aed40f91dc (same content as the 518c670084 copy); last change f753198596 of 2026-12-03 ('update profiles after Omnium Folio changes'). Reference best-in-slot gear (item ids, bonus ids, gems, enchant ids), talent string CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZMMjBAAAAsYmNYADY2YCZWAgZbmZGjtFTYmxYxMzMmZWsMjFzMMzyAAGGAzMGGGA, Omnium Folio ids and consumables. Tauren. Gear summary: item level 337.38, set bonus midnight_season_2 2pc and 4pc."
 
 [[source]]
 id = "ele-simc-profile-stormbringer"
 kind = "pro"
 title = "SimulationCraft Midnight Season 2 profile MID2_Shaman_Elemental_Stormbringer"
-url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/profiles/MID2/MID2_Shaman_Elemental_Stormbringer.simc"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/profiles/MID2/MID2_Shaman_Elemental_Stormbringer.simc"
 author = "SimulationCraft (generated)"
 published = "2026-12-03"
 patch = "12.1.7"
 accessed = "2026-12-23"
-note = "File at commit 518c670084; last change cdf09ce10b of 2026-12-03. Same gear lines as the Farseer profile; talent string CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZgxMDAAAAAWMjhNYBmRDN2AgZbmZGjtFTYmxYxMzMmZWsMjFzMjZWAAGGYmBGGGA and Flask of the Magisters (item 241322) instead of Flask of the Shattered Sun."
+note = "File at commit aed40f91dc (same content as the 518c670084 copy); last change cdf09ce10b of 2026-12-03. Same gear lines as the Farseer profile; talent string CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZgxMDAAAAAWMjhNYBmRDN2AgZbmZGjtFTYmxYxMzMmZWsMjFzMjZWAAGGYmBGGGA and Flask of the Magisters (item 241322) instead of Flask of the Shattered Sun."
 
 [[source]]
 id = "ele-simc-spelldata"
 kind = "datamine"
 title = "SimulationCraft spell data dump for Shamans, live build 12.1.7.71586"
-url = "https://github.com/simulationcraft/simc/blob/518c6700845b0ddc429d61ea8c3736cccb74102e/SpellDataDump/shaman.txt"
+url = "https://github.com/simulationcraft/simc/blob/aed40f91dc288558e5ebf5e3ff3d612b6525fe0e/SpellDataDump/shaman.txt"
 author = "SimulationCraft contributors"
 published = "2026-12-19"
 patch = "12.1.7"
 accessed = "2026-12-23"
-note = "File at commit 518c670084; header '12.1.7.71586 Live', last change 6d9afecab9 of 2026-12-19 (game data update, build 71586). Base values before talents: cooldowns, durations, costs, ranges, talent entries, spell ids and the spell descriptions as templates. Hosted on github.com, so it pairs with wago.tools for two datamine sites."
+note = "File at commit aed40f91dc (same content as the 518c670084 copy); header '12.1.7.71586 Live', last change 6d9afecab9 of 2026-12-19 (game data update, build 71586). Base values before talents: cooldowns, durations, costs, ranges, talent entries, spell ids and the spell descriptions as templates. Hosted on github.com, so it pairs with wago.tools for two datamine sites."
 
 [[source]]
 id = "ele-wago-spellname"

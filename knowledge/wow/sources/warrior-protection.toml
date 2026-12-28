@@ -1,0 +1,434 @@
+# Sources for knowledge/wow/warrior-protection.md. `patch` is the WoW patch the content was made on. Ids are prefixed wrp-.
+# Excluded for this knowledge base: archon.gg, Warcraft Logs, Murlok, Icy Veins and any site built on their data (mythicsim, wowvalor, drustvar, topbuilds, gearinsight, parse academy, mplus.gg, pullwise, seemeta, mythistone, u.gg and the like). Wowhead's BiS page carries a banner for Archon's popular-gear tool: nothing from that link is used. No page of those sites was opened for this card.
+# parses.gg (allowed for popularity only, an open log database of its own): https://parses.gg/ answered a plain fetch with a script shell and no content for the Arms and Fury cards on 2026-12-27 (wowkb/wra/pages/parses-home.html, same host), so no Protection talent or gear page could be read; nothing is cited from it. Popularity comes from the raider.io ranking rows below.
+# Reference order set by the owner (updated 2026-12-27): SimulationCraft is the source of truth for the damage side where it is current and models the point. Protection is a tank spec: SimulationCraft models damage and some Rage mechanics but no incoming damage, block, parry, healing or defensive timing (its Protection list has no line that depends on damage taken), so survival, defensive cooldown timing, kicks and routing come from the guides (Wowhead, then Method) and from recent videos of proven Protection Warriors, then official patch notes and hotfix posts, Bloodmallet trinket and stat charts (same tier as simulator output, damage only) and Raider.IO's ranking for what the best players take. The owner-validated tank voice, Yoda (YoDaTV, yodaez), plays Protection Paladin, Blood Death Knight and Vengeance Demon Hunter in Season 2: none of his 40 newest uploads (listed on 2026-12-27, wowkb/vid/chan-yoda.out) is a Protection Warrior video, so he is not cited.
+# SimulationCraft currency (proved before the guides were checked against it): branch midnight at commit 4b20b69c52 (2026-12-27), spell dump header 12.1.7.71586 Live (6d9afecab9, 2026-12-19). The Protection action list (ActionPriorityLists/default/warrior_protection.simc) was last regenerated on 2026-10-04 (a08a306d0f, from f448c7ee69 'Protection Profile update'), after the 12.1 launch notes (6 August) and the 10 August Protection APL update, a week before 12.1.5 (13 October); the 12.1.5 notes, the 12.1.5 hotfix page, the 12.1.7 notes and the 15 and 21 December hotfixes have no Protection entry except the 12.1.5 Execute +30% and Colossus Practiced Strikes change (a number and a cost, no new ability or condition). The only later change to the Protection function of apl_warrior.cpp (8829f77965, 11 December, '12.2 Changes') version-gates one variable for 12.2.0 and above. The MID2 profile was regenerated on 2026-12-03, after 12.1.7 went live, and its 54 distinct action lines are the same set as the list and as the protection() function (compared by script, wowkb/wrp/simc). The list has Colossus and Mountain Thane branches chosen by hero tree and talent, one Colossus-and-Thane pair per target count (three or more targets), no fight_style condition, so there is no dungeon-route model. The MID2 profile is the Colossus raid single-target build (decoded; there is no Mountain Thane profile); Bloodmallet's one-, three- and five-target charts all use that profile (SimC 518c670 of 2026-12-23).
+# Guide dates: Wowhead's eight Protection pages (JSON-LD author Reholy) have dateModified 2026-12-17 and say Midnight Season 2 without a patch number; Method's five pages (author Nate, 'main Tank for Method') say 'Patch 12.1.7' and 'Last Updated: 10th Dec, 2026' (a sixth page, mythic-plus-tips, answers 404). They are two different authors, so their agreement counts as two voices. Both postdate the last Protection tuning (12.1.5, 13 October), neither predates it.
+# Guide-versus-SimulationCraft conflicts and how each was resolved (the card repeats each where the point sits):
+#   1. Hero tree. SimulationCraft's profile and all Bloodmallet charts are Colossus; raider.io's Season 2 world ranking has 740 Mountain Thane against 20 Colossus Protection loadouts (top 100: 80 against 1; top 50: 44 against 0); Wowhead marks Mountain Thane best for raid and Mythic+ (Colossus for Delves) and Method plays Mountain Thane in most content. Resolved: Mountain Thane first (guides, ranking and the Rage and defence argument agree; the simulator has no Mountain Thane chart, so it gives no hero-tree verdict), Colossus as the area-damage and Shockwave alternative, at medium confidence.
+#   2. Stat order (owner rule: when two current guides disagree with the sim, find their justification). Wowhead (Strength, Haste, Critical Strike, Versatility, Mastery; its BiS page says Haste > Versatility = Critical Strike > Mastery) and Method (Strength >> Haste > Critical Strike = Versatility > Mastery) agree on Haste first and Mastery last; Bloodmallet's best splits are Critical Strike 30 / Haste 40 / Mastery 10 / Versatility 20 on one target and Critical Strike 40 / Haste 30 / Mastery 10 / Versatility 20 on three and five. Their justification (quoted in the card): Haste gives Rage, rotation speed and cooldown reduction (the sim models these) and Shield Block availability and Ignore Pain damage reduction, and Critical Strike gives parry in large pulls (the sim models neither). Resolved: the guides' Haste-first order stands for the tank role because part of their reason is survival the sim cannot see; the sim's near Haste and Critical Strike tie is the damage-only reading; Mastery last is where all three agree.
+#   3. Single-target and area priority. Wowhead's lists say Demolish on cooldown, Thunder Clap on cooldown, Revenge before Execute; Method presses Execute and Revenge after Thunder Clap. SimulationCraft's list: Demolish at 5 Colossal Might stacks, Thunder Blast then Shield Slam then Execute, then the free Revenge, then Thunder Clap, a paid Revenge near the bottom. Resolved: the list for damage priority (current; generated after the 12.1 rework), both guides marked divergent.
+#   4. Shield Wall cooldown. Method says 3.5 minutes; the 12.1.7.71586 data gives a 180-second recharge. Resolved: the data.
+#   5. Ravager and the tier set 4-piece. The list casts Ravager on cooldown, but the MID2 profile has no Ravager and 716 of 740 Mountain Thane loadouts skip it (the 12.1 rework moved its value into a bleed amplifier). Resolved: the Ravager line is inert for the common builds; the 4-piece (Ravager cooldown -30 seconds) is a weaker bonus than the guides' 'complete the set' implies; the 2-piece (free Revenges +15%, next Shield Slam +20%) carries the set.
+#   6. Talent builds. Wowhead's Mythic+ string leaves out Rallying Cry (722 of 740 loadouts) although its text says to use it; Method's leaves out Instigate, Javelineer and Storm Bolts, which most of the ranking takes; SimulationCraft's profile is a Colossus raid string with no Disrupting Shout, Shockwave or Rumbling Earth. Resolved: the ranking's choices as the default and the guides' builds as a sound starting point (medium confidence).
+#   7. Flask. SimulationCraft's profile uses Flask of the Shattered Sun (damage setup); Method names Flask of Thalassian Resistance. Resolved: unresolved, both written.
+#   8. Thunderlord. The 12.1.7 spell text says only 'increases the radius of Demoralizing Shout'; its effect values (1,500 ms, 3 targets, 5 yards) and Method's text agree on a cooldown reduction for the shout. Resolved: Method's description with the radius from the data; the trigger is not stated in the data and is not claimed.
+# Raider.IO Season 2 data (fetched 2026-12-28): the world ranking of Protection Warriors (ten pages of 100, wowkb/wrp/rio/rank*.json; ranked by the Protection score, each row labelled by the character's current spec and holding the current loadout: 761 Protection loadouts among 1,000 rows, 176 Arms, 51 Fury, 12 none), and the character profiles used as proof of the video authors below.
+# Videos (owner decision of 2026-12-25: tank specs need two to three videos from different proven pros, Season 2, 12.1.5 or 12.1.7, Whisper large-v3 only). Proven = raider.io or Method credentials, URL in the source note. Pipeline: wowkb/vid/ (ytsearch.py, ytmeta.py, chanlist.py, fetch_audio.py, asr_chunk.py with the glossary in glossary-wrp.txt, wrp-search.sh, wrp-meta.sh, wrp-queue1.sh), faster-whisper large-v3 int8 on CPU, yt-dlp calls spaced.
+# RESULT: two videos from two different proven Protection Warriors, inside the owner's range of two to three for a tank spec, both Season 2 talk videos transcribed in full with Whisper large-v3 (int8) and cited with timestamps. (1) Awoo's guide with Spritepizza (3zdKmg5reGw, 14 October, 12.1.5 era, 38 minutes, four chunks): the guest answers every question; Spritepizza is raider.io's US Stormrage Protection Warrior, Season 2 world rank 5 (region rank 1), score 4,260.6, biography 'Colossus prot enjoyer', verified Twitch link spritepizza, no YouTube link, so the guest is matched to the character by name and by the top US Protection rank, not by a link; Awoo is only the host. (2) Topicx's talent video (hI4jKXejiE4, 2 September, 12.1, 11 minutes, two chunks): Topicx is raider.io's US Sargeras Protection Warrior, world rank 25, whose profile links and verifies the YouTube channel @topicxyt. Neither is a 12.1.7 video (12.1.7 changed nothing for Protection; the 12.1.5 Execute +30% postdates Topicx's video, so claims that rest on it alone carry P12.1). Three sentences rest on sites on the exclusion list and are not cited: Topicx at 0:29 (reads top players from Murlok), Topicx at 8:18 (a count of the top players on each talent, source unnamed) and Spritepizza at 12:08 ('going through logs' for a 4% gain).
+# Candidates checked and not used: Topicx +22 King's Rest 'FULL Commentary' PPM-QymuJxk (23 November, 32 minutes): the first five minutes hold two game voice lines (the Troll King), no commentary, stopped there; Topicx and Spritepizza 'Chatting EVERYTHING M+' HYxRZO734zY (12 October, 52 minutes) and Awoo and Topicx 'Tank Talk' shCAFXaFc2k (19 September, 73 minutes): the same two voices as above, not transcribed; Awoo 'Every Tank Ranked and Explained' vSpQimXRoDg (11 September, 105 minutes): a ranking of all tanks, not transcribed; Sha YuBhBKU5cEk (12.1 PTR first impressions, 18 minutes): Sha is a proven Brewmaster (raider.io rank 37), not a Protection Warrior; Silverage hYc-Hgq47S0 (Mountain Thane against Colossus on the 12.1 PTR, 9 minutes; raider.io US Tichondrius Protection world 125, no channel link on the profile), Kiratank, Saurfang, MediocreTank, Warrdaddy (AuvSWhN-bms, +12 key), TinyTazzs, FilmEats and Olafr key POVs, Brink Gaming, WoW at Night, Texodus, NinoMMO, Axes of Faedun and RampageWoW guides: no raider.io character tied to the channel in the ranking or no commentary, not transcribed; searches by name for Axinator (EU world 2), Krytha, Waldbaums and Rhalo found no Protection video, and Forrestclaps (US world 15, Twitch only) has none. Yoda (YoDaTV, yodaez) has no Protection Warrior video.
+# Searches run with yt-dlp ytsearch on 2026-12-28 (12 results each, logged in wowkb/vid/wrp-search.out):
+#   - Protection Warrior Mythic+ guide Season 2 12.1.7
+#   - Protection Warrior tank guide 12.1.5 Midnight Mountain Thane
+#   - Prot Warrior tank M+ commentary Midnight Season 2 +22
+#   - Protection Warrior tank talk tier list Midnight Season 2 Mythic+ discussion
+#   - Protection Warrior Yoda tank Midnight Season 2
+#   - Protection Warrior Mountain Thane vs Colossus Mythic+ Midnight
+#   - tank tier list Midnight Season 2 12.1.7 Brewmaster Blood Protection Warrior Vengeance Guardian
+
+[[source]]
+id = "wrp-wow-12-1-notes"
+kind = "official"
+title = "Official Patch 12.1 Curse of Ula'tek Patch Notes (Warrior, Protection section)"
+url = "https://www.wowhead.com/news/official-patch-12-1-curse-of-ulatek-patch-notes-382367"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-08-06"
+patch = "12.1"
+accessed = "2026-12-28"
+note = "Blizzard's notes reposted by Wowhead News (cached copy pages/wowhead-patch-12-1-notes.md, Warrior entry). Protection entries used: new talent Blood and Thunder (Thunder Clap applies Rend to all targets; Rend is Arms-only and Thunder Clap no longer applies it by itself); Devastating Focus now also raises Execute; Bloodborne raises all Bleed damage; Ravager +50% damage, duration no longer reduced by Haste, no longer boosts Revenge and Thunder Clap, now makes damaged enemies take 50% more damage from your Bleeds for 12 seconds (4 seconds with Whirling Blade); Revenge free procs on dodges, parries and auto-attacks, Revenge +20%; all ability damage +11%; Fueled by Violence 125%; Ignore Pain +25%; Brutal Vitality 10%; Unyielding 6%; Colossus: Practiced Strikes (Shield Slam +4 Rage), Tide of Battle (also Execute), No Stranger to Pain 30%, Dominance of the Colossus (20% less damage for 10 seconds, no longer shortens Demolish), Demolish cooldown 30 seconds (was 45); Mountain Thane: Thunder Blast +20%, Crashing Thunder 10% on Thunder Clap (was 30%). Values are the 12.1.0 launch values."
+
+[[source]]
+id = "wrp-wow-hotfixes-12-1"
+kind = "official"
+title = "Hotfixes: October 6, 2026 (rolling page of the 12.1 cycle, 13 August to 6 October)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24296142"
+author = "Blizzard Entertainment"
+published = "2026-10-06"
+patch = "12.1"
+accessed = "2026-12-28"
+note = "Rolling log of the 12.1 hotfixes, newest first (cached copy pages/blizzard-hotfix-12-1-cycle.md). Protection entries used: 18 August (Mountain Thane: a bug that sometimes disabled the Thunder Clap bonus of Crashing Thunder); 25 August (Fight Through the Flames reduces Magic damage by 8%, was 6%); 9 September (Rend and the Venomous Abyss 2-piece buff Vengeful Shield can be tracked in the Cooldown Manager); 22 September (developers' note: Mountain Thane is a bit behind on Fury and Protection; Lightning Strike and Ground Current damage +50%, not in PvP). Entries for Arms, Fury and PvP-only Warrior changes are not used."
+
+[[source]]
+id = "wrp-wow-12-1-5-notes"
+kind = "official"
+title = "12.1.5 Content Update Notes"
+url = "https://news.blizzard.com/en-us/article/24304162/12-1-5-content-update-notes"
+author = "Blizzard Entertainment"
+published = "2026-10-13"
+patch = "12.1.5"
+accessed = "2026-12-28"
+note = "Cached copy pages/blizzard-12-1-5-notes.md. The only Warrior entry is Protection: Execute damage increased by 30%; Colossus: Practiced Strikes also reduces the Rage cost of Execute and Revenge by 10 (developers: Colossus is intended to reflect a Warrior's prowess by being more efficient with Rage, with more efficient access to Revenge and Execute for threat management)."
+
+[[source]]
+id = "wrp-wow-hotfixes-12-1-5"
+kind = "official"
+title = "Hotfixes: November 24, 2026 (rolling page of the 12.1.5 cycle)"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24307310"
+author = "Blizzard Entertainment"
+published = "2026-11-24"
+patch = "12.1.5"
+accessed = "2026-12-28"
+note = "Rolling log of the 12.1.5 hotfixes (cached copy pages/blizzard-hotfix-12-1-5-cycle.md). No Warrior or Protection class entry (searched for Warrior, Protection, Thane, Colossus, Shield Slam, Ravager; the only 'Warrior' match is the Storm Warrior Delve enemy); cited for the absence of a Protection change in the 12.1.5 cycle."
+
+[[source]]
+id = "wrp-wow-hotfixes-2026-12-21"
+kind = "official"
+title = "Hotfixes: December 21, 2026"
+url = "https://worldofwarcraft.blizzard.com/en-us/news/24315749"
+author = "Blizzard Entertainment"
+published = "2026-12-21"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Newest Blizzard hotfix post when this file was written (cached copies pages/blizzard-hotfix-1215.md and blizzard-hotfix-1221.md, the same rolling page). No Warrior line."
+
+[[source]]
+id = "wrp-wow-12-1-7-notes"
+kind = "official"
+title = "Midnight Patch 12.1.7 Official Patch Notes"
+url = "https://www.wowhead.com/news/midnight-patch-12-1-7-echoes-of-the-worldcore-official-patch-notes-384023"
+author = "Blizzard Entertainment (notes copied on Wowhead News)"
+published = "2026-12-01"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Blizzard's 12.1.7 notes reposted by Wowhead News (live 1 December; cached copy pages/wowhead-patch-12-1-7.md). The fetched copy has no Protection or Warrior class section (its Warrior mention is the Versatile Warrior rune shared by all classes); cited for the patch being live and for the absence of a Protection change."
+
+[[source]]
+id = "wrp-wh-overview"
+kind = "pro"
+title = "Protection Warrior Tank Guide - Midnight Season 2 (overview)"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/overview-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Strengths and weaknesses, the 12.1 change list, removed and new abilities, the hero tree comparison (Mountain Thane against Colossus), the three rules of play, gearing, professions, races (Dwarf, Tauren)."
+
+[[source]]
+id = "wrp-wh-rotation"
+kind = "pro"
+title = "Protection Warrior Rotation Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/rotation-cooldowns-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Single-target and AoE priority lists for Colossus and Mountain Thane (the page shows one list per tree; the lists here are the same eight steps), the opener with a timeline, pre-combat check, the three major cooldowns and the Always Be Casting tip."
+
+[[source]]
+id = "wrp-wh-talents"
+kind = "pro"
+title = "Protection Warrior Talent Builds - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/talent-builds-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Import strings for raid, Mythic+ and Delves for both hero trees (decoded for this card against the SimC trait data): Mountain Thane raid and Mythic+ marked best, Colossus Delves best; short notes on each."
+
+[[source]]
+id = "wrp-wh-mplus"
+kind = "pro"
+title = "Protection Warrior Mythic+ Guide - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/mythic-plus-dungeon-tips"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Viability, strengths and weaknesses, one Mountain Thane string for all eight dungeons with the same three utility notes and 'nothing fancy' for each, the affix swap table and tips."
+
+[[source]]
+id = "wrp-wh-bis"
+kind = "pro"
+title = "Protection Warrior BiS Gear - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/bis-gear"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. BiS sources by slot, Catalyst picks, one stat line (Haste > Versatility = Critical Strike > Mastery) that differs from the stat page, the tier set advice and a trinket note. Item names are in dynamic blocks and were lost; the page carries banners for Archon's tools: nothing from that link is used."
+
+[[source]]
+id = "wrp-wh-stats"
+kind = "pro"
+title = "Protection Warrior Stat Priority - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/stat-priority-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Stat priority for survivability and damage (identical: Strength, Haste, Critical Strike, Versatility, Mastery), what each stat does, the advice to sim for damage only, diminishing returns breakpoints."
+
+[[source]]
+id = "wrp-wh-enchants"
+kind = "pro"
+title = "Protection Warrior Enchants, Gems and Consumables - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/enchants-gems-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Consumable and enchant guidance; the item names are in dynamic blocks and were lost, only the explanatory sentences are readable (gem in all sockets, Haste the safest flask, the feast gives main stat)."
+
+[[source]]
+id = "wrp-wh-abilities"
+kind = "pro"
+title = "Protection Warrior Abilities and Talents - Midnight Season 2"
+url = "https://www.wowhead.com/guide/classes/warrior/protection/abilities-talents-pve-tank"
+author = "Reholy (Wowhead)"
+published = "2026-12-17"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Wowhead page with 'Reholy' as the author in the page's JSON-LD (dateModified 2026-12-17T22:11). The page says Midnight Season 2 and prints no patch number; 12.1.7 has been live since 1 December. Reholy is a different author from the Method guide's Nate (wrp-method-intro), so the two guides are two voices. Read from the guide markup embedded in the page (WH.markup.printHtml), which keeps the dynamic priority lists and tooltips (wowkb/whmarkup.py, cached pages/wrp-wh-*.ids.md); spell names and item names inside some dynamic blocks were lost. Talent-by-talent comments for the class tree, the spec tree and both hero trees. Part of the text is older than 12.1 (Ravager and Dominance of the Colossus still read as in 12.0); used only where the spell data agrees."
+
+[[source]]
+id = "wrp-method-intro"
+kind = "pro"
+title = "Protection Warrior Introduction and what has changed"
+url = "https://www.method.gg/guides/protection-warrior/introduction"
+author = "Nate (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Method page by Nate ('main Tank for Method', Twitch Natewasthere; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Reholy (wrp-wh-overview), so the two guides are two voices. Fetched with curl and read with a small text extractor (wowkb/wrp/h2t.py, wowkb/wrp/pages/m-*.txt). Author credentials, strengths and weaknesses, 12.1.7 (no Protection change) and the 12.1 change list."
+
+[[source]]
+id = "wrp-method-playstyle"
+kind = "pro"
+title = "Protection Warrior Playstyle and Rotation"
+url = "https://www.method.gg/guides/protection-warrior/playstyle-and-rotation"
+author = "Nate (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Method page by Nate ('main Tank for Method', Twitch Natewasthere; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Reholy (wrp-wh-overview), so the two guides are two voices. Fetched with curl and read with a small text extractor (wowkb/wrp/h2t.py, wowkb/wrp/pages/m-*.txt). General rotation for Mountain Thane and Colossus, the opener, the survival rules, cooldowns (Avatar, Shield Charge) and defensives (Impending Victory, Spell Reflection, Demoralizing Shout, Shield Wall)."
+
+[[source]]
+id = "wrp-method-talents"
+kind = "pro"
+title = "Protection Warrior Talents"
+url = "https://www.method.gg/guides/protection-warrior/talents"
+author = "Nate (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Method page by Nate ('main Tank for Method', Twitch Natewasthere; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Reholy (wrp-wh-overview), so the two guides are two voices. Fetched with curl and read with a small text extractor (wowkb/wrp/h2t.py, wowkb/wrp/pages/m-*.txt). Three import strings (raid standard, raid advanced, Mythic+ standard; decoded for this card), class and spec talent notes, the Apex talent Phalanx, hero talent summaries."
+
+[[source]]
+id = "wrp-method-stats"
+kind = "pro"
+title = "Protection Warrior Stats, Races and Consumables"
+url = "https://www.method.gg/guides/protection-warrior/stats-races-and-consumables"
+author = "Nate (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Method page by Nate ('main Tank for Method', Twitch Natewasthere; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Reholy (wrp-wh-overview), so the two guides are two voices. Fetched with curl and read with a small text extractor (wowkb/wrp/h2t.py, wowkb/wrp/pages/m-*.txt). Stat priority (Strength >> Haste > Crit = Vers > Mastery), what each stat does, races, enchants, gems, consumables."
+
+[[source]]
+id = "wrp-method-gearing"
+kind = "pro"
+title = "Protection Warrior Midnight Gearing Guide"
+url = "https://www.method.gg/guides/protection-warrior/gearing"
+author = "Nate (Method)"
+published = "2026-12-10"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Method page by Nate ('main Tank for Method', Twitch Natewasthere; the page's credentials are Method's own), headed 'Patch 12.1.7', 'Last Updated: 10th Dec, 2026'. A different author from Wowhead's Reholy (wrp-wh-overview), so the two guides are two voices. Fetched with curl and read with a small text extractor (wowkb/wrp/h2t.py, wowkb/wrp/pages/m-*.txt). Tier set bonuses and discussion, BiS lists (overall, raid, Mythic+), trinket tiers with notes, embellishments, Omnium Folio. There is no Method Mythic+ tips page for Protection (the address answers 404)."
+
+[[source]]
+id = "wrp-simc-apl"
+kind = "pro"
+title = "SimulationCraft Protection Warrior default action priority list (ActionPriorityLists/default/warrior_protection.simc)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/ActionPriorityLists/default/warrior_protection.simc"
+author = "SimulationCraft contributors"
+published = "2026-10-04"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52, tip of the midnight branch on 2026-12-27 (the branch is live for 12.1.7: its spell dump header reads 12.1.7.71586 Live). Generated from engine/class_modules/apl/apl_warrior.cpp; last regenerated by a08a306d0f of 2026-10-04 ('Update Generated Files f448c7e', from the commit '[Warrior] Protection Profile update'), after 54710e742d of 2026-08-10 (generated from '[Warrior] 12.1 Protection Warrior APL updates'). Lists: precombat, default (cooldowns, Ignore Pain rage dump, Ravager, Demoralizing Shout with Booming Voice, Demolish at 5 Colossal Might, Shield Charge, Shield Block), colossus_aoe and thane_aoe (three or more Thunder Clap targets, by hero tree), colossus_st (talent Demolish), thane_st (talent Lightning Strikes) and variables (execute_phase). It has no condition on damage taken, so it says nothing about survival. Read in full for this card; every line quoted in the card is from it."
+
+[[source]]
+id = "wrp-simc-aplcode"
+kind = "pro"
+title = "SimulationCraft Warrior APL source (engine/class_modules/apl/apl_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/apl/apl_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-11"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52; commits since the Protection list: 8829f77965 of 2026-12-11 ('[Warrior] 12.2 Changes', +4 -1 lines in protection(): the execute_phase variable is 'Massacre and under 35%, or under 20%' below 12.2.0 and 'under 20%' from 12.2.0). The 54 distinct add_action strings of the protection() function equal the 54 distinct lines of the generated list and of the MID2 profile as sets, plus the 12.2 variant line (compared by script, wowkb/wrp/simc)."
+
+[[source]]
+id = "wrp-simc-module"
+kind = "pro"
+title = "SimulationCraft Warrior class module (engine/class_modules/sc_warrior.cpp)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/class_modules/sc_warrior.cpp"
+author = "SimulationCraft contributors"
+published = "2026-12-27"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52; the module has commits up to 03f420db70 of 2026-12-27 ('Update Arms tier, fix critical block'). Protection-relevant commits: 03c243072a of 2026-07-21 ('12.1 Protection'), f448c7ee69 of 2026-10-04 ('Protection Profile update') and 8829f77965 of 2026-12-11 ('12.2 Changes': version-gated 12.2 tier effects including a Protection Void Eruption action, and the Revenge to Thunder Clap buff best_served_cold only parsed when it exists). None changes the 12.1.7 behaviour of the list."
+
+[[source]]
+id = "wrp-simc-profile"
+kind = "datamine"
+title = "SimulationCraft profile MID2_Warrior_Protection.simc (Colossus raid single-target talents)"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/profiles/MID2/MID2_Warrior_Protection.simc"
+author = "SimulationCraft contributors"
+published = "2026-12-03"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52; last change f753198596 of 2026-12-03 ('[Profiles] update profiles after Omnium Folio changes': the omnium_talents line only; before it a08a306d0f of 2026-10-04). Dwarf, level 90, role tank, position front, four Omnium Folio nodes, Liquid Luster potion, Flask of the Shattered Sun, Harandar Celebration, a Void-Touched augment, Thalassian Phoenix Oil on the main hand; item level 338.6 gear with the Jade Warlord set (2-piece and 4-piece Season 2 plus the Bite of Zul'jan 2-piece), Aqirbane Reliquary, Zul'jin's Guillotine Technique and Voracious Heart of Ula'tek, Aman'muso and Venom-Slashed Scuteward; gear ratings Haste 1,337, Critical Strike 971, Mastery 626, Versatility 107. Its talent string (decoded for this card) selects the Colossus hero tree (Demolish, Boneshaker, Dominance of the Colossus, Practiced Strikes); its 71 action lines equal the default list. It is the only MID2 Protection profile (there is no Mountain Thane profile)."
+
+[[source]]
+id = "wrp-simc-spelldata"
+kind = "datamine"
+title = "SimulationCraft spell data dump for Warriors, live build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/SpellDataDump/warrior.txt"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52; header 'SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live'; last change 6d9afecab9 of 2026-12-19 (Game data update, Build 71586). Values read from it: Avatar 90 seconds, 20 seconds, +20% damage; Shield Slam 9 seconds; Shield Block 30 Rage, 16-second recharge, the buff lasts 6 seconds and gives +30% Shield Slam damage; Ignore Pain 35 Rage; Demoralizing Shout 45 seconds, 8 seconds; Shield Wall -40% for 8 seconds, 180-second recharge; Last Stand spell 12975 (+30% maximum health, 8 seconds) and the Shield Wall talent Last Stand (1243659); Shield Charge 45 seconds; Spell Reflection 25-second recharge, 5 seconds; Impending Victory 10 Rage, 25 seconds; Execute 20 to 40 Rage, 6 seconds; Thunder Clap 6 seconds, 20 Rage; Thunder Blast 35% chance from Shield Slam; Ravager 90-second recharge, 12 seconds; Demolish 30 seconds; Disrupting Shout 90 seconds, 14 yards; Shockwave 40 seconds; Rallying Cry 180 seconds; Pummel 15 seconds; Storm Bolt 30 seconds; Heroic Leap 45 seconds; Intervene 30 seconds; Thunderlord, Honed Reflexes, Defender's Aegis, Impenetrable Wall, Enduring Defenses, Heavy Repercussions, Booming Voice, Phalanx (1269311, 1269313), Javelineer and Fight Through the Flames descriptions; the 12.1 Protection Class Set 2pc and 4pc (spells 1296647 and 1296648: free Revenges +15%, next Shield Slam +20% for 12 seconds through Vengeful Shield 1300681; Ravager and free Revenges cause bleeds through Bloody Rebuke 1300690, Ravager cooldown -30 seconds)."
+
+[[source]]
+id = "wrp-simc-traitdata"
+kind = "datamine"
+title = "SimulationCraft trait data (engine/dbc/generated/trait_data.inc), build 12.1.7.71586"
+url = "https://github.com/simulationcraft/simc/blob/4b20b69c52fda7b28ab102d970cd1ec485e7df65/engine/dbc/generated/trait_data.inc"
+author = "SimulationCraft contributors"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "File at commit 4b20b69c52 (last change 6d9afecab9 of 2026-12-19, build 71586). Used to decode the Blizzard talent export strings of the SimC profile, of both guides, of the Bloodmallet charts and of the raider.io ranking rows (node order by node id, class tree 1, spec tree 2, hero tree 3, hero selection tree 4; scripts wowkb/wrf/decode_talents.py and wowkb/wrp/rio/dec.py). Decoding checks: every string is spec 73 and ends within 6 bits of the end of the string (603 of 606 bits for the SimC profile), with 34 class, 31 spec and 13 hero points. Hero sub-trees: 60 Slayer, 61 Mountain Thane, 62 Colossus."
+
+[[source]]
+id = "wrp-wago-spellname"
+kind = "datamine"
+title = "wago.tools SpellName table, build 12.1.7.71586"
+url = "https://wago.tools/db2/SpellName?build=12.1.7.71586"
+author = "Wago Tools (Blizzard game files)"
+published = "2026-12-19"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "CSV of the SpellName table for build 12.1.7.71586 (cached under wowkb/wago/). Every spell id written in this file was compared with its name here by script (wowkb/wrp/idcheck_wrp.py)."
+
+[[source]]
+id = "wrp-bm-trinkets-1t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Protection Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 1 target. Baseline with no trinket 154,285 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-bm-trinkets-3t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Protection Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk3/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 3 targets. Baseline with no trinket 241,581 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-bm-trinkets-5t"
+kind = "pro"
+title = "Bloodmallet Trinkets | Protection Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/trinkets/castingpatchwerk5/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 5 targets. Baseline with no trinket 356,406 DPS (item level 292 slot). Each trinket is listed at its highest simulated item level (337 to 344). 75 trinkets. The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-bm-stats-1t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Protection Warrior | Castingpatchwerk (1 target)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 1 target. 84 splits in steps of 10%, 2,894 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-bm-stats-3t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Protection Warrior | Castingpatchwerk3 (3 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk3/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 3 targets. 84 splits in steps of 10%, 2,894 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-bm-stats-5t"
+kind = "pro"
+title = "Bloodmallet Secondary Distributions | Protection Warrior | Castingpatchwerk5 (5 targets)"
+url = "https://bloodmallet.com/chart/get/secondary_distributions/castingpatchwerk5/warrior/protection"
+author = "Bloodmallet (bloodytools, SimulationCraft)"
+published = "2026-12-23"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Simulation output, SimulationCraft build 518c670 (not the 4b20b69c52 of the profiles cited here), tier MID2, run 2026-12-23 (wowkb/wrp/bm/), talent string of the MID2_Warrior_Protection profile (Colossus raid single-target build; Dwarf). Damage only, nothing about survival. Stationary targets: 5 targets. 84 splits in steps of 10%, 2,894 secondary rating in total. Key order critical strike, haste, mastery, versatility (the order of bloodytools' secondary_distribution_simulator, checked for the Warlock cards in wowkb/wla/bm/bt_secdist.py). The dungeonslice fight style is not offered for this spec (no chart)."
+
+[[source]]
+id = "wrp-rio-ranking"
+kind = "community"
+title = "Raider.IO Mythic+ rankings, Season 2, Protection Warrior (world, ten pages of 100)"
+url = "https://raider.io/mythic-plus-rankings/season-mn-2/world/warrior/protection"
+author = "Raider.IO"
+published = "2026-12-28"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Read through raider.io's public rankings API (/api/mythic-plus/rankings/specs, season-mn-2, region world, class warrior, spec protection, pages 0 to 9, fetched 2026-12-28, wowkb/wrp/rio/rank*.json). The list is ranked by the Protection score; each row's spec label is the character's current spec, and the loadout is the current one, so only rows whose loadout decodes as Protection (spec 73) are counted: 761 of the 1,000 rows (176 hold an Arms loadout, 51 Fury, 12 have none). Each Protection loadout was decoded against the 12.1.7 trait data (rio/dec.py): 740 Mountain Thane, 20 Colossus and 1 neither; top 100 rows: 81 Protection loadouts, 80 Mountain Thane and 1 Colossus; top 50: 44 of 44 Mountain Thane; top 20: 18 of 18. Popularity of what the best players run, not a simulation result."
+
+[[source]]
+id = "wrp-yt-awoo-sprite"
+kind = "pro"
+title = "Protection Warrior Guide - Stop Being Squishy | Midnight Season 2 with Spritepizza (Awoo, 38 minutes)"
+url = "https://www.youtube.com/watch?v=3zdKmg5reGw"
+author = "Awoo (host) with Spritepizza (raider.io Spritepizza, US Stormrage, Protection)"
+published = "2026-10-14"
+patch = "12.1.5"
+accessed = "2026-12-28"
+note = "Talk guide of 14 October 2026 (the day after 12.1.5 went live on 13 October; no Protection change followed), 38 minutes, 21,782 views when read: Awoo interviews Spritepizza, introduced as the Protection leaderboard leader, who answers every question. Transcribed in full with Whisper large-v3 (int8, CPU, glossary-wrp.txt; wowkb/vid/asr/3zdKmg5reGw.0.txt to .3.txt, four chunks of 10 minutes). Proof of the player: wrp-rio-spritepizza. The video is played on Mountain Thane with the talent string Spritepizza links in Discord (not shown), so claims are about Mountain Thane unless they say Colossus."
+
+[[source]]
+id = "wrp-rio-spritepizza"
+kind = "community"
+title = "Raider.IO character profile: Spritepizza (US, Stormrage), Protection Warrior"
+url = "https://raider.io/characters/us/stormrage/Spritepizza"
+author = "Raider.IO"
+published = "2026-12-28"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Character profile fetched 2026-12-28 (wowkb/wrp/rio/prof-Spritepizza.json and api-Spritepizza.json): Protection (spec 73), Season 2 world rank 5 for Protection (region rank 1, realm rank 1), overall Season 2 score 4,260.6; biography 'Colossus prot enjoyer'; verified Twitch link 'spritepizza', no YouTube link. The guest of the Awoo video introduced by name as Sprite Pizza (wrp-yt-awoo-sprite at 0:06) is matched to this character by name and by being the top US Protection Warrior, not by a link between the channel and the character."
+
+[[source]]
+id = "wrp-rio-topicx"
+kind = "community"
+title = "Raider.IO character profile: Topicx (US, Sargeras), Protection Warrior"
+url = "https://raider.io/characters/us/sargeras/Topicx"
+author = "Raider.IO"
+published = "2026-12-28"
+patch = "12.1.7"
+accessed = "2026-12-28"
+note = "Character profile fetched 2026-12-28 (wowkb/wrp/rio/prof-Topicx.json and api-Topicx.json): Protection (spec 73), Season 2 world rank 25 for Protection (region rank 7), Season 2 score 4,138; biography 'Protection Warrior M+ Loyalist' with the link to https://www.youtube.com/@TopicxYT, and the profile's youtube_profile '@topicxyt' is marked verified: the channel of the videos below is the player's own."
+
+[[source]]
+id = "wrp-yt-topicx-talents"
+kind = "pro"
+title = "Important UPDATE on Prot Warrior Talents for Season 2 (Topicx, 11 minutes)"
+url = "https://www.youtube.com/watch?v=hI4jKXejiE4"
+author = "Topicx (raider.io Topicx, US Sargeras, Protection)"
+published = "2026-09-02"
+patch = "12.1"
+accessed = "2026-12-28"
+note = "Talk video of 2 September 2026 (patch 12.1, before 12.1.5 on 13 October and its Execute +30%), 11 minutes, 10,987 views when read: the player explains his Season 2 talent choices, his Mountain Thane switch and the Heavy Repercussions against Into the Fray choice. Transcribed in full with Whisper large-v3 (int8, CPU, glossary-wrp.txt; wowkb/vid/asr/hI4jKXejiE4.0.txt and .1.txt). Proof of the player: wrp-rio-topicx. Two sentences are not cited: the one at 0:29 (he reads the top players from a site on the exclusion list) and the one at 8:18 (the count of top players on each talent, source unnamed)."

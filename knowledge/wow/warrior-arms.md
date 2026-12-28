@@ -82,6 +82,14 @@ Retail patch 12.1.7, Midnight Season 2. Arms is the two-handed melee Strength sp
 - Intervene (30 seconds) or Interpose (run to a spot near allies and take 30% of their damage for 8 seconds up to a small cap; Method: 'very small', use with care): 141 of 945 ranking rows take Intervene, 6 Interpose. [L3 med | wra-method-talents, wra-simc-spelldata, wra-rio-ranking]
 - Wowhead: Warriors have few dungeon-specific tools; the little they bring is the same in every build and not reactive (no dispel). The group value is the stun and interrupt chain, Battle Shout and Rallying Cry. [L3 high | wra-wh-mplus, wra-wh-overview]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Battle Shout, party buff up before combat; Rallying Cry, 180 seconds, 10% maximum health for the party for 10 seconds. [L3 high | wra-wh-rotation, wra-simc-spelldata, wra-wh-mplus]
+- Interrupt: Pummel, 15 second cooldown, 5 second school lockout, 5 yards. [L3 high | wra-simc-spelldata, wra-wago-spellname, wra-wh-mplus]
+- Stops: Storm Bolt, 30 seconds, 20 yards, 4 second stun; Shockwave, 40 seconds, frontal cone stun; Intimidating Shout, 90 seconds, fear. Slayer's Bladestorm interrupts and stuns while it channels. [L3 high | wra-simc-spelldata, wra-wh-mplus, wra-wh-overview]
+- No dispel. Intervene, 30 seconds, for an ally; Heroic Leap, 45 seconds. [L3 med | wra-wh-mplus, wra-method-talents, wra-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

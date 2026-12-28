@@ -99,6 +99,15 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Gu
 - Stampeding Roar (spell 106898): 120-second cooldown, 8 seconds of movement speed for everyone near. Rebirth (spell 20484) is a 600-second in-combat resurrection that costs 30 Rage in Bear Form. Innervate (spell 29166): 180-second cooldown; since 12.1 it gives the healer 20% of maximum mana over 8 seconds instead of free casts (Wowhead). [L3 high | drg-wh-abilities, drg-wh-s2, drg-simc-spelldata]
 - Moonkin Form gives Flap, which cancels a lethal fall and crosses wider gaps than usual and so helps some M+ skips, and it enables the Moonkin version of Heart of the Wild; it costs different pathing at the start of the tree (Method). Method also says Night Elf Shadowmeld can skip trash or avoid mechanics in high keys. [L3 med | drg-method-talents, drg-method-stats]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Innervate: 180-second cooldown, healer gets 20% of maximum mana over 8 seconds. [L3 high | drg-wh-abilities, drg-wh-s2]
+- Interrupt: Skull Bash, 15-second cooldown, school lockout. [L3 high | drg-wh-abilities, drg-simc-spelldata]
+- Stops: Incapacitating Roar 30 seconds (3-second AoE incapacitate); Typhoon 30 seconds (knockback); Mass Entanglement 30 seconds (10-second root); Ursol's Vortex 60 seconds (10 seconds); Mighty Bash 60 seconds (4-second stun). [L3 high | drg-wh-mplus, drg-simc-spelldata]
+- Remove Corruption: curses and poisons, 8 seconds. Soothe: enrage, 10 seconds. Rebirth: 600 seconds, 30 Rage. [L3 high | drg-wh-abilities, drg-simc-spelldata]
+- Stampeding Roar: 8 seconds of movement speed for everyone near, 120-second cooldown. [L3 high | drg-wh-abilities, drg-simc-spelldata]
+
 ## Hero trees in M+
 <!-- kind: talents -->
 

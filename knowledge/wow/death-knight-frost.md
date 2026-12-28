@@ -149,6 +149,14 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the Fr
 - Wowhead's dungeon tips for Anti-Magic Shell and mobility: Altar of Fangs: poison is a major mechanic, use Anti-Magic Shell aggressively to block it. The Blinding Vale: Wraith Walk breaks Bloodthorn Roots (spell 1236658); Anti-Magic Shell soaks Lightblossom Beam (spell 1235564). Den of Nalorakk: Anti-Magic Shell soaks the Rotten Mushroom (npc 244584). [L3 high | dkf-wowhead-mplus]
 - Wowhead's dungeon tips, continued: Murder Row: Anti-Magic Shell skips Malefic Wave (spell 1217384) without losing uptime. Voidscar Arena: Death's Advance breaks the pull of Unstable Singularity (spell 1264191). Temple of Sethraliss: Death's Advance makes you immune to the push of Gale Force (spell 1289062); Anti-Magic Shell lengthens how long you can soak Lightning Spire (spell 1291598). Kings' Rest: Anti-Magic Shell blocks the damage of Gilded Destruction (spell 1303267). Ruby Life Pools: Death's Advance makes you immune to the push of Source of Magic (spell 372581). [L3 high | dkf-wowhead-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Anti-Magic Zone: 15% less magic damage for 6 seconds in an 8-yard area, 240-second cooldown. [L3 high | dkf-simc-spelldata, dkf-wowhead-abilities]
+- Interrupt: Mind Freeze, 15 yards, 15-second cooldown. [L3 high | dkf-wowhead-mplus, dkf-simc-spelldata]
+- Stops: Blinding Sleet 60 seconds (5-second blind, 12-yard cone, the only AoE stop); Asphyxiate 45 seconds (5-second stun, 20 yards); Death Grip 25-second recharge, stops casts. [L3 high | dkf-wowhead-abilities, dkf-simc-spelldata]
+- Raise Ally: instant battle resurrection, 600-second cooldown. [L3 high | dkf-wowhead-mplus, dkf-simc-spelldata]
+
 ## Hero trees and talent builds in M+
 <!-- kind: talents -->
 

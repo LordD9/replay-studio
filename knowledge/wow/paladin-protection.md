@@ -74,6 +74,14 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Pr
 - Blessing of Freedom (spell 1044, 8 seconds, 25-second cooldown) is niche but very good against roots and slows tied to damage-over-time; Unbound Freedom (spell 305394) lets you cast it on an ally while getting it yourself, clearing two debuffs with one global. Blessing of Protection on an ally removes physical and bleed debuffs or soaks a huge physical hit; Spellwarding is "great for boss mechanics or hard magic area pulls". [L3 high | plp-method-talents, plp-wh-abilities, plp-wh-mplus]
 - Hand of Reckoning (spell 62124) is the taunt; Intercession (spell 391054), the combat resurrection, costs 3 Holy Power and Wowhead prefers another player to use theirs; Divine Steed is the only baseline mobility. [L3 med | plp-wh-abilities, plp-wh-overview]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Group: Devotion Aura gives 3% damage reduction. Blessing of Sacrifice sends 30% of an ally's damage to the Paladin for 12 s; Sacrifice of the Just halves its cooldown. Blessing of Protection and Spellwarding (physical and magic immunity) share a 300 s charge. [L3 high | plp-wh-abilities, plp-simc-spelldata]
+- Interrupt: Avenger's Shield (ranged; Grand Crusader resets) and Rebuke (melee). Cooldowns not in the card. [L3 high | plp-wh-mplus, plp-wh-abilities]
+- Control: Hammer of Justice (15 s shorter with Fist of Justice), Turn Evil, Blinding Light. [L3 med | plp-wh-overview, plp-wh-abilities, plp-wh-mplus]
+- Cleanse Toxins (8 s) removes poison and disease. Blessing of Freedom (8 s, 25 s cooldown) removes roots and slows. Intercession battle res costs 3 Holy Power. [L3 high | plp-wh-abilities, plp-method-talents]
+
 ## Hero trees and talents in M+
 <!-- kind: talents -->
 

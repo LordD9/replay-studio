@@ -88,6 +88,15 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Wowhead's Restora
 - Group buffs: Skyfury (all allies, 1 hour; Wowhead's raid buff), Bloodlust or Heroism, Earth Shield on another ally (a second one with Elemental Orbit, someone must apply the second), Ancestral Vigor (+5% health for targets of your heals). [L3 high | shr-wh-abilities, shr-wh-rotation, shr-wh-tier-mplus]
 - Pre-pull check: Water Shield, Earth Shield and Earthliving Weapon on yourself, Skyfury on the group, food, flask and potions; Instinctive Imbuements and Therazane's Resilience reduce this to once an hour unless you die. [L3 high | shr-wh-rotation, shr-method-stats]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Skyfury (all allies, 1 hour); Bloodlust or Heroism; Earth Shield on another ally; Ancestral Vigor, +5% health for heal targets. No external. [L3 high | shr-wh-abilities, shr-wh-rotation]
+- Group: Spirit Link Totem, 180 seconds, 6 seconds, 10% less damage; Healing Tide Totem, 180 seconds. [L3 high | shr-wh-rotation, shr-simc-spelldata]
+- Interrupt: Wind Shear, 30 seconds for Restoration, 4 second lockout. [L3 high | shr-wh-abilities, shr-simc-spelldata]
+- Stops: Capacitor Totem (60 seconds, stuns after 2 seconds for 3); Earthgrab Totem root; Hex (30 seconds); Tremor Totem fear, charm, sleep. [L3 high | shr-wh-abilities, shr-simc-spelldata]
+- Dispels: Purify Spirit magic and curses; Poison Cleansing Totem (120 seconds); Purge. Wind Rush Totem (120 seconds) speed. [L3 high | shr-wh-abilities, shr-simc-spelldata]
+
 ## Damage contribution
 <!-- kind: damage -->
 

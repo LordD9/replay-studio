@@ -83,6 +83,14 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Wowhead's Holy Pa
 - Intercession is the combat resurrection, Absolution the mass resurrection (out of combat), Hand of Reckoning the taunt, Divine Steed the only real movement tool (Cavalier gives it two charges), Divine Toll and Beacon of Virtue the group healing. [L3 high | plh-wh-abilities, plh-method-talents]
 - Dungeon by dungeon (Wowhead: which poisons to cleanse, which bleeds and roots Protection and Freedom remove) is in the dungeon files and the dungeon utility section; Cleanse and Blessing of Freedom are rated Great or Good in most of the pool, Useless only for Improved Cleanse in Ruby Life Pools. [L3 med | plh-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Externals: Blessing of Sacrifice (120 s, 12 s) moves 30% of an ally's damage to the Paladin. Blessing of Protection (10 s, 300 s charge) gives physical immunity and drops aggro (not on the tank). Aura Mastery (180 s, 8 s). Devotion Aura: 3% damage reduction within 40 yards. [L1 high | plh-simc-spelldata, plh-wago-spellname]
+- No interrupt: Rebuke was removed in Midnight. [L3 high | plh-method-talents, plh-wh-abilities]
+- Stops: Hammer of Justice (single-target stun, 15 s shorter with Fist of Justice), Blinding Light (10-yard AoE disorient). [L3 high | plh-method-talents, plh-wh-abilities]
+- Cleanse removes magic; Improved Cleanse adds poison and disease. Blessing of Freedom (8 s) removes roots and slows on any ally. Intercession is the battle res. [L3 high | plh-wh-mplus, plh-wh-abilities]
+
 ## Common mistakes
 <!-- kind: mistakes -->
 

@@ -103,6 +103,14 @@ Retail patch 12.1.7, Midnight Season 2. Arcane is the burst spec of the Mage (sp
 - Group: Arcane Intellect (spell 1459), Time Warp, Conjure Refreshment, and Mass Invisibility as a choice node; Mass Barrier was removed in Midnight. [L3 high | mga-wh-abilities, mga-wh-overview]
 - Wowhead's class-tree rule for M+: always take Greater Invisibility; everything else is taken only when the dungeon needs it, because the tree holds real throughput nodes you want when you do not need the utility. [L3 high | mga-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Arcane Intellect is the pre-pull buff. Time Warp (300 s cooldown, 40 s) is the group Bloodlust: ask who wants it. Mass Invisibility is a choice node. [L3 high | mga-wh-abilities, mga-wh-rotation]
+- Interrupt: Counterspell, 25 s cooldown; Improved Counterspell adds a second of lockout. [L3 high | mga-simc-spelldata, mga-wh-abilities]
+- Stops: Dragon's Breath (disorient, melee range) or Supernova, Ring of Frost, Mass Polymorph (pack skips), Polymorph (breaks channels), Frost Nova. [L3 med | mga-wh-abilities, mga-wh-mplus]
+- Dispels: Spellsteal (steals an enemy buff), Remove Curse (ally curses). No battle resurrection. Mass Barrier was removed in Midnight. [L3 high | mga-wh-abilities, mga-wh-mplus]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

@@ -109,6 +109,15 @@ Retail patch 12.1.7, Midnight Season 2. Augmentation is the support ranged DPS o
 - Bestow Weyrnstone (spell 408233) conjures an item for you and an ally that teleports you to each other (1.5-second cast, 2-minute cooldown, Method): useful for skips, countering mechanics and to bring the healer back after a mana break; Method does not recommend it with pugs. Spatial Paradox (spell 406732) helps your healer or lets you keep casting out of range; Time Spiral (spell 374968) is the alternative. [L3 med | eva-wh-talents, eva-method-talents]
 - Group buffs to apply before the pull: Blessing of the Bronze (one hour), Source of Magic (spell 369459) on your healer (Method: about 7 to 8% mana every 5 minutes of combat, and Potent Mana adds 3% damage and healing to the healer), Timelessness (spell 412710) on a high-threat DPS if talented. [L3 med | eva-wh-rotation, eva-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Ebon Might (30 s cooldown, 10 s) raises the primary stat of damaging allies; Prescience (2 charges, 12 s recharge) adds crit to one ally. [L3 high | eva-simc-spelldata, eva-wh-rotation]
+- Fury of the Aspects is the Evoker Bloodlust. Blessing of the Bronze and Source of Magic (healer mana) go on pre-pull. [L3 med | eva-wh-mplus, eva-wh-rotation]
+- Interrupt: Quell, 20 s cooldown with Imposing Presence. Stops: Sleep Walk (backup interrupt), Tail Swipe, Wing Buffet, Oppressing Roar. [L3 high | eva-wh-mplus, eva-method-talents]
+- Dispels: Cauterizing Flame (Bleeds, most non-magical debuffs), Expunge, Overawe (soothes Enrage). No battle res. [L3 high | eva-wh-mplus, eva-method-talents]
+- Zephyr cuts AoE damage for you and 4 nearest allies. Rescue clears movement impairing effects on you and an ally. [L3 high | eva-wh-abilities, eva-wh-mplus]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

@@ -95,6 +95,15 @@ Retail patch 12.1.7, Midnight Season 2. Devastation is the ranged Intellect cast
 - Rescue (spell 370665, 60-second cooldown): fly an ally up to 60 yards, clear movement impairing effects from both, ferry allies up ledges and past hazards; Method: with Twin Guardian it is also a mobility cooldown. Time Spiral (spell 374968) and Spatial Paradox (spell 406732) give group and healer movement. [L3 high | evd-simc-spelldata, evd-wh-mplus, evd-method-talents]
 - Source of Magic (spell 369459) and Potent Mana (spell 418101) return mana to a healer who complains: Method computes about 8 to 9% mana per 5 minutes of combat from Source of Magic and 3% damage and healing from Potent Mana. [L3 med | evd-wh-talents, evd-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Fury of the Aspects is the group Bloodlust: 300 s cooldown, 40 s. Blessing of the Bronze shortens movement cooldowns. [L3 high | evd-wh-rotation, evd-simc-spelldata]
+- Interrupt: Quell, 20 s cooldown with Imposing Presence, 6 s school lockout. [L3 high | evd-wh-mplus, evd-simc-spelldata]
+- Stops: Sleep Walk (20 s disorient, backup interrupt), Tail Swipe, Wing Buffet, Landslide (root). [L3 high | evd-wh-mplus, evd-wh-abilities]
+- Dispels: Expunge (Poison, 8 s), Cauterizing Flame (60 s; Bleed, Poison, Curse, Disease). Overawe makes Oppressing Roar an Enrage dispel. No battle res. [L3 high | evd-wh-mplus, evd-simc-spelldata]
+- Zephyr (120 s, 8 s) cuts AoE damage and speeds nearby allies. Rescue (60 s, 60 yards) clears movement impairing effects on both. [L3 high | evd-simc-spelldata, evd-wh-mplus]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

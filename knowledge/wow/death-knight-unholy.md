@@ -122,6 +122,14 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Taeznak, who writ
 - Affix Xal'atath's Bargain: Ascendant: Mind Freeze is the easiest answer, with Blinding Sleet, Asphyxiate and Death Grip as backup. [L3 high | wowhead-unholy-mplus]
 - Affix Pulsar: soak the orbs with Death's Advance; no talent swap needed. Affix Devour: Anti-Magic Shell stops the application but also skips the buff, so it is a last resort; otherwise Death Strike helps the healer remove it. [L3 high | wowhead-unholy-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Anti-Magic Zone: 15% less magic damage for 6 seconds to everyone inside, 4-minute base cooldown, zones do not stack. [L3 high | wowhead-unholy-abilities, simc-dk-spelldata]
+- Interrupt: Mind Freeze, 15 yards, 15-second cooldown; Coldthirst takes 3 seconds off it on a kick. [L3 high | wowhead-unholy-abilities, simc-dk-spelldata]
+- Stops: Asphyxiate 45 seconds (5-second stun, 20 yards); Blinding Sleet (5-second blind that interrupts casts, 12-yard cone); Death Grip groups mobs and stops casts. [L3 high | wowhead-unholy-abilities, simc-dk-spelldata, method-unholy-playstyle]
+- Raise Ally: instant battle resurrection, shares its cooldown with other battle resurrections. [L3 high | wowhead-unholy-mplus, simc-dk-spelldata]
+
 ## Hero talents in M+
 <!-- kind: talents -->
 

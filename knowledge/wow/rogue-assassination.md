@@ -82,6 +82,14 @@ Retail patch 12.1.7, Midnight Season 2. Assassination is the poison and bleed Ag
 - Wowhead's list of what the rogue brings: no raid buff, no group utility, no AoE crowd control; Shroud of Concealment (spell 114018) depends on the group and the route. Tricks of the Trade moves aggro only slightly because tanks have an aggro multiplier and does not protect the first hit from stealth, so pull with Fan of Knives from range rather than relying on it. [L3 med | rga-wh-mplus]
 - Atrophic Poison (spell 381637) is the default non-lethal poison (Lassitude: a strong damage reduction, considered a raid buff). Wowhead says Wound Poison is never worth its damage loss; Lassitude swaps to it for mobs that heal a lot. The two do not agree. He also says never to run Crippling Poison in M+, since it disturbs the tank's pulls more than it helps. [L3 low | rga-wh-mplus, rga-yt-lassitude-1215@5:28, rga-yt-lassitude-1215@5:39, rga-yt-lassitude-1215@5:43]
 
+## For the group
+<!-- kind: group_brief -->
+
+- No raid buff, no group utility, no AoE crowd control (Wowhead). Atrophic Poison: 4% less damage dealt, 60 s. [L3 med | rga-wh-mplus, rga-wow-12-1-notes]
+- Interrupt: Kick, 15 s, 6 s school lockout. [L1 high | rga-simc-spelldata, rga-wago-spellname]
+- Control: Blind (120 s, one target) delays a cast but does not lock it. [L3 high | rga-simc-spelldata, rga-wago-spellname, rga-wh-mplus]
+- Shiv dispels enrages. Cooldown not in the card. [L3 high | rga-simc-spelldata, rga-wago-spellname, rga-wh-mplus]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

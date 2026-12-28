@@ -89,6 +89,15 @@ Retail patch 12.1.7, Midnight Season 2. Subtlety is the burst Agility spec of th
 - Shroud of Concealment (360 seconds) skips packs and speeds up the group between pulls, particularly indoors; Wowhead says to plan skips with the tank before the key. [L3 med | rgs-wh-mplus, rgs-simc-spelldata]
 - Poisons: Instant Poison as the lethal poison and Atrophic Poison (the default utility poison, a raid-wide damage reduction) are the standard; Numbing Poison is the best overall poison in Mythic+ because it helps the tank, Atrophic the better choice when the group is under-geared or pushing very high, and Wound Poison a temporary swap for mobs that heal. Wowhead moves to Numbing when a second rogue in a raid brings Atrophic; Method says Atrophic is a must in a raid where you are the only rogue. Crippling Poison is not used. [L3 med | rgs-wh-rotation, rgs-wh-mplus, rgs-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: no raid buff. Atrophic Poison (default utility poison) is a raid-wide damage reduction; Numbing Poison helps the tank. Tricks of the Trade redirects threat. [L3 med | rgs-wh-rotation, rgs-wh-mplus]
+- Interrupt: Kick, 15 second cooldown, 6 second school lockout. [L1 high | rgs-simc-spelldata, rgs-wago-spellname]
+- Stops: Blind, 120 seconds, one target; Airborne Irritant makes it hit all nearby enemies; Blackjack cuts the target's damage and healing after. [L3 high | rgs-simc-spelldata, rgs-wh-mplus]
+- Dispel: Shiv (30 second charge) removes enrages; not in the build. [L3 high | rgs-simc-spelldata, rgs-wh-talents]
+- Mobility: Shroud of Concealment, 360 seconds, skips packs and speeds the group. [L3 med | rgs-wh-mplus, rgs-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

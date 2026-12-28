@@ -78,6 +78,15 @@ Retail patch 12.1.7, Midnight Season 2. Demonology is the demon-summoning Intell
 - Group utility: Healthstones through Create Soulwell (Wowhead: required; spend them freely), Soulstone (600 second cooldown; Wowhead: Soulstone the healer, and use it in combat to raise a fallen player), Demonic Gateway (10 second cooldown, once per player per cooldown; Wowhead: niche skips such as the last two lieutenants before Degentrius, the miniboss before the Sentinel of Winter in Den of Nalorakk, Mchimba in King's Rest), Demonic Circle. The spec lacks a party-wide buff. [L3 med | wld-wh-mplus, wld-simc-spelldata]
 - Soulburn is a shard-spending utility: Demonic Circle, Demonic Gateway (Method: instant), Drain Life and the Healthstone change with it; Soul-Etched Circles gives it for free on every Demonic Circle for Diabolist. [L3 med | wld-method-talents, wld-wh-abilities]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: no party-wide buff. Healthstones through Create Soulwell. [L3 med | wld-wh-mplus, wld-simc-spelldata]
+- Interrupts: Axe Toss (Felguard), 30 seconds, 4 second stun; Spell Lock (Felhunter), 24 seconds, 7 second lockout. A Fel Ravager kick is unconfirmed. [L3 med | wld-simc-spelldata, wld-simc-pets, wld-wh-rotation]
+- Stops: Shadowfury, 60 seconds, 3 second stun; Blight of Tongues (120 seconds, 12 second cloud) and Curse of Tongues ease kicks. [L3 high | wld-simc-spelldata, wld-wh-mplus]
+- Dispels, resurrection: Devour Magic (Felhunter) purges; Singe Magic (Imp) clears debuffs; Soulstone, 600 seconds, raises a fallen player in combat. [L3 med | wld-wh-mplus, wld-simc-spelldata]
+- Mobility: Demonic Gateway, 10 second cooldown, for dungeon skips. [L3 med | wld-wh-mplus, wld-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

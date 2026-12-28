@@ -80,6 +80,14 @@ Retail patch 12.1.7, Midnight Season 2. Retribution is the melee Strength DPS sp
 - Mobility is the spec's weak side (both guides): Divine Steed (spell 190784, 4 seconds) is the main button, Cavalier (spell 230332) gives it a second charge, Wake of Ashes slows what it hits, and Consecrated Ground (spell 204054) slows enemies in your Consecration by 50%. [L3 high | plr-wh-overview, plr-method-intro, plr-wh-abilities]
 - Method calls these utility talents interchangeable by dungeon: Empyreal Ward, Cleanse Toxins, Blessing of Freedom, Unbound Freedom, Punishment, Improved Blessing of Protection, Sacrifice of the Just, Righteous Protection, Faith's Armor, Consecrated Ground, Recompense, Blinding Light, Fist of Justice, Blessed Calling (spell 469770) and Lead the Charge (spell 469780). [L3 high | plr-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Group: Blessing of Sacrifice (120 s, 12 s, 30% of an ally's damage). Blessing of Protection (10 s) gives physical immunity, drops threat, not on the tank. Blessing of Freedom (8 s) frees roots and slows. Concentration Aura cuts interrupt and silence duration on the party by 30%. [L3 high | plr-simc-spelldata, plr-wago-spellname, plr-wh-abilities]
+- Interrupt: Rebuke, 15 s, 5 s school lockout. [L1 high | plr-simc-spelldata, plr-wago-spellname]
+- Stops: Hammer of Justice (45 s, 6 s stun, 15 s shorter with Fist of Justice), Blinding Light (90 s AoE disorient), Turn Evil (fears undead, demon or aberration). [L1 high | plr-simc-spelldata, plr-wago-spellname, plr-wh-abilities]
+- Cleanse Toxins (8 s) removes poisons and diseases. Intercession (600 s) is the battle res. [L1 high | plr-simc-spelldata, plr-wago-spellname]
+
 ## Hero trees and talents in M+
 <!-- kind: talents -->
 

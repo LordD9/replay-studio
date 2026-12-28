@@ -107,6 +107,15 @@ Retail patch 12.1.7, Midnight Season 2. Beast Mastery is the ranged Agility pet 
 - Mobility and soloing: Disengage (spell 781) with Posthaste clears roots; Aspect of the Cheetah (spell 186257) 90% speed for a short time; Camouflage (spell 199483) for dungeons outside combat; Pathfinding (spell 378002), Trailblazer (spell 199921) and Catlike Reflexes (spell 1258404) are the movement picks. [L3 med | hbm-wh-abilities, hbm-wh-talents]
 - Affixes (Wowhead): against the Xal'atath orbs use Intimidation with Guttural Roar to clear many at once (Freezing Trap only clears one) and catch orbs with your mobility; against the Void Emissary swap to it and burst it with Bestial Wrath; against the debuff affix use Exhilaration, or Feign Death with Emergency Salve, or Master's Call with Masterful Call (spell 1268705) on an ally. [L3 med | hbm-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Primal Rage (Ferocity pet): Haste +30% for 40 s, shares the Bloodlust lockout. Roar of Sacrifice: ally takes 15% less damage for 10 s. Hunter's Mark: target takes 3% more damage. [L3 med | hbm-wh-abilities, hbm-wh-mplus]
+- Interrupt: Counter Shot, 24 s cooldown. [L3 high | hbm-simc-spelldata, hbm-wh-abilities]
+- Stops: Intimidation (60 s, 5 s stun; Guttural Roar adds a 1 s AoE stun), Binding Shot (45 s), Freezing Trap (30 s, one target). [L3 high | hbm-simc-spelldata, hbm-wh-abilities]
+- Dispels: Tranquilizing Shot (10 s) removes one Magic and one Enrage; Kodo Tranquilizer takes Magic from 2 nearby enemies. No battle res. [L3 high | hbm-simc-spelldata, hbm-wh-abilities]
+- Master's Call (Cunning pet) clears roots and snares on you or an ally; Disengage with Posthaste clears roots. [L3 high | hbm-wh-abilities, hbm-wh-mplus]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

@@ -119,6 +119,15 @@ Retail patch 12.1.7, Midnight Season 2. SimulationCraft is the owner's reference
 - Racial choice: Night Elf is looking strong for M+ because of Shadowmeld (spell 58984), which drops aggro or cancels casts; Blood Elf has Arcane Torrent (spell 28730), typically the weakest and mostly niche; Void Elf has Spatial Rift (spell 256948). Damage between the races is about identical. [L3 high | dhh-wh-overview, dhh-method-stats]
 - Affixes (Wowhead): Xal'atath's Bargain: Ascendant needs Consume Magic, Sigil of Misery and Chaos Nova, plus Disrupt; Voidbound and Pulsar need no swap (use the mobility to collect Pulsar orbs and burn the Void Emissary with Eye Beam and your cooldowns); Devour: take Soul Cleanse or Burn It Out together with Vengeful Retreat, since Immolation Aura and Vengeful Retreat both remove it. [L3 high | dhh-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Chaos Brand: passive, enemies you hit take 3% more magic damage. [L3 high | dhh-wh-abilities, dhh-simc-spelldata]
+- Darkness: 5-minute cooldown (3 with Pitch Black), puddle with a 15% chance to avoid damage (30% outside raids). [L3 high | dhh-simc-spelldata, dhh-wh-abilities]
+- Interrupt: Disrupt, 10 yards with Improved Disrupt, 15-second cooldown, 5-second school lockout. [L3 high | dhh-simc-spelldata, dhh-wh-abilities]
+- Stops: Chaos Nova 45 seconds (3-second AoE stun); Sigil of Misery 2 minutes (disorient, 90 seconds with Improved Sigil of Misery); Imprison 45 seconds (incapacitates a demon, beast or humanoid). [L3 high | dhh-simc-spelldata, dhh-wh-abilities]
+- Consume Magic: purges one beneficial effect, 10-second cooldown. [L3 high | dhh-simc-spelldata, dhh-wh-abilities]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use studio::{Ask, Doc, Game, KnowledgeBase, LoadoutGap, Scope, SectionKind, parse_sections};
+use studio::{Ask, Doc, GROUP_BRIEF_MAX, Game, KnowledgeBase, LoadoutGap, Scope, SectionKind, parse_sections};
 
 /// The encounter ids of the Season 2 dungeons, `DungeonEncounter` of build 12.1.7.71586 (wago.tools), which is what
 /// `ENCOUNTER_START` carries.
@@ -412,7 +412,7 @@ fn a_coached_devastation_evoker_has_its_core_sections_and_not_the_lists() {
 }
 
 #[test]
-fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_through() {
+fn another_player_brings_only_their_group_brief_and_only_when_a_cast_went_through() {
     let none = BTreeSet::new();
     let group = ["druid_balance", "priest_holy"];
     let quiet = wow().select_sections(&ask("shaman_elemental", &group, &none)).unwrap_or_else(|e| panic!("{e}"));
@@ -424,8 +424,8 @@ fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_t
         files_of(&sent),
         ["druid-balance.md", "priest-holy.md", "shaman-elemental.md", "dungeon-the-blinding-vale.md"]
     );
-    assert_eq!(headings_of(&sent, "druid-balance.md"), ["Interrupts and utility"]);
-    assert_eq!(headings_of(&sent, "priest-holy.md"), ["Utility"]);
+    assert_eq!(headings_of(&sent, "druid-balance.md"), ["For the group"]);
+    assert_eq!(headings_of(&sent, "priest-holy.md"), ["For the group"]);
 
     // A player who is coached and in the group at once is coached: a mirror is not two docs.
     let mirror = ["shaman_elemental"];
@@ -434,6 +434,21 @@ fn another_player_brings_only_interrupts_and_utility_and_only_when_a_cast_went_t
         files_of(&twice.unwrap_or_else(|e| panic!("{e}"))),
         ["shaman-elemental.md", "dungeon-the-blinding-vale.md"]
     );
+}
+
+#[test]
+fn every_spec_with_utility_notes_has_one_short_group_brief() {
+    for doc in wow().docs {
+        let Scope::Role(_) = doc.scope else { continue };
+        let notes = parse_sections(doc.text).unwrap_or_else(|e| panic!("{}: {e}", doc.file));
+        if !notes.sections.iter().any(|s| s.kind == SectionKind::InterruptsUtility) {
+            continue;
+        }
+        let briefs: Vec<_> = notes.sections.iter().filter(|s| s.kind == SectionKind::GroupBrief).collect();
+        assert_eq!(briefs.len(), 1, "{}: one group brief", doc.file);
+        let size = briefs[0].title.len() + briefs[0].body.len();
+        assert!(size <= GROUP_BRIEF_MAX, "{}: group brief of {size} bytes", doc.file);
+    }
 }
 
 #[test]

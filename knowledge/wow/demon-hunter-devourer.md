@@ -108,6 +108,15 @@ Retail patch 12.1.7, Midnight Season 2. Devourer is the third Demon Hunter speci
 - Imprison (spell 217832): 20 yards, 45-second cooldown, a demon, beast or humanoid is incapacitated up to 60 seconds, damage may break it; one target at a time. An additional stop against those enemy types. [L3 high | dhd-simc-spelldata, dhd-wh-mplus]
 - Consume Magic (spell 278326) removes a beneficial Magic effect from an enemy (10-second cooldown, 30 yards). Burn It Out (spell 1266316) and Soul Cleanse (spell 1266496) let Soul Immolation remove a curse or disease from you; Vengeful Retreat removes snares and some debuffs. [L3 high | dhd-simc-spelldata, dhd-method-talents, dhd-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Chaos Brand: passive, enemies you damage take 3% more magic damage. [L3 high | dhd-simc-spelldata, dhd-wh-mplus]
+- Darkness: group defensive, 5-minute cooldown (3 with Pitch Black). [L3 med | dhd-method-playstyle, dhd-simc-spelldata]
+- Interrupt: Disrupt, 5 yards, 15-second cooldown, 5-second school lockout. [L3 high | dhd-simc-spelldata, dhd-method-talents]
+- Stops: Void Nova 45 seconds (2-second AoE stun, 30 yards); Sigil of Misery 120 seconds (disorient); Imprison 45 seconds (incapacitates a demon, beast or humanoid, 20 yards). [L3 high | dhd-simc-spelldata, dhd-wh-mplus]
+- Consume Magic: removes a beneficial Magic effect from an enemy, 10-second cooldown, 30 yards. [L3 high | dhd-simc-spelldata, dhd-method-talents]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

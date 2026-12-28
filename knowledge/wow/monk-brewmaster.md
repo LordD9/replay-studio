@@ -85,6 +85,15 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Br
 - Mystic Touch (spell 8647) is a passive debuff: your damage makes the target take more Physical damage (the spell data holds the value in a linked effect that was not read); Method counts it as a strength and Wowhead says Monks are its only source, with the Windwalking aura. [L3 high | mkb-wh-overview, mkb-method-intro, mkb-simc-spelldata]
 - Night Elf Shadowmeld (spell 58984) is used in high keys for coordinated bypasses; Pandaren and Dwarf (Stoneform, spell 20594) are the other named picks. Wowhead says the gap between races is small. [L3 med | mkb-wh-overview, mkb-method-stats]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Mystic Touch (passive): your damage makes the target take more Physical damage. No Bloodlust or external. [L3 high | mkb-wh-overview, mkb-method-intro]
+- Interrupt: Spear Hand Strike, 15 s cooldown, 5 s school lockout. [L4 high | mkb-simc-spelldata, mkb-wh-mplus]
+- Stops: Leg Sweep (60 s AoE stun), Ring of Peace (45 s, knocks enemies out of the ring), Paralysis (45 s incapacitate, second interrupt on channels). [L3 high | mkb-simc-spelldata, mkb-wh-mplus]
+- Dispels: Detox (Poison and Disease, 8 s recharge); Paralysis with Pressure Points removes Enrage. No battle resurrection. [L3 high | mkb-simc-spelldata, mkb-wh-talents]
+- Tiger's Lust (30 s cooldown) removes roots and snares from an ally. [L3 high | mkb-simc-spelldata, mkb-wh-talents]
+
 ## Hero trees and talents in M+
 <!-- kind: talents -->
 

@@ -83,6 +83,15 @@ Retail patch 12.1.7, Midnight Season 2. Affliction is the damage-over-time Intel
 - Pets: the Felhunter holds the pet interrupt; Arsyn swaps to the Sayaad (more single-target damage, ramping to 10 stacks on one target) or the Imp (movement, Singe Magic) only when no kick is needed, and with Soul Harvester's shorter Fel Domination cooldown a resummon takes about 2 seconds. [L3 low P12.1.5 | wla-yt-arsyn-1215@31:05, wla-yt-arsyn-1215@31:16, wla-yt-arsyn-1215@31:56, wla-yt-arsyn-1215@32:34]
 - Soulburn is a shard-spending utility: Demonic Circle, Gateway (instant), Drain Life (small absorb) and Healthstone all change with it; Method calls it very important. [L3 med | wla-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: no party-wide buff. Healthstones through Create Soulwell. [L3 med | wla-wh-mplus, wla-method-talents, wla-simc-spelldata]
+- Interrupt: none of its own. Felhunter Spell Lock, 24 second cooldown, 7 second lockout. [L3 med | wla-simc-spelldata, wla-wago-spellname, wla-wh-mplus]
+- Stops: Shadowfury, 60 seconds, 3 second stun; Mortal Coil. Blight of Tongues (120 seconds, 12 second cloud) and Curse of Tongues slow casts to ease kicks. [L3 high | wla-simc-spelldata, wla-wago-spellname, wla-wh-mplus]
+- Dispels and resurrection: Devour Magic (15 seconds, Felhunter) purges enemy magic; Singe Magic (Imp) clears debuffs; Soulstone, 600 seconds, raises a fallen player in combat. [L3 med | wla-wh-mplus, wla-simc-spelldata]
+- Mobility: Demonic Gateway for dungeon skips; Soulburn makes it instant. [L3 med | wla-wh-mplus, wla-method-talents]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

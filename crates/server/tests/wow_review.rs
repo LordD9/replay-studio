@@ -463,10 +463,10 @@ async fn the_blinding_vale_is_sent_the_sections_of_this_key_and_its_loadout_gaps
             "dungeon-the-blinding-vale.md"
         ]
     );
-    // The others bring their interrupts and utility, since a cast went through the player's interrupt.
-    assert_eq!(headings(&facts, "death-knight-blood.md"), ["Grips, kiting and utility", "Interrupts and stops"]);
-    assert_eq!(headings(&facts, "druid-balance.md"), ["Interrupts and utility"]);
-    assert_eq!(headings(&facts, "priest-holy.md"), ["Utility"]);
+    // The others bring their group brief, since a cast went through the player's interrupt.
+    assert_eq!(headings(&facts, "death-knight-blood.md"), ["For the group"]);
+    assert_eq!(headings(&facts, "druid-balance.md"), ["For the group"]);
+    assert_eq!(headings(&facts, "priest-holy.md"), ["For the group"]);
     assert_eq!(
         headings(&facts, "shaman-elemental.md"),
         [

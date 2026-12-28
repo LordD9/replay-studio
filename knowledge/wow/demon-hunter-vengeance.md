@@ -94,6 +94,15 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Ve
 - Torment (spell 185245) is the taunt: 30 yards, 8-second recharge. Annihilator's State of Matter adds a second charge when no second taunt is available, otherwise Path to Oblivion is the movement option (Method). [L3 med | dhv-simc-spelldata, dhv-method-talents]
 - Infernal Strike (spell 189110): 15-second recharge, used off the global; the lists keep 2 charges unless movement needs them. [L3 med | dhv-simc-spelldata, dhv-wh-rotation]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Chaos Brand: raises the magic damage enemies take, Demon Hunter only. [L3 high | dhv-wh-overview, dhv-wh-mplus]
+- Darkness: 5-minute cooldown (3 with Pitch Black), each ally in the area gets 15% to avoid an attack, doubled outside raids. [L3 med | dhv-wh-abilities, dhv-wh-rotation]
+- Interrupt: Disrupt, 15-second cooldown, 5-second school lockout. [L4 low | dhv-wh-mplus, dhv-simc-spelldata]
+- Stops: Sigil of Silence 90 seconds (very short silence); Sigil of Chains 60 seconds; Sigil of Misery 120 seconds (AoE fear); Chaos Nova 45 seconds (3-second AoE stun); Imprison 45 seconds. [L3 med | dhv-simc-spelldata, dhv-wh-mplus]
+- Consume Magic: strips a magic buff from an enemy. [L3 high | dhv-wh-mplus]
+
 ## Hero trees in M+
 <!-- kind: talents -->
 

@@ -103,6 +103,15 @@ Retail patch 12.1.7, Midnight Season 2. Feral is the melee Agility cat of the Dr
 - Group utility: Mark of the Wild (spell 1126) before every key, Rebirth (spell 20484), Innervate (spell 29166) only if the healer asks (Method skips it in keys), and Shadowmeld (spell 58984) for a Night Elf, which Wowhead says dodges abilities and drops combat. [L3 high | drf-wh-rotation, drf-wh-abilities, drf-method-talents, drf-wh-mplus]
 - Affixes (Wowhead): against the orbs the Xal'atath affixes spawn, use an AoE control (Typhoon), finish stragglers with Remove Corruption or Skull Bash, and use the mobility to soak them (Tiger Dash on those weeks); against the shielding affix shapeshift off your own shield and use Remove Corruption or Predatory Swiftness Regrowths to help others; Feral's priority damage is strong, so target the priority mob while AoE-ing. Wowhead's talent swap sheet by affix lists Remove Corruption, Typhoon and Cat Form for one affix, Frantic Frenzy and Convoke for another, Stampeding Roar with Tiger Dash or Dash for a third, and Remove Corruption with shapeshifting for a fourth (the affix names are icons on the page and were not read). [L3 med | drf-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Mark of the Wild: Versatility buff for the group, before every key. Innervate only if the healer asks. [L3 high | drf-wh-rotation, drf-wh-abilities]
+- Interrupt: Skull Bash, 15-second cooldown, short charge, usable in Cat or Bear Form. [L3 high | drf-simc-spelldata, drf-wh-abilities]
+- Stops: Incapacitating Roar 30 seconds (3-second AoE); Typhoon 30 seconds (knockback); Ursol's Vortex 60 seconds (10 seconds); Mighty Bash 60 seconds (4-second stun); Maim 30 seconds. No AoE stun. [L3 high | drf-simc-spelldata, drf-wh-abilities, drf-method-talents]
+- Remove Corruption: Curse and Poison. Soothe: enrage. Rebirth: battle resurrection. [L3 high | drf-wh-abilities, drf-method-talents]
+- Stampeding Roar: 120-second cooldown (60 with Improved); Method rarely takes it in keys. [L3 med | drf-simc-spelldata, drf-method-talents]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

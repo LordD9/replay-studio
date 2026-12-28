@@ -151,6 +151,15 @@ Retail patch 12.1.7, Midnight Season 2. The strategy sources here come from one 
 - Elune's Chosen players can dip in and out of damaging puddles before they tick to fish for Owlkin Frenzy (spell 157228) procs. [L3 med | bal-wh-mplus]
 - Dungeon cautions in the Wowhead M+ guide: Murder Row's Cutpurse bleed is dangerous when it overlaps other damage; Temple of Sethraliss's Serrated Charge bleeds and knocks back (stand with a wall behind you) and Merektha wants you near melee range; at Ruby Life Pools the big dragons see through stealth and you swap to the add on Kokia Blazehoof. [L3 med | bal-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Mark of the Wild: +3% Versatility for the group. Innervate: 3-minute cooldown, 8 seconds of free spells. [L3 high | bal-simc-spelldata, bal-wh-abilities]
+- Interrupt: Solar Beam, ranged, 60 seconds (45 with Light of the Sun), 8-second silence on every mob in the area. [L3 high | bal-simc-spelldata, bal-wh-mplus]
+- Stops: Incapacitating Roar 30 seconds (3-second incapacitate, 10 yards); Typhoon 30 seconds (knockback, 15 yards); Ursol's Vortex 60 seconds; Mighty Bash 60 seconds (4-second stun). [L3 high | bal-simc-spelldata, bal-wh-abilities]
+- Remove Corruption: Curse and Poison, 8 seconds. Soothe: enrage, 10 seconds. Rebirth: 10 minutes. [L3 high | bal-simc-spelldata, bal-wh-abilities]
+- Stampeding Roar: 60% speed for 8 seconds, 120-second cooldown (60 seconds less with Improved). [L3 high | bal-simc-spelldata, bal-wh-abilities]
+
 ## Hero talents in M+
 <!-- kind: talents -->
 

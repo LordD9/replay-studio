@@ -169,6 +169,15 @@ Retail patch 12.1.7, Midnight Season 2. Two recognised Preservation authors carr
 - Zephyr applies in Altar of Fangs against Animated Codex's Arcane Volley (spell 1244985), Spellwoven Familiar's Blink (spell 1279992) and Runic Spellbreaker's Runic Glaive (spell 1244907). [L3 high | prv-wh-mplus]
 - Zephyr applies in The Blinding Vale against Hulking Juggernaut's Deafening Roar (spell 1256047) and Zil'jan's Ritual Drums (spell 1259887), and in Den of Nalorakk against Null Sentinel's Dreadbellow (spell 1252406) and Lightwrought's Burning Radiance (spell 1277557). [L3 high | prv-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Fury of the Aspects is the group Bloodlust: 300 s cooldown, 40 s. Time Dilation (8 s, 60 s recharge) defers 50% of an ally's damage. [L3 high | prv-wh-abilities, prv-simc-evoker-spelldata]
+- Interrupt: Wowhead says Quell, but 12.1.7 spell data lists it only for Devastation and Augmentation. Check in game. [L3 low | prv-wh-mplus, prv-simc-evoker-spelldata]
+- Stops: Sleep Walk (20 s disorient, backup interrupt), Tail Swipe (knock up 4 s, 180 s), Wing Buffet, Oppressing Roar (120 s). [L3 high | prv-wh-abilities, prv-wh-mplus]
+- Dispel: Cauterizing Flame (60 s; Bleed, Poison, Curse, Disease; no cooldown if nothing removed). No battle res. [L3 high | prv-wh-abilities, prv-wh-mplus]
+- Zephyr (120 s, 8 s): 20% less area damage for nearby allies. Rescue (60 s, 30 yards). [L3 high | prv-wh-abilities, prv-simc-evoker-spelldata]
+
 ## Hero talents in M+
 <!-- kind: talents -->
 

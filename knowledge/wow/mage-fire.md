@@ -100,6 +100,14 @@ Retail patch 12.1.7, Midnight Season 2. Fire is the crit-chaining burst spec of 
 - Greater Invisibility (spell 110959, 120 seconds) dodges many casts and debuffs (see the dungeon list); Ring of Frost (spell 113724, 45 seconds) stops a pack of leaping or channeling enemies; Polymorph (spell 118) stops a single channel; Energized Barriers (spell 386828) removes slows and some debuffs; Shimmer (spell 212653) and Blink move you without breaking the cast flow. [L3 high | mgf-wh-mplus, mgf-simc-spelldata]
 - Time Warp (spell 80353) is the group's Bloodlust: Fire gets a free group buff and aligns it with Combustion. Arcane Intellect (spell 1459) is a pre-pull buff. Mirror Image (spell 55342) before the pull helps the tank to hold threat. [L3 high | mgf-wh-abilities, mgf-wh-rotation]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Time Warp is the group Bloodlust, aligned with Combustion. Arcane Intellect is the pre-pull buff. [L3 high | mgf-wh-abilities, mgf-wh-rotation]
+- Interrupt: Counterspell, 25 s cooldown. [L3 high | mgf-simc-spelldata, mgf-wh-mplus]
+- Stops: Supernova or Dragon's Breath (45 s, one choice node), Ring of Frost (45 s, stops a pack of leapers or channelers), Polymorph (one channel). [L3 high | mgf-wh-mplus, mgf-simc-spelldata]
+- Dispels: Spellsteal, Remove Curse. No battle resurrection. [L3 high | mgf-simc-spelldata, mgf-wh-mplus]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

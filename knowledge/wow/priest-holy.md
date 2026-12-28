@@ -83,6 +83,15 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Wowhead's Holy Pr
 - Dispels: Purify and Dispel Magic remove magic, Improved Purify adds disease. Priest has no poison dispel, which Wowhead's tier list calls a major downside this season. [L3 high | prh-wh-abilities, prh-method-playstyle, prh-wh-tier-mplus]
 - Group utility: Power Word: Fortitude (+5% health for everyone), Power Infusion, Leap of Faith (pull an ally out of a bad spot), Angelic Feather and Body and Soul, Mind Soothe to skip packs and avoid body pulls (not on enemies with True Sight; Wowhead's tier list calls it particularly strong in humanoid and dragon dungeons such as Murder Row), Mass Resurrection out of combat. Which of these to take per dungeon is in the dungeon utility section. [L3 high | prh-method-playstyle, prh-method-talents, prh-wh-abilities, prh-wh-tier-mplus, prh-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Externals: Guardian Spirit (180 s, 10 s, cheat death, +60% healing received). Power Infusion (120 s, 15 s). Divine Hymn (180 s, group takes 20% more healing). Power Word: Fortitude +5% health. [L3 high | prh-method-playstyle, prh-simc-spelldata]
+- No interrupt and no healer kick. [L3 high | prh-method-playstyle, prh-wh-tier-mplus]
+- Stops: Psychic Scream (40 s, 8 s fear), Holy Word: Chastise (60 s disorient, stun with Censure), Mass Dispel (120 s, 5 enemy magic buffs). [L3 high | prh-simc-spelldata, prh-wh-abilities]
+- Purify and Dispel Magic remove magic; Improved Purify adds disease; no poison dispel. Mass Resurrection out of combat. [L3 high | prh-wh-abilities, prh-wh-tier-mplus]
+- Leap of Faith, Angelic Feather, Body and Soul. Mind Soothe skips packs. [L3 high | prh-method-playstyle, prh-wh-abilities]
+
 ## Common mistakes
 <!-- kind: mistakes -->
 

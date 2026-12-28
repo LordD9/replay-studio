@@ -76,6 +76,14 @@ Retail patch 12.1.7, Midnight Season 2. Protection is the Strength tank of the W
 - Disrupting Shout (spell 386071, 90 seconds): an area taunt and area interrupt with a 14-yard reach ("aim to hit casters mid cast", Wowhead; Method: very good in Mythic+); Pummel (spell 6552, 15 seconds, shortened by Honed Reflexes) is the single-target kick; Shockwave (spell 46968, 40 seconds, a cone stun; Method: always take Rumbling Earth with it) and Storm Bolt (spell 107570, 30 seconds, ranged stun) stop casts too. 603 of 740 Mountain Thane loadouts take Disrupting Shout (51 of the top 80), 726 Shockwave. [L3 high | wrp-wh-mplus, wrp-method-talents, wrp-simc-spelldata, wrp-wago-spellname, wrp-rio-ranking]
 - Group tools: Battle Shout (spell 6673) is the raid buff; Rallying Cry (spell 97462, 180 seconds) is a party-wide health cooldown (722 of 740 take it; Wowhead's own Mythic+ string leaves it out although its text says to use it); Intervene takes the physical attacks aimed at an ally; Heroic Leap (spell 6544, 45 seconds) and Charge are the mobility; Spell Reflection returns a cast. Wowhead: little group utility besides the buff, but a few niches "make some encounters trivial". [L3 med | wrp-wh-mplus, wrp-method-talents, wrp-simc-spelldata, wrp-wago-spellname]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Battle Shout (spell 6673), raid buff; Rallying Cry (spell 97462), 180 seconds, party-wide health cooldown. [L3 med | wrp-wh-mplus, wrp-method-talents, wrp-simc-spelldata]
+- Interrupts: Disrupting Shout (spell 386071), 90 seconds, area interrupt and area taunt, 14 yards; Pummel (spell 6552), 15 seconds, single target. [L3 high | wrp-wh-mplus, wrp-simc-spelldata, wrp-wago-spellname]
+- Stops: Shockwave (spell 46968), 40 seconds, cone stun; Storm Bolt (spell 107570), 30 seconds, ranged stun. [L3 high | wrp-wh-mplus, wrp-simc-spelldata]
+- Mobility: Intervene takes the physical attacks aimed at an ally; Heroic Leap (spell 6544), 45 seconds. [L3 med | wrp-wh-mplus, wrp-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

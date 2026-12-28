@@ -95,6 +95,14 @@ Retail patch 12.1.7, Midnight Season 2. Shadow is the Priest's ranged damage spe
 - Same video on the rest of the kit: Purify Disease is nearly useless (Monk and Paladin also have the poison dispel), Mass Dispel is niche and its 2-minute cooldown too long, and Mind Soothe needs humanoids and dragonkin and a walking route; he rates Vampiric Embrace with your cooldowns ("the best smart heal in the game") and Power Word: Fortitude. [L3 low P12.1 | prs-yt-loyal-utility@17:40, prs-yt-loyal-utility@18:25, prs-yt-loyal-utility@18:32, prs-yt-loyal-utility@19:02, prs-yt-loyal-utility@21:50, prs-yt-loyal-utility@21:56, prs-yt-loyal-utility@22:02, prs-yt-loyal-utility@22:07]
 - Power Word: Fortitude (spell 21562) gives the group 5% Stamina and is worth about a key level in high keys; Power Infusion gives an ally 15% Haste for 15 seconds; Leap of Faith (spell 73325), Angelic Feather (spell 121536) and Body and Soul (spell 64129) are the movement kit. A Night Elf drops combat with Shadowmeld (spell 58984) for mob skips and a Dwarf has Stoneform (spell 20594), the two M+ racials Wowhead and Method name. [L3 high | prs-wh-tier-mplus, prs-wh-abilities, prs-wh-overview, prs-method-stats]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Power Infusion gives an ally 15% Haste for 15 s. Power Word: Fortitude gives the group 5% Stamina. Cooldown of Power Infusion not in the card. [L3 high | prs-wh-tier-mplus, prs-wh-abilities]
+- Interrupt: Silence, 30 s, 5 s lockout (Wowhead's ability page says 4 s). [L3 high | prs-simc-spelldata, prs-wh-abilities]
+- Stops: Psychic Scream (40 s, 8 s fear, up to 5 enemies; not undead or mechanicals), Void Tendrils roots, Dominate Mind (30 s, humanoid or dragonkin). [L3 high | prs-simc-spelldata, prs-wh-abilities, prs-wh-mplus]
+- Dispel Magic removes an enemy buff; Purify Disease cleans an ally; Mass Dispel (120 s); Mind Soothe pacifies a pack. Leap of Faith, Angelic Feather, Body and Soul for movement. [L3 high | prs-wh-mplus, prs-wh-abilities, prs-simc-spelldata]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

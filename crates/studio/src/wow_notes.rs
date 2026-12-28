@@ -15,6 +15,10 @@ use std::str::FromStr;
 
 use crate::knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, Scope, heading};
 
+/// The most a spec's `GroupBrief` may weigh, heading and claim tags included: four teammates' briefs stay a small part
+/// of a dossier.
+pub const GROUP_BRIEF_MAX: usize = 900;
+
 /// What a section is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SectionKind {
@@ -32,6 +36,9 @@ pub enum SectionKind {
     InterruptsUtility,
     /// Utility by dungeon.
     DungeonUtility,
+    /// What the other players of a key are sent of this spec: group buffs and externals, the interrupt and the
+    /// stops with their cooldowns, dispels. A few lines, under `GROUP_BRIEF_MAX` bytes.
+    GroupBrief,
     Affixes,
     Talents,
     /// What a healer or a tank does in damage.
@@ -92,6 +99,7 @@ impl FromStr for SectionKind {
             "defensives" => SectionKind::Defensives,
             "interrupts_utility" => SectionKind::InterruptsUtility,
             "dungeon_utility" => SectionKind::DungeonUtility,
+            "group_brief" => SectionKind::GroupBrief,
             "affixes" => SectionKind::Affixes,
             "talents" => SectionKind::Talents,
             "damage" => SectionKind::Damage,
@@ -264,7 +272,7 @@ impl Ask<'_> {
             (Of::Coached, Role | Priority | Cooldowns | Defensives | InterruptsUtility | Mistakes) => true,
             (Of::Coached, Gear) => self.loadout.gear,
             (Of::Coached, Trinkets) => self.loadout.trinkets,
-            (Of::Other, InterruptsUtility) => self.interrupt_missed,
+            (Of::Other, GroupBrief) => self.interrupt_missed,
             (Of::Dungeon, Timer | InterruptsAndStops | Avoidable) => true,
             (Of::Dungeon, Route) => self.from_start,
             (Of::Dungeon, Boss(ids)) => ids.iter().any(|id| self.bosses.contains(id)),
@@ -290,8 +298,8 @@ impl KnowledgeBase {
     /// - The coached player's spec: what it is for, its priority, cooldowns, defensives, interrupts and utility, its
     ///   mistakes. Its gear and its trinkets only with a gap in the matching part of the loadout. A doc shared by roles
     ///   (`Scope::AnyRole`, the healer advice) the same, when the player plays one of them.
-    /// - The other players' specs: what they bring the group, interrupts and utility, when a cast went through the
-    ///   player's interrupt, and nothing otherwise.
+    /// - The other players' specs: their group brief (buffs, externals, interrupt and stops with their cooldowns,
+    ///   dispels), when a cast went through the player's interrupt, and nothing otherwise.
     /// - The dungeon: timer, interrupts, avoidable damage, the sections of the bosses pulled in the log (and the way
     ///   in, for a key logged from its start), and what it asks of the player's spec.
     /// - Anywhere but in the others' specs: a section that names a spell the findings name, whatever its kind but

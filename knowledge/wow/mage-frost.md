@@ -96,6 +96,14 @@ Retail patch 12.1.7, Midnight Season 2. Frost is the proc-and-debuff caster of t
 - Time Warp, Arcane Intellect (spell 1459, pre-pull) and the pre-combat Ice Barrier and Summon Water Elemental are the group and self checks Wowhead lists for Frost. [L3 high | mgr-wh-rotation, mgr-simc-apl]
 - Frost Nova (spell 122), Cone of Cold or Ice Nova, Frostbolt and most Frost spells slow, so Frost kites well. Cone of Frost makes Cone of Cold or Ice Nova add Freezing to up to 5 enemies. [L3 med | mgr-wh-overview, mgr-simc-spelldata]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Arcane Intellect is the pre-pull buff. Time Warp (5 min cooldown) is the group Bloodlust, usually once per boss. [L3 med | mgr-wh-rotation, mgr-simc-spelldata]
+- Interrupt: Counterspell, 25 s cooldown, 7 s lockout. [L3 high | mgr-simc-spelldata, mgr-wh-mplus]
+- Stops: Dragon's Breath or Supernova (45 s, one choice node), Ring of Frost (optional), Polymorph. Frost Nova and most Frost spells slow. [L3 high | mgr-wh-mplus, mgr-wh-abilities]
+- Dispels: Spellsteal, Remove Curse. No battle resurrection. [L3 high | mgr-wh-mplus, mgr-wh-abilities]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

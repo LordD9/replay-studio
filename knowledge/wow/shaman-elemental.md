@@ -134,6 +134,15 @@ Retail patch 12.1.7, Midnight Season 2. The reference is SimulationCraft: the El
 - Interrupt before you dispel: where Wowhead lists a cast as interruptible next to its dispel (Poison Spit, Poison Nova, Addle Mind, Seduction, Shadowfrost Bolt, Deathly Roar, and Envenom and Mass Envenom once interrupts run out), the dispel or totem is the fallback for the cast that gets through. [L3 high | ele-wowhead-mplus]
 - Only some utility fits at once: Method says pick and choose per encounter or dungeon; Wowhead gives a build per dungeon (all eight are the same string, with utility swaps listed per dungeon below). [L3 high | ele-method-talents, ele-wowhead-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Skyfury gives the group 2% Mastery and extra auto-attack hits; Bloodlust gives 30% Haste, every 10 minutes. [L3 high | ele-wowhead-abilities, ele-simc-apl]
+- Interrupt: Wind Shear, 12 second cooldown, 30 yards, 4 second lockout. [L3 high | ele-wowhead-abilities, ele-simc-spelldata]
+- Stops: Capacitor Totem, 60 seconds, stuns 2 seconds after it lands for 3; Thunderstorm, 30 seconds, knock and slow; Earthgrab Totem, 30 seconds, root; Hex, 30 seconds. [L3 high | ele-wowhead-abilities, ele-simc-spelldata]
+- Dispels: Purge, Greater Purge (12 seconds); Cleanse Spirit (8 seconds) curses; Poison Cleansing Totem (120 seconds); Tremor Totem (60 seconds) fear, charm, sleep. [L3 high | ele-wowhead-abilities, ele-simc-spelldata]
+- Mobility: Wind Rush Totem, 120 seconds, group speed. [L3 high | ele-wowhead-abilities, ele-simc-spelldata]
+
 ## Utility by dungeon and affix
 <!-- kind: dungeon_utility -->
 

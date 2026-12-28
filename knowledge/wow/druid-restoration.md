@@ -128,6 +128,14 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Voulk, who writes
 - Affix Devour: dispel the healing absorb at once, then heal the rest (Wowhead: Swiftmend one ally and Regrowth another); ask other dispellers to help. Wowhead says Restoration handles the orb affix (Pulsar) well because of mobility. [L3 high | rdr-wowhead-resto-mplus, rdr-maxroll-resto-mplus]
 - Wowhead has one talent build for all eight Season 2 dungeons. Its per-dungeon tips are marked as to come after the season began. [L3 high | rdr-wowhead-resto-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Mark of the Wild: 3% Versatility for the group. Ironbark: 12 seconds, 20% less damage, 90-second cooldown. Innervate: 3-minute cooldown. [L3 high | rdr-wowhead-resto-abilities, rdr-simc-druid-spelldata]
+- No interrupt. Stops: Incapacitating Roar 30 seconds (3-second AoE, 10 yards); Mighty Bash 1 minute (4-second stun); Mass Entanglement (10-second root, 12 yards); Typhoon (knockback); Ursol's Vortex. [L3 high | rdr-wowhead-resto-mplus, rdr-wowhead-resto-abilities, rdr-simc-druid-spelldata]
+- Nature's Cure: Magic, Curse and Poison, 8-second recharge. Rebirth: 10 minutes. [L3 high | rdr-wowhead-resto-mplus, rdr-simc-druid-spelldata]
+- Stampeding Roar: 60% speed for 8 seconds, allies within 15 yards; Improved cuts 60 seconds off its cooldown. [L3 high | rdr-wowhead-resto-abilities, rdr-simc-druid-spelldata]
+
 ## Hero talents in M+
 <!-- kind: talents -->
 

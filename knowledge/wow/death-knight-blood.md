@@ -119,6 +119,15 @@ Retail patch 12.1.7, Midnight Season 2. This is a tank file: it covers what a Bl
 - Yoda (12.1 PTR) calls Blood's stop kit the best of any tank: Asphyxiate can stun a mob that melees you, Blinding Sleet stops a cast and slows 50%, Death Grip stops a spinning mob in Ruby Life Pools. [L3 med P12.1 | dkb-yoda-guide-12-1@21:05, dkb-yoda-guide-12-1@21:22, dkb-yoda-guide-12-1@21:41, dkb-yoda-guide-12-1@22:03]
 - Death Grip stops casts without being an interrupt, and Gorefiend's Grasp silences everything it pulls for 3 seconds. Wowhead gives examples: in The Blinding Vale grip filler bolts and other interruptible dangerous spells; in Murder Row grip a very large number of spells (Health Funnel, spell 1214980; Seduction, spell 1201554); in Altar of Fangs grip High Evolutionists when they channel Tempest Stormshield (spell 1306375); in Ruby Life Pools grip the Flashfrost Chillweavers' Ice Shield channel on its first tick so the kicks are kept for Frostbolt. [L3 high | dkb-wowhead-blood-mplus, dkb-wowhead-blood-abilities]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Anti-Magic Zone: 15% less magic damage for 6 seconds for everyone inside, 4-minute cooldown (3 minutes with Assimilation). [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata]
+- Interrupt: Mind Freeze, 15 yards, 15 seconds (12 with Coldthirst), 5-second lockout. [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata]
+- Stops: Death Grip 25 seconds (soft interrupt); Gorefiend's Grasp 90 seconds (3-second AoE silence); Blinding Sleet 60 seconds (5-second blind); Asphyxiate 45 seconds (5-second stun). [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata]
+- Abomination Limb: 2-minute cooldown, 12 seconds, grips enemies within 20 yards. [L3 high | dkb-wowhead-blood-abilities, dkb-simc-dk-spelldata]
+- Raise Ally: instant battle resurrection. [L3 high | dkb-wowhead-blood-abilities]
+
 ## Hero trees in M+
 <!-- kind: talents -->
 

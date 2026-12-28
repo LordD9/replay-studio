@@ -105,6 +105,15 @@ Retail patch 12.1.7, Midnight Season 2. Marksmanship is the sniper spec of the H
 - Mobility: Disengage (spell 781) with Posthaste (spell 109215) clears impairing effects; Aspect of the Cheetah (spell 186257), whose cooldown Conditioning (Sentinel) shortens by 30 seconds; Camouflage lets you run past enemies unseen. [L3 med | hmm-wh-abilities, hmm-method-talents]
 - Affixes (Wowhead): Intimidation with Guttural Roar clears a cluster of Xal'atath orbs at once, where Freezing Trap clears only one; Aspect of the Cheetah to collect orbs, aiming your own orb at an ally; swap to the Void Emissary the moment it appears and kill it fast; with Emergency Salve Feign Death and Aspect of the Turtle clear the poison of Void Explosion, or Exhilaration heals it off without dropping threat but costs a global. [L3 med | hmm-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Harrier's Cry is the group Bloodlust: 30% Haste for 40 s, 360 s cooldown. Roar of Sacrifice: ally takes 15% less damage for 10 s. [L3 high | hmm-wh-abilities, hmm-simc-spelldata]
+- Interrupt: Counter Shot, 24 s cooldown, 5 s school lockout. [L3 high | hmm-simc-spelldata, hmm-wh-abilities]
+- Stops: Intimidation (60 s, 5 s stun; Guttural Roar adds a 1 s AoE stun), Binding Shot (45 s), Freezing Trap (30 s). [L3 high | hmm-simc-spelldata, hmm-wh-abilities]
+- Dispels: Tranquilizing Shot (10 s) removes one Magic and one Enrage; Kodo Tranquilizer adds one Magic effect on 2 nearby targets. No battle res. [L3 high | hmm-simc-spelldata, hmm-wh-abilities]
+- Master's Call (Cunning pet) removes roots and snares from you or an ally; Disengage with Posthaste clears impairing effects. [L3 high | hmm-wh-talents, hmm-wh-abilities]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

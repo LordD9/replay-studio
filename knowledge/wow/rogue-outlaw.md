@@ -84,6 +84,14 @@ Retail patch 12.1.7, Midnight Season 2. Outlaw is the pistol and sword Agility s
 - Shiv (spell 5938) only soothes an enrage and is Wowhead's pick only in Kings' Rest (the Sawbone Champions); Method says to drop it for Shadowrunner or Sanguine Vial where it has no use. Sprint (spell 2983, 120 seconds, 8 seconds) reaches orbs without leaving the target. [L3 med | rgo-wh-mplus, rgo-method-talents, rgo-simc-spelldata]
 - Wowhead's page lists no raid buff or crowd control beyond these; Outlaw's group value in a key is its damage and its universal rotation. Improved Wound Poison (spell 319066) lets you swap between Instant Poison and Wound Poison (spell 129412) for dungeons whose mobs heal. [L3 med | rgo-wh-mplus, rgo-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Tricks of the Trade is the one group utility Wowhead calls essential in every dungeon; with So Tricky it lasts 1 hour or until death. No raid buff or crowd control beyond these. [L3 high | rgo-wh-mplus]
+- Interrupt: Kick, 15 s, 6 s school lockout. [L3 high | rgo-simc-spelldata, rgo-wh-mplus]
+- Stop: Kidney Shot (25 energy, 30 s stun); it interrupts a cast such as a hunter's Aimed Shot. [L3 high | rgo-simc-spelldata, rgo-wh-mplus]
+- Shiv soothes an enrage; Wowhead picks it only for Kings' Rest. Cooldown not in the card. [L3 med | rgo-wh-mplus, rgo-method-talents]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

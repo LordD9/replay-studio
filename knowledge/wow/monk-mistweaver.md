@@ -111,6 +111,15 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Wowhead's Mistwea
 - Stillstep Coil makes Leg Sweep apply Disable (a slow), which helps the tank kite. Swift Art lets Roll remove a snare or root from you, which also clears some dungeon debuffs (see the dungeon tips). Windwalking can be dropped when another Monk brings it. [L3 med | mkm-wh-abilities, mkm-wh-talents, mkm-wh-mplus]
 - Mystic Touch: Wowhead's tier list says Mistweaver brings it and slots well with Bear and other physical groups; Method says the debuff is not valued much in dungeons. [L3 low | mkm-wh-tier-mplus, mkm-method-intro, mkm-wh-rotation, mkm-wh-abilities]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Group: Life Cocoon (120 s, 12 s absorb). Revival (180 s) heals everyone and dispels up to 3 effects per target. Mystic Touch puts 5% more Physical damage taken on enemies you hit. [L3 high | mkm-simc-spelldata, mkm-wh-abilities]
+- No interrupt: Spear Hand Strike was removed in Midnight. [L3 high | mkm-wh-overview]
+- Stops: Paralysis (45 s, 20 yards, instant, any creature type), Leg Sweep (60 s, 3 s AoE stun), Ring of Peace (knock, 5 s, placed within 40 yards). [L3 high | mkm-wh-abilities, mkm-simc-spelldata]
+- Dispels: Detox (8 s charge) removes Magic; Improved Detox adds Poison and Disease. Pressure Points makes Paralysis soothe an enrage. [L3 high | mkm-wh-abilities, mkm-simc-spelldata]
+- Tiger's Lust (30 s) removes roots and snares, big speed boost. [L3 high | mkm-wh-abilities, mkm-simc-spelldata]
+
 ## Dungeon utility (Season 2 talent swaps)
 <!-- kind: dungeon_utility -->
 

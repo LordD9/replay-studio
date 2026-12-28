@@ -81,6 +81,14 @@ Retail patch 12.1.7, Midnight Season 2. Fury is the dual-wield two-handed melee 
 - Intervene or Interpose (run to a spot near allies and take 30% of their damage for 8 seconds up to a small cap; Method: 'very small', use with care): 16 of 395 Slayer and 4 of 384 Thane rows take Interpose, 3 and 10 take Intervene. [L3 med | wrf-method-talents, wrf-simc-spelldata, wrf-rio-ranking]
 - Wowhead: Warriors have few dungeon-specific tools and the little they bring is the same in every build, not reactive (no dispel); the group value is the stun and interrupt chain, Battle Shout and Rallying Cry. [L3 high | wrf-wh-mplus, wrf-wh-overview]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Battle Shout, party buff up before combat; Rallying Cry, 180 seconds, extra health for the party. [L3 high | wrf-wh-rotation, wrf-simc-spelldata, wrf-wh-mplus]
+- Interrupt: Pummel, 15 second cooldown, 5 second school lockout. [L3 high | wrf-simc-spelldata, wrf-wago-spellname, wrf-wh-mplus]
+- Stops: Storm Bolt, 30 seconds, ranged stun; Shockwave, 40 seconds, frontal cone stun; Intimidating Shout fear. Slayer's Bladestorm interrupts and stuns while it channels. [L3 high | wrf-simc-spelldata, wrf-wh-mplus, wrf-wh-overview]
+- No dispel. Intervene or Interpose for an ally. [L3 med | wrf-wh-mplus, wrf-method-talents, wrf-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

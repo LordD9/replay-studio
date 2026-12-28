@@ -85,6 +85,15 @@ Retail patch 12.1.7, Midnight Season 2. Most advice comes from Wowhead's Discipl
 - Group utility: Power Word: Fortitude (Method: +5% health for everyone), Power Infusion, Leap of Faith (pull an ally out of a bad spot), Angelic Feather and Body and Soul for speed, Mind Soothe to skip packs and avoid body pulls (not on enemies with True Sight), Mass Resurrection out of combat. [L3 high | prd-method-playstyle, prd-wh-abilities]
 - Dungeon by dungeon talent advice (which of Mass Dispel, Phantasm, Mind Soothe, Improved Purify and Shackle to take) is in the dungeon utility section. [L3 med | prd-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Externals: Pain Suppression (180 s, 8 s, 50% reduction). Power Infusion (120 s, 15 s) on self or another. Power Word: Barrier (180 s, 10 s, 20% reduction). Power Word: Fortitude gives +5% health. [L1 high | prd-simc-spelldata, prd-wago-spellname]
+- No interrupt in Mythic+. [L3 high | prd-method-playstyle, prd-wh-mplus]
+- Stops: Psychic Scream (40 s, 8 s fear, breaks on damage), Shackle Horror (undead, aberrations), Mass Dispel (120 s, strips 5 enemy magic buffs). [L3 high | prd-simc-spelldata, prd-wh-abilities]
+- Dispel Magic (allies, enemy buff), Improved Purify adds disease; no poison dispel. Mass Resurrection out of combat. [L3 high | prd-wh-abilities, prd-wh-tier-mplus]
+- Leap of Faith, Angelic Feather, Body and Soul. Mind Soothe skips packs. [L3 high | prd-method-playstyle, prd-wh-abilities]
+
 ## Common mistakes
 <!-- kind: mistakes -->
 

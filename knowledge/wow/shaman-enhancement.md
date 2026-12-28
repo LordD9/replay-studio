@@ -75,6 +75,15 @@ Retail patch 12.1.7, Midnight Season 2. Enhancement is the melee Agility spec of
 - Group buffs and utility: Skyfury gives the group Mastery and bonus attacks and is a reason to bring the spec; Bloodlust is on the Shaman (the list casts it with a 600 second line cooldown); Poison Cleansing Totem (120 seconds) clears poison from the party, Cleanse Spirit (8 seconds) curses, Purge offensive dispels, Wind Rush Totem (120 seconds, 15 seconds) speed, Spirit Walk (60 seconds) roots, Jet Stream and Thunderous Paws snares, Earthgrab Totem (30 seconds) and Hex (30 seconds) crowd control. [L3 high | she-wh-overview, she-wh-mplus, she-simc-apl, she-simc-spelldata]
 - Method on the class tree: Tremor Totem and Poison Cleansing Totem are mutually exclusive in Midnight and the utility budget is only about 6 points after the mandatory picks, so swap talents per dungeon and affix. [L3 med | she-method-talents, she-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: Skyfury gives the group Mastery and bonus attacks; Bloodlust is on the Shaman, 600 second line cooldown. [L3 high | she-wh-overview, she-wh-mplus, she-simc-apl]
+- Interrupt: Wind Shear, 12 second cooldown, 4 second lockout, ranged. [L1 high | she-simc-spelldata, she-wago-spellname]
+- Stops: Capacitor Totem (60 seconds) is the only crowd control for Xal'atath's Bargain orbs; Earthgrab Totem and Hex, 30 seconds each. [L3 high | she-wh-mplus, she-simc-spelldata]
+- Dispels: Poison Cleansing Totem (120 seconds) poisons; Cleanse Spirit (8 seconds) curses; Purge offensive. [L3 high | she-wh-overview, she-simc-spelldata]
+- Mobility: Wind Rush Totem (120 seconds, 15 seconds) speed; Spirit Walk (60 seconds) roots; Jet Stream and Thunderous Paws snares. [L3 high | she-wh-mplus, she-simc-spelldata]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

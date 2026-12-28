@@ -85,6 +85,14 @@ Retail patch 12.1.7, Midnight Season 2. Windwalker is the melee Agility spec of 
 - Utility the spec brings: Improved Detox (spell 388874) clears poison and disease, Pressure Points soothes enrages, Diffuse Magic (spell 1243287) removes magic from you, Swift Art (spell 450622) lets Roll remove a snare, Stillstep Coil (spell 1266733) makes Leg Sweep slow, Tiger's Lust (spell 116841) frees an ally. [L3 high | mkw-wh-mplus, mkw-simc-spelldata, mkw-wago-spellname]
 - Wowhead's talent swap rule: Improved Detox, Pressure Points and Diffuse Magic are required in most Season 2 dungeons; Swift Art and Stillstep Coil are nice to have; the dungeon table lists the exact spells. [L3 high | mkw-wh-mplus]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Interrupt: Spear Hand Strike, 15 s, 5 s school lockout. [L1 high | mkw-simc-spelldata, mkw-wago-spellname]
+- Stops: Paralysis (45 s) incapacitates one target and with Pressure Points removes every Enrage; Leg Sweep (60 s) stuns, Tiger Tail Sweep widens it; Ring of Peace (45 s) pushes enemies out. [L1 high | mkw-simc-spelldata, mkw-wago-spellname]
+- Dispels: Improved Detox clears poison and disease; Pressure Points soothes enrages; Diffuse Magic removes magic from the Monk only. [L3 high | mkw-wh-mplus, mkw-simc-spelldata]
+- Tiger's Lust frees an ally; Swift Art lets Roll remove a snare from the Monk; Stillstep Coil makes Leg Sweep slow. No cooldown given in the card. [L3 high | mkw-wh-mplus, mkw-simc-spelldata]
+
 ## Hero trees and talents in M+
 <!-- kind: talents -->
 

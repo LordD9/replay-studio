@@ -6,6 +6,10 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+### Changed
+
+- In a WoW review, a teammate's spec notes are now a short group brief (group buffs and externals, the interrupt and the stops with their cooldowns, dispels), at most 900 bytes per spec, instead of the spec's whole utility section. Every spec doc has one, written from the facts it already held. The Blinding Vale test dossier goes from 79,971 to 69,693 bytes against its 80,000 cap.
+
 ## [0.8.0] - 2026-12-28
 
 ### Added

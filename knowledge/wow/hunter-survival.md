@@ -110,6 +110,15 @@ Retail patch 12.1.7, Midnight Season 2. Survival is the melee Agility spec of th
 - Mobility and tools: Disengage (spell 781, with Posthaste it removes snares), Aspect of the Cheetah, Harpoon, Camouflage to skip packs, Flare to reveal sneaks, Misdirection on the tank before the pull, and Hunter's Mark. [L3 med | hsv-wh-abilities, hsv-method-talents, hsv-wh-mplus]
 - Method's notable utility picks: Roar of Sacrifice as a wall for a group member, Emergency Salve to cleanse hard-hitting diseases and poisons, Intimidation for a stun on adds or packs, Camouflage to skip packs in M+, and Binding Shot and Tar Trap for group crowd control. [L3 med | hsv-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Primal Rage (Ferocity pet): Haste +30% for 40 s, 360 s cooldown, shares the Bloodlust lockout. Roar of Sacrifice: ally takes 15% less damage for 10 s. Hunter's Mark: 3% more damage taken. [L3 high | hsv-wh-abilities, hsv-simc-spelldata]
+- Interrupt: Muzzle, melee, 15 s cooldown, 5 s school lockout. [L3 high | hsv-wh-abilities, hsv-simc-spelldata]
+- Stops: Intimidation (60 s, 5 s stun; Guttural Roar makes it a 1 s AoE stun), Binding Shot (45 s), Freezing Trap (30 s). [L3 high | hsv-wh-abilities, hsv-simc-spelldata]
+- Dispels: Tranquilizing Shot (10 s) removes one Magic and one Enrage; Kodo Tranquilizer takes Magic from 2 nearby enemies. No battle res. [L3 high | hsv-wh-abilities, hsv-simc-spelldata]
+- Master's Call (Cunning pet) clears roots and slows; Disengage with Posthaste removes snares. [L3 high | hsv-wh-abilities, hsv-simc-spelldata]
+
 ## Dungeon utility and cautions
 <!-- kind: dungeon_utility -->
 

@@ -78,6 +78,15 @@ Retail patch 12.1.7, Midnight Season 2. Destruction is the Fire and Chaos Intell
 - Group utility: Healthstones through Create Soulwell (use them liberally), Soulstone (600 second cooldown; Soulstone the healer and be ready to use it in combat), Demonic Gateway (Soulburn makes it instant; Frequent Traveler gives two uses before the debuff) for dungeon skips, Shadowfury, Curse of Tongues. Wowhead notes the spec lacks a party-wide buff. [L3 med | wls-wh-mplus, wls-method-talents, wls-simc-spelldata]
 - Soulburn is a shard-spending utility: instant Gateway, immunity to roots when cast before Demonic Circle: Teleport (it must be used before the root lands; Soul-Etched Circles gives that for free), Drain Life absorb, Healthstone bonus. [L3 med | wls-method-talents]
 
+## For the group
+<!-- kind: group_brief -->
+
+- Buffs: no party-wide buff. Healthstones through Create Soulwell. [L3 med | wls-wh-mplus, wls-method-talents, wls-simc-spelldata]
+- Interrupt: none of its own. Felhunter Spell Lock, 24 second cooldown, 7 second lockout. [L3 med | wls-simc-spelldata, wls-wago-spellname, wls-wh-mplus]
+- Stops: Shadowfury, 60 seconds, 3 second stun; Mortal Coil. Blight of Tongues (120 seconds, 12 second cloud) and Curse of Tongues ease kicks; Blight of Weakness slows attack speed. [L3 high | wls-simc-spelldata, wls-wago-spellname, wls-wh-mplus]
+- Dispels and resurrection: Devour Magic (15 seconds, Felhunter) and Singe Magic (15 seconds, Imp); Soulstone, 600 seconds, raises a fallen player in combat. [L3 med | wls-wh-mplus, wls-simc-spelldata]
+- Mobility: Demonic Gateway for dungeon skips; Soulburn makes it instant. [L3 med | wls-wh-mplus, wls-method-talents]
+
 ## Mistakes to look for
 <!-- kind: mistakes -->
 

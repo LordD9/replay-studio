@@ -6,6 +6,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 ### Added
 
 - WoW coaching notes for Protection Warrior, a tank spec, in Mythic+ (Midnight Season 2, patch 12.1.7). They rest on SimulationCraft's generated Protection action lists (Colossus and Mountain Thane, one target and three or more, last regenerated on 4 October and checked against the 12.1.5 and 12.1.7 notes and the later hotfixes, none of which changes the list; its one profile is Colossus, so no simulation measures Mountain Thane), its 12.1.7.71586 spell data, Bloodmallet's trinket and stat charts (damage only: the guides' Haste-first stat order is kept for a tank because part of its reason, Shield Block availability and parry, is survival the sim cannot see), the Wowhead and Method guides (two different authors, checked against SimulationCraft with each disagreement and its resolution written in the notes), official patch notes and hotfix posts, and Raider.IO's Season 2 ranking for hero tree and build popularity (740 Mountain Thane against 20 Colossus Protection loadouts). SimulationCraft models no survival, so defensive cooldown timing, Shield Block management, pull entry, gathering and kiting come from two proven players' talk videos transcribed with timestamps (Spritepizza, Protection world 5 on raider.io, in Awoo's 14 October guide, and Topicx, world 25, 2 September); no third proven player's Protection video with commentary was found and the sources file lists every candidate and why it was rejected. They are sent to a player coached as `warrior_protection`.

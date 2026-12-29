@@ -193,6 +193,19 @@ pub struct Picked {
     pub path: Option<PathBuf>,
 }
 
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export)]
+pub struct LogCheckRequest {
+    pub path: PathBuf,
+}
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+pub struct LogCheck {
+    /// The game has written its log at the requested path at least once.
+    pub exists: bool,
+}
+
 /// Where things live on this PC.
 #[derive(Debug, Clone)]
 pub struct Paths {
@@ -505,6 +518,7 @@ fn router(app: Arc<App>) -> Router {
         .route("/desktop/pair", post(pair))
         .route("/desktop/nvidia", get(nvidia))
         .route("/desktop/pick", post(pick))
+        .route("/desktop/log-check", post(log_check))
         .route("/desktop/attach", post(attach))
         .route("/desktop/suggestions/dismiss", post(dismiss))
         .route("/desktop/uploads", get(uploads))
@@ -572,6 +586,10 @@ async fn pick(State(app): AppState, axum::Json(body): axum::Json<PickRequest>) -
     };
     let path = app.shell.pick(body.what, start.as_deref()).await.ok().flatten();
     axum::Json(Picked { path })
+}
+
+async fn log_check(axum::Json(body): axum::Json<LogCheckRequest>) -> axum::Json<LogCheck> {
+    axum::Json(LogCheck { exists: body.path.exists() })
 }
 
 async fn attach(State(app): AppState, axum::Json(body): axum::Json<AttachVideo>) -> Response {

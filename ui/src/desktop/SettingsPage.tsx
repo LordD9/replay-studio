@@ -79,7 +79,7 @@ export function SettingsPage({ state }: { state: DesktopState }) {
       <GamesStep draft={draft} change={change} />
       <ModeStep draft={draft} change={change} token={state.token} />
       <RecordingStep draft={draft} change={change} missed={state.pickup_miss} />
-      <LogStep draft={draft} change={change} detected={state.detected} />
+      <LogStep draft={draft} change={change} />
       <StartupStep draft={draft} change={change} />
       {error !== null && (
         <Message tone="critical" role="alert">

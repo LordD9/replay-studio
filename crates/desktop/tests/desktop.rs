@@ -517,6 +517,20 @@ async fn the_wizard_endpoints_answer() -> Result<()> {
     Ok(())
 }
 
+#[tokio::test]
+async fn the_log_check_looks_at_the_path_it_is_given() -> Result<()> {
+    let desk = desk()?;
+    let logs = desk._dir.path().join("World of Warcraft/_retail_/Logs");
+    std::fs::create_dir_all(&logs)?;
+    let check = |path: &Path| json("POST", "/desktop/log-check", &serde_json::json!({ "path": path }));
+
+    let found = desk.call(check(&logs)).await;
+    assert_eq!(body_json(&found)?, serde_json::json!({ "exists": true }));
+    let missing = desk.call(check(&desk._dir.path().join("Elsewhere/Logs"))).await;
+    assert_eq!(body_json(&missing)?, serde_json::json!({ "exists": false }));
+    Ok(())
+}
+
 /// Creates the admin of a fresh server with its bootstrap token, as the server's UI does.
 async fn create_admin(studio: SocketAddr, password: &str) -> Result<()> {
     let created = reqwest::Client::new()

@@ -38,17 +38,30 @@ const FIRST_RUN: DesktopState = {
 
 interface Answers {
   state?: DesktopState;
+  existing?: string[];
   nvidia?: boolean[];
   connection?: ConnectionTest;
   pairing?: Pairing;
 }
 
 /** Answers like the desktop app: its own `/desktop` endpoints, then the API. */
-function desktopApi({ state = FIRST_RUN, nvidia = [true], connection, pairing }: Answers): Call[] {
+function desktopApi({
+  state = FIRST_RUN,
+  existing = Object.values(state.detected.logs).flatMap((log) =>
+    log.exists && log.path !== null ? [log.path] : [],
+  ),
+  nvidia = [true],
+  connection,
+  pairing,
+}: Answers): Call[] {
   let nvidiaCalls = 0;
   return stubApi((call) => {
     if (call.url === "/desktop/state") {
       return json(state);
+    }
+    if (call.url === "/desktop/log-check") {
+      const { path } = JSON.parse(call.body ?? "{}") as { path: string };
+      return json({ exists: existing.includes(path) });
     }
     if (call.url === "/desktop/nvidia") {
       const reachable = nvidia[Math.min(nvidiaCalls, nvidia.length - 1)];
@@ -113,7 +126,7 @@ describe("desktop first run", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Step 4 of 5: Game log")).toBeVisible();
-    expect(screen.getByText("Found the game log.")).toBeVisible();
+    expect(await screen.findByText("Found the game log.")).toBeVisible();
     expect(screen.queryByLabelText("Logs folder")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -320,6 +333,35 @@ describe("desktop first run", () => {
     expect(screen.getByText(/No log there yet/)).toBeVisible();
   });
 
+  it("checks the Logs folder in the field, not the detected one", async () => {
+    const chosen = "D:\\World of Warcraft\\_retail_\\Logs";
+    desktopApi({
+      state: {
+        ...FIRST_RUN,
+        detected: {
+          ...FIRST_RUN.detected,
+          logs: {
+            dow4: FIRST_RUN.detected.logs.dow4 ?? { path: null, exists: false },
+            wow: { path: null, exists: false },
+          },
+        },
+      },
+      existing: [chosen],
+    });
+    renderApp("/setup");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /World of Warcraft/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Dawn of War IV/ }));
+    await next();
+    await next();
+    await next();
+
+    expect(screen.getByText(/No Logs folder found/)).toBeVisible();
+    const field = screen.getByLabelText("Logs folder");
+    await userEvent.clear(field);
+    await userEvent.type(field, chosen);
+    expect(await screen.findByText("Found the Logs folder.")).toBeVisible();
+  });
+
   it("needs one game before it goes on", async () => {
     desktopApi({});
     renderApp("/setup");
@@ -347,7 +389,7 @@ describe("desktop first run", () => {
     expect(screen.getByLabelText("Logs folder")).toHaveValue(
       "C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Logs",
     );
-    expect(screen.getByText("Found the Logs folder.")).toBeVisible();
+    expect(await screen.findByText("Found the Logs folder.")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     await userEvent.click(screen.getByRole("button", { name: "Finish" }));
 

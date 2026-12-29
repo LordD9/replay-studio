@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useId, useState } from "react";
-import type { Detected } from "../api/generated/Detected";
 import type { Game } from "../api/generated/Game";
 import type { Pick } from "../api/generated/Pick";
 import type { PickupMiss } from "../api/generated/PickupMiss";
@@ -17,6 +16,7 @@ import {
   pickPath,
   testConnection,
   UNSET_TOKEN_COMMAND,
+  useLogExists,
 } from "./api";
 import { connectionVerdict, pairingVerdict, type Verdict } from "./connection";
 import { type Draft, isServerUrl } from "./draft";
@@ -374,7 +374,7 @@ export function GamesStep({ draft, change }: StepProps) {
 }
 
 /** One card for the log of each game enabled on this PC. */
-export function LogStep({ draft, change, detected }: StepProps & { detected: Detected }) {
+export function LogStep({ draft, change }: StepProps) {
   const { m } = useI18n();
   return (
     <>
@@ -389,27 +389,33 @@ export function LogStep({ draft, change, detected }: StepProps & { detected: Det
             </Card>
           );
         }
-        return (
-          <Card key={game} className="step">
-            <h2>{m.log[game].title}</h2>
-            <p className="muted">{m.log[game].hint}</p>
-            <PathField
-              label={m.log[game].label}
-              value={draft.logs[game]}
-              what={pick}
-              onChange={(path) => {
-                change({ logs: { ...draft.logs, [game]: path } });
-              }}
-            />
-            {detected.logs[game]?.exists === true ? (
-              <Message tone="good">{m.log[game].found}</Message>
-            ) : (
-              <Message tone="muted">{m.log[game].missing}</Message>
-            )}
-          </Card>
-        );
+        return <LogCard key={game} game={game} pick={pick} draft={draft} change={change} />;
       })}
     </>
+  );
+}
+
+function LogCard({ game, pick, draft, change }: StepProps & { game: Game; pick: Pick }) {
+  const { m } = useI18n();
+  const exists = useLogExists(draft.logs[game]);
+  return (
+    <Card className="step">
+      <h2>{m.log[game].title}</h2>
+      <p className="muted">{m.log[game].hint}</p>
+      <PathField
+        label={m.log[game].label}
+        value={draft.logs[game]}
+        what={pick}
+        onChange={(path) => {
+          change({ logs: { ...draft.logs, [game]: path } });
+        }}
+      />
+      {exists ? (
+        <Message tone="good">{m.log[game].found}</Message>
+      ) : (
+        <Message tone="muted">{m.log[game].missing}</Message>
+      )}
+    </Card>
   );
 }
 

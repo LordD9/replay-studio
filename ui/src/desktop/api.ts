@@ -8,6 +8,7 @@ import type { DesktopState } from "../api/generated/DesktopState";
 import type { DismissSuggestion } from "../api/generated/DismissSuggestion";
 import type { Game } from "../api/generated/Game";
 import type { Language } from "../api/generated/Language";
+import type { LogCheck } from "../api/generated/LogCheck";
 import type { PauseUploads } from "../api/generated/PauseUploads";
 import type { Preferences } from "../api/generated/Preferences";
 import type { Uploads } from "../api/generated/Uploads";
@@ -47,6 +48,11 @@ export async function checkNvidia(): Promise<NvidiaCheck> {
 /** Opens the OS file dialog. `null` when the user cancels. */
 export async function pickPath(what: Pick): Promise<string | null> {
   return ((await send("POST", "/desktop/pick", { body: { what } })) as Picked).path;
+}
+
+/** Whether the game's log is at `path`, the one in the field and not the detected one. */
+export async function checkLog(path: string): Promise<LogCheck> {
+  return (await send("POST", "/desktop/log-check", { body: { path } })) as LogCheck;
 }
 
 /** Queues a video for the match. Without `file`, opens the OS file dialog first. */
@@ -115,6 +121,16 @@ export function useUploads() {
     refetchInterval: (query) =>
       query.state.data?.jobs.some((job) => job.state.state === "uploading") === true ? 2000 : 5000,
   });
+}
+
+export function useLogExists(path: string): boolean {
+  const trimmed = path.trim();
+  const { data } = useQuery({
+    queryKey: ["desktop", "log-check", trimmed],
+    queryFn: () => checkLog(trimmed),
+    enabled: trimmed !== "",
+  });
+  return trimmed !== "" && data?.exists === true;
 }
 
 export const DESKTOP_STATE = ["desktop", "state"] as const;

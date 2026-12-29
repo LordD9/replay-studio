@@ -97,7 +97,7 @@ export function SetupPage({ state }: { state: DesktopState }) {
       {current === "games" && <GamesStep draft={draft} change={change} />}
       {current === "server" && <ModeStep draft={draft} change={change} token={state.token} />}
       {current === "recording" && <RecordingStep draft={draft} change={change} />}
-      {current === "log" && <LogStep draft={draft} change={change} detected={state.detected} />}
+      {current === "log" && <LogStep draft={draft} change={change} />}
       {current === "startup" && <StartupStep draft={draft} change={change} />}
       {failure !== null && (
         <Message tone="critical" role="alert">

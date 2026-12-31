@@ -8,8 +8,7 @@ const background = (page: Page) =>
 const cardFrost = () =>
   getComputedStyle(document.querySelector(".card") ?? document.body).backdropFilter;
 
-const themeOnPage = (page: Page) =>
-  page.evaluate(() => document.documentElement.dataset.theme);
+const themeOnPage = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 
 test("glass is the theme before the player chooses one", async ({ page }) => {
   await mockApi(page);

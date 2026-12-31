@@ -10,7 +10,16 @@ import { QueryView } from "../components/QueryView";
 import { ALL_GAMES, gameLabel } from "../games";
 import { ALL_THEMES } from "../themes";
 import { useI18n } from "../i18n";
-import { AccentSwatches, Button, Card, Choice, Loading, Message, Skeleton, useToast } from "../primitives";
+import {
+  AccentSwatches,
+  Button,
+  Card,
+  Choice,
+  Loading,
+  Message,
+  Skeleton,
+  useToast,
+} from "../primitives";
 import { failureText } from "./failure";
 
 function GamesLoading() {
@@ -162,13 +171,7 @@ function GameAccent({
 }
 
 /** The theme of the whole UI, chosen from `ALL_THEMES`: one radio per look. */
-function ThemeChoice({
-  disabled,
-  onPick,
-}: {
-  disabled: boolean;
-  onPick: (theme: Theme) => void;
-}) {
+function ThemeChoice({ disabled, onPick }: { disabled: boolean; onPick: (theme: Theme) => void }) {
   const { m } = useI18n();
   const theme = useTheme();
   return (

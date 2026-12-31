@@ -192,7 +192,10 @@ function luminance(hex: string): number {
 /** `hex` mixed that far towards `towards`, the way `color-mix(in srgb, ...)` does it. */
 function shade(hex: string, share: number, towards = "#000000"): string {
   const channel = (from: string, at: number) =>
-    Math.round(parseInt(from.slice(at, at + 2), 16) * share + parseInt(towards.slice(at, at + 2), 16) * (1 - share));
+    Math.round(
+      parseInt(from.slice(at, at + 2), 16) * share +
+        parseInt(towards.slice(at, at + 2), 16) * (1 - share),
+    );
   return `#${[1, 3, 5].map((at) => channel(hex, at).toString(16).padStart(2, "0")).join("")}`;
 }
 
@@ -204,7 +207,9 @@ function contrast(a: string, b: string): number {
 /** The declarations of each `[data-theme="name"]` block of the tokens file, the default one included. */
 function themeBlocks(): Map<string, string> {
   const found = new Map<string, string>();
-  for (const m of withoutComments(read(TOKENS)).matchAll(/(?:\[data-theme="(\w+)"\][^{}]*)+\{([^}]*)\}/g)) {
+  for (const m of withoutComments(read(TOKENS)).matchAll(
+    /(?:\[data-theme="(\w+)"\][^{}]*)+\{([^}]*)\}/g,
+  )) {
     const name = /\[data-theme="(\w+)"\]/.exec(m[0])?.[1];
     if (name !== undefined) {
       found.set(name, `${found.get(name) ?? ""}\n${m[2] ?? ""}`);
@@ -238,7 +243,10 @@ describe("themes", () => {
 
   /** The variant `Theme` carries `#[default]` on, read from the Rust source: the server and the UI must agree. */
   it("agree with the server on which theme is the default", () => {
-    const source = readFileSync(join(SRC, "..", "..", "crates", "studio", "src", "preferences.rs"), "utf8");
+    const source = readFileSync(
+      join(SRC, "..", "..", "crates", "studio", "src", "preferences.rs"),
+      "utf8",
+    );
     const block = /pub enum Theme \{([^}]*)\}/.exec(source)?.[1] ?? "";
     const variant = /#\[default\]\s*(?:\/\/[^\n]*\n\s*)?([A-Z]\w*)/.exec(block)?.[1];
     expect(variant?.toLowerCase()).toBe(DEFAULT_THEME);

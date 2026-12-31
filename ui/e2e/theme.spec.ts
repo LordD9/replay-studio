@@ -4,9 +4,15 @@ import { mockApi } from "./mock";
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-/** The frost on the first card, `none` when the theme leaves it opaque. */
-const cardFrost = () =>
-  getComputedStyle(document.querySelector(".card") ?? document.body).backdropFilter;
+/**
+ * The frost on the first card, `none` when the theme leaves it opaque. Safari answers
+ * `prefers-reduced-transparency` a style pass late, so read it twice.
+ */
+const cardFrost = () => {
+  const card = document.querySelector(".card") ?? document.body;
+  const first = getComputedStyle(card).backdropFilter;
+  return first === "none" ? getComputedStyle(card).backdropFilter : first;
+};
 
 const themeOnPage = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 

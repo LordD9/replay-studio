@@ -21,7 +21,7 @@ fn language_defaults_to_english() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 }
@@ -38,7 +38,7 @@ fn setting_the_language_twice_keeps_the_last_one() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     store
@@ -48,7 +48,7 @@ fn setting_the_language_twice_keeps_the_last_one() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     assert_eq!(
@@ -59,7 +59,7 @@ fn setting_the_language_twice_keeps_the_last_one() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 
@@ -70,7 +70,7 @@ fn setting_the_language_twice_keeps_the_last_one() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     assert_eq!(
@@ -81,7 +81,7 @@ fn setting_the_language_twice_keeps_the_last_one() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 }
@@ -97,7 +97,7 @@ fn the_language_survives_a_restart() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
 
@@ -109,7 +109,7 @@ fn the_language_survives_a_restart() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 }
@@ -130,7 +130,7 @@ fn the_minimap_box_survives_a_restart_and_goes_back_to_none() {
         minimap_colours: None,
         games: dow4(),
         accents: Accents::default(),
-        theme: Theme::Neon,
+        theme: Theme::Glass,
     };
     store.set_preferences(&boxed).unwrap();
     drop(store);
@@ -144,7 +144,7 @@ fn the_minimap_box_survives_a_restart_and_goes_back_to_none() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     assert_eq!(
@@ -155,7 +155,7 @@ fn the_minimap_box_survives_a_restart_and_goes_back_to_none() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 }
@@ -171,7 +171,7 @@ fn a_database_without_the_minimap_row_reads_none() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     rusqlite::Connection::open(dir.path().join("studio.db"))
@@ -187,7 +187,7 @@ fn a_database_without_the_minimap_row_reads_none() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
 }
@@ -212,7 +212,7 @@ fn the_minimap_colours_survive_a_restart_and_go_back_to_none() {
         minimap_colours: colours(),
         games: dow4(),
         accents: Accents::default(),
-        theme: Theme::Neon,
+        theme: Theme::Glass,
     };
     store.set_preferences(&coloured).unwrap();
     drop(store);
@@ -228,7 +228,7 @@ fn the_minimap_colours_survive_a_restart_and_go_back_to_none() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
     let rows: i64 = rusqlite::Connection::open(dir.path().join("studio.db"))
@@ -292,7 +292,7 @@ fn record_baselines_do_not_touch_the_language_and_survive_a_restart() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon,
+            theme: Theme::Glass,
         })
         .unwrap();
     store.set_record_baseline(BaselineScope::All, &baseline(10, 4, None)).unwrap();
@@ -307,7 +307,7 @@ fn record_baselines_do_not_touch_the_language_and_survive_a_restart() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
     assert_eq!(store.record_baselines().unwrap(), vec![(BaselineScope::All, baseline(10, 4, None))]);
@@ -349,9 +349,9 @@ fn accents_default_to_pink_and_survive_a_reopen() {
 }
 
 #[test]
-fn the_theme_is_neon_until_chosen_and_survives_a_restart() {
+fn the_theme_is_glass_until_chosen_and_survives_a_restart() {
     let dir = tempfile::tempdir().unwrap();
-    assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap().theme, Theme::Neon);
+    assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap().theme, Theme::Glass);
 
     let mut store = Store::open(dir.path()).unwrap();
     let chosen = Preferences { theme: Theme::Neon, ..store.preferences().unwrap() };

@@ -39,7 +39,7 @@ fn json_cannot_build_an_invalid_box() {
             minimap_colours: None,
             games: EnabledGames::default(),
             accents: Accents::default(),
-            theme: Theme::Neon
+            theme: Theme::Glass
         }
     );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);

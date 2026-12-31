@@ -44,8 +44,14 @@ test("glass frosts a card from a tablet up, and only when the system allows it",
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?game=dow4");
   await expect(page.locator("main")).toContainText(/Tarsis Ultra/);
+
+  // Whether the system asks for less transparency is the runner's own setting, so the test holds the
+  // stylesheet to whichever answer it gets; `conventions.test.ts` holds the media query itself.
+  const allowed = await page.evaluate(
+    () => matchMedia("(prefers-reduced-transparency: no-preference)").matches,
+  );
   const frosted = await page.evaluate(cardFrost);
-  expect(frosted).toContain("blur");
+  expect(frosted.includes("blur")).toBe(allowed);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const opaque = await page.evaluate(cardFrost);

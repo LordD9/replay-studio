@@ -66,6 +66,7 @@ describe("minimap calibration", () => {
         minimap_colours: null,
         games: ["dow4"],
         accents: {},
+        theme: "neon",
       }),
     );
     expect(storedPreferences.minimap).toEqual(saved);
@@ -121,6 +122,7 @@ describe("minimap calibration", () => {
         minimap_colours: null,
         games: ["dow4"],
         accents: {},
+        theme: "neon",
       }),
     ]);
     expect(storedPreferences.minimap).toBeNull();
@@ -143,6 +145,7 @@ describe("minimap calibration", () => {
       minimap_colours: null,
       games: ["dow4"],
       accents: {},
+      theme: "neon",
     };
     await vi.waitFor(() => {
       expect(sharedPreferences).toEqual([JSON.stringify(french)]);
@@ -229,6 +232,7 @@ describe("minimap calibration", () => {
           minimap_colours: saved,
           games: ["dow4"],
           accents: {},
+          theme: "neon",
         }),
       );
       expect(storedPreferences.minimap_colours).toEqual(saved);
@@ -301,6 +305,7 @@ describe("minimap calibration", () => {
           minimap_colours: null,
           games: ["dow4"],
           accents: {},
+          theme: "neon",
         }),
       );
       expect(storedPreferences.minimap_colours).toBeNull();

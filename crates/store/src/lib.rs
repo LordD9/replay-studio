@@ -13,7 +13,9 @@ use std::path::Path;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use studio::{BaselineScope, Coaching, EnabledGames, Game, MatchSummary, Preferences, RecordBaseline, Throughput};
+use studio::{
+    BaselineScope, Coaching, EnabledGames, Game, MatchSummary, Preferences, RecordBaseline, Theme, Throughput,
+};
 use ts_rs::TS;
 
 use layout::Layout;
@@ -403,6 +405,7 @@ impl Store {
             minimap_colours: row("minimap_colours")?.map(|json| serde_json::from_str(&json)).transpose()?,
             games: row("games")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
             accents: row("accents")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
+            theme: row("theme")?.map(|json| serde_json::from_str(&json)).transpose()?.unwrap_or_default(),
         })
     }
 
@@ -430,6 +433,11 @@ impl Store {
             &tx,
             "accents",
             (!preferences.accents.is_default()).then(|| serde_json::to_string(&preferences.accents)).transpose()?,
+        )?;
+        set_or_clear(
+            &tx,
+            "theme",
+            (preferences.theme != Theme::default()).then(|| serde_json::to_string(&preferences.theme)).transpose()?,
         )?;
         tx.commit()?;
         Ok(())

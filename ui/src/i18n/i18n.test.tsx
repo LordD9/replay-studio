@@ -48,8 +48,8 @@ describe("language", () => {
     expect(screen.getByText("Victoire")).toBeVisible();
     expect(localStorage.getItem("replay-studio-locale")).toBe("fr");
     expect(sharedPreferences).toEqual([
-      '{"language":"en","minimap":null,"minimap_colours":null,"games":["dow4"],"accents":{}}',
-      '{"language":"fr","minimap":null,"minimap_colours":null,"games":["dow4"],"accents":{}}',
+      '{"language":"en","minimap":null,"minimap_colours":null,"games":["dow4"],"accents":{},"theme":"neon"}',
+      '{"language":"fr","minimap":null,"minimap_colours":null,"games":["dow4"],"accents":{},"theme":"neon"}',
     ]);
 
     first.unmount();

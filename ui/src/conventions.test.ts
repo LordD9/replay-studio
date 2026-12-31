@@ -5,6 +5,7 @@ import { transform } from "lightningcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { ALL_ACCENTS } from "./accents";
+import { ALL_THEMES, DEFAULT_THEME } from "./themes";
 
 const SRC = join(process.cwd(), "src");
 const TOKENS = "theme/tokens.css";
@@ -190,60 +191,84 @@ function contrast(a: string, b: string): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-describe("colour contrast", () => {
-  const token = (name: string): string => {
-    const value = new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\b`, "i").exec(read(TOKENS))?.[1];
-    if (value === undefined) {
-      throw new Error(`${name} is not a six-digit colour in ${TOKENS}`);
-    }
-    return value;
-  };
-
-  it.each([
-    ["--color-text", "--color-bg"],
-    ["--color-text", "--color-surface-3"],
-    ["--color-text-muted", "--color-surface"],
-    ["--color-text-muted", "--color-surface-3"],
-    ["--color-win", "--color-surface"],
-    ["--color-loss", "--color-surface"],
-    ["--color-other", "--color-surface"],
-    ["--color-info", "--color-surface-2"],
-    ["--color-warn", "--color-surface-2"],
-    ["--color-critical", "--color-surface-2"],
-  ])("%s on %s passes WCAG AA for body text", (fg, bg) => {
-    expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-/** Each `[data-accent="name"]` palette of the tokens file, or `:root, [data-accent="pink"]` for the default. */
-function palettes(): Map<string, { accent: string; accent2: string }> {
-  const found = new Map<string, { accent: string; accent2: string }>();
-  const block = /(?:\[data-accent="(\w+)"\])\s*\{([^}]*)\}/g;
-  for (const m of withoutComments(read(TOKENS)).matchAll(block)) {
-    const accent = /--accent:\s*(#[0-9a-f]{6})\b/i.exec(m[2] ?? "")?.[1];
-    const accent2 = /--accent-2:\s*(#[0-9a-f]{6})\b/i.exec(m[2] ?? "")?.[1];
-    if (m[1] !== undefined && accent !== undefined && accent2 !== undefined) {
-      found.set(m[1], { accent, accent2 });
+/** The declarations of each `[data-theme="name"]` block of the tokens file, the default one included. */
+function themeBlocks(): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const m of withoutComments(read(TOKENS)).matchAll(/\[data-theme="(\w+)"\]\s*\{([^}]*)\}/g)) {
+    if (m[1] !== undefined) {
+      found.set(m[1], m[2] ?? "");
     }
   }
   return found;
 }
 
+/** The six-digit colour `name` is set to in `theme`'s block. */
+function themeColour(theme: string, name: string): string {
+  const value = new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\b`, "i").exec(
+    themeBlocks().get(theme) ?? "",
+  )?.[1];
+  if (value === undefined) {
+    throw new Error(`${name} is not a six-digit colour in the ${theme} theme of ${TOKENS}`);
+  }
+  return value;
+}
+
+describe("themes", () => {
+  it("has a block for each theme the server knows, and no other", () => {
+    expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
+  });
+
+  it("wear the default theme before the page sets one", () => {
+    expect(withoutComments(read(TOKENS))).toMatch(
+      new RegExp(`:root,\\s*\\[data-theme="${DEFAULT_THEME}"\\]`),
+    );
+  });
+});
+
+const TEXT_PAIRS = [
+  ["--color-text", "--color-bg"],
+  ["--color-text", "--color-surface-3"],
+  ["--color-text-muted", "--color-surface"],
+  ["--color-text-muted", "--color-surface-3"],
+  ["--color-win", "--color-surface"],
+  ["--color-loss", "--color-surface"],
+  ["--color-other", "--color-surface"],
+  ["--color-info", "--color-surface-2"],
+  ["--color-warn", "--color-surface-2"],
+  ["--color-critical", "--color-surface-2"],
+] as const;
+
+describe("colour contrast", () => {
+  it.each(ALL_THEMES.flatMap((theme) => TEXT_PAIRS.map(([fg, bg]) => [theme, fg, bg] as const)))(
+    "%s: %s on %s passes WCAG AA for body text",
+    (theme, fg, bg) => {
+      expect(contrast(themeColour(theme, fg), themeColour(theme, bg))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+});
+
 describe("accent palettes", () => {
-  const surface = /--color-surface:\s*(#[0-9a-f]{6})\b/i.exec(read(TOKENS))?.[1] ?? "";
-  const onAccent = /--color-on-accent:\s*(#[0-9a-f]{6})\b/i.exec(read(TOKENS))?.[1] ?? "";
-
-  it("has a palette for each accent the server knows, and no other", () => {
-    expect([...palettes().keys()].sort()).toEqual([...ALL_ACCENTS].sort());
+  it("map each accent the server knows to the theme's palette, and no other", () => {
+    const mapped = [
+      ...withoutComments(read(TOKENS)).matchAll(
+        /\[data-accent="(\w+)"\]\s*\{\s*--accent: var\(--palette-\1\);\s*--accent-2: var\(--palette-\1-2\);\s*\}/g,
+      ),
+    ].map((m) => m[1]);
+    expect(mapped.sort()).toEqual([...ALL_ACCENTS].sort());
   });
 
-  it.each(ALL_ACCENTS)("%s keeps the text on it, and itself on a surface, at 4.5:1", (name) => {
-    const palette = palettes().get(name);
-    expect(palette).toBeDefined();
-    expect(contrast(onAccent, palette?.accent ?? "")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(onAccent, palette?.accent2 ?? "")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(palette?.accent ?? "", surface)).toBeGreaterThanOrEqual(4.5);
-  });
+  it.each(ALL_THEMES.flatMap((theme) => ALL_ACCENTS.map((accent) => [theme, accent] as const)))(
+    "%s: %s keeps the text on it, and itself on a surface, at 4.5:1",
+    (theme, accent) => {
+      const onAccent = themeColour(theme, "--color-on-accent");
+      const first = themeColour(theme, `--palette-${accent}`);
+      expect(contrast(onAccent, first)).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(onAccent, themeColour(theme, `--palette-${accent}-2`)),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(first, themeColour(theme, "--color-surface"))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 
   it("is chosen by the player, not set by a game", () => {
     expect(read(TOKENS)).not.toMatch(/\[data-game/);

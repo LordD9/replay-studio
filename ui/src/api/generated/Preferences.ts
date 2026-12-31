@@ -4,6 +4,7 @@ import type { Game } from "./Game";
 import type { Language } from "./Language";
 import type { MinimapBox } from "./MinimapBox";
 import type { MinimapColours } from "./MinimapColours";
+import type { Theme } from "./Theme";
 
 /**
  * Settings of the whole server, shared by the web UI and the MCP agents.
@@ -27,4 +28,8 @@ games: Array<Game>,
  * The accent colour of each game. A game with no entry is `Pink`, so a server that stored nothing keeps
  * the colour the Studio started with.
  */
-accents: { [key in Game]?: Accent }, };
+accents: { [key in Game]?: Accent }, 
+/**
+ * The theme of the whole UI. A server that stored nothing wears `Neon`, the look the Studio started with.
+ */
+theme: Theme, };

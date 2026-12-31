@@ -24,7 +24,7 @@ pub use knowledge::{Doc, Knowledge, KnowledgeBase, KnowledgeDoc, MatchScope, Sco
 pub use lol_summary::parse_lol_log;
 pub use preferences::{
     Accent, Accents, EnabledGames, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames,
-    Preferences, Rgb,
+    Preferences, Rgb, Theme,
 };
 pub use record::{BaselineScope, RecordBaseline};
 pub use retention::{GlobalStoragePolicy, InvalidPolicy, InvalidSpan, Keep, Level, Pins, RetentionPolicy, Span, Spans};

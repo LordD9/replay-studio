@@ -11,7 +11,7 @@ import {
 } from "react-router";
 import { shareLanguage } from "./api/client";
 import type { AuthState } from "./api/generated/AuthState";
-import { useAccent, useAuthState } from "./api/queries";
+import { useAccent, useAuthState, useTheme } from "./api/queries";
 import { AccountMenu } from "./auth/AccountMenu";
 import { DevicesPage } from "./auth/DevicesPage";
 import { GamesPage } from "./auth/GamesPage";
@@ -157,6 +157,10 @@ function Shell() {
   useEffect(() => {
     document.documentElement.dataset.accent = accent;
   }, [accent]);
+  const theme = useTheme();
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   const withNav = !loggedOut && pathname !== paths.setup && pathname !== paths.login;
   return (
     <>

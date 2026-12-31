@@ -46,6 +46,7 @@ export let storedPreferences: Preferences = {
   minimap_colours: null,
   games: ["dow4"],
   accents: {},
+  theme: "neon",
 };
 
 /** Changes what `GET /api/v1/preferences` answers, as if the player had set it from another device. */
@@ -95,6 +96,7 @@ export function stubApi(
     minimap_colours: null,
     games: ["dow4"],
     accents: {},
+    theme: "neon",
   };
   recordBaselines.clear();
   const answer = (call: Call) => {

@@ -11,6 +11,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - A theme preference for the whole UI, stored by the server. `neon` is today's flat look, and `glass` frosts the panels with the same neon palettes. The contrast tests check every theme with every accent.
 - `glass`, the default: a purple glow behind frosted cards and top bar. The frost only runs from a 56rem window up and when the system allows transparency; below that, and for a player who asks their system for less transparency, the panels are opaque.
 
+- The `neon` theme wears Quicksand for its display type, carried in the bundle so the desktop app draws it offline. `neon` also draws one neon per screen now: the accent badge keeps its halo and the surfaces went flat.
+
 ### Changed
 
 - In a WoW review, a teammate's spec notes are now a short group brief (group buffs and externals, the interrupt and the stops with their cooldowns, dispels), at most 900 bytes per spec, instead of the spec's whole utility section. Every spec doc has one, written from the facts it already held. The Blinding Vale test dossier goes from 79,971 to 69,693 bytes against its 80,000 cap.

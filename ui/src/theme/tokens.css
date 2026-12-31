@@ -7,6 +7,7 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource-variable/quicksand/wght.css";
 
 :root,
 [data-theme="neon"],
@@ -37,7 +38,11 @@
 
   /* Text on every accent below: white is 3.2:1 on the pink, this is 6.1:1. A test holds each palette to 4.5:1. */
   --color-on-accent: #0a0c12;
-  --bg-glow: radial-gradient(1200px 420px at 50% -220px, #1d1730 0%, transparent 70%);
+  --bg-glow: radial-gradient(900px 380px at 50% -200px, #1d1730 0%, transparent 70%);
+
+  /* One neon per screen: the accent carries the glow, the surfaces stay flat. */
+  --glow-accent: 0 0 0 1px var(--accent);
+  --glow-soft: 0 0 var(--glow-sm) var(--tint-accent);
 
   /* The six accents as this theme draws them. `[data-accent]` below picks one. */
   --palette-pink: #ff2fd6;
@@ -105,6 +110,8 @@
   --glass-blur: 18px;
   --glass-sheen: color-mix(in srgb, var(--color-text) 12%, transparent);
   --glass-edge: color-mix(in srgb, var(--color-text) 22%, transparent);
+  --glow-accent: 0 0 var(--glow-sm) var(--tint-accent);
+
   --glass-fill: linear-gradient(160deg, var(--glass-sheen), transparent 45%), var(--color-surface);
   --glass-rim: inset 0 var(--border-thin) 0 var(--glass-edge);
 
@@ -142,7 +149,7 @@
   --faction-unknown: #8f98ab;
 
   --font-body: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
+  --font-display: "Quicksand Variable", "Inter Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;

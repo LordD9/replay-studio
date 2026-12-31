@@ -8,7 +8,8 @@
 @import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
 
-:root {
+:root,
+[data-theme="neon"] {
   color-scheme: dark;
 
   --color-bg: #0a0c12;
@@ -35,7 +36,24 @@
 
   /* Text on every accent below: white is 3.2:1 on the pink, this is 6.1:1. A test holds each palette to 4.5:1. */
   --color-on-accent: #0a0c12;
+  --bg-glow: radial-gradient(1200px 420px at 50% -220px, #1d1730 0%, transparent 70%);
 
+  /* The six accents as this theme draws them. `[data-accent]` below picks one. */
+  --palette-pink: #ff2fd6;
+  --palette-pink-2: #8b5cf6;
+  --palette-gold: #ffc233;
+  --palette-gold-2: #ff7a1a;
+  --palette-blue: #3fa9ff;
+  --palette-blue-2: #5b7cff;
+  --palette-green: #3ddc84;
+  --palette-green-2: #14b8a6;
+  --palette-red: #ff4d5e;
+  --palette-red-2: #f0406a;
+  --palette-violet: #a78bfa;
+  --palette-violet-2: #7c6cf0;
+}
+
+:root {
   --dow4-faction-space-marines: #4f8dff;
   --dow4-faction-orks: #6fcf3f;
   --dow4-faction-necrons: #23e0b0;
@@ -184,7 +202,6 @@
   --surface-tint-win: color-mix(in srgb, var(--color-win) 10%, transparent);
   --surface-tint-loss: color-mix(in srgb, var(--color-loss) 10%, transparent);
   --surface-tint-other: color-mix(in srgb, var(--color-other) 8%, transparent);
-  --bg-glow: radial-gradient(1200px 420px at 50% -220px, #1d1730 0%, transparent 70%);
   --diagram-surface:
     linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
     linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
@@ -193,37 +210,38 @@
 
 /*
  * The accent palettes, a closed set named like the server's `Accent`. The player picks one per game: the
- * page and each match set `data-accent`, and no game has a colour of its own. Pink is the default.
+ * page and each match set `data-accent`, and no game has a colour of its own. Pink is the default. The
+ * colours come from the theme's `--palette-*`.
  */
 :root,
 [data-accent="pink"] {
-  --accent: #ff2fd6;
-  --accent-2: #8b5cf6;
+  --accent: var(--palette-pink);
+  --accent-2: var(--palette-pink-2);
 }
 
 [data-accent="gold"] {
-  --accent: #ffc233;
-  --accent-2: #ff7a1a;
+  --accent: var(--palette-gold);
+  --accent-2: var(--palette-gold-2);
 }
 
 [data-accent="blue"] {
-  --accent: #3fa9ff;
-  --accent-2: #5b7cff;
+  --accent: var(--palette-blue);
+  --accent-2: var(--palette-blue-2);
 }
 
 [data-accent="green"] {
-  --accent: #3ddc84;
-  --accent-2: #14b8a6;
+  --accent: var(--palette-green);
+  --accent-2: var(--palette-green-2);
 }
 
 [data-accent="red"] {
-  --accent: #ff4d5e;
-  --accent-2: #f0406a;
+  --accent: var(--palette-red);
+  --accent-2: var(--palette-red-2);
 }
 
 [data-accent="violet"] {
-  --accent: #a78bfa;
-  --accent-2: #7c6cf0;
+  --accent: var(--palette-violet);
+  --accent-2: var(--palette-violet-2);
 }
 
 /* Redeclared under each accent so they follow it. */

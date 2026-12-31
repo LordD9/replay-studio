@@ -15,8 +15,10 @@ import {
   fetchStorage,
 } from "./client";
 import { accentOf } from "../accents";
+import { themeOf } from "../themes";
 import type { Account } from "./generated/Account";
 import type { Accent } from "./generated/Accent";
+import type { Theme } from "./generated/Theme";
 import type { AuthState } from "./generated/AuthState";
 import type { Game } from "./generated/Game";
 
@@ -130,6 +132,11 @@ export function useEnabledGames(): readonly Game[] {
 /** The accent colour `game` wears, from the server's preferences. */
 export function useAccent(game: Game): Accent {
   return accentOf(game, usePreferences().data);
+}
+
+/** The theme of the whole UI, from the server's preferences. */
+export function useTheme(): Theme {
+  return themeOf(usePreferences().data);
 }
 
 export const DEVICES = ["devices"] as const;

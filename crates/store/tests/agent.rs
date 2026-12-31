@@ -40,6 +40,7 @@ fn the_agent_does_not_touch_the_language() {
             minimap_colours: None,
             games: studio::EnabledGames::new(vec![studio::Game::Dow4]).unwrap(),
             accents: studio::Accents::default(),
+            theme: studio::Theme::Neon,
         })
         .unwrap();
 

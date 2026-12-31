@@ -1,6 +1,6 @@
 use studio::{
     Accent, Accents, EnabledGames, Game, InvalidMinimapBox, InvalidRgb, Language, MinimapBox, MinimapColours, NoGames,
-    Preferences, Rgb,
+    Preferences, Rgb, Theme,
 };
 
 #[test]
@@ -38,7 +38,8 @@ fn json_cannot_build_an_invalid_box() {
             minimap: Some(MinimapBox::new(1.0, 2.0, 3.0, 4.0).unwrap()),
             minimap_colours: None,
             games: EnabledGames::default(),
-            accents: Accents::default()
+            accents: Accents::default(),
+            theme: Theme::Neon
         }
     );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);

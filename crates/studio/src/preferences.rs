@@ -225,6 +225,16 @@ pub enum Accent {
     Violet,
 }
 
+/// The look of the whole UI, chosen from a closed set. Each is a `[data-theme]` block of `ui/src/theme/tokens.css`,
+/// with the same name, that redefines the surfaces, text and accent palettes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum Theme {
+    #[default]
+    Neon,
+}
+
 /// The accent the player chose for each game. A game with no entry wears the default, `Pink`, and an entry
 /// that says `Pink` is the same as none, so equal choices are equal values.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -287,4 +297,7 @@ pub struct Preferences {
     #[serde(default)]
     #[ts(as = "BTreeMap<Game, Accent>")]
     pub accents: Accents,
+    /// The theme of the whole UI. A server that stored nothing wears `Neon`, the look the Studio started with.
+    #[serde(default)]
+    pub theme: Theme,
 }

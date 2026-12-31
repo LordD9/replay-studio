@@ -154,7 +154,14 @@ export async function mockApi(
   games: readonly Game[] = ["dow4"],
   accents: Partial<Record<Game, Accent>> = {},
 ): Promise<void> {
-  let preferences = { language: "en", minimap: null, minimap_colours: null, games, accents };
+  let preferences = {
+    language: "en",
+    minimap: null,
+    minimap_colours: null,
+    games,
+    accents,
+    theme: "neon",
+  };
   await page.route(/\/api\/v1\//, (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;

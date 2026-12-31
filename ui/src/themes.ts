@@ -9,7 +9,7 @@ const THEMES: Record<Theme, true> = {
 
 export const ALL_THEMES = Object.keys(THEMES) as Theme[];
 
-/** What the UI wears until the player chooses: the Studio's own look. */
+/** What the UI wears until the player chooses: the Studio's own look, and the server's `Theme::default()`. */
 export const DEFAULT_THEME: Theme = "glass";
 
 /** The theme the player chose, else the default. Before the server answers it is the default. */

@@ -236,6 +236,15 @@ describe("themes", () => {
     expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
   });
 
+  /** The variant `Theme` carries `#[default]` on, read from the Rust source: the server and the UI must agree. */
+  it("agree with the server on which theme is the default", () => {
+    const source = readFileSync(join(SRC, "..", "..", "crates", "studio", "src", "preferences.rs"), "utf8");
+    const block = /pub enum Theme \{([^}]*)\}/.exec(source)?.[1] ?? "";
+    const variant = /#\[default\]\s*(?:\/\/[^\n]*\n\s*)?([A-Z]\w*)/.exec(block)?.[1];
+    expect(variant?.toLowerCase()).toBe(DEFAULT_THEME);
+    expect(variant, "a Theme with no #[default] variant").toBeDefined();
+  });
+
   it("wear the default theme before the page sets one", () => {
     expect(withoutComments(read(TOKENS))).toMatch(
       new RegExp(`:root[^{]*\\[data-theme="${DEFAULT_THEME}"\\]`),

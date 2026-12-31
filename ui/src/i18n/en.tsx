@@ -113,11 +113,20 @@ export const en = {
     save: "Save the games",
     saving: "Saving",
     saved: "Games saved.",
+    themeTitle: "Theme",
+    themeHint:
+      "The look of the whole app. Glass frosts the surfaces over the neon colours; Neon is the flatter look Replay Studio started with.",
+    themeLegend: "Theme",
+    themeSaved: "Theme saved.",
     accentTitle: "Colour",
     accentHint:
       "The colour each game wears across the app. It applies as soon as you pick it, and pink is the default.",
     accentSaved: "Colour saved.",
     accentOption: (colour: string, game: string) => `${colour}, ${game}`,
+  },
+  themes: {
+    glass: { name: "Glass", description: "Frosted panels over the neon colours." },
+    neon: { name: "Neon", description: "Flat dark panels, neon accents." },
   },
   accents: {
     pink: "Pink",

@@ -1,14 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { chooseAccent, chooseGames } from "../api/client";
+import { chooseAccent, chooseGames, chooseTheme } from "../api/client";
 import type { Accent } from "../api/generated/Accent";
 import type { Game } from "../api/generated/Game";
-import { PREFERENCES, useAccent, usePreferences } from "../api/queries";
+import type { Theme } from "../api/generated/Theme";
+import { PREFERENCES, useAccent, usePreferences, useTheme } from "../api/queries";
 import { GamesPicker } from "../components/GamesPicker";
 import { QueryView } from "../components/QueryView";
 import { ALL_GAMES, gameLabel } from "../games";
+import { ALL_THEMES } from "../themes";
 import { useI18n } from "../i18n";
-import { AccentSwatches, Button, Card, Loading, Message, Skeleton, useToast } from "../primitives";
+import { AccentSwatches, Button, Card, Choice, Loading, Message, Skeleton, useToast } from "../primitives";
 import { failureText } from "./failure";
 
 function GamesLoading() {
@@ -42,6 +44,19 @@ function GamesForm({ saved }: { saved: readonly Game[] }) {
   const [games, setGames] = useState<Game[]>([...saved]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function pickTheme(theme: Theme) {
+    setBusy(true);
+    setError(null);
+    try {
+      queryClient.setQueryData(PREFERENCES, await chooseTheme(theme));
+      toast(m.gamesPage.themeSaved);
+    } catch (failure) {
+      setError(failureText(failure, m, locale));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function pickAccent(game: Game, accent: Accent) {
     setBusy(true);
@@ -87,6 +102,13 @@ function GamesForm({ saved }: { saved: readonly Game[] }) {
             setError(null);
           }}
         />
+      </Card>
+      <Card>
+        <h2>{m.gamesPage.themeTitle}</h2>
+        <p className="muted">{m.gamesPage.themeHint}</p>
+        <div className="choices">
+          <ThemeChoice disabled={busy} onPick={(theme) => void pickTheme(theme)} />
+        </div>
       </Card>
       <Card>
         <h2>{m.gamesPage.accentTitle}</h2>
@@ -136,5 +158,36 @@ function GameAccent({
       disabled={disabled}
       onSelect={onPick}
     />
+  );
+}
+
+/** The theme of the whole UI, chosen from `ALL_THEMES`: one radio per look. */
+function ThemeChoice({
+  disabled,
+  onPick,
+}: {
+  disabled: boolean;
+  onPick: (theme: Theme) => void;
+}) {
+  const { m } = useI18n();
+  const theme = useTheme();
+  return (
+    <fieldset className="swatches" disabled={disabled}>
+      <legend>{m.gamesPage.themeLegend}</legend>
+      <div className="choices">
+        {ALL_THEMES.map((option) => (
+          <Choice
+            key={option}
+            name="theme"
+            title={m.themes[option].name}
+            description={m.themes[option].description}
+            checked={theme === option}
+            onSelect={() => {
+              onPick(option);
+            }}
+          />
+        ))}
+      </div>
+    </fieldset>
   );
 }

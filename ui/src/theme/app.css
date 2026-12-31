@@ -1,5 +1,38 @@
 /* Page layouts. Every element they place is a primitive or a plain element. */
 
+/* Glass theme: the frosted surfaces, and the opaque ones the rest of the widths get. */
+
+[data-theme="glass"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-glow);
+}
+
+[data-theme="glass"] .card,
+[data-theme="glass"] .topbar {
+  backdrop-filter: none;
+  background: var(--color-surface);
+  box-shadow: var(--glass-rim), var(--shadow-2);
+}
+
+@media (width < 56rem) {
+  [data-theme="glass"] .topbar {
+    background: color-mix(in srgb, var(--color-bg-raised) 88%, transparent);
+  }
+}
+
+/* Frost over the glow, from a tablet up and only when the system allows transparency. */
+@media (width >= 56rem) and (prefers-reduced-transparency: no-preference) {
+  [data-theme="glass"] .card,
+  [data-theme="glass"] .topbar {
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  }
+}
+
 /* Shell */
 
 .topbar {

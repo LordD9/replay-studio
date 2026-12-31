@@ -160,7 +160,7 @@ export async function mockApi(
     minimap_colours: null,
     games,
     accents,
-    theme: "neon",
+    theme: process.env.THEME ?? "neon",
   };
   await page.route(/\/api\/v1\//, (route) => {
     const url = new URL(route.request().url());

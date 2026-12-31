@@ -8,6 +8,7 @@ import "./theme/tokens.css";
 import "./theme/base.css";
 import "./primitives/primitives.css";
 import "./theme/app.css";
+import "./theme/spike.css";
 
 const container = document.getElementById("root");
 if (container === null) {

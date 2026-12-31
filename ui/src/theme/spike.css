@@ -1,0 +1,186 @@
+/* SPIKE: girly theme directions, for screenshots only. Not for review. */
+@import "@fontsource/fredoka/latin-500.css";
+@import "@fontsource/fredoka/latin-600.css";
+@import "@fontsource-variable/quicksand/wght.css";
+
+/* 1. Néon bonbon */
+[data-theme="candy"] {
+  color-scheme: dark;
+  --color-bg: #12081a;
+  --color-bg-raised: #170b21;
+  --color-surface: #1e0f2b;
+  --color-surface-2: #281538;
+  --color-surface-3: #341c47;
+  --color-border: #3d2152;
+  --color-border-strong: #5a3078;
+  --color-text: #fbefff;
+  --color-text-muted: #c6a9d8;
+  --color-shadow: #0a0310b3;
+  --color-scrim: #0b0410cc;
+  --color-win: #5cf2b0;
+  --color-loss: #ff5c8a;
+  --color-good: #5cf2b0;
+  --color-info: #8fb8ff;
+  --color-warn: #ffc46b;
+  --color-critical: #ff5c8a;
+  --color-on-accent: #12081a;
+  --bg-glow:
+    radial-gradient(900px 480px at 15% -180px, #ff4fd833 0%, transparent 70%),
+    radial-gradient(900px 480px at 90% -120px, #8f6bff33 0%, transparent 70%);
+  --palette-pink: #ff5fdc;
+  --palette-pink-2: #b388ff;
+  --palette-gold: #ffd36b;
+  --palette-gold-2: #ff8fb1;
+  --palette-blue: #7cc4ff;
+  --palette-blue-2: #b388ff;
+  --palette-green: #5cf2b0;
+  --palette-green-2: #7cc4ff;
+  --palette-red: #ff6b8f;
+  --palette-red-2: #ff5fdc;
+  --palette-violet: #c4a1ff;
+  --palette-violet-2: #ff5fdc;
+  --font-display: "Fredoka", "Inter Variable", sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --glow-sm: 10px;
+  --glow-md: 20px;
+}
+
+[data-theme="candy"] .card,
+[data-theme="candy"] .scoreboard {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--color-border));
+  box-shadow: 0 0 0 1px #ff5fdc14, 0 0 28px #ff5fdc1f, var(--shadow-2);
+}
+
+[data-theme="candy"] h1,
+[data-theme="candy"] .scoreboard-map,
+[data-theme="candy"] .brand {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+  letter-spacing: 0.02em;
+}
+
+/* 2. Liquid glass */
+[data-theme="glass"] {
+  color-scheme: dark;
+  --color-bg: #1b0f33;
+  --color-bg-raised: #ffffff10;
+  --color-surface: #ffffff14;
+  --color-surface-2: #ffffff1f;
+  --color-surface-3: #ffffff2b;
+  --color-border: #ffffff2e;
+  --color-border-strong: #ffffff4d;
+  --color-text: #ffffff;
+  --color-text-muted: #e6d6f2;
+  --color-shadow: #1a0b2e80;
+  --color-scrim: #1b0f33cc;
+  --color-win: #7dffc4;
+  --color-loss: #ff8fa8;
+  --color-good: #7dffc4;
+  --color-info: #a8ccff;
+  --color-warn: #ffd58a;
+  --color-critical: #ff8fa8;
+  --color-on-accent: #2a0f3d;
+  --bg-glow:
+    radial-gradient(700px 500px at 10% 10%, #ff6fcf99 0%, transparent 60%),
+    radial-gradient(800px 600px at 90% 30%, #7a5cff99 0%, transparent 60%),
+    radial-gradient(900px 700px at 50% 110%, #ffb38a80 0%, transparent 60%);
+  --palette-pink: #ffa3e6;
+  --palette-pink-2: #c9b0ff;
+  --palette-gold: #ffe08a;
+  --palette-gold-2: #ffb3a1;
+  --palette-blue: #a8d8ff;
+  --palette-blue-2: #c9b0ff;
+  --palette-green: #9dffd2;
+  --palette-green-2: #a8d8ff;
+  --palette-red: #ffa3b5;
+  --palette-red-2: #ffa3e6;
+  --palette-violet: #d6c2ff;
+  --palette-violet-2: #ffa3e6;
+  --font-display: "Quicksand Variable", "Inter Variable", sans-serif;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+}
+
+[data-theme="glass"] body {
+  background-attachment: fixed;
+}
+
+[data-theme="glass"] .card,
+[data-theme="glass"] .scoreboard,
+[data-theme="glass"] .match-row,
+[data-theme="glass"] .topbar,
+[data-theme="glass"] .state {
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+[data-theme="glass"] .card,
+[data-theme="glass"] .scoreboard {
+  background-image: linear-gradient(160deg, #ffffff26, #ffffff08 45%);
+  box-shadow: inset 0 1px 0 #ffffff59, 0 12px 40px var(--color-shadow);
+}
+
+[data-theme="glass"] h1,
+[data-theme="glass"] .scoreboard-map,
+[data-theme="glass"] .panel-title {
+  font-weight: 700;
+  text-transform: none;
+}
+
+@media (width >= 56rem) {
+  [data-theme="glass"] .match-table td {
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+}
+
+/* 3. Kawaii pastel (light) */
+[data-theme="pastel"] {
+  color-scheme: light;
+  --color-bg: #f7f1ff;
+  --color-bg-raised: #fdfaff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6eefe;
+  --color-surface-3: #ede1fb;
+  --color-border: #e6d8f6;
+  --color-border-strong: #cdb6ea;
+  --color-text: #3a2556;
+  --color-text-muted: #6f5a8c;
+  --color-shadow: #8d6bc23d;
+  --color-scrim: #3a255699;
+  --color-win: #138a5e;
+  --color-loss: #d13a6b;
+  --color-other: #7d7390;
+  --color-good: #138a5e;
+  --color-info: #3d6fd1;
+  --color-warn: #a35f00;
+  --color-critical: #d13a6b;
+  --color-on-accent: #ffffff;
+  --bg-glow:
+    radial-gradient(800px 420px at 0% -100px, #ffd3ee 0%, transparent 70%),
+    radial-gradient(800px 420px at 100% -100px, #d8f5ec 0%, transparent 70%);
+  --palette-pink: #c7368f;
+  --palette-pink-2: #8a4fd6;
+  --palette-gold: #9a5b00;
+  --palette-gold-2: #c7368f;
+  --palette-blue: #2f66c4;
+  --palette-blue-2: #8a4fd6;
+  --palette-green: #137a55;
+  --palette-green-2: #2f66c4;
+  --palette-red: #c42f55;
+  --palette-red-2: #c7368f;
+  --palette-violet: #7a45c9;
+  --palette-violet-2: #c7368f;
+  --font-display: "Fredoka", "Inter Variable", sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-1: 0 2px 6px var(--color-shadow);
+  --shadow-2: 0 10px 30px var(--color-shadow);
+  --annotation-halo-color: #ffffff;
+}
+
+[data-theme="pastel"] .card,
+[data-theme="pastel"] .scoreboard {
+  box-shadow: 0 10px 30px var(--color-shadow);
+}

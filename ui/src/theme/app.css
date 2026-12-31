@@ -574,7 +574,8 @@
 
 .scoreboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  /* The sides may shrink to their longest team name; the map name takes the rest and wraps. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) var(--space-7);

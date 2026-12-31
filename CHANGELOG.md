@@ -19,6 +19,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Fixed
 
+- On a match page, a long map name no longer runs under the team names: it wraps in the middle column instead of widening it.
+
 - In the Windows app, the setup and the settings now say whether the log exists at the path in the field, not at the default install path. A WoW install on another drive no longer shows "No Logs folder found" once its folder is chosen (#233).
 
 ## [0.8.0] - 2026-12-28

@@ -1,5 +1,6 @@
 import type { Page, Route } from "@playwright/test";
 import type { Accent } from "../src/api/generated/Accent";
+import type { Theme } from "../src/api/generated/Theme";
 import type { AuthState } from "../src/api/generated/AuthState";
 import type { Device } from "../src/api/generated/Device";
 import type { MatchSummary } from "../src/api/generated/MatchSummary";
@@ -153,6 +154,7 @@ export async function mockApi(
   auth: AuthState = LOGGED_IN,
   games: readonly Game[] = ["dow4"],
   accents: Partial<Record<Game, Accent>> = {},
+  theme: Theme = "glass",
 ): Promise<void> {
   let preferences = {
     language: "en",
@@ -160,7 +162,7 @@ export async function mockApi(
     minimap_colours: null,
     games,
     accents,
-    theme: "neon",
+    theme,
   };
   await page.route(/\/api\/v1\//, (route) => {
     const url = new URL(route.request().url());

@@ -8,7 +8,8 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ### Added
 
-- A theme preference for the whole UI, stored by the server. `neon`, today's look, is the only theme and the default. The contrast tests now check every theme with every accent.
+- A theme preference for the whole UI, stored by the server. `neon` is today's flat look, and `glass` frosts the panels with the same neon palettes. The contrast tests check every theme with every accent.
+- `glass`, the default: a purple glow behind frosted cards and top bar. The frost only runs from a 56rem window up and when the system allows transparency; below that, and for a player who asks their system for less transparency, the panels are opaque.
 
 ### Changed
 

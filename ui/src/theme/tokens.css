@@ -9,7 +9,8 @@
 @import "@fontsource/barlow-condensed/latin-700.css";
 
 :root,
-[data-theme="neon"] {
+[data-theme="neon"],
+[data-theme="glass"] {
   color-scheme: dark;
 
   --color-bg: #0a0c12;
@@ -51,6 +52,70 @@
   --palette-red-2: #f0406a;
   --palette-violet: #a78bfa;
   --palette-violet-2: #7c6cf0;
+}
+
+/*
+ * Liquid glass: the same neon palettes under frosted surfaces. Every colour here is a token or a mix of
+ * one, so the convention test holds and a palette change never leaves this block stale.
+ */
+[data-theme="glass"] {
+  color-scheme: dark;
+
+  --color-bg: #1a1130;
+  --color-bg-raised: #241640;
+  --color-surface: color-mix(in srgb, #1a1130 88%, #f4ecff);
+  --color-surface-2: color-mix(in srgb, #1a1130 82%, #f4ecff);
+  --color-surface-3: color-mix(in srgb, #1a1130 76%, #f4ecff);
+  --color-border: color-mix(in srgb, #1a1130 60%, #f4ecff);
+  --color-border-strong: color-mix(in srgb, #1a1130 40%, #f4ecff);
+  --color-text: #f4ecff;
+  --color-text-muted: #cfc0e6;
+  --color-shadow: #0d0620cc;
+  --color-scrim: #120a24e6;
+  --color-video: #000000;
+
+  --color-win: #55f0b8;
+  --color-loss: #ff6f9e;
+  --color-other: #b3a8c9;
+
+  --color-good: #55f0b8;
+  --color-info: #8fc2ff;
+  --color-warn: #ffc978;
+  --color-critical: #ff6f9e;
+
+  --color-on-accent: #12081a;
+  --bg-glow:
+    radial-gradient(1100px 520px at 12% -180px, #ff2fd626 0%, transparent 70%),
+    radial-gradient(1000px 520px at 88% -120px, #8b5cf626 0%, transparent 70%),
+    radial-gradient(900px 600px at 50% 120%, #ff7a4d1a 0%, transparent 70%);
+
+  --palette-pink: #ff2fd6;
+  --palette-pink-2: #8b5cf6;
+  --palette-gold: #ffc233;
+  --palette-gold-2: #ff7a1a;
+  --palette-blue: #3fa9ff;
+  --palette-blue-2: #5b7cff;
+  --palette-green: #3ddc84;
+  --palette-green-2: #14b8a6;
+  --palette-red: #ff4d5e;
+  --palette-red-2: #f0406a;
+  --palette-violet: #a78bfa;
+  --palette-violet-2: #7c6cf0;
+
+  --glass-blur: 18px;
+  --glass-sheen: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --glass-edge: color-mix(in srgb, var(--color-text) 22%, transparent);
+  --glass-fill: linear-gradient(160deg, var(--glass-sheen), transparent 45%), var(--color-surface);
+  --glass-rim: inset 0 var(--border-thin) 0 var(--glass-edge);
+
+  --shadow-1: 0 1px 2px var(--color-shadow);
+  --shadow-2: 0 10px 32px var(--color-shadow);
+  --shadow-3: 0 22px 70px var(--color-shadow);
+}
+
+/* The frosted chip: an accent, a badge or the primary button keeps the neon of its palette, never a glare. */
+[data-theme="glass"] {
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent);
 }
 
 :root {

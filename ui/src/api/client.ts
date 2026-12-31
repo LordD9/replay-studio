@@ -24,6 +24,7 @@ import type { RetentionPolicy } from "./generated/RetentionPolicy";
 import type { Span } from "./generated/Span";
 import type { StorageReport } from "./generated/StorageReport";
 import type { StoredMatch } from "./generated/StoredMatch";
+import type { Theme } from "./generated/Theme";
 import { ALL_GAMES } from "../games";
 
 const LIST_LIMIT = 200;
@@ -226,6 +227,11 @@ export async function enableGames(games: readonly Game[]): Promise<Preferences> 
 /** Replaces the games the server shows, removals included, and keeps the rest of the preferences. */
 export async function chooseGames(games: readonly Game[]): Promise<Preferences> {
   return await savePreferences({ ...(await fetchPreferences()), games: [...games] });
+}
+
+/** Sets the look of the whole UI and keeps the rest of the preferences. */
+export async function chooseTheme(theme: Theme): Promise<Preferences> {
+  return await savePreferences({ ...(await fetchPreferences()), theme });
 }
 
 /** Sets the accent colour of one game and keeps the rest of the preferences. */

@@ -125,11 +125,20 @@ export const fr: Messages = {
     save: "Enregistrer les jeux",
     saving: "Enregistrement",
     saved: "Jeux enregistrés.",
+    themeTitle: "Thème",
+    themeHint:
+      "L’apparence de toute l’application. Verre dépose un givre sur les panneaux, au-dessus des couleurs néon. Néon est l’aspect plus plat que Replay Studio a toujours eu.",
+    themeLegend: "Thème",
+    themeSaved: "Thème enregistré.",
     accentTitle: "Couleur",
     accentHint:
       "La couleur que porte chaque jeu dans toute l’application. Elle s’applique dès que vous la choisissez, et le rose est la couleur par défaut.",
     accentSaved: "Couleur enregistrée.",
     accentOption: (colour: string, game: string) => `${colour}, ${game}`,
+  },
+  themes: {
+    glass: { name: "Verre", description: "Panneaux givrés sur les couleurs néon." },
+    neon: { name: "Néon", description: "Panneaux sombres et plats, accents néon." },
   },
   accents: {
     pink: "Rose",

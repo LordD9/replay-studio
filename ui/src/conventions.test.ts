@@ -34,8 +34,11 @@ const LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em|pt|cm|mm|in|ch|ex)\b/;
 
 /** The one width at which layouts change. Anything wider is a desktop, a tablet included. */
 const PHONE = "@media (width < 56rem)";
+/** The one width a layout may grow a dense effect back at, and only when the system allows it. */
+const FROST = "@media (width >= 56rem) and (prefers-reduced-transparency: no-preference)";
 const MEDIA_QUERIES = new Set([
   PHONE,
+  FROST,
   "@media (pointer: coarse)",
   "@media (prefers-reduced-motion: reduce)",
 ]);
@@ -79,7 +82,7 @@ describe("design tokens", () => {
         withoutComments(read(path))
           .split("\n")
           .map((line, i) => ({ where: `${path}:${String(i + 1)}`, line }))
-          .filter(({ line }) => line.trim() !== `${PHONE} {`)
+          .filter(({ line }) => ![`${PHONE} {`, `${FROST} {`].includes(line.trim()))
           .filter(({ line }) => COLOUR.test(line) || NAMED_COLOUR.test(line) || LENGTH.test(line))
           .map(({ where, line }) => `${where} ${line.trim()}`),
       ),
@@ -186,6 +189,16 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** `hex` mixed that far towards `towards`, the way `color-mix(in srgb, ...)` does it. */
+function shade(hex: string, share: number, towards = "#000000"): string {
+  const channel = (from: string, at: number) =>
+    Math.round(
+      parseInt(from.slice(at, at + 2), 16) * share +
+        parseInt(towards.slice(at, at + 2), 16) * (1 - share),
+    );
+  return `#${[1, 3, 5].map((at) => channel(hex, at).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
@@ -194,9 +207,12 @@ function contrast(a: string, b: string): number {
 /** The declarations of each `[data-theme="name"]` block of the tokens file, the default one included. */
 function themeBlocks(): Map<string, string> {
   const found = new Map<string, string>();
-  for (const m of withoutComments(read(TOKENS)).matchAll(/\[data-theme="(\w+)"\]\s*\{([^}]*)\}/g)) {
-    if (m[1] !== undefined) {
-      found.set(m[1], m[2] ?? "");
+  for (const m of withoutComments(read(TOKENS)).matchAll(
+    /(?:\[data-theme="(\w+)"\][^{}]*)+\{([^}]*)\}/g,
+  )) {
+    const name = /\[data-theme="(\w+)"\]/.exec(m[0])?.[1];
+    if (name !== undefined) {
+      found.set(name, `${found.get(name) ?? ""}\n${m[2] ?? ""}`);
     }
   }
   return found;
@@ -204,9 +220,16 @@ function themeBlocks(): Map<string, string> {
 
 /** The six-digit colour `name` is set to in `theme`'s block. */
 function themeColour(theme: string, name: string): string {
-  const value = new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\b`, "i").exec(
-    themeBlocks().get(theme) ?? "",
-  )?.[1];
+  const block = themeBlocks().get(theme) ?? "";
+  const declared = new RegExp(`${name}:\\s*([^;]+);`, "i").exec(block)?.[1] ?? "";
+  const value = /^#[0-9a-f]{6}$/i.test(declared.trim())
+    ? declared.trim()
+    : /^#[0-9a-f]{6}\b/i.exec(declared.trim())?.[0];
+  if (value === undefined) {
+    const mixed = /color-mix\(in srgb,\s*(#[0-9a-f]{6})\s+(\d+)%,/i.exec(declared);
+    const [base, share] = [mixed?.[1], Number(mixed?.[2])];
+    if (base !== undefined && !Number.isNaN(share)) return shade(base, share / 100);
+  }
   if (value === undefined) {
     throw new Error(`${name} is not a six-digit colour in the ${theme} theme of ${TOKENS}`);
   }
@@ -218,9 +241,21 @@ describe("themes", () => {
     expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
   });
 
+  /** The variant `Theme` carries `#[default]` on, read from the Rust source: the server and the UI must agree. */
+  it("agree with the server on which theme is the default", () => {
+    const source = readFileSync(
+      join(SRC, "..", "..", "crates", "studio", "src", "preferences.rs"),
+      "utf8",
+    );
+    const block = /pub enum Theme \{([^}]*)\}/.exec(source)?.[1] ?? "";
+    const variant = /#\[default\]\s*(?:\/\/[^\n]*\n\s*)?([A-Z]\w*)/.exec(block)?.[1];
+    expect(variant?.toLowerCase()).toBe(DEFAULT_THEME);
+    expect(variant, "a Theme with no #[default] variant").toBeDefined();
+  });
+
   it("wear the default theme before the page sets one", () => {
     expect(withoutComments(read(TOKENS))).toMatch(
-      new RegExp(`:root,\\s*\\[data-theme="${DEFAULT_THEME}"\\]`),
+      new RegExp(`:root[^{]*\\[data-theme="${DEFAULT_THEME}"\\]`),
     );
   });
 });

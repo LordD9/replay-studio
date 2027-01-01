@@ -170,7 +170,20 @@ function Shell() {
           <span className="brand-name">{m.app.name}</span>
         </Link>
         {withNav && (
-          <nav className="topbar-nav" aria-label={m.app.nav}>
+          <nav
+            className="topbar-nav"
+            aria-label={m.app.nav}
+            onFocus={(event) => {
+              const link = event.target;
+              const rail = event.currentTarget;
+              if (!(link instanceof HTMLAnchorElement) || !link.matches(":focus-visible")) return;
+              if (rail.scrollWidth <= rail.clientWidth) return;
+              const railBox = rail.getBoundingClientRect();
+              const linkBox = link.getBoundingClientRect();
+              rail.scrollLeft +=
+                linkBox.left - railBox.left - (rail.clientWidth - linkBox.width) / 2;
+            }}
+          >
             <NavLink
               to={listLink(linkGame)}
               className={({ isActive }) =>

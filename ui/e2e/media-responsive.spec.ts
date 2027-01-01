@@ -257,6 +257,15 @@ test("remote media receptions fit 390x844 at 100, 105 and 110 percent root text"
       `Media bottom overlap at root text ${String(scale)}%: ${report.bottomOverlaps.join("; ")}`,
     ).toEqual([]);
   }
+
+  const navigation = page.locator(".topbar-nav");
+  const lastLink = navigation.locator("a").last();
+  await lastLink.scrollIntoViewIfNeeded();
+  await expect(lastLink).toBeInViewport({ ratio: 0.99 });
+  expect(
+    await page.evaluate(overflowing),
+    "Scrolling the navigation rail must not widen the page",
+  ).toEqual([]);
 });
 
 for (const route of ROUTES) {
@@ -279,6 +288,83 @@ for (const route of ROUTES) {
     });
   }
 }
+
+test("remote navigation keeps the focus ring inside its rail at 390x844", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "iphone-18-pro", "Use the iPhone WebKit project at 390x844");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const percentage of [100, 110]) {
+    await open(page, MEDIA_REMOTE);
+    await page.evaluate((value) => {
+      document.documentElement.style.fontSize = `${String(value)}%`;
+    }, percentage);
+    await page.locator(".brand").focus();
+
+    const links = page.locator(".topbar-nav a");
+    for (let index = 0; index < (await links.count()); index += 1) {
+      const link = links.nth(index);
+      const name = String(await link.textContent());
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((el) => el.matches(":focus-visible")), name).toBe(true);
+      await expect
+        .poll(
+          () =>
+            link.evaluate((el) => {
+              const rail = el.parentElement;
+              if (rail === null) throw new Error("Navigation link has no rail");
+              const style = getComputedStyle(el);
+              const outset =
+                Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
+              const box = el.getBoundingClientRect();
+              const railBox = rail.getBoundingClientRect();
+              return Math.max(
+                railBox.left - (box.left - outset),
+                railBox.top - (box.top - outset),
+                box.right + outset - railBox.right,
+                box.bottom + outset - railBox.bottom,
+              );
+            }),
+          { message: `${name} at ${String(percentage)}% focus ring stays clipped` },
+        )
+        .toBeLessThanOrEqual(0.1);
+    }
+  }
+});
+
+test("remote pointer activates a partially visible navigation link", async ({ page }, info) => {
+  test.skip(
+    info.project.name !== "iphone-18-pro" && info.project.name !== "desktop",
+    "Use iPhone WebKit or desktop Chromium at 390x844",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, MEDIA_REMOTE);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "110%";
+  });
+
+  const target = await page.locator(".topbar-nav a").evaluateAll((links) => {
+    for (const el of links) {
+      if (!(el instanceof HTMLAnchorElement) || el.parentElement === null) continue;
+      const box = el.getBoundingClientRect();
+      const railBox = el.parentElement.getBoundingClientRect();
+      if (box.left >= railBox.left && box.right <= railBox.right) continue;
+      const left = Math.max(box.left, railBox.left);
+      const right = Math.min(box.right, railBox.right);
+      if (right - left >= 8) {
+        return { href: el.href, x: left + 2, y: box.top + box.height / 2 };
+      }
+    }
+    throw new Error("No partially visible navigation link");
+  });
+  if (info.project.name === "iphone-18-pro") {
+    await page.touchscreen.tap(target.x, target.y);
+  } else {
+    await page.mouse.click(target.x, target.y);
+  }
+  await expect.poll(() => new URL(page.url()).pathname).toBe(new URL(target.href).pathname);
+});
 
 test("bottom overlap probe detects and clears a synthetic fixed nav", async ({ page }, info) => {
   test.skip(info.project.name !== "iphone-18-pro", "Use the iPhone WebKit project at 390x844");

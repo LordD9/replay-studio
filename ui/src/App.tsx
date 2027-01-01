@@ -35,6 +35,7 @@ import { MediaPage } from "./pages/MediaPage";
 import { ButtonLink, Card, EmptyState, Loading, Skeleton, ToastProvider } from "./primitives";
 import { listLink } from "./listing";
 import { paths } from "./paths";
+import { THEMES } from "./themes";
 
 function NotFound() {
   const { m } = useI18n();
@@ -160,6 +161,7 @@ function Shell() {
   const theme = useTheme();
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = THEMES[theme].colorScheme;
   }, [theme]);
   const withNav = !loggedOut && pathname !== paths.setup && pathname !== paths.login;
   return (

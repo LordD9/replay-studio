@@ -127,7 +127,7 @@ export const fr: Messages = {
     saved: "Jeux enregistrés.",
     themeTitle: "Thème",
     themeHint:
-      "L’apparence de toute l’application. Verre dépose un givre sur les panneaux, au-dessus des couleurs néon. Néon est l’aspect plus plat que Replay Studio a toujours eu.",
+      "L’apparence de toute l’application. Verre givre les couleurs néon. Néon est plat et sombre. Grimdark associe charbon et os.",
     themeLegend: "Thème",
     themeSaved: "Thème enregistré.",
     accentTitle: "Couleur",
@@ -139,6 +139,10 @@ export const fr: Messages = {
   themes: {
     glass: { name: "Verre", description: "Panneaux givrés sur les couleurs néon." },
     neon: { name: "Néon", description: "Panneaux sombres et plats, accents néon." },
+    grimdark: {
+      name: "Grimdark",
+      description: "Surfaces charbon, texte os et couleurs héraldiques atténuées.",
+    },
   },
   accents: {
     pink: "Rose",

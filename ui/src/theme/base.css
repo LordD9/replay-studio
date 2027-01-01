@@ -7,6 +7,7 @@
 :root {
   font-family: var(--font-body);
   font-size: var(--text-md);
+  font-weight: var(--weight-regular);
   line-height: var(--leading-body);
   color: var(--color-text);
   background: var(--color-bg);

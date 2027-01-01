@@ -167,3 +167,21 @@ fn an_unknown_accent_or_game_is_refused() {
     assert!(accents(r#"{"wow":"chartreuse"}"#).is_err());
     assert!(accents(r#"{"chess":"gold"}"#).is_err());
 }
+
+#[test]
+fn glass_is_the_default_theme() {
+    assert_eq!(Theme::default(), Theme::Glass);
+    assert_eq!(Preferences::default().theme, Theme::Glass);
+}
+
+#[test]
+fn themes_serialize_as_kebab_case_names() {
+    assert_eq!(serde_json::to_value(Theme::Neon).unwrap(), serde_json::json!("neon"));
+    assert_eq!(serde_json::to_value(Theme::Glass).unwrap(), serde_json::json!("glass"));
+    assert_eq!(serde_json::to_value(Theme::Grimdark).unwrap(), serde_json::json!("grimdark"));
+}
+
+#[test]
+fn grimdark_deserializes_from_its_wire_name() {
+    assert_eq!(serde_json::from_str::<Theme>(r#""grimdark""#).unwrap(), Theme::Grimdark);
+}

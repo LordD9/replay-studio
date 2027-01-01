@@ -33,6 +33,17 @@
   }
 }
 
+[data-theme="grimdark"] .card,
+[data-theme="grimdark"] .topbar {
+  backdrop-filter: none;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+[data-theme="grimdark"] .topbar {
+  background: var(--color-bg-raised);
+}
+
 /* Shell */
 
 .topbar {
@@ -599,6 +610,11 @@
   overflow-wrap: anywhere;
 }
 
+[data-theme="grimdark"] .scoreboard-map {
+  font-size: var(--text-3xl);
+  text-wrap: balance;
+}
+
 .scoreboard-facts {
   display: flex;
   flex-wrap: wrap;
@@ -751,6 +767,7 @@
   border: var(--border-thin) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-video);
+  color: var(--color-on-video);
   box-shadow: var(--shadow-3);
 }
 
@@ -837,6 +854,22 @@ kbd {
   position: absolute;
   overflow: visible;
   pointer-events: none;
+}
+
+.annotation-overlay .tone-good {
+  --tone: var(--color-on-video-good);
+}
+
+.annotation-overlay .tone-info {
+  --tone: var(--color-on-video-info);
+}
+
+.annotation-overlay .tone-warn {
+  --tone: var(--color-on-video-warn);
+}
+
+.annotation-overlay .tone-critical {
+  --tone: var(--color-on-video-critical);
 }
 
 .annotation-overlay g[data-shape] > :not(text) {
@@ -1534,7 +1567,7 @@ kbd {
   border: var(--border-thin) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-video);
-  color: var(--color-text-muted);
+  color: var(--color-on-video-muted);
   font-size: var(--text-xs);
   cursor: pointer;
 }

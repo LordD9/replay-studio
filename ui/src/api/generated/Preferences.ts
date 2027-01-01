@@ -30,6 +30,6 @@ games: Array<Game>,
  */
 accents: { [key in Game]?: Accent }, 
 /**
- * The theme of the whole UI. A server that stored nothing wears `Neon`, the look the Studio started with.
+ * The theme of the whole UI. A server that stored nothing wears `Glass`, the look the Studio started with.
  */
 theme: Theme, };

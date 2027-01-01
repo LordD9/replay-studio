@@ -1,10 +1,16 @@
 import type { Preferences } from "./api/generated/Preferences";
 import type { Theme } from "./api/generated/Theme";
 
+export interface ThemeMeta {
+  colorScheme: "dark" | "light";
+}
+
 /** Every theme the server knows. A new one is a compile error here, then a `[data-theme]` block in `theme/tokens.css`. */
-const THEMES: Record<Theme, true> = {
-  glass: true,
-  neon: true,
+export const THEMES: Record<Theme, ThemeMeta> = {
+  glass: { colorScheme: "dark" },
+  neon: { colorScheme: "dark" },
+  grimdark: { colorScheme: "dark" },
+  "high-fantasy": { colorScheme: "light" },
 };
 
 export const ALL_THEMES = Object.keys(THEMES) as Theme[];

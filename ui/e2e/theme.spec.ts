@@ -12,15 +12,27 @@ const cardFrost = () => {
 };
 
 const themeOnPage = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
+const colorScheme = (page: Page) => page.evaluate(() => document.documentElement.style.colorScheme);
 
 /*
- * The surface colour the page actually painted. Both themes share one body background, so the surface token
- * is what a player sees change, and the HTML attribute can land a style pass before it.
+ * The surface colour the page actually painted. The HTML attribute can land a style pass before it,
+ * so read the token after the app renders.
  */
 const surface = (page: Page) =>
   page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue("--color-surface").trim(),
   );
+
+const matchGlow = (page: Page) =>
+  page.evaluate(() => {
+    const match = document.querySelector(".match[data-accent]");
+    if (match === null) throw new Error("match accent missing");
+    const style = getComputedStyle(match);
+    return {
+      accent: style.getPropertyValue("--accent").trim(),
+      glow: style.getPropertyValue("--glow-accent").trim(),
+    };
+  });
 
 test("glass is the theme before the player chooses one", async ({ page }) => {
   await mockApi(page);
@@ -44,6 +56,30 @@ test("a theme chosen in the settings applies at once and survives a reload", asy
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "neon");
 });
+
+for (const [theme, name, scheme] of [
+  ["grimdark", /^Grimdark/, "dark"],
+  ["high-fantasy", /^High fantasy/, "light"],
+] as const) {
+  test(`${theme} chosen in the settings applies at once and survives a reload`, async ({
+    page,
+  }) => {
+    await mockApi(page);
+    await page.goto("/account/games");
+    await page.getByRole("radio", { name }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect.poll(() => colorScheme(page)).toBe(scheme);
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect.poll(() => colorScheme(page)).toBe(scheme);
+
+    await page.goto("/matches/dow4/S1");
+    await expect(page.locator(".match[data-accent]")).toBeVisible();
+    const { accent, glow } = await matchGlow(page);
+    expect(glow).toBe(`0 0 0 1px ${accent}`);
+  });
+}
 
 test("glass frosts a card from a tablet up, and only when the system allows it", async ({
   page,

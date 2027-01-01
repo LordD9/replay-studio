@@ -5,7 +5,7 @@ import { transform } from "lightningcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { ALL_ACCENTS } from "./accents";
-import { ALL_THEMES, DEFAULT_THEME } from "./themes";
+import { ALL_THEMES, DEFAULT_THEME, THEMES } from "./themes";
 
 const SRC = join(process.cwd(), "src");
 const TOKENS = "theme/tokens.css";
@@ -208,9 +208,9 @@ function contrast(a: string, b: string): number {
 function themeBlocks(): Map<string, string> {
   const found = new Map<string, string>();
   for (const m of withoutComments(read(TOKENS)).matchAll(
-    /(?:\[data-theme="(\w+)"\][^{}]*)+\{([^}]*)\}/g,
+    /(?:\[data-theme="([\w-]+)"\][^{}]*)+\{([^}]*)\}/g,
   )) {
-    const name = /\[data-theme="(\w+)"\]/.exec(m[0])?.[1];
+    const name = /\[data-theme="([\w-]+)"\]/.exec(m[0])?.[1];
     if (name !== undefined) {
       found.set(name, `${found.get(name) ?? ""}\n${m[2] ?? ""}`);
     }
@@ -218,10 +218,14 @@ function themeBlocks(): Map<string, string> {
   return found;
 }
 
-/** The six-digit colour `name` is set to in `theme`'s block. */
+/** The six-digit colour `name` resolves to in `theme`. */
 function themeColour(theme: string, name: string): string {
-  const block = themeBlocks().get(theme) ?? "";
-  const declared = new RegExp(`${name}:\\s*([^;]+);`, "i").exec(block)?.[1] ?? "";
+  const css = withoutComments(read(TOKENS));
+  const root = /:root\b[^{}]*\{([^}]*)\}/g;
+  const declarations = [...css.matchAll(root)].map((m) => m[1] ?? "").join("\n");
+  const block = `${declarations}\n${themeBlocks().get(theme) ?? ""}`;
+  const matches = [...block.matchAll(new RegExp(`${name}:\\s*([^;]+);`, "gi"))];
+  const declared = matches.at(-1)?.[1] ?? "";
   const value = /^#[0-9a-f]{6}$/i.test(declared.trim())
     ? declared.trim()
     : /^#[0-9a-f]{6}\b/i.exec(declared.trim())?.[0];
@@ -241,6 +245,11 @@ describe("themes", () => {
     expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
   });
 
+  it.each(ALL_THEMES)("%s declares its registered color scheme", (theme) => {
+    const block = themeBlocks().get(theme) ?? "";
+    expect(block).toMatch(new RegExp(`color-scheme:\\s*${THEMES[theme].colorScheme}\\s*;`));
+  });
+
   /** The variant `Theme` carries `#[default]` on, read from the Rust source: the server and the UI must agree. */
   it("agree with the server on which theme is the default", () => {
     const source = readFileSync(
@@ -249,7 +258,8 @@ describe("themes", () => {
     );
     const block = /pub enum Theme \{([^}]*)\}/.exec(source)?.[1] ?? "";
     const variant = /#\[default\]\s*(?:\/\/[^\n]*\n\s*)?([A-Z]\w*)/.exec(block)?.[1];
-    expect(variant?.toLowerCase()).toBe(DEFAULT_THEME);
+    const value = variant?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+    expect(value).toBe(DEFAULT_THEME);
     expect(variant, "a Theme with no #[default] variant").toBeDefined();
   });
 
@@ -271,6 +281,40 @@ const TEXT_PAIRS = [
   ["--color-info", "--color-surface-2"],
   ["--color-warn", "--color-surface-2"],
   ["--color-critical", "--color-surface-2"],
+  ["--color-on-accent", "--color-critical"],
+] as const;
+
+const VIDEO_PAIRS = [
+  ["--color-on-video", "--color-video"],
+  ["--color-on-video-muted", "--color-video"],
+  ["--color-on-video-good", "--color-video"],
+  ["--color-on-video-info", "--color-video"],
+  ["--color-on-video-warn", "--color-video"],
+  ["--color-on-video-critical", "--color-video"],
+] as const;
+
+const FACTION_TOKENS = [
+  "--dow4-faction-space-marines",
+  "--dow4-faction-orks",
+  "--dow4-faction-necrons",
+  "--dow4-faction-adeptus-mechanicus",
+  "--wow-class-death-knight",
+  "--wow-class-demon-hunter",
+  "--wow-class-druid",
+  "--wow-class-evoker",
+  "--wow-class-hunter",
+  "--wow-class-mage",
+  "--wow-class-monk",
+  "--wow-class-paladin",
+  "--wow-class-priest",
+  "--wow-class-rogue",
+  "--wow-class-shaman",
+  "--wow-class-warlock",
+  "--wow-class-warrior",
+  "--lol-champion",
+  "--lol-team-blue",
+  "--lol-team-red",
+  "--faction-unknown",
 ] as const;
 
 describe("colour contrast", () => {
@@ -280,6 +324,35 @@ describe("colour contrast", () => {
       expect(contrast(themeColour(theme, fg), themeColour(theme, bg))).toBeGreaterThanOrEqual(4.5);
     },
   );
+
+  it.each(ALL_THEMES.flatMap((theme) => VIDEO_PAIRS.map(([fg, bg]) => [theme, fg, bg] as const)))(
+    "%s: %s on %s keeps video text and annotations readable",
+    (theme, fg, bg) => {
+      expect(contrast(themeColour(theme, fg), themeColour(theme, bg))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each(
+    ["grimdark", "high-fantasy"].flatMap((theme) =>
+      FACTION_TOKENS.map((token) => [theme, token] as const),
+    ),
+  )("%s: %s keeps faction icons visible on their surfaces", (theme, token) => {
+    const faction = themeColour(theme, token);
+    const surface = themeColour(theme, "--color-surface");
+    const surface2 = themeColour(theme, "--color-surface-2");
+    const surface3 = themeColour(theme, "--color-surface-3");
+    const backgrounds = [
+      surface,
+      surface2,
+      surface3,
+      shade(faction, 0.14, surface),
+      shade(faction, 0.26, surface),
+      shade(faction, 0.14, surface2),
+    ];
+    for (const background of backgrounds) {
+      expect(contrast(faction, background), `${token} on ${background}`).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 describe("accent palettes", () => {

@@ -115,7 +115,7 @@ export const en = {
     saved: "Games saved.",
     themeTitle: "Theme",
     themeHint:
-      "The look of the whole app. Glass frosts the surfaces over the neon colours; Neon is the flatter look Replay Studio started with.",
+      "The look of the whole app. Glass frosts the neon colours. Neon is flat and dark. Grimdark uses charcoal and bone. High fantasy uses parchment and jewel tones.",
     themeLegend: "Theme",
     themeSaved: "Theme saved.",
     accentTitle: "Colour",
@@ -127,6 +127,14 @@ export const en = {
   themes: {
     glass: { name: "Glass", description: "Frosted panels over the neon colours." },
     neon: { name: "Neon", description: "Flat dark panels, neon accents." },
+    grimdark: {
+      name: "Grimdark",
+      description: "Charcoal surfaces, bone text and muted heraldic colours.",
+    },
+    "high-fantasy": {
+      name: "High fantasy",
+      description: "Parchment surfaces, jewel accents and engraved display type.",
+    },
   },
   accents: {
     pink: "Pink",

@@ -8,6 +8,8 @@
 @import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
 @import "@fontsource-variable/quicksand/wght.css";
+@import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource-variable/cinzel/wght.css";
 
 :root,
 [data-theme="neon"],
@@ -26,6 +28,12 @@
   --color-shadow: #000000a6;
   --color-scrim: #05060acc;
   --color-video: #000000;
+  --color-on-video: #eef1f7;
+  --color-on-video-muted: #a0a9bb;
+  --color-on-video-good: #7ee2a8;
+  --color-on-video-info: #8ecaff;
+  --color-on-video-warn: #f6c86f;
+  --color-on-video-critical: #ff7b72;
 
   --color-win: #3ddc84;
   --color-loss: #ff5468;
@@ -78,6 +86,12 @@
   --color-shadow: #0d0620cc;
   --color-scrim: #120a24e6;
   --color-video: #000000;
+  --color-on-video: #f4ecff;
+  --color-on-video-muted: #cfc0e6;
+  --color-on-video-good: #80edae;
+  --color-on-video-info: #91c7ff;
+  --color-on-video-warn: #f7cf80;
+  --color-on-video-critical: #ff8fa3;
 
   --color-win: #55f0b8;
   --color-loss: #ff6f9e;
@@ -323,6 +337,176 @@
   --glow-accent:
     0 0 0 1px var(--accent), 0 0 var(--glow-md) color-mix(in srgb, var(--accent) 55%, transparent);
   --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+[data-theme="grimdark"] {
+  color-scheme: dark;
+
+  --color-bg: #11130f;
+  --color-bg-raised: #181b15;
+  --color-surface: #20241d;
+  --color-surface-2: #292e25;
+  --color-surface-3: #343a2e;
+  --color-border: #4f5545;
+  --color-border-strong: #737a62;
+  --color-text: #ece7d8;
+  --color-text-muted: #b7b09d;
+  --color-shadow: #00000080;
+  --color-scrim: #090b08e6;
+  --color-video: #090b08;
+
+  --color-on-video: #ece7d8;
+  --color-on-video-muted: #b7b09d;
+  --color-on-video-good: #a9c98d;
+  --color-on-video-info: #9dbbd8;
+  --color-on-video-warn: #ddb86a;
+  --color-on-video-critical: #e59a8f;
+  --annotation-halo-color: #000000;
+
+  --color-win: #a9c98d;
+  --color-loss: #e59a8f;
+  --color-other: #b7b09d;
+  --color-good: #a9c98d;
+  --color-info: #9dbbd8;
+  --color-warn: #ddb86a;
+  --color-critical: #e59a8f;
+  --color-on-accent: #11130f;
+  --bg-glow: radial-gradient(900px 420px at 50% -180px, #3b402a66 0%, transparent 70%);
+
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent);
+  --glow-soft: 0 0 0 var(--border-thin) var(--tint-accent);
+
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Newsreader Variable", "Inter Variable", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --weight-regular: 500;
+  --weight-bold: 600;
+  --weight-heavy: 700;
+  --tracking-display: 0;
+  --tracking-caps: 0.05em;
+  --tracking-label: 0.08em;
+
+  --wow-class-death-knight: #d4707b;
+  --wow-class-demon-hunter: #bd72ce;
+  --wow-class-evoker: #499d8a;
+  --wow-class-shaman: #4493dc;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --palette-pink: #e7a0b7;
+  --palette-pink-2: #c98ca8;
+  --palette-gold: #d8bd72;
+  --palette-gold-2: #c79a4a;
+  --palette-blue: #8fb8d8;
+  --palette-blue-2: #7c9fc4;
+  --palette-green: #9db88a;
+  --palette-green-2: #7fa373;
+  --palette-red: #d98a80;
+  --palette-red-2: #c97570;
+  --palette-violet: #b5a2cf;
+  --palette-violet-2: #9b88bb;
+}
+
+[data-theme="high-fantasy"] {
+  color-scheme: light;
+
+  --color-bg: #f4efe5;
+  --color-bg-raised: #fffaf0;
+  --color-surface: #fffaf0;
+  --color-surface-2: #eee4d2;
+  --color-surface-3: #dfd2bc;
+  --color-border: #a39378;
+  --color-border-strong: #76644c;
+  --color-text: #292233;
+  --color-text-muted: #5b5162;
+  --color-shadow: #3b2a1f33;
+  --color-scrim: #17131ccc;
+  --color-video: #17131c;
+
+  --color-on-video: #f7f0e4;
+  --color-on-video-muted: #c8bdd0;
+  --color-on-video-good: #7ee2a8;
+  --color-on-video-info: #8ecaff;
+  --color-on-video-warn: #f6c86f;
+  --color-on-video-critical: #ff9b8f;
+  --annotation-halo-color: #000000;
+
+  --color-win: #236343;
+  --color-loss: #9b2c3d;
+  --color-other: #625868;
+  --color-good: #236343;
+  --color-info: #2f5f8f;
+  --color-warn: #7a4b00;
+  --color-critical: #9b2c3d;
+  --color-on-accent: #fffaf0;
+  --bg-glow: radial-gradient(900px 420px at 50% -180px, #d8bd7226 0%, transparent 70%);
+
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent);
+  --glow-soft: 0 0 var(--glow-sm) var(--tint-accent);
+
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Cinzel Variable", "Inter Variable", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --weight-regular: 500;
+  --weight-bold: 600;
+  --weight-heavy: 700;
+  --tracking-display: 0;
+  --tracking-caps: 0.05em;
+  --tracking-label: 0.08em;
+
+  --dow4-faction-space-marines: #3c5697;
+  --dow4-faction-orks: #426037;
+  --dow4-faction-necrons: #27615c;
+  --dow4-faction-adeptus-mechanicus: #923d38;
+  --wow-class-death-knight: #a31f39;
+  --wow-class-demon-hunter: #862da5;
+  --wow-class-druid: #854921;
+  --wow-class-evoker: #2f615e;
+  --wow-class-hunter: #545c48;
+  --wow-class-mage: #315d75;
+  --wow-class-monk: #1d6451;
+  --wow-class-paladin: #784b68;
+  --wow-class-priest: #5c5764;
+  --wow-class-rogue: #615941;
+  --wow-class-shaman: #0d57a7;
+  --wow-class-warlock: #56538d;
+  --wow-class-warrior: #6b554b;
+  --lol-champion: #6c5537;
+  --lol-team-blue: #3c5697;
+  --lol-team-red: #923b4d;
+  --faction-unknown: #58586a;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --palette-pink: #8f2f5f;
+  --palette-pink-2: #76264f;
+  --palette-gold: #76500a;
+  --palette-gold-2: #5f3d05;
+  --palette-blue: #2f5f8f;
+  --palette-blue-2: #274f78;
+  --palette-green: #2f6a4f;
+  --palette-green-2: #275640;
+  --palette-red: #8f2f3f;
+  --palette-red-2: #762636;
+  --palette-violet: #5d418a;
+  --palette-violet-2: #4e3475;
+}
+
+[data-theme="grimdark"] [data-accent],
+[data-theme="high-fantasy"] [data-accent] {
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent);
 }
 
 @media (width < 56rem) {

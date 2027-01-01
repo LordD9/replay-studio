@@ -228,13 +228,15 @@ pub enum Accent {
 /// The look of the whole UI, chosen from a closed set. Each is a `[data-theme]` block of `ui/src/theme/tokens.css`,
 /// with the same name, that redefines the surfaces, text and accent palettes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 #[ts(export)]
 pub enum Theme {
     Neon,
     /// Frosted glass over the neon palettes. The blur is a stylesheet concern, at desktop widths only.
     #[default]
     Glass,
+    Grimdark,
+    HighFantasy,
 }
 
 /// The accent the player chose for each game. A game with no entry wears the default, `Pink`, and an entry
@@ -299,7 +301,7 @@ pub struct Preferences {
     #[serde(default)]
     #[ts(as = "BTreeMap<Game, Accent>")]
     pub accents: Accents,
-    /// The theme of the whole UI. A server that stored nothing wears `Neon`, the look the Studio started with.
+    /// The theme of the whole UI. A server that stored nothing wears `Glass`, the look the Studio started with.
     #[serde(default)]
     pub theme: Theme,
 }

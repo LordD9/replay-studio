@@ -84,7 +84,7 @@
   height: var(--size-brand-mark);
   border-radius: var(--radius-sm);
   background: var(--gradient-accent);
-  box-shadow: 0 0 var(--glow-md) var(--tint-accent);
+  box-shadow: var(--glow-soft);
   clip-path: polygon(0 0, 100% 0, 100% 68%, 68% 100%, 0 100%);
 }
 
@@ -124,7 +124,7 @@
   bottom: calc(-1 * var(--border-thin));
   height: var(--border-thick);
   background: var(--gradient-accent);
-  box-shadow: 0 0 var(--glow-sm) var(--accent);
+  box-shadow: var(--glow-soft);
 }
 
 .topbar-end {
@@ -142,7 +142,7 @@
 
 .game-switcher .select {
   border-color: var(--accent);
-  box-shadow: 0 0 var(--glow-sm) var(--tint-accent);
+  box-shadow: var(--glow-soft);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
@@ -574,7 +574,8 @@
 
 .scoreboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  /* The sides may shrink to their longest team name; the map name takes the rest and wraps. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) var(--space-7);
@@ -1010,7 +1011,7 @@ kbd {
 
 .marker {
   background: var(--importance);
-  box-shadow: 0 0 var(--glow-sm) color-mix(in srgb, var(--importance) 45%, transparent);
+  box-shadow: 0 0 var(--glow-sm) color-mix(in srgb, var(--importance) 25%, transparent);
 }
 
 .chapter-span {
@@ -1067,7 +1068,7 @@ kbd {
   translate: -50%;
   border-radius: var(--radius-pill);
   background: var(--color-text);
-  box-shadow: 0 0 var(--glow-sm) var(--accent);
+  box-shadow: var(--glow-soft);
   pointer-events: none;
 }
 
@@ -1465,7 +1466,7 @@ kbd {
   border-color: var(--accent);
   border-left-color: var(--accent);
   background: linear-gradient(100deg, var(--tint-accent), transparent 80%), var(--color-surface-2);
-  box-shadow: 0 0 var(--glow-md) var(--tint-accent);
+  box-shadow: var(--glow-soft);
 }
 
 .chapter-head {

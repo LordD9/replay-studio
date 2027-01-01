@@ -43,8 +43,9 @@ pub enum Faction {
 }
 
 impl Faction {
-    /// Necrons reach tier 2 and 3 through Citadel upgrades. Space Marines build more buildings instead.
-    /// Orks and Adeptus Mechanicus are unconfirmed: https://github.com/LordD9/replay-studio/issues/84
+    /// Necrons reach tier 2 and 3 through Citadel upgrades. Space Marines, Orks and Adeptus Mechanicus
+    /// build instead: Orks climb Waaagh! levels (the Scrap 'Eap at 10, the Meganobz at 18, the Gunwagon
+    /// at 40) and Adeptus Mechanicus builds production, so both report build milestones. Issue #84.
     pub fn has_tiers(&self) -> bool {
         match self {
             Faction::Necrons => true,

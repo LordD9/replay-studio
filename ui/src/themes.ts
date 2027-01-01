@@ -11,12 +11,13 @@ export const THEMES: Record<Theme, ThemeMeta> = {
   neon: { colorScheme: "dark" },
   grimdark: { colorScheme: "dark" },
   "high-fantasy": { colorScheme: "light" },
+  sakura: { colorScheme: "light" },
 };
 
 export const ALL_THEMES = Object.keys(THEMES) as Theme[];
 
 /** What the UI wears until the player chooses: the Studio's own look, and the server's `Theme::default()`. */
-export const DEFAULT_THEME: Theme = "glass";
+export const DEFAULT_THEME: Theme = "neon";
 
 /** The theme the player chose, else the default. Before the server answers it is the default. */
 export function themeOf(preferences: Pick<Preferences, "theme"> | undefined): Theme {

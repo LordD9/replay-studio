@@ -240,6 +240,21 @@ function themeColour(theme: string, name: string): string {
   return value;
 }
 
+function sakuraGlassStop(): string {
+  const block = themeBlocks().get("sakura") ?? "";
+  const sheen =
+    /--glass-sheen:\s*color-mix\(in\s+\w+,\s*var\(--color-text\)\s+(\d+)%,\s*transparent\);/i.exec(
+      block,
+    );
+  if (sheen === null) throw new Error("Sakura glass sheen must mix color-text with transparent");
+  const alpha = Number(sheen[1]) / 100;
+  return shade(
+    themeColour("sakura", "--color-text"),
+    alpha,
+    themeColour("sakura", "--color-surface"),
+  );
+}
+
 describe("themes", () => {
   it("has a block for each theme the server knows, and no other", () => {
     expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
@@ -316,6 +331,7 @@ const FACTION_TOKENS = [
   "--lol-team-red",
   "--faction-unknown",
 ] as const;
+const TEXT_COLOURS = [...new Set(TEXT_PAIRS.map(([foreground]) => foreground))];
 
 describe("colour contrast", () => {
   it.each(ALL_THEMES.flatMap((theme) => TEXT_PAIRS.map(([fg, bg]) => [theme, fg, bg] as const)))(
@@ -353,6 +369,11 @@ describe("colour contrast", () => {
       expect(contrast(faction, background), `${token} on ${background}`).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it.each(TEXT_COLOURS)("sakura: %s passes WCAG AA on the lightest glass stop", (foreground) => {
+    const stop = sakuraGlassStop();
+    expect(contrast(themeColour("sakura", foreground), stop)).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("accent palettes", () => {
@@ -375,6 +396,9 @@ describe("accent palettes", () => {
         contrast(onAccent, themeColour(theme, `--palette-${accent}-2`)),
       ).toBeGreaterThanOrEqual(4.5);
       expect(contrast(first, themeColour(theme, "--color-surface"))).toBeGreaterThanOrEqual(4.5);
+      if (theme === "sakura") {
+        expect(contrast(first, sakuraGlassStop())).toBeGreaterThanOrEqual(4.5);
+      }
     },
   );
 

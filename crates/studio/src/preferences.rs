@@ -231,12 +231,14 @@ pub enum Accent {
 #[serde(rename_all = "kebab-case")]
 #[ts(export)]
 pub enum Theme {
+    #[default]
     Neon,
     /// Frosted glass over the neon palettes. The blur is a stylesheet concern, at desktop widths only.
-    #[default]
     Glass,
     Grimdark,
     HighFantasy,
+    /// Parchment-light surfaces with cherry-blossom pink, the girly one.
+    Sakura,
 }
 
 /// The accent the player chose for each game. A game with no entry wears the default, `Pink`, and an entry

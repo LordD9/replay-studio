@@ -115,7 +115,7 @@ export const en = {
     saved: "Games saved.",
     themeTitle: "Theme",
     themeHint:
-      "The look of the whole app. Glass frosts the neon colours. Neon is flat and dark. Grimdark uses charcoal and bone. High fantasy uses parchment and jewel tones.",
+      "The look of the whole app. Glass frosts surfaces over the neon colours. Sakura warms that glass with petal pink. Neon is flat and dark. Grimdark uses charcoal and bone. High fantasy uses parchment and jewel tones.",
     themeLegend: "Theme",
     themeSaved: "Theme saved.",
     accentTitle: "Colour",
@@ -135,6 +135,7 @@ export const en = {
       name: "High fantasy",
       description: "Parchment surfaces, jewel accents and engraved display type.",
     },
+    sakura: { name: "Sakura", description: "Warm frosted panels with petal pink accents." },
   },
   accents: {
     pink: "Pink",

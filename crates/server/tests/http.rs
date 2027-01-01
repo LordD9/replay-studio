@@ -158,7 +158,7 @@ async fn the_language_is_english_until_set() -> Result {
         preferences(&app, Method::GET, None, "").await?,
         (
             StatusCode::OK,
-            json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" })
+            json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" })
         )
     );
     Ok(())
@@ -169,7 +169,7 @@ async fn putting_the_language_stores_it() -> Result {
     let (app, _dir) = app(None)?;
     let french = (
         StatusCode::OK,
-        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" }),
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" }),
     );
 
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, french);
@@ -183,7 +183,7 @@ async fn an_unknown_language_is_refused_and_changes_nothing() -> Result {
     let (app, _dir) = app(None)?;
     let french = (
         StatusCode::OK,
-        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" }),
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" }),
     );
     preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?;
 
@@ -206,7 +206,7 @@ async fn the_minimap_box_is_stored_and_a_full_replace_clears_it() -> Result {
 
     let cleared = (
         StatusCode::OK,
-        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" }),
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" }),
     );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr","minimap":null}"#).await?, cleared);
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr"}"#).await?, cleared);
@@ -248,7 +248,7 @@ async fn the_enabled_games_are_stored_and_never_empty() -> Result {
     let (app, _dir) = app(None)?;
     let both = (
         StatusCode::OK,
-        json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" }),
+        json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" }),
     );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"en","games":["wow","dow4"]}"#).await?, both);
     assert_eq!(preferences(&app, Method::GET, None, "").await?, both);
@@ -262,7 +262,7 @@ async fn the_enabled_games_are_stored_and_never_empty() -> Result {
 #[tokio::test]
 async fn the_accent_of_each_game_is_stored_and_pink_when_absent() -> Result {
     let (app, _dir) = app(None)?;
-    let gold = json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": { "wow": "gold" }, "theme": "glass" });
+    let gold = json!({ "language": "en", "games": ["dow4", "wow"], "minimap": null, "minimap_colours": null, "accents": { "wow": "gold" }, "theme": "neon" });
     let put = r#"{"language":"en","games":["dow4","wow"],"accents":{"wow":"gold"}}"#;
     assert_eq!(preferences(&app, Method::PUT, None, put).await?, (StatusCode::OK, gold.clone()));
     assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, gold));
@@ -276,13 +276,32 @@ async fn the_accent_of_each_game_is_stored_and_pink_when_absent() -> Result {
 }
 
 #[tokio::test]
-async fn the_theme_is_glass_when_absent_and_an_unknown_one_is_refused() -> Result {
+async fn the_theme_is_neon_when_absent_and_an_unknown_one_is_refused() -> Result {
     let (app, _dir) = app(None)?;
     let (_, answer) = preferences(&app, Method::PUT, None, r#"{"language":"en"}"#).await?;
-    assert_eq!(answer["theme"], json!("glass"));
+    assert_eq!(answer["theme"], json!("neon"));
     let (status, _) = preferences(&app, Method::PUT, None, r#"{"language":"en","theme":"beige"}"#).await?;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(preferences(&app, Method::GET, None, "").await?.1["theme"], json!("glass"));
+    assert_eq!(preferences(&app, Method::GET, None, "").await?.1["theme"], json!("neon"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn glass_and_sakura_themes_are_stored_and_returned() -> Result {
+    let (app, _dir) = app(None)?;
+    let glass = json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" });
+    assert_eq!(
+        preferences(&app, Method::PUT, None, r#"{"language":"en","theme":"glass"}"#).await?,
+        (StatusCode::OK, glass.clone())
+    );
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, glass));
+
+    let sakura = json!({ "language": "en", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "sakura" });
+    assert_eq!(
+        preferences(&app, Method::PUT, None, r#"{"language":"en","theme":"sakura"}"#).await?,
+        (StatusCode::OK, sakura.clone())
+    );
+    assert_eq!(preferences(&app, Method::GET, None, "").await?, (StatusCode::OK, sakura));
     Ok(())
 }
 
@@ -306,7 +325,7 @@ async fn the_minimap_colours_are_stored_and_a_full_replace_clears_them() -> Resu
 
     let cleared = (
         StatusCode::OK,
-        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" }),
+        json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" }),
     );
     assert_eq!(preferences(&app, Method::PUT, None, r#"{"language":"fr","minimap_colours":null}"#).await?, cleared);
     Ok(())
@@ -377,7 +396,7 @@ async fn the_preferences_need_the_token_like_the_rest_of_the_api() -> Result {
         preferences(&app, Method::PUT, Some(TOKEN), r#"{"language":"fr"}"#).await?,
         (
             StatusCode::OK,
-            json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "glass" })
+            json!({ "language": "fr", "games": ["dow4"], "minimap": null, "minimap_colours": null, "accents": {}, "theme": "neon" })
         )
     );
     Ok(())

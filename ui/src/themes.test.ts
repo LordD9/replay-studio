@@ -12,12 +12,13 @@ describe("themeOf", () => {
     expect(themeOf({ theme: "glass" })).toBe("glass");
     expect(themeOf({ theme: "neon" })).toBe("neon");
     expect(themeOf({ theme: "grimdark" })).toBe("grimdark");
+    expect(themeOf({ theme: "high-fantasy" })).toBe("high-fantasy");
   });
 });
 
 describe("themes", () => {
   it("offers every theme once", () => {
-    expect([...ALL_THEMES].sort()).toEqual(["glass", "grimdark", "neon"]);
+    expect([...ALL_THEMES].sort()).toEqual(["glass", "grimdark", "high-fantasy", "neon"]);
     expect(new Set(ALL_THEMES).size).toBe(ALL_THEMES.length);
   });
 
@@ -26,11 +27,12 @@ describe("themes", () => {
       glass: { colorScheme: "dark" },
       neon: { colorScheme: "dark" },
       grimdark: { colorScheme: "dark" },
+      "high-fantasy": { colorScheme: "light" },
     });
   });
 
   it("has a runtime value for every generated Theme", () => {
-    const themes: Theme[] = ["glass", "neon", "grimdark"];
+    const themes: Theme[] = ["glass", "neon", "grimdark", "high-fantasy"];
     expect(themes.every((theme) => theme in THEMES)).toBe(true);
   });
 });

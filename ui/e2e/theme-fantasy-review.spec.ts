@@ -6,7 +6,7 @@ import { mockApi } from "./mock";
 const captureDir = join("..", "docs", "design", "theme-fantasy");
 mkdirSync(captureDir, { recursive: true });
 
-const themes = ["grimdark"] as const;
+const themes = ["grimdark", "high-fantasy"] as const;
 const screens = [
   { name: "match-list", path: "/?game=dow4", ready: /Tarsis Ultra/ },
   { name: "match-page", path: "/matches/dow4/S1", ready: /Overextended on the relic/ },

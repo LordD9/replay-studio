@@ -557,7 +557,8 @@
   transition: color var(--motion-fast) var(--ease);
 }
 
-[data-theme="grimdark"] .tab {
+[data-theme="grimdark"] .tab,
+[data-theme="high-fantasy"] .tab {
   gap: var(--space-1);
   padding-inline: var(--space-1);
   letter-spacing: var(--tracking-tight);

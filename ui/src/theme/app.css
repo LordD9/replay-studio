@@ -34,13 +34,16 @@
 }
 
 [data-theme="grimdark"] .card,
-[data-theme="grimdark"] .topbar {
+[data-theme="grimdark"] .topbar,
+[data-theme="high-fantasy"] .card,
+[data-theme="high-fantasy"] .topbar {
   backdrop-filter: none;
   background: var(--color-surface);
   box-shadow: var(--shadow-2);
 }
 
-[data-theme="grimdark"] .topbar {
+[data-theme="grimdark"] .topbar,
+[data-theme="high-fantasy"] .topbar {
   background: var(--color-bg-raised);
 }
 
@@ -610,7 +613,8 @@
   overflow-wrap: anywhere;
 }
 
-[data-theme="grimdark"] .scoreboard-map {
+[data-theme="grimdark"] .scoreboard-map,
+[data-theme="high-fantasy"] .scoreboard-map {
   font-size: var(--text-3xl);
   text-wrap: balance;
 }

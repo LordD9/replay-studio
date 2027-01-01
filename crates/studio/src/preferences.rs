@@ -236,6 +236,7 @@ pub enum Theme {
     #[default]
     Glass,
     Grimdark,
+    HighFantasy,
 }
 
 /// The accent the player chose for each game. A game with no entry wears the default, `Pink`, and an entry

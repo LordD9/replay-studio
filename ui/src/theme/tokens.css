@@ -9,6 +9,7 @@
 @import "@fontsource/barlow-condensed/latin-700.css";
 @import "@fontsource-variable/quicksand/wght.css";
 @import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource-variable/cinzel/wght.css";
 
 :root,
 [data-theme="neon"],
@@ -412,7 +413,99 @@
   --palette-violet-2: #9b88bb;
 }
 
-[data-theme="grimdark"] [data-accent] {
+[data-theme="high-fantasy"] {
+  color-scheme: light;
+
+  --color-bg: #f4efe5;
+  --color-bg-raised: #fffaf0;
+  --color-surface: #fffaf0;
+  --color-surface-2: #eee4d2;
+  --color-surface-3: #dfd2bc;
+  --color-border: #a39378;
+  --color-border-strong: #76644c;
+  --color-text: #292233;
+  --color-text-muted: #5b5162;
+  --color-shadow: #3b2a1f33;
+  --color-scrim: #17131ccc;
+  --color-video: #17131c;
+
+  --color-on-video: #f7f0e4;
+  --color-on-video-muted: #c8bdd0;
+  --color-on-video-good: #7ee2a8;
+  --color-on-video-info: #8ecaff;
+  --color-on-video-warn: #f6c86f;
+  --color-on-video-critical: #ff9b8f;
+  --annotation-halo-color: #000000;
+
+  --color-win: #236343;
+  --color-loss: #9b2c3d;
+  --color-other: #625868;
+  --color-good: #236343;
+  --color-info: #2f5f8f;
+  --color-warn: #7a4b00;
+  --color-critical: #9b2c3d;
+  --color-on-accent: #fffaf0;
+  --bg-glow: radial-gradient(900px 420px at 50% -180px, #d8bd7226 0%, transparent 70%);
+
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent);
+  --glow-soft: 0 0 var(--glow-sm) var(--tint-accent);
+
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Cinzel Variable", "Inter Variable", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --weight-regular: 500;
+  --weight-bold: 600;
+  --weight-heavy: 700;
+  --tracking-display: 0;
+  --tracking-caps: 0.05em;
+  --tracking-label: 0.08em;
+
+  --dow4-faction-space-marines: #3c5697;
+  --dow4-faction-orks: #426037;
+  --dow4-faction-necrons: #27615c;
+  --dow4-faction-adeptus-mechanicus: #923d38;
+  --wow-class-death-knight: #a31f39;
+  --wow-class-demon-hunter: #862da5;
+  --wow-class-druid: #854921;
+  --wow-class-evoker: #2f615e;
+  --wow-class-hunter: #545c48;
+  --wow-class-mage: #315d75;
+  --wow-class-monk: #1d6451;
+  --wow-class-paladin: #784b68;
+  --wow-class-priest: #5c5764;
+  --wow-class-rogue: #615941;
+  --wow-class-shaman: #0d57a7;
+  --wow-class-warlock: #56538d;
+  --wow-class-warrior: #6b554b;
+  --lol-champion: #6c5537;
+  --lol-team-blue: #3c5697;
+  --lol-team-red: #923b4d;
+  --faction-unknown: #58586a;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --palette-pink: #8f2f5f;
+  --palette-pink-2: #76264f;
+  --palette-gold: #76500a;
+  --palette-gold-2: #5f3d05;
+  --palette-blue: #2f5f8f;
+  --palette-blue-2: #274f78;
+  --palette-green: #2f6a4f;
+  --palette-green-2: #275640;
+  --palette-red: #8f2f3f;
+  --palette-red-2: #762636;
+  --palette-violet: #5d418a;
+  --palette-violet-2: #4e3475;
+}
+
+[data-theme="grimdark"] [data-accent],
+[data-theme="high-fantasy"] [data-accent] {
   --glow-accent: 0 0 0 var(--border-thin) var(--accent);
 }
 

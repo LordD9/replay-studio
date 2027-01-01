@@ -57,7 +57,10 @@ test("a theme chosen in the settings applies at once and survives a reload", asy
   await expect(page.locator("html")).toHaveAttribute("data-theme", "neon");
 });
 
-for (const [theme, name, scheme] of [["grimdark", /^Grimdark/, "dark"]] as const) {
+for (const [theme, name, scheme] of [
+  ["grimdark", /^Grimdark/, "dark"],
+  ["high-fantasy", /^High fantasy/, "light"],
+] as const) {
   test(`${theme} chosen in the settings applies at once and survives a reload`, async ({
     page,
   }) => {

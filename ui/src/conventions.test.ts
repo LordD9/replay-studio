@@ -332,28 +332,27 @@ describe("colour contrast", () => {
     },
   );
 
-  it.each(["grimdark"].flatMap((theme) => FACTION_TOKENS.map((token) => [theme, token] as const)))(
-    "%s: %s keeps faction icons visible on their surfaces",
-    (theme, token) => {
-      const faction = themeColour(theme, token);
-      const surface = themeColour(theme, "--color-surface");
-      const surface2 = themeColour(theme, "--color-surface-2");
-      const surface3 = themeColour(theme, "--color-surface-3");
-      const backgrounds = [
-        surface,
-        surface2,
-        surface3,
-        shade(faction, 0.14, surface),
-        shade(faction, 0.26, surface),
-        shade(faction, 0.14, surface2),
-      ];
-      for (const background of backgrounds) {
-        expect(contrast(faction, background), `${token} on ${background}`).toBeGreaterThanOrEqual(
-          3,
-        );
-      }
-    },
-  );
+  it.each(
+    ["grimdark", "high-fantasy"].flatMap((theme) =>
+      FACTION_TOKENS.map((token) => [theme, token] as const),
+    ),
+  )("%s: %s keeps faction icons visible on their surfaces", (theme, token) => {
+    const faction = themeColour(theme, token);
+    const surface = themeColour(theme, "--color-surface");
+    const surface2 = themeColour(theme, "--color-surface-2");
+    const surface3 = themeColour(theme, "--color-surface-3");
+    const backgrounds = [
+      surface,
+      surface2,
+      surface3,
+      shade(faction, 0.14, surface),
+      shade(faction, 0.26, surface),
+      shade(faction, 0.14, surface2),
+    ];
+    for (const background of backgrounds) {
+      expect(contrast(faction, background), `${token} on ${background}`).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 describe("accent palettes", () => {

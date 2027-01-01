@@ -10,6 +10,7 @@ export const THEMES: Record<Theme, ThemeMeta> = {
   glass: { colorScheme: "dark" },
   neon: { colorScheme: "dark" },
   grimdark: { colorScheme: "dark" },
+  "high-fantasy": { colorScheme: "light" },
 };
 
 export const ALL_THEMES = Object.keys(THEMES) as Theme[];

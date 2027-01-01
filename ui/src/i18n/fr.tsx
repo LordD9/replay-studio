@@ -127,7 +127,7 @@ export const fr: Messages = {
     saved: "Jeux enregistrés.",
     themeTitle: "Thème",
     themeHint:
-      "L’apparence de toute l’application. Verre givre les couleurs néon. Néon est plat et sombre. Grimdark associe charbon et os.",
+      "L’apparence de toute l’application. Verre givre les couleurs néon. Néon est plat et sombre. Grimdark associe charbon et os. Haute fantasy associe parchemin et tons de joyaux.",
     themeLegend: "Thème",
     themeSaved: "Thème enregistré.",
     accentTitle: "Couleur",
@@ -142,6 +142,10 @@ export const fr: Messages = {
     grimdark: {
       name: "Grimdark",
       description: "Surfaces charbon, texte os et couleurs héraldiques atténuées.",
+    },
+    "high-fantasy": {
+      name: "Haute fantasy",
+      description: "Surfaces parchemin, accents joyaux et titres gravés.",
     },
   },
   accents: {

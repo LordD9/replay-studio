@@ -4,4 +4,4 @@
  * The look of the whole UI, chosen from a closed set. Each is a `[data-theme]` block of `ui/src/theme/tokens.css`,
  * with the same name, that redefines the surfaces, text and accent palettes.
  */
-export type Theme = "neon" | "glass" | "grimdark";
+export type Theme = "neon" | "glass" | "grimdark" | "high-fantasy";

@@ -179,9 +179,17 @@ fn themes_serialize_as_kebab_case_names() {
     assert_eq!(serde_json::to_value(Theme::Neon).unwrap(), serde_json::json!("neon"));
     assert_eq!(serde_json::to_value(Theme::Glass).unwrap(), serde_json::json!("glass"));
     assert_eq!(serde_json::to_value(Theme::Grimdark).unwrap(), serde_json::json!("grimdark"));
+    assert_eq!(serde_json::to_value(Theme::HighFantasy).unwrap(), serde_json::json!("high-fantasy"));
 }
 
 #[test]
-fn grimdark_deserializes_from_its_wire_name() {
+fn grimdark_and_high_fantasy_deserialize_from_their_wire_names() {
     assert_eq!(serde_json::from_str::<Theme>(r#""grimdark""#).unwrap(), Theme::Grimdark);
+    assert_eq!(serde_json::from_str::<Theme>(r#""high-fantasy""#).unwrap(), Theme::HighFantasy);
+}
+
+#[test]
+fn high_fantasy_names_without_kebab_case_are_refused() {
+    assert!(serde_json::from_str::<Theme>(r#""highfantasy""#).is_err());
+    assert!(serde_json::from_str::<Theme>(r#""high_fantasy""#).is_err());
 }

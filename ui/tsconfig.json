@@ -23,6 +23,7 @@
     "e2e",
     "vite.config.ts",
     "playwright.config.ts",
-    "playwright.fantasy-review.config.ts"
+    "playwright.fantasy-review.config.ts",
+    "playwright.contrast.config.ts"
   ]
 }

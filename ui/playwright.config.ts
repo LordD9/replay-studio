@@ -5,7 +5,7 @@ const port = 5179;
 
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: /theme-fantasy-review\.spec\.ts/,
+  testIgnore: /theme-(?:fantasy-review|contrast)\.spec\.ts/,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",

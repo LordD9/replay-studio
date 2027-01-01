@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "e2e": "playwright test",
-    "e2e:fantasy-review": "playwright test --config=playwright.fantasy-review.config.ts"
+    "e2e:fantasy-review": "playwright test --config=playwright.fantasy-review.config.ts",
+    "e2e:contrast": "playwright test --config=playwright.contrast.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "^6.0.1",

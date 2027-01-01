@@ -1086,11 +1086,11 @@ kbd {
 
 /* Fights use one neutral ramp so that colour on the timeline always means a chapter tone. */
 .importance-low {
-  --importance: color-mix(in srgb, var(--color-text) 30%, transparent);
+  --importance: color-mix(in srgb, var(--color-text) 70%, transparent);
 }
 
 .importance-medium {
-  --importance: color-mix(in srgb, var(--color-text) 60%, transparent);
+  --importance: color-mix(in srgb, var(--color-text) 80%, transparent);
 }
 
 .importance-high {

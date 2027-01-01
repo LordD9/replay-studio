@@ -3,6 +3,7 @@
  * another stylesheet or component writes a literal one.
  */
 
+@import "@fontsource-variable/dancing-script/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@fontsource/barlow-condensed/latin-600.css";
@@ -164,6 +165,7 @@
 
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-display: "Quicksand Variable", "Inter Variable", sans-serif;
+  --font-script: "Dancing Script Variable", var(--font-display);
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;
@@ -292,6 +294,10 @@
     linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
     linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 40px 40px,
     var(--color-surface);
+}
+
+.scoreboard {
+  --scoreboard-glow: radial-gradient(ellipse at 50% 0%, var(--result-tint), transparent 70%);
 }
 
 /*
@@ -507,6 +513,151 @@
 [data-theme="grimdark"] [data-accent],
 [data-theme="high-fantasy"] [data-accent] {
   --glow-accent: 0 0 0 var(--border-thin) var(--accent);
+}
+
+[data-theme="sakura"] {
+  color-scheme: light;
+
+  --color-bg: #fff7fa;
+  --color-bg-raised: #fbeef3;
+  --color-surface: #fffafc;
+  --color-surface-2: #f8edf2;
+  --color-surface-3: #f1e2e9;
+  --color-border: #a87b90;
+  --color-border-strong: #8f5f76;
+  --color-text: #3d1528;
+  --color-text-muted: #6f4156;
+  --color-shadow: #3d1528;
+  --color-scrim: #1c0e18e6;
+  --color-video: #000000;
+
+  --color-win: #106345;
+  --color-loss: #a61e4d;
+  --color-other: #65515c;
+
+  --color-good: #106345;
+  --color-info: #275d8c;
+  --color-warn: #7a4b00;
+  --color-critical: #a61e4d;
+  --color-on-accent: #fffafc;
+  --color-nacre: #fffdfd;
+
+  --palette-pink: #a61e4d;
+  --palette-pink-2: #7f1d3f;
+  --palette-gold: #7a4b00;
+  --palette-gold-2: #5f3b00;
+  --palette-blue: #275d8c;
+  --palette-blue-2: #1f4e78;
+  --palette-green: #106345;
+  --palette-green-2: #0f5b42;
+  --palette-red: #a52a2a;
+  --palette-red-2: #7f1d1d;
+  --palette-violet: #6b3fa0;
+  --palette-violet-2: #55317f;
+
+  --bg-glow:
+    radial-gradient(
+      1100px 520px at 12% -180px in oklab,
+      color-mix(in oklab, var(--palette-pink) 38%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      1000px 520px at 88% -120px in oklab,
+      color-mix(in oklab, var(--palette-gold) 32%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      900px 600px at 50% 120% in oklab,
+      color-mix(in oklab, var(--palette-violet) 34%, transparent) 0%,
+      transparent 70%
+    );
+
+  --glass-blur: 22px;
+  --glass-sheen: color-mix(in oklab, var(--color-text) 6%, transparent);
+  --glass-edge: color-mix(in oklab, var(--color-text) 18%, transparent);
+  --glass-surface-fill: color-mix(in oklab, var(--color-surface) 72%, transparent);
+  --glass-fill:
+    linear-gradient(160deg in oklab, var(--glass-sheen), transparent 45%), var(--glass-surface-fill);
+  --glass-rim: inset 0 var(--border-thin) 0 var(--glass-edge);
+  --nacre-edge: color-mix(in oklab, var(--color-nacre) 62%, var(--color-border-strong));
+
+  --z-sakura-petals: 1;
+  --sakura-petal-inset: 24px;
+  --sakura-petal-band: 176px;
+  --sakura-petal-cluster-offset: 16px;
+  --sakura-petal-cluster-width: 180px;
+  --sakura-petal-cluster-height: 64px;
+  --sakura-before-position: 12%;
+  --sakura-after-position: 76%;
+  --sakura-petal-width: 12px;
+  --sakura-petal-height: 20px;
+  --sakura-petal-color: color-mix(in oklab, var(--palette-pink) 56%, transparent);
+  --sakura-petal-opacity-min: 0;
+  --sakura-petal-opacity-max: 0.35;
+  --sakura-petal-from: translate3d(-18px, 0px, 0px) rotate(-6deg);
+  --sakura-petal-to: translate3d(18px, 80px, 0px) rotate(6deg);
+
+  --sakura-html-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 16% 44px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 84% 120px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-html-duration: 15s;
+  --sakura-html-delay: -4s;
+
+  --sakura-before-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 30% 22px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 70% 42px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-before-duration: 19s;
+  --sakura-before-delay: -7s;
+
+  --sakura-after-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 28% 42px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 72% 22px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-after-duration: 23s;
+  --sakura-after-delay: -11s;
+
+  --glow-soft: 0 0 var(--glow-md) var(--tint-accent);
+
+  --shadow-fill: color-mix(in oklab, var(--color-shadow) 20%, transparent);
+  --shadow-1: 0 2px 6px var(--shadow-fill);
+  --shadow-2: 0 14px 38px var(--shadow-fill);
+  --shadow-3: 0 26px 80px var(--shadow-fill);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-petal: 50% 50% 50% 0;
+
+  --tracking-display: 0.01em;
+  --tracking-caps: 0.06em;
+}
+
+:is([data-theme="sakura"], [data-theme="sakura"] [data-accent]) {
+  --glow-accent: 0 0 0 var(--border-thin) var(--accent), 0 0 var(--glow-md) var(--tint-accent);
 }
 
 @media (width < 56rem) {

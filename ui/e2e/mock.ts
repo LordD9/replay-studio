@@ -155,7 +155,7 @@ export async function mockApi(
   auth: AuthState = LOGGED_IN,
   games: readonly Game[] = ["dow4"],
   accents: Partial<Record<Game, Accent>> = {},
-  theme: Theme = "glass",
+  theme: Theme = "neon",
 ): Promise<void> {
   let preferences = {
     language: "en",

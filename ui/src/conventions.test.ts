@@ -240,6 +240,34 @@ function themeColour(theme: string, name: string): string {
   return value;
 }
 
+function sakuraGlassSurfaceAlpha(): number {
+  const block = themeBlocks().get("sakura") ?? "";
+  const fill =
+    /--glass-surface-fill:\s*color-mix\(in\s+\w+,\s*var\(--color-surface\)\s+(\d+)%,\s*transparent\);/i.exec(
+      block,
+    );
+  if (fill === null) {
+    throw new Error("Sakura glass surface fill must mix color-surface with transparent");
+  }
+  return Number(fill[1]) / 100;
+}
+
+function sakuraGlassStop(): string {
+  const block = themeBlocks().get("sakura") ?? "";
+  const sheen =
+    /--glass-sheen:\s*color-mix\(in\s+\w+,\s*var\(--color-text\)\s+(\d+)%,\s*transparent\);/i.exec(
+      block,
+    );
+  if (sheen === null) throw new Error("Sakura glass sheen must mix color-text with transparent");
+  const alpha = Number(sheen[1]) / 100;
+  const surface = shade(
+    themeColour("sakura", "--color-surface"),
+    sakuraGlassSurfaceAlpha(),
+    themeColour("sakura", "--color-bg"),
+  );
+  return shade(themeColour("sakura", "--color-text"), alpha, surface);
+}
+
 describe("themes", () => {
   it("has a block for each theme the server knows, and no other", () => {
     expect([...themeBlocks().keys()].sort()).toEqual([...ALL_THEMES].sort());
@@ -267,6 +295,12 @@ describe("themes", () => {
     expect(withoutComments(read(TOKENS))).toMatch(
       new RegExp(`:root[^{]*\\[data-theme="${DEFAULT_THEME}"\\]`),
     );
+  });
+
+  it("keeps the sakura glass surface fill between 68% and 72% alpha", () => {
+    const alpha = sakuraGlassSurfaceAlpha();
+    expect(alpha).toBeGreaterThanOrEqual(0.68);
+    expect(alpha).toBeLessThanOrEqual(0.72);
   });
 });
 
@@ -316,6 +350,7 @@ const FACTION_TOKENS = [
   "--lol-team-red",
   "--faction-unknown",
 ] as const;
+const TEXT_COLOURS = [...new Set(TEXT_PAIRS.map(([foreground]) => foreground))];
 
 describe("colour contrast", () => {
   it.each(ALL_THEMES.flatMap((theme) => TEXT_PAIRS.map(([fg, bg]) => [theme, fg, bg] as const)))(
@@ -353,6 +388,28 @@ describe("colour contrast", () => {
       expect(contrast(faction, background), `${token} on ${background}`).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it.each(["--color-border", "--color-border-strong"] as const)(
+    "sakura: %s has at least 3:1 contrast on the surface",
+    (foreground) => {
+      expect(
+        contrast(themeColour("sakura", foreground), themeColour("sakura", "--color-surface")),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each(TEXT_COLOURS.filter((colour) => colour !== "--color-on-accent"))(
+    "sakura: %s passes WCAG AA on the composited glass stop",
+    (foreground) => {
+      const stop = sakuraGlassStop();
+      expect(contrast(themeColour("sakura", foreground), stop)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  /* `--color-on-accent` only ever sits on an accent fill, never on glass: its own pair is the accent one above. */
+  it("sakura: --color-on-accent is not asked to read on the glass stop", () => {
+    expect(TEXT_COLOURS).toContain("--color-on-accent");
+  });
 });
 
 describe("accent palettes", () => {
@@ -375,6 +432,9 @@ describe("accent palettes", () => {
         contrast(onAccent, themeColour(theme, `--palette-${accent}-2`)),
       ).toBeGreaterThanOrEqual(4.5);
       expect(contrast(first, themeColour(theme, "--color-surface"))).toBeGreaterThanOrEqual(4.5);
+      if (theme === "sakura") {
+        expect(contrast(first, sakuraGlassStop())).toBeGreaterThanOrEqual(4.5);
+      }
     },
   );
 

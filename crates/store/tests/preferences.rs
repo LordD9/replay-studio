@@ -21,7 +21,7 @@ fn language_defaults_to_english() {
             minimap_colours: None,
             games: dow4(),
             accents: Accents::default(),
-            theme: Theme::Glass
+            theme: Theme::Neon
         }
     );
 }
@@ -349,12 +349,14 @@ fn accents_default_to_pink_and_survive_a_reopen() {
 }
 
 #[test]
-fn the_theme_is_glass_until_chosen_and_survives_a_restart() {
+fn the_theme_defaults_to_neon_and_every_choice_survives_a_reopen() {
     let dir = tempfile::tempdir().unwrap();
-    assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap().theme, Theme::Glass);
+    assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap().theme, Theme::Neon);
 
-    let mut store = Store::open(dir.path()).unwrap();
-    let chosen = Preferences { theme: Theme::Neon, ..store.preferences().unwrap() };
-    store.set_preferences(&chosen).unwrap();
-    assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap(), chosen);
+    for theme in [Theme::Neon, Theme::Glass, Theme::Sakura] {
+        let mut store = Store::open(dir.path()).unwrap();
+        let chosen = Preferences { theme, ..store.preferences().unwrap() };
+        store.set_preferences(&chosen).unwrap();
+        assert_eq!(Store::open(dir.path()).unwrap().preferences().unwrap(), chosen);
+    }
 }

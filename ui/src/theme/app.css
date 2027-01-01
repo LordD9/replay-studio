@@ -1,8 +1,8 @@
 /* Page layouts. Every element they place is a primitive or a plain element. */
 
-/* Glass theme: the frosted surfaces, and the opaque ones the rest of the widths get. */
+/* Glass and sakura themes: the frosted surfaces, and the opaque ones the rest of the widths get. */
 
-[data-theme="glass"]::before {
+:is([data-theme="glass"], [data-theme="sakura"])::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -10,26 +10,78 @@
   background: var(--bg-glow);
 }
 
-[data-theme="glass"] .card,
-[data-theme="glass"] .topbar {
+:is([data-theme="glass"], [data-theme="sakura"]) .card,
+:is([data-theme="glass"], [data-theme="sakura"]) .topbar {
   backdrop-filter: none;
   background: var(--color-surface);
   box-shadow: var(--glass-rim), var(--shadow-2);
 }
 
 @media (width < 56rem) {
-  [data-theme="glass"] .topbar {
+  :is([data-theme="glass"], [data-theme="sakura"]) .topbar {
     background: color-mix(in srgb, var(--color-bg-raised) 88%, transparent);
   }
 }
 
+[data-theme="sakura"] body {
+  background: transparent;
+}
+
+[data-theme="sakura"] h1,
+[data-theme="sakura"] h2 {
+  text-transform: none;
+}
+
+[data-theme="sakura"] .brand-name,
+[data-theme="sakura"] .page-head h1,
+[data-theme="sakura"] .auth-head h1,
+[data-theme="sakura"] .setup-head h1 {
+  font-family: var(--font-script);
+  font-size-adjust: from-font;
+}
+
+[data-theme="sakura"] .brand-name {
+  font-weight: var(--weight-bold);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+[data-theme="sakura"] .page-head h1,
+[data-theme="sakura"] .auth-head h1,
+[data-theme="sakura"] .setup-head h1 {
+  font-weight: var(--weight-semibold);
+}
+
+[data-theme="sakura"] .brand-mark {
+  border-radius: var(--radius-petal);
+  clip-path: none;
+}
+
+[data-theme="sakura"] .btn,
+[data-theme="sakura"] .badge {
+  border-radius: var(--radius-pill);
+}
+
+[data-theme="sakura"] .match-table td,
+[data-theme="sakura"] .choice {
+  box-shadow: inset 0 0 0 var(--border-thin) var(--nacre-edge);
+}
+
+[data-theme="sakura"] .scoreboard {
+  background: var(--scoreboard-glow), var(--color-surface);
+}
+
 /* Frost over the glow, from a tablet up and only when the system allows transparency. */
 @media (width >= 56rem) and (prefers-reduced-transparency: no-preference) {
-  [data-theme="glass"] .card,
-  [data-theme="glass"] .topbar {
+  :is([data-theme="glass"], [data-theme="sakura"]) .card,
+  :is([data-theme="glass"], [data-theme="sakura"]) .topbar {
     backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     background: var(--glass-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  }
+
+  [data-theme="sakura"] .scoreboard {
+    background: var(--scoreboard-glow), var(--glass-fill);
   }
 }
 
@@ -45,6 +97,107 @@
 [data-theme="grimdark"] .topbar,
 [data-theme="high-fantasy"] .topbar {
   background: var(--color-bg-raised);
+}
+
+html[data-theme="sakura"]::after,
+[data-theme="sakura"] body::before,
+[data-theme="sakura"] body::after {
+  content: "";
+  display: none;
+  position: absolute;
+  z-index: var(--z-sakura-petals);
+  pointer-events: none;
+  background-repeat: no-repeat;
+  opacity: var(--sakura-petal-opacity-min);
+}
+
+html[data-theme="sakura"]::after {
+  top: var(--size-topbar);
+  inset-inline: var(--sakura-petal-inset);
+  block-size: var(--sakura-petal-band);
+}
+
+[data-theme="sakura"] body::before,
+[data-theme="sakura"] body::after {
+  top: calc(var(--size-topbar) + var(--sakura-petal-cluster-offset));
+  inset-inline-end: auto;
+  inline-size: var(--sakura-petal-cluster-width);
+  block-size: var(--sakura-petal-cluster-height);
+}
+
+[data-theme="sakura"] body::before {
+  inset-inline-start: var(--sakura-before-position);
+}
+
+[data-theme="sakura"] body::after {
+  inset-inline-start: var(--sakura-after-position);
+}
+
+@media (width >= 56rem) and (prefers-reduced-transparency: no-preference) {
+  html[data-theme="sakura"]::after {
+    display: block;
+    background-image: var(--sakura-html-petals);
+    animation: sakura-petal-fade var(--sakura-html-duration) ease-in-out var(--sakura-html-delay)
+      infinite alternate;
+  }
+
+  [data-theme="sakura"] body::before {
+    display: block;
+    background-image: var(--sakura-before-petals);
+    animation: sakura-petal-drift var(--sakura-before-duration) ease-in-out
+      var(--sakura-before-delay) infinite alternate;
+  }
+
+  [data-theme="sakura"] body::after {
+    display: block;
+    background-image: var(--sakura-after-petals);
+    animation: sakura-petal-drift var(--sakura-after-duration) ease-in-out var(--sakura-after-delay)
+      infinite alternate-reverse;
+  }
+}
+
+[data-theme="sakura"]:has(.player-stage, video)::after,
+[data-theme="sakura"]:has(.player-stage, video) body::before,
+[data-theme="sakura"]:has(.player-stage, video) body::after {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  html[data-theme="sakura"]::after,
+  [data-theme="sakura"] body::before,
+  [data-theme="sakura"] body::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="sakura"]::after,
+  [data-theme="sakura"] body::before,
+  [data-theme="sakura"] body::after {
+    display: none;
+  }
+}
+
+@keyframes sakura-petal-fade {
+  0% {
+    opacity: var(--sakura-petal-opacity-min);
+  }
+
+  100% {
+    opacity: var(--sakura-petal-opacity-max);
+  }
+}
+
+@keyframes sakura-petal-drift {
+  0% {
+    transform: var(--sakura-petal-from);
+    opacity: var(--sakura-petal-opacity-min);
+  }
+
+  100% {
+    transform: var(--sakura-petal-to);
+    opacity: var(--sakura-petal-opacity-max);
+  }
 }
 
 /* Shell */
@@ -446,6 +599,10 @@
     background: none;
   }
 
+  [data-theme="sakura"] .match-table td {
+    box-shadow: none;
+  }
+
   .match-row:has(.row-game) {
     grid-template-areas:
       "date outcome"
@@ -619,8 +776,7 @@
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) var(--space-7);
-  background:
-    radial-gradient(ellipse at 50% 0%, var(--result-tint), transparent 70%), var(--color-surface);
+  background: var(--scoreboard-glow), var(--color-surface);
   border-top: var(--border-thick) solid var(--result);
 }
 

@@ -39,7 +39,7 @@ fn json_cannot_build_an_invalid_box() {
             minimap_colours: None,
             games: EnabledGames::default(),
             accents: Accents::default(),
-            theme: Theme::Glass
+            theme: Theme::Neon
         }
     );
     assert_eq!(serde_json::from_str::<Preferences>(r#"{"language":"en"}"#).unwrap().minimap, None);
@@ -169,9 +169,9 @@ fn an_unknown_accent_or_game_is_refused() {
 }
 
 #[test]
-fn glass_is_the_default_theme() {
-    assert_eq!(Theme::default(), Theme::Glass);
-    assert_eq!(Preferences::default().theme, Theme::Glass);
+fn the_default_theme_is_neon() {
+    assert_eq!(Theme::default(), Theme::Neon);
+    assert_eq!(Preferences::default().theme, Theme::Neon);
 }
 
 #[test]
@@ -192,4 +192,17 @@ fn grimdark_and_high_fantasy_deserialize_from_their_wire_names() {
 fn high_fantasy_names_without_kebab_case_are_refused() {
     assert!(serde_json::from_str::<Theme>(r#""highfantasy""#).is_err());
     assert!(serde_json::from_str::<Theme>(r#""high_fantasy""#).is_err());
+}
+
+#[test]
+fn a_theme_roundtrips_as_its_lowercase_name() {
+    let roundtrip = |theme: Theme, expected: &str| {
+        let encoded = serde_json::to_string(&theme).unwrap();
+        assert_eq!(encoded, expected);
+        assert_eq!(serde_json::from_str::<Theme>(&encoded).unwrap(), theme);
+    };
+
+    roundtrip(Theme::Neon, r#""neon""#);
+    roundtrip(Theme::Glass, r#""glass""#);
+    roundtrip(Theme::Sakura, r#""sakura""#);
 }

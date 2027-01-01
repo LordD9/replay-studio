@@ -31,7 +31,8 @@ const LONG_NAMES: MatchSummary = {
   id: "S3",
   started_at: "2026-12-03T18:12:00",
   outcome: "incomplete",
-  map: "Kronus Hegemony Northern Wastes",
+  // DoW4 sends scenario ids as one unbroken string.
+  map: "HIGHLANDS_PRISMSITE_DOMINATION_3V3",
   players: [
     { id: "u-local", team: "1", role: "adeptus_mechanicus", is_local: true, is_ai: false },
     { id: "u-a", team: "1", role: "space_marines", is_local: false, is_ai: false },
@@ -112,7 +113,7 @@ const RECEPTIONS: Reception[] = [
   {
     sha256: "a".repeat(64),
     game: "dow4",
-    match_ids: ["S1", "S2"],
+    match_ids: ["S1", "S2", "S3"],
     device: "PC de Taurine",
     size: 13_318_858_635,
     received: 1_200_000_000,

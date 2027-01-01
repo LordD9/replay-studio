@@ -18,6 +18,7 @@
 body {
   margin: 0;
   min-height: 100dvh;
+  overflow-wrap: break-word;
   background: var(--bg-glow), var(--color-bg);
   /* The glass theme lifts its glow onto `html::before` so the frosted panels have something to blur. */
   background-color: var(--color-bg);
@@ -57,6 +58,7 @@ p {
 }
 
 a {
+  overflow-wrap: anywhere;
   color: var(--accent);
   text-decoration: none;
   transition: color var(--motion-fast) var(--ease);

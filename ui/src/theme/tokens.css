@@ -3,6 +3,7 @@
  * another stylesheet or component writes a literal one.
  */
 
+@import "@fontsource-variable/dancing-script/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@fontsource/barlow-condensed/latin-600.css";
@@ -164,6 +165,7 @@
 
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-display: "Quicksand Variable", "Inter Variable", sans-serif;
+  --font-script: "Dancing Script Variable", var(--font-display);
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;
@@ -576,6 +578,64 @@
     linear-gradient(160deg in oklab, var(--glass-sheen), transparent 45%), var(--glass-surface-fill);
   --glass-rim: inset 0 var(--border-thin) 0 var(--glass-edge);
   --nacre-edge: color-mix(in oklab, var(--color-nacre) 62%, var(--color-border-strong));
+
+  --z-sakura-petals: 1;
+  --sakura-petal-inset: 24px;
+  --sakura-petal-band: 176px;
+  --sakura-petal-cluster-offset: 16px;
+  --sakura-petal-cluster-width: 180px;
+  --sakura-petal-cluster-height: 64px;
+  --sakura-before-position: 12%;
+  --sakura-after-position: 76%;
+  --sakura-petal-width: 12px;
+  --sakura-petal-height: 20px;
+  --sakura-petal-color: color-mix(in oklab, var(--palette-pink) 56%, transparent);
+  --sakura-petal-opacity-min: 0;
+  --sakura-petal-opacity-max: 0.35;
+  --sakura-petal-from: translate3d(-18px, 0px, 0px) rotate(-6deg);
+  --sakura-petal-to: translate3d(18px, 80px, 0px) rotate(6deg);
+
+  --sakura-html-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 16% 44px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 84% 120px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-html-duration: 15s;
+  --sakura-html-delay: -4s;
+
+  --sakura-before-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 30% 22px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 70% 42px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-before-duration: 19s;
+  --sakura-before-delay: -7s;
+
+  --sakura-after-petals:
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 28% 42px,
+      var(--sakura-petal-color),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--sakura-petal-width) var(--sakura-petal-height) at 72% 22px,
+      var(--sakura-petal-color),
+      transparent
+    );
+  --sakura-after-duration: 23s;
+  --sakura-after-delay: -11s;
 
   --glow-soft: 0 0 var(--glow-md) var(--tint-accent);
 

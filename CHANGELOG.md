@@ -13,6 +13,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - The `neon` theme wears Quicksand for its display type, carried in the bundle so the desktop app draws it offline. `neon` also draws one neon per screen now: the accent badge keeps its halo and the surfaces went flat.
 - The tier rule per faction is now pinned by a test: only the Necrons upgrade their HQ, so Orks climb Waaagh! levels and Adeptus Mechanicus builds production instead of reaching tiers (#84).
+- Two fantasy themes, opt-in from the settings. `grimdark` puts charcoal surfaces under bone text with muted heraldic accents, for long analysis sessions. `high-fantasy` is the light one: parchment surfaces, midnight ink and jewel accents. Both are tokens and a surface block, with their names in the en and fr catalogs; the stored preference keeps its spelling.
 
 ### Changed
 

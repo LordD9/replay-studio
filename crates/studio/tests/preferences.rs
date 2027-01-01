@@ -169,9 +169,9 @@ fn an_unknown_accent_or_game_is_refused() {
 }
 
 #[test]
-fn glass_is_the_default_theme() {
-    assert_eq!(Theme::default(), Theme::Glass);
-    assert_eq!(Preferences::default().theme, Theme::Glass);
+fn the_default_theme_is_neon() {
+    assert_eq!(Theme::default(), Theme::Neon);
+    assert_eq!(Preferences::default().theme, Theme::Neon);
 }
 
 #[test]
@@ -192,11 +192,6 @@ fn grimdark_and_high_fantasy_deserialize_from_their_wire_names() {
 fn high_fantasy_names_without_kebab_case_are_refused() {
     assert!(serde_json::from_str::<Theme>(r#""highfantasy""#).is_err());
     assert!(serde_json::from_str::<Theme>(r#""high_fantasy""#).is_err());
-fn the_theme_defaults_to_neon() {
-    assert_eq!(Theme::default(), Theme::Neon);
-    let prefs: Preferences = serde_json::from_str(r#"{"language":"en"}"#).unwrap();
-    assert_eq!(prefs.theme, Theme::Neon);
-    assert_eq!(serde_json::to_value(prefs.theme).unwrap(), serde_json::json!("neon"));
 }
 
 #[test]

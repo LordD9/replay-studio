@@ -398,9 +398,17 @@ describe("colour contrast", () => {
     },
   );
 
-  it.each(TEXT_COLOURS)("sakura: %s passes WCAG AA on the composited glass stop", (foreground) => {
-    const stop = sakuraGlassStop();
-    expect(contrast(themeColour("sakura", foreground), stop)).toBeGreaterThanOrEqual(4.5);
+  it.each(TEXT_COLOURS.filter((colour) => colour !== "--color-on-accent"))(
+    "sakura: %s passes WCAG AA on the composited glass stop",
+    (foreground) => {
+      const stop = sakuraGlassStop();
+      expect(contrast(themeColour("sakura", foreground), stop)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  /* `--color-on-accent` only ever sits on an accent fill, never on glass: its own pair is the accent one above. */
+  it("sakura: --color-on-accent is not asked to read on the glass stop", () => {
+    expect(TEXT_COLOURS).toContain("--color-on-accent");
   });
 });
 

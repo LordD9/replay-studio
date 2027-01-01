@@ -513,6 +513,8 @@
 [data-theme="grimdark"] [data-accent],
 [data-theme="high-fantasy"] [data-accent] {
   --glow-accent: 0 0 0 var(--border-thin) var(--accent);
+}
+
 [data-theme="sakura"] {
   color-scheme: light;
 

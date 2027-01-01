@@ -127,7 +127,7 @@ export const fr: Messages = {
     saved: "Jeux enregistrés.",
     themeTitle: "Thème",
     themeHint:
-      "L’apparence de toute l’application. Verre givre les surfaces au-dessus des couleurs néon. Sakura réchauffe ce verre avec un rose pétale. Néon est plat et sombre. Grimdark associe charbon et os. Haute fantasy associe parchemin et tons de joyaux.",
+      "L’apparence de toute l’application. Verre givre les surfaces au-dessus des couleurs néon. Sakura associe une porcelaine claire à des accents aux pétales profonds. Néon est plat et sombre. Grimdark associe charbon et os. Haute fantasy associe parchemin et tons de joyaux.",
     themeLegend: "Thème",
     themeSaved: "Thème enregistré.",
     accentTitle: "Couleur",
@@ -147,7 +147,10 @@ export const fr: Messages = {
       name: "Haute fantasy",
       description: "Surfaces parchemin, accents joyaux et titres gravés.",
     },
-    sakura: { name: "Sakura", description: "Panneaux givrés et chauds, accents rose pétale." },
+    sakura: {
+      name: "Sakura",
+      description: "Panneaux en porcelaine claire et accents aux pétales profonds.",
+    },
   },
   accents: {
     pink: "Rose",

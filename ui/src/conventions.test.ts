@@ -240,6 +240,18 @@ function themeColour(theme: string, name: string): string {
   return value;
 }
 
+function sakuraGlassSurfaceAlpha(): number {
+  const block = themeBlocks().get("sakura") ?? "";
+  const fill =
+    /--glass-surface-fill:\s*color-mix\(in\s+\w+,\s*var\(--color-surface\)\s+(\d+)%,\s*transparent\);/i.exec(
+      block,
+    );
+  if (fill === null) {
+    throw new Error("Sakura glass surface fill must mix color-surface with transparent");
+  }
+  return Number(fill[1]) / 100;
+}
+
 function sakuraGlassStop(): string {
   const block = themeBlocks().get("sakura") ?? "";
   const sheen =
@@ -248,11 +260,12 @@ function sakuraGlassStop(): string {
     );
   if (sheen === null) throw new Error("Sakura glass sheen must mix color-text with transparent");
   const alpha = Number(sheen[1]) / 100;
-  return shade(
-    themeColour("sakura", "--color-text"),
-    alpha,
+  const surface = shade(
     themeColour("sakura", "--color-surface"),
+    sakuraGlassSurfaceAlpha(),
+    themeColour("sakura", "--color-bg"),
   );
+  return shade(themeColour("sakura", "--color-text"), alpha, surface);
 }
 
 describe("themes", () => {
@@ -282,6 +295,12 @@ describe("themes", () => {
     expect(withoutComments(read(TOKENS))).toMatch(
       new RegExp(`:root[^{]*\\[data-theme="${DEFAULT_THEME}"\\]`),
     );
+  });
+
+  it("keeps the sakura glass surface fill between 68% and 72% alpha", () => {
+    const alpha = sakuraGlassSurfaceAlpha();
+    expect(alpha).toBeGreaterThanOrEqual(0.68);
+    expect(alpha).toBeLessThanOrEqual(0.72);
   });
 });
 
@@ -370,7 +389,16 @@ describe("colour contrast", () => {
     }
   });
 
-  it.each(TEXT_COLOURS)("sakura: %s passes WCAG AA on the lightest glass stop", (foreground) => {
+  it.each(["--color-border", "--color-border-strong"] as const)(
+    "sakura: %s has at least 3:1 contrast on the surface",
+    (foreground) => {
+      expect(
+        contrast(themeColour("sakura", foreground), themeColour("sakura", "--color-surface")),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each(TEXT_COLOURS)("sakura: %s passes WCAG AA on the composited glass stop", (foreground) => {
     const stop = sakuraGlassStop();
     expect(contrast(themeColour("sakura", foreground), stop)).toBeGreaterThanOrEqual(4.5);
   });

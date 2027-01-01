@@ -294,6 +294,10 @@
     var(--color-surface);
 }
 
+.scoreboard {
+  --scoreboard-glow: radial-gradient(ellipse at 50% 0%, var(--result-tint), transparent 70%);
+}
+
 /*
  * The accent palettes, a closed set named like the server's `Accent`. The player picks one per game: the
  * page and each match set `data-accent`, and no game has a colour of its own. Pink is the default. The
@@ -508,66 +512,83 @@
 [data-theme="high-fantasy"] [data-accent] {
   --glow-accent: 0 0 0 var(--border-thin) var(--accent);
 [data-theme="sakura"] {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --color-bg: #21131f;
-  --color-bg-raised: #301a2a;
-  --color-surface: #382231;
-  --color-surface-2: #452a3b;
-  --color-surface-3: #553448;
-  --color-border: #6f4a60;
-  --color-border-strong: #a37489;
-  --color-text: #fff4f8;
-  --color-text-muted: #d8b9c8;
-  --color-shadow: #2a1422a6;
+  --color-bg: #fff7fa;
+  --color-bg-raised: #fbeef3;
+  --color-surface: #fffafc;
+  --color-surface-2: #f8edf2;
+  --color-surface-3: #f1e2e9;
+  --color-border: #a87b90;
+  --color-border-strong: #8f5f76;
+  --color-text: #3d1528;
+  --color-text-muted: #6f4156;
+  --color-shadow: #3d1528;
   --color-scrim: #1c0e18e6;
   --color-video: #000000;
 
-  --color-win: #7ce8b5;
-  --color-loss: #ff9eb5;
-  --color-other: #d4b7c7;
+  --color-win: #106345;
+  --color-loss: #a61e4d;
+  --color-other: #65515c;
 
-  --color-good: #7ce8b5;
-  --color-info: #a9d4ff;
-  --color-warn: #ffd39a;
-  --color-critical: #ff9eb5;
-  --color-on-accent: #24101d;
+  --color-good: #106345;
+  --color-info: #275d8c;
+  --color-warn: #7a4b00;
+  --color-critical: #a61e4d;
+  --color-on-accent: #fffafc;
+  --color-nacre: #fffdfd;
 
-  --palette-pink: #ff9ebb;
-  --palette-pink-2: #ffc2d4;
-  --palette-gold: #ffd19a;
-  --palette-gold-2: #ffe3b3;
-  --palette-blue: #a9d4ff;
-  --palette-blue-2: #c5e4ff;
-  --palette-green: #8ce8bd;
-  --palette-green-2: #b4f4d7;
-  --palette-red: #ff8f8f;
-  --palette-red-2: #ffb3a6;
-  --palette-violet: #d2b5ff;
-  --palette-violet-2: #e4d2ff;
+  --palette-pink: #a61e4d;
+  --palette-pink-2: #7f1d3f;
+  --palette-gold: #7a4b00;
+  --palette-gold-2: #5f3b00;
+  --palette-blue: #275d8c;
+  --palette-blue-2: #1f4e78;
+  --palette-green: #106345;
+  --palette-green-2: #0f5b42;
+  --palette-red: #a52a2a;
+  --palette-red-2: #7f1d1d;
+  --palette-violet: #6b3fa0;
+  --palette-violet-2: #55317f;
 
   --bg-glow:
-    radial-gradient(1100px 520px at 12% -180px in oklab, #ff8fab2e 0%, transparent 70%),
-    radial-gradient(1000px 520px at 88% -120px in oklab, #ffc49b24 0%, transparent 70%),
-    radial-gradient(900px 600px at 50% 120% in oklab, #d2b5ff1f 0%, transparent 70%);
+    radial-gradient(
+      1100px 520px at 12% -180px in oklab,
+      color-mix(in oklab, var(--palette-pink) 38%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      1000px 520px at 88% -120px in oklab,
+      color-mix(in oklab, var(--palette-gold) 32%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      900px 600px at 50% 120% in oklab,
+      color-mix(in oklab, var(--palette-violet) 34%, transparent) 0%,
+      transparent 70%
+    );
 
   --glass-blur: 22px;
-  --glass-sheen: color-mix(in oklab, var(--color-text) 10%, transparent);
-  --glass-edge: color-mix(in oklab, var(--color-text) 24%, transparent);
+  --glass-sheen: color-mix(in oklab, var(--color-text) 6%, transparent);
+  --glass-edge: color-mix(in oklab, var(--color-text) 18%, transparent);
+  --glass-surface-fill: color-mix(in oklab, var(--color-surface) 72%, transparent);
   --glass-fill:
-    linear-gradient(160deg in oklab, var(--glass-sheen), transparent 45%), var(--color-surface);
+    linear-gradient(160deg in oklab, var(--glass-sheen), transparent 45%), var(--glass-surface-fill);
   --glass-rim: inset 0 var(--border-thin) 0 var(--glass-edge);
+  --nacre-edge: color-mix(in oklab, var(--color-nacre) 62%, var(--color-border-strong));
 
   --glow-soft: 0 0 var(--glow-md) var(--tint-accent);
 
-  --shadow-1: 0 2px 6px var(--color-shadow);
-  --shadow-2: 0 14px 38px var(--color-shadow);
-  --shadow-3: 0 26px 80px var(--color-shadow);
+  --shadow-fill: color-mix(in oklab, var(--color-shadow) 20%, transparent);
+  --shadow-1: 0 2px 6px var(--shadow-fill);
+  --shadow-2: 0 14px 38px var(--shadow-fill);
+  --shadow-3: 0 26px 80px var(--shadow-fill);
 
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
+  --radius-petal: 50% 50% 50% 0;
 
   --tracking-display: 0.01em;
   --tracking-caps: 0.06em;

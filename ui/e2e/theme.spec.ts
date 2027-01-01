@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import type { Theme } from "../src/api/generated/Theme";
+import { LOSS, REVIEWED } from "../src/test/fixtures";
 import { mockApi } from "./mock";
 
 const FROST_THEMES: readonly Theme[] = ["glass", "sakura"];
@@ -39,7 +40,9 @@ async function captureSakuraScreens(page: Page) {
           element.scrollIntoView({ block: "center" });
         });
         await expect(sakura).toBeInViewport({ ratio: 1 });
-        await expect(page.getByText(/Warm frosted panels with petal pink accents/)).toBeInViewport({
+        await expect(
+          page.getByText(/Light porcelain panels with deep petal accents/),
+        ).toBeInViewport({
           ratio: 1,
         });
       }
@@ -87,6 +90,14 @@ const matchGlow = (page: Page) =>
     };
   });
 
+function colorAlpha(color: string): number {
+  const alpha = /\/\s*(\d*\.?\d+)\s*\)$/.exec(color) ?? /,\s*(\d*\.?\d+)\s*\)$/.exec(color);
+  if (alpha !== null) return Number(alpha[1]);
+  const mixed = /^color-mix\(in\s+[^,]+,\s*[\s\S]*?(\d+(?:\.\d+)?)%,/.exec(color);
+  if (mixed !== null) return Number(mixed[1]) / 100;
+  throw new Error(`Cannot read alpha from computed color ${color}`);
+}
+
 test("neon is the theme before the player chooses one", async ({ page }) => {
   await mockApi(page);
   await page.goto("/?game=dow4");
@@ -105,7 +116,7 @@ test("a theme chosen in the settings applies at once and survives a reload", asy
   await page.getByRole("radio", { name: /^Sakura/ }).click({ force: true });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "sakura");
   await expect.poll(() => surface(page)).not.toBe(neon);
-  expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("dark");
+  expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("light");
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "sakura");
@@ -165,6 +176,11 @@ for (const theme of FROST_THEMES) {
     expect(background.cardColor).not.toBe("rgba(0, 0, 0, 0)");
     expect(background.glowImage).toContain("radial-gradient");
     if (allowed) expect(background.cardImage).toContain("linear-gradient");
+    if (theme === "sakura" && allowed) {
+      const alpha = colorAlpha(background.cardColor);
+      expect(alpha).toBeGreaterThanOrEqual(0.68);
+      expect(alpha).toBeLessThanOrEqual(0.72);
+    }
 
     await page.setViewportSize({ width: 390, height: 844 });
     const opaque = await page.evaluate(cardFrost);
@@ -172,7 +188,7 @@ for (const theme of FROST_THEMES) {
   });
 }
 
-test("sakura keeps its theme glow on an accented match", async ({ page }) => {
+test("sakura keeps its theme glow and softens the match shell", async ({ page }) => {
   await mockApi(page, undefined, ["dow4"], {}, "sakura");
   await page.goto("/matches/dow4/S1");
   await expect(page.locator("main")).toContainText(/Overextended on the relic/);
@@ -195,6 +211,58 @@ test("sakura keeps its theme glow on an accented match", async ({ page }) => {
     return { rootGlow, matchGlow };
   });
   expect(glows.matchGlow).toBe(glows.rootGlow);
+
+  const styles = await page.evaluate(() => {
+    const style = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (element === null) throw new Error(`Missing ${selector}`);
+      return getComputedStyle(element);
+    };
+    const probeRadius = (value: string) => {
+      const probe = document.createElement("div");
+      probe.hidden = true;
+      probe.style.borderRadius = value;
+      document.body.appendChild(probe);
+      const radius = getComputedStyle(probe).borderRadius;
+      probe.remove();
+      return radius;
+    };
+    const brand = style(".brand-mark");
+    const button = style(".scoreboard .btn");
+    const badge = style(".scoreboard .badge");
+    return {
+      bodyBackground: getComputedStyle(document.body).backgroundColor,
+      headingTransform: style("h1").textTransform,
+      brandClip: brand.clipPath,
+      brandRadius: brand.borderRadius,
+      buttonRadius: button.borderRadius,
+      badgeRadius: badge.borderRadius,
+      petalRadius: probeRadius("50% 50% 50% 0"),
+      pillRadius: probeRadius("var(--radius-pill)"),
+      scoreboardImage: style(".scoreboard").backgroundImage,
+    };
+  });
+  expect(styles.bodyBackground).toBe("rgba(0, 0, 0, 0)");
+  expect(styles.headingTransform).toBe("none");
+  expect(styles.brandClip).toBe("none");
+  expect(styles.brandRadius).toBe(styles.petalRadius);
+  expect(styles.buttonRadius).toBe(styles.pillRadius);
+  expect(styles.badgeRadius).toBe(styles.pillRadius);
+  expect(styles.scoreboardImage).toContain("radial-gradient");
+
+  await page.route("**/api/v1/matches/dow4/S2", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ ...REVIEWED, summary: LOSS }),
+    }),
+  );
+  await page.goto("/matches/dow4/S2");
+  await expect(page.locator(".scoreboard")).toHaveClass(/result-loss/);
+  const lossImage = await page
+    .locator(".scoreboard")
+    .evaluate((element) => getComputedStyle(element).backgroundImage);
+  expect(lossImage).toContain("radial-gradient");
+  expect(lossImage).not.toBe(styles.scoreboardImage);
 });
 
 test("glass keeps the neon pink", async ({ page }) => {
@@ -208,17 +276,17 @@ test("glass keeps the neon pink", async ({ page }) => {
   ).toBe("#ff2fd6");
 });
 
-test("sakura uses petal pink with a dark color scheme", async ({ page }) => {
+test("sakura uses deep petal pink with a light color scheme", async ({ page }) => {
   await mockApi(page, undefined, ["dow4"], {}, "sakura");
   await page.goto("/?game=dow4");
   await expect(page.locator("main")).toContainText(/Tarsis Ultra/);
-  expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("dark");
-  expect(await surface(page)).toBe("#382231");
+  expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("light");
+  expect(await surface(page)).toBe("#fffafc");
   expect(
     await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
     ),
-  ).toBe("#ff9ebb");
+  ).toBe("#a61e4d");
   if (process.env.CAPTURE) {
     await captureSakuraScreens(page);
   }

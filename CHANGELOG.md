@@ -12,6 +12,7 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 - `glass`, the default: a purple glow behind frosted cards and top bar. The frost only runs from a 56rem window up and when the system allows transparency; below that, and for a player who asks their system for less transparency, the panels are opaque.
 
 - The `neon` theme wears Quicksand for its display type, carried in the bundle so the desktop app draws it offline. `neon` also draws one neon per screen now: the accent badge keeps its halo and the surfaces went flat.
+- The tier rule per faction is now pinned by a test: only the Necrons upgrade their HQ, so Orks climb Waaagh! levels and Adeptus Mechanicus builds production instead of reaching tiers (#84).
 
 ### Changed
 

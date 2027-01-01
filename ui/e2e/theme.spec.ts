@@ -19,6 +19,18 @@ const SAKURA_SCREENS = [
   { name: "match", path: "/matches/dow4/S1", ready: /Overextended on the relic/ },
   { name: "settings", path: "/account/games", ready: /World of Warcraft/ },
 ];
+const PHONE_LOCALES = [
+  {
+    locale: "en",
+    login: /Log in to see your replays/,
+    setup: /Welcome to Replay Studio/,
+  },
+  {
+    locale: "fr",
+    login: /Connectez-vous pour voir vos replays/,
+    setup: /Bienvenue dans Replay Studio/,
+  },
+] as const;
 const PETAL_LAYERS = [
   { selector: "html", pseudo: "::after" },
   { selector: "body", pseudo: "::before" },
@@ -29,6 +41,7 @@ const PETAL_MEDIA_ALLOWED = {
   fine: true,
   coarse: false,
   transparency: true,
+  reducedTransparency: false,
   motion: true,
   reducedMotion: false,
 };
@@ -210,6 +223,7 @@ async function petalPreferences(page: Page) {
     fine: matchMedia("(pointer: fine)").matches,
     coarse: matchMedia("(pointer: coarse)").matches,
     transparency: matchMedia("(prefers-reduced-transparency: no-preference)").matches,
+    reducedTransparency: matchMedia("(prefers-reduced-transparency: reduce)").matches,
     motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   }));
@@ -233,9 +247,11 @@ async function emulatePetalMedia(
   {
     coarse = false,
     reducedMotion = "no-preference",
+    reducedTransparency = "no-preference",
   }: {
     coarse?: boolean;
     reducedMotion?: "reduce" | "no-preference";
+    reducedTransparency?: "reduce" | "no-preference";
   } = {},
 ) {
   const session = await page.context().newCDPSession(page);
@@ -245,7 +261,7 @@ async function emulatePetalMedia(
   });
   await session.send("Emulation.setEmulatedMedia", {
     features: [
-      { name: "prefers-reduced-transparency", value: "no-preference" },
+      { name: "prefers-reduced-transparency", value: reducedTransparency },
       { name: "prefers-reduced-motion", value: reducedMotion },
     ],
   });
@@ -259,13 +275,31 @@ async function openSakuraRoute(page: Page, route: { path: string; ready: RegExp 
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
+async function openLocalizedSakuraRoute(
+  page: Page,
+  route: { path: string; ready: RegExp },
+  locale: string,
+) {
+  await page.addInitScript((language) => {
+    localStorage.setItem("replay-studio-locale", language);
+  }, locale);
+  await openSakuraRoute(page, route);
+  await expect(page.locator("html")).toHaveAttribute("lang", locale);
+}
+
 async function fontOf(page: Page, selector: string) {
   return page
     .locator(selector)
     .first()
     .evaluate((element) => {
       const style = getComputedStyle(element);
-      return { family: style.fontFamily, weight: style.fontWeight, text: element.textContent };
+      return {
+        family: style.fontFamily,
+        weight: style.fontWeight,
+        text: element.textContent,
+        textTransform: style.textTransform,
+        letterSpacing: style.letterSpacing,
+      };
     });
 }
 
@@ -485,51 +519,61 @@ test("sakura uses deep petal pink with a light color scheme", async ({ page }) =
   }
 });
 
-test("sakura scripts the brand and page heading without phone overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await mockApi(page, undefined, ["dow4"], {}, "sakura");
-  await openSakuraRoute(page, { path: "/?game=dow4", ready: /Tarsis Ultra/ });
+for (const { locale } of PHONE_LOCALES) {
+  test(`sakura scripts the brand and page heading without phone overflow (${locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockApi(page, undefined, ["dow4"], {}, "sakura");
+    await openLocalizedSakuraRoute(page, { path: "/?game=dow4", ready: /Tarsis Ultra/ }, locale);
 
-  const brand = await fontOf(page, ".brand-name");
-  const heading = await fontOf(page, ".page-head h1");
-  expect(brand.family).toContain("Dancing Script Variable");
-  expect(brand.weight).toBe("700");
-  expect(heading.family).toContain("Dancing Script Variable");
-  expect(heading.weight).toBe("600");
-  await expectNoHorizontalOverflow(page);
-});
-
-test("sakura scripts the auth heading without phone overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await mockApi(page, { state: "logged_out" }, ["dow4"], {}, "sakura");
-  await openSakuraRoute(page, { path: "/login", ready: /Log in to see your replays/ });
-
-  const heading = await fontOf(page, ".auth-head h1");
-  expect(heading.family).toContain("Dancing Script Variable");
-  expect(heading.weight).toBe("600");
-  await expectNoHorizontalOverflow(page);
-});
-
-test("sakura scripts the setup heading without phone overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    Object.assign(window, { __TAURI_INTERNALS__: {} });
+    const brand = await fontOf(page, ".brand-name");
+    const heading = await fontOf(page, ".page-head h1");
+    expect(brand.family).toContain("Dancing Script Variable");
+    expect(brand.weight).toBe("700");
+    expect(brand.textTransform).toBe("none");
+    expect(brand.letterSpacing).toBe("normal");
+    expect(heading.family).toContain("Dancing Script Variable");
+    expect(heading.weight).toBe("600");
+    await expectNoHorizontalOverflow(page);
   });
-  await mockApi(page, undefined, ["dow4"], {}, "sakura");
-  await page.route("**/desktop/state", (route) =>
-    route.fulfill({
-      contentType: "application/json",
-      body: JSON.stringify(DESKTOP_SETUP),
-    }),
-  );
-  await page.route("**/desktop/language", (route) => route.fulfill({ status: 204 }));
-  await openSakuraRoute(page, { path: "/setup", ready: /Welcome to Replay Studio/ });
+}
 
-  const heading = await fontOf(page, ".setup-head h1");
-  expect(heading.family).toContain("Dancing Script Variable");
-  expect(heading.weight).toBe("600");
-  await expectNoHorizontalOverflow(page);
-});
+for (const { locale, login } of PHONE_LOCALES) {
+  test(`sakura scripts the auth heading without phone overflow (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockApi(page, { state: "logged_out" }, ["dow4"], {}, "sakura");
+    await openLocalizedSakuraRoute(page, { path: "/login", ready: login }, locale);
+
+    const heading = await fontOf(page, ".auth-head h1");
+    expect(heading.family).toContain("Dancing Script Variable");
+    expect(heading.weight).toBe("600");
+    await expectNoHorizontalOverflow(page);
+  });
+}
+
+for (const { locale, setup } of PHONE_LOCALES) {
+  test(`sakura scripts the setup heading without phone overflow (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      Object.assign(window, { __TAURI_INTERNALS__: {} });
+    });
+    await mockApi(page, undefined, ["dow4"], {}, "sakura");
+    await page.route("**/desktop/state", (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(DESKTOP_SETUP),
+      }),
+    );
+    await page.route("**/desktop/language", (route) => route.fulfill({ status: 204 }));
+    await openLocalizedSakuraRoute(page, { path: "/setup", ready: setup }, locale);
+
+    const heading = await fontOf(page, ".setup-head h1");
+    expect(heading.family).toContain("Dancing Script Variable");
+    expect(heading.weight).toBe("600");
+    await expectNoHorizontalOverflow(page);
+  });
+}
 
 test("sakura keeps display fonts on maps, panels, and state titles", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -642,6 +686,18 @@ test.describe("sakura petals", () => {
       ...PETAL_MEDIA_ALLOWED,
       motion: false,
       reducedMotion: true,
+    });
+    await expectPetalsHidden(page);
+    await media.detach();
+  });
+
+  test("hides the petals under reduced transparency", async ({ page }) => {
+    const media = await emulatePetalMedia(page, { reducedTransparency: "reduce" });
+    await openSakuraRoute(page, { path: "/?game=dow4", ready: /Tarsis Ultra/ });
+    expect(await petalPreferences(page)).toEqual({
+      ...PETAL_MEDIA_ALLOWED,
+      transparency: false,
+      reducedTransparency: true,
     });
     await expectPetalsHidden(page);
     await media.detach();

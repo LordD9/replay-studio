@@ -42,6 +42,8 @@
 
 [data-theme="sakura"] .brand-name {
   font-weight: var(--weight-bold);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 [data-theme="sakura"] .page-head h1,
